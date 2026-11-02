@@ -78,7 +78,9 @@ try {
   const cut = ranked.length > 4 ? Number(ranked[4][1]) : -Infinity;
   const named = ranked.filter(([, v]) => Number(v) > cut);
   const flat = card.text.toLowerCase().replace(/[^a-z0-9]+/g, "");   // "Pub/Sub" -> "pubsub"
-  const svcMissing = named.filter(([k]) => !flat.includes(k.split(".")[1].replace(/[^a-z0-9]+/gi, "").slice(0, 4).toLowerCase())).map(([k]) => k);
+  // keys whose console label does not start with the key (the card shows the label)
+  const SVC_WORD = { elbv2: "elastic", container: "kubernetes", gce: "compute", compute: "compute", cloudsql: "sql", vm: "virtual", ec2: "ec2" };
+  const svcMissing = named.filter(([k]) => { const id = k.split(".")[1]; return !flat.includes(SVC_WORD[id] || id.replace(/[^a-z0-9]+/gi, "").slice(0, 4).toLowerCase()); }).map(([k]) => k);
   check(svcMissing.length === 0, "every top-ranked service the API credits appears as a row", `missing: ${svcMissing.join(", ")}`);
   if (ranked.length > 4)
     check(card.text.includes(`Other (${ranked.length - 4})`), "the remaining credited services fold into one Other row",
