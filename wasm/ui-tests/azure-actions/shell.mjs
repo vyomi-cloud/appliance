@@ -42,7 +42,7 @@ export default [
     }
     rec("no uncaught page errors while sweeping the tabs", errs.length === 0 ? "PASS" : "FAIL", errs.slice(0, 2).join(" | "));
   } },
-  { id: "metrics", title: "Metrics (measured)", fn: async ({ page, go, body, arm, v, P, RG, rec, sleep, tab }) => {
+  { id: "metrics", title: "Metrics (measured)", fn: async ({ page, go, body, arm, v, P, RG, rec, sleep, tab, poll }) => {
     const a = "actmxa", b = "actmxb", rp = (n) => `${P}/Microsoft.KeyVault/vaults/${n}`, props = { tenantId: "00000000-0000-0000-0000-000000000000", sku: { family: "A", name: "standard" } };
     for (const n of [a, b]) await arm("PUT", rp(n) + v("2023-07-01"), { location: "eastus", properties: props });
     for (let i = 0; i < 3; i++) await arm("PATCH", rp(a) + v("2023-07-01"), { tags: { i: String(i) } });
@@ -54,7 +54,9 @@ export default [
     const idle = await arm("GET", `${rp(a)}/providers/Microsoft.Insights/metrics?metricnames=ActivityOperations&aggregation=Total&interval=PT1M&timespan=${new Date(now - 7200e3).toISOString().slice(0, 19)}Z/${new Date(now - 3600e3).toISOString().slice(0, 19)}Z&api-version=2018-01-01`);
     const idleSum = (idle.json?.value?.[0]?.timeseries?.[0]?.data || []).reduce((s, d) => s + (d.total || 0), 0);
     rec("Measured: a window with no activity is empty (no seeded series)", idle.status === 200 && idleSum === 0 ? "PASS" : "FAIL", `status ${idle.status} sum ${idleSum}`);
-    await go(`/keyvaults/${RG}/${a}/metrics`); await sleep(2500);
+    await go(`/keyvaults/${RG}/${a}/metrics`);
+    // Wait for the Metrics page itself (a fixed 2.5s sleep read the Home welcome screen on a slow CI runner: v4.1.2 release-checks run 46168214393).
+    await poll(async () => /Activity operations|ActivityOperations|isn't backed by a Vyomi backend/.test(await body()), 30000, 1000);
     const t = await body();
     rec("Key vault Metrics tab opens a real chart page (Activity operations offered, no Not-simulated panel)", /Activity operations|ActivityOperations/i.test(t) && !/isn't backed by a Vyomi backend/.test(t) ? "PASS" : "FAIL", t.slice(0, 140));
   } },

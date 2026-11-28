@@ -30,3 +30,10 @@ Fix: those rewrites moved into ONE helper, `core/public_origin.patch_arm_respons
 - Services outside the 16 probes (Service Bus, Key Vault, Azure SQL `tcp:` strings, DAX, Redshift, ElastiCache, Monitor DCE, scm/Kudu - see real-endpoint-urls.md "Left") were not audited.
 - Console features that fetch such a URL from the page (cross-origin to the relay) were not exercised.
 - Not run on vyomi.cloud / a Mesh; headless Chromium against the local Nano bundle only. Full nano-ui / nano-cli suites not run on this branch.
+
+## Round 3: the `nano-ui-azure-metrics` failure in the v4.1.2 Release checks (run 46168214393)
+- The failing check was exactly one: `Key vault Metrics tab opens a real chart page`; the captured page text was the Azure Home welcome screen, i.e. the test read the page before the Metrics route rendered.
+- The test did `go(...)`, a fixed `sleep(2500)`, then one `body()` read. It passes 7/7 locally on both the released 4.1.2 bundle and this branch, so this is consistent with a slow-runner timing race; it was NOT reproduced, so that cause is likely but unproven.
+- Fix (test only, `wasm/ui-tests/azure-actions/shell.mjs`): wait up to 30 s for the Metrics page content (`poll`) before asserting. The assertion itself is unchanged.
+- The ten `no driver <svc>` lines in that CI log are normal (printed locally too) and not the cause.
+- Not run: the full Nano suites on this branch. The runner machine had a live `vyomi-tunnel` on 127.0.0.1:8090 and the Nano page code hardcodes that address, so a local full run could register test pages with a real relay. Run them on CI (or in a container) instead.
