@@ -1,6 +1,6 @@
 # Release checks — v4.1.2
 
-Generated 2026-11-28 17:23 UTC by [Release checks report](https://github.com/vyomi-cloud/appliance/actions/runs/46168214393) for tag `v4.1.2`.
+Generated 2026-11-28 19:39 UTC by [Release checks report](https://github.com/vyomi-cloud/appliance/actions/runs/46179986174) for tag `v4.1.2`.
 
 | Package / check | Platform | Result |
 |---|---|---|
@@ -9,7 +9,7 @@ Generated 2026-11-28 17:23 UTC by [Release checks report](https://github.com/vyo
 | RPM: vyomi + vyomi-docker (install, vyomi commands, uninstall) | Fedora 40 (GitHub) | ✅ passed |
 | Homebrew: vyomi + vyomi-docker (install, vyomi commands, uninstall) | macOS (GitHub) | ✅ passed |
 | CLI: aws / gcloud / az suites + CLI ↔ console both ways (84/84 checks passed) | Linux, release images | ✅ passed |
-| Nano CLI: aws / gcloud / az through the tunnel + CLI ↔ console both ways (84/84 checks passed) | Chromium, release wasm bundle | ✅ passed |
+| Nano CLI: aws / gcloud / az through the tunnel + CLI ↔ console both ways (83/84 checks passed) | Chromium, release wasm bundle | ❌ failure |
 | Startup: all services + UI status | Linux, release images | — not run |
 
 ## DEB
@@ -56,7 +56,7 @@ Generated 2026-11-28 17:23 UTC by [Release checks report](https://github.com/vyo
 | ✅ | vyomi down → docker compose down | exit 0 |
 | ✅ | vyomi update → latest release v4.1.2 | exit 0; compose v4.1.2; ==> Vyomi 4.1.2 is the latest release. |
 | ✅ | vyomi update from v3.0.0 → v4.1.2 (SHA256-checked) | exit 0; cached compose v4.1.2 |
-| ✅ | after update, vyomi runs the cached v4.1.2 |   compose   : v4.1.2 (/tmp/tmp.wn4mx5YRiu/home/.vyomi/docker-compose.cloudlite.yml) |
+| ✅ | after update, vyomi runs the cached v4.1.2 |   compose   : v4.1.2 (/tmp/tmp.WbvBzFfXco/home/.vyomi/docker-compose.cloudlite.yml) |
 | ✅ | uninstall vyomi-docker | Removing vyomi-docker (4.1.2) ... |
 | ✅ | uninstall leaves no package and no 'vyomi' on PATH | package entries: 0; vyomi: none |
 
@@ -89,7 +89,7 @@ Generated 2026-11-28 17:23 UTC by [Release checks report](https://github.com/vyo
 
 | | Check | Detail |
 |---|---|---|
-| ✅ | install vyomi-docker-4.1.2-1.noarch.rpm | 1s |
+| ✅ | install vyomi-docker-4.1.2-1.noarch.rpm | 0s |
 | ✅ | package manager reports version 4.1.2 | found '4.1.2' |
 | ✅ | ships docker-compose.cloudlite.yml | /usr/share/vyomi-docker/docker-compose.cloudlite.yml |
 | ✅ | 'vyomi' on PATH | /usr/bin/vyomi |
@@ -105,7 +105,7 @@ Generated 2026-11-28 17:23 UTC by [Release checks report](https://github.com/vyo
 | ✅ | vyomi down → docker compose down | exit 0 |
 | ✅ | vyomi update → latest release v4.1.2 | exit 0; compose v4.1.2; ==> Vyomi 4.1.2 is the latest release. |
 | ✅ | vyomi update from v3.0.0 → v4.1.2 (SHA256-checked) | exit 0; cached compose v4.1.2 |
-| ✅ | after update, vyomi runs the cached v4.1.2 |   compose   : v4.1.2 (/tmp/tmp.JH0WqxSRjj/home/.vyomi/docker-compose.cloudlite.yml) |
+| ✅ | after update, vyomi runs the cached v4.1.2 |   compose   : v4.1.2 (/tmp/tmp.HFzUVLFiFP/home/.vyomi/docker-compose.cloudlite.yml) |
 | ✅ | uninstall vyomi-docker | Complete! |
 | ✅ | uninstall leaves no package and no 'vyomi' on PATH | package entries: 0; vyomi: none |
 
@@ -116,7 +116,7 @@ Generated 2026-11-28 17:23 UTC by [Release checks report](https://github.com/vyo
 
 | | Check | Detail |
 |---|---|---|
-| ✅ | install vyomi | 14s |
+| ✅ | install vyomi | 16s |
 | ✅ | package manager reports version 4.1.2 | found '4.1.2' |
 | ✅ | bundled VERSION is 4.1.2 | /opt/homebrew/opt/vyomi/libexec/VERSION = 4.1.2 |
 | ✅ | 'vyomi' on PATH | /opt/homebrew/bin/vyomi |
@@ -139,7 +139,7 @@ Generated 2026-11-28 17:23 UTC by [Release checks report](https://github.com/vyo
 
 | | Check | Detail |
 |---|---|---|
-| ✅ | install vyomi-docker | 6s |
+| ✅ | install vyomi-docker | 4s |
 | ✅ | package manager reports version 4.1.2 | found '4.1.2' |
 | ✅ | ships docker-compose.cloudlite.yml | /opt/homebrew/opt/vyomi-docker/share/vyomi-docker/docker-compose.cloudlite.yml |
 | ✅ | 'vyomi' on PATH | /opt/homebrew/bin/vyomi |
@@ -155,7 +155,7 @@ Generated 2026-11-28 17:23 UTC by [Release checks report](https://github.com/vyo
 | ✅ | vyomi down → docker compose down | exit 0 |
 | ✅ | vyomi update → latest release v4.1.2 | exit 0; compose v4.1.2; ==> Vyomi 4.1.2 is the latest release. |
 | ✅ | vyomi update from v3.0.0 → v4.1.2 (SHA256-checked) | exit 0; cached compose v4.1.2 |
-| ✅ | after update, vyomi runs the cached v4.1.2 |   compose   : v4.1.2 (/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/tmp.rN73jqPyYR/home/.vyomi/docker-compose.cloudlite.yml) |
+| ✅ | after update, vyomi runs the cached v4.1.2 |   compose   : v4.1.2 (/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/tmp.ew0ScxnZHc/home/.vyomi/docker-compose.cloudlite.yml) |
 | ✅ | brew test vyomi-docker | [34m==>[0m [1m/opt/homebrew/Cellar/vyomi-docker/4.1.2/bin/vyomi --help[0m |
 | ✅ | uninstall vyomi-docker | Uninstalling /opt/homebrew/Cellar/vyomi-docker/4.1.2... (8 files, 413.1KB) |
 | ✅ | uninstall leaves no package and no 'vyomi' on PATH | package entries: 0; vyomi: none |
@@ -276,7 +276,7 @@ AWS API Gateway, AWS DynamoDB, AWS EC2, AWS EventBridge, AWS IAM, AWS KMS, AWS L
 
 ## Nano CLI through the tunnel and CLI ↔ console
 
-**84/84 checks passed** against Nano through the relay tunnel `http://127.0.0.1:8090`.
+**83/84 checks passed** against Nano through the relay tunnel `http://127.0.0.1:8090`.
 
 ### CLIs (4/4)
 
@@ -344,7 +344,7 @@ AWS API Gateway, AWS DynamoDB, AWS EC2, AWS EventBridge, AWS IAM, AWS KMS, AWS L
 | ✅ | Azure: virtual network created in the console |  |
 | ✅ | Azure: virtual network created in the console shows in the CLI |  |
 
-### CLI suites, each on its own (33/33)
+### CLI suites, each on its own (32/33)
 
 | | Check | Detail |
 |---|---|---|
@@ -374,7 +374,7 @@ AWS API Gateway, AWS DynamoDB, AWS EC2, AWS EventBridge, AWS IAM, AWS KMS, AWS L
 | ✅ | gcp-artifactregistry: 11 passed, 0 failed |  |
 | ✅ | gcp: 6 passed, 0 failed |  |
 | ✅ | gcp-cloudscheduler: 13 passed, 0 failed |  |
-| ✅ | gcp-container: 14 passed, 0 failed |  |
+| ❌ | gcp-container: 0 passed, 14 failed | ols list shows both pools; gcloud container clusters resize; resize persisted (3 nodes); gcloud container clusters update --update-labels; labels persisted; gcloud container operations list; gcloud container get-server-config; gcloud contai |
 | ✅ | gcp-iamcredentials: 9 passed, 0 failed |  |
 | ✅ | gcp-monitoring: 15 passed, 0 failed |  |
 | ✅ | gcp-redis: 20 passed, 0 failed |  |
@@ -395,21 +395,26 @@ AWS API Gateway, AWS DynamoDB, AWS EC2, AWS EventBridge, AWS IAM, AWS KMS, AWS L
 
 ## Console UI (Nano) — aws
 
-✅ 38/38 suites passed
+❌ 38/40 suites passed
+
+| Failing suite | Passed | Failed |
+|---|---|---|
+| `nano-ui-aws-endpoint-origin` | 4 | 2 |
+| `nano-ui-endpoint-audit` | 0 | 1 |
 
 
 ## Console UI (Nano) — azure
 
-❌ 25/26 suites passed
-
-| Failing suite | Passed | Failed |
-|---|---|---|
-| `nano-ui-azure-metrics` | 6 | 1 |
+✅ 26/26 suites passed
 
 
 ## Console UI (Nano) — gcp
 
-✅ 25/25 suites passed
+❌ 24/25 suites passed
+
+| Failing suite | Passed | Failed |
+|---|---|---|
+| `nano-ui-gcp-redis` | 5 | 1 |
 
 
 
