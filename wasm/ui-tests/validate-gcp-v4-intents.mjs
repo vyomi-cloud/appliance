@@ -202,8 +202,11 @@ await run("redis", async () => {
   let g2 = null; for (let k = 0; k < 30; k++) { g2 = (await rest("GET", `${path}/${i}`)).body || {}; if (Number(g2.memorySizeGb) === 5) break; await sleep(1000); }
   check("redis", "capacity is now 5 GB", Number(g2.memorySizeGb) === 5, JSON.stringify(g2));
   await rest("DELETE", `${path}/${i}`);
+  // The delete is asynchronous: on a slow runner the instance was still there (API GET 200) when the console list was read ~12s later
+  // (v4.1.2 release-checks run 46179986174). Wait until the API says it is gone before judging the console; a real failure still fails.
+  let dst = 0, dlast = {}; for (let k = 0; k < 45 && dst !== 404; k++) { const r = await rest("GET", `${path}/${i}`); dst = r.status; dlast = r.body || {}; if (dst !== 404) await sleep(1000); }
   const gn = await gone("memorystore", i);
-  if (!gn) console.log("redis: still listed after delete; API GET status", (await rest("GET", `${path}/${i}`)).status, (await body()).slice(0, 700));
+  if (!gn) console.log("redis: still listed after delete; API GET status", dst, "state", dlast.state, (await body()).slice(0, 700));
   check("redis", "instance dropped from the v4 console after delete", gn);
 });
 

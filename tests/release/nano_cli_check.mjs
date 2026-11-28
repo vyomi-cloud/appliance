@@ -61,7 +61,7 @@ await page.goto(base + "/clouds.html#spaces", { waitUntil: "domcontentloaded" })
 // The relay shared worker has no localStorage, so the page-level CI tier bypass above never reaches it: managed Kubernetes (GKE/AKS/EKS)
 // answered 403 "active tier is Free" for every gcloud container call through the tunnel. Seed the licence claim the worker reads
 // (nano-spaces/meta license_jwt, decode-only; CI on a loopback origin) with a Max tier so its gate matches the page's. (endurance F209)
-await page.evaluate(() => new Promise((res) => {
+const seedLicence = () => process.env.NO_TIER_SEED ? Promise.resolve() : page.evaluate(() => new Promise((res) => {   // NO_TIER_SEED: test hook for the probe below
   const b64 = (o) => btoa(JSON.stringify(o)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
   const r = indexedDB.open("nano-spaces", 1);
   r.onupgradeneeded = () => { const d = r.result;
@@ -70,6 +70,7 @@ await page.evaluate(() => new Promise((res) => {
   r.onsuccess = () => { try { const t = r.result.transaction("meta", "readwrite"); t.objectStore("meta").put({ k: "license_jwt", v: b64({ alg: "none" }) + "." + b64({ tier: "max" }) + ".ci" }); t.oncomplete = () => res(); t.onerror = () => res(); } catch (_) { res(); } };
   r.onerror = () => res();
 })).catch(() => {});
+await seedLicence();
 await page.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller
   && document.querySelector("#nano-foot-toggle"), null, { timeout: 180000, polling: 500 });
 // Up to 6 min: the worker downloads Pyodide, PGlite and the cores before it registers.
@@ -132,6 +133,40 @@ await new Promise((r) => bridge.listen(BRIDGE_PORT, "127.0.0.1", r));
 if (process.env.HOLD) {
   console.log(`HOLD: CLIs → ${RELAY}, console → http://127.0.0.1:${BRIDGE_PORT}. Ctrl-C to stop.`);
   await new Promise(() => {});
+}
+
+// 4b. The managed-Kubernetes tier gate must be open BEFORE the CLI suites run. v4.1.2 re-run: every `gcloud container` call answered
+// "GKE ... requires the Pro, Max or Enterprise tier; the active tier is Free" in CI (0 of 14) though the seed above is in place and the same
+// harness passes locally (84/84), and nothing recorded WHY. The gate answers before any routing, so one list-clusters call tells us its state.
+async function tierProbe() {
+  try {
+    const r = await fetch(RELAY + "/v1/projects/nano-project/locations/-/clusters", { signal: AbortSignal.timeout(20000) });
+    const t = await r.text();
+    return { status: r.status, free: /active tier is Free/i.test(t), text: t.replace(/\s+/g, " ").slice(0, 140) };
+  } catch (e) { return { status: 0, free: false, text: "probe error: " + String(e).slice(0, 120) }; }
+}
+async function readLicence() {   // what the relay worker will read: nano-spaces/meta license_jwt
+  return await page.evaluate(() => new Promise((res) => {
+    const r = indexedDB.open("nano-spaces");
+    r.onerror = () => res("idb open error: " + (r.error && r.error.name));
+    r.onsuccess = () => { try {
+      const db = r.result; if (!db.objectStoreNames.contains("meta")) { res("no meta store (db v" + db.version + ")"); return; }
+      const g = db.transaction("meta").objectStore("meta").get("license_jwt");
+      g.onsuccess = () => { try { const v = g.result && g.result.v; res(v ? "tier=" + JSON.parse(atob(v.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).tier + " (db v" + db.version + ")" : "license_jwt empty (db v" + db.version + ")"); } catch (e) { res("unreadable: " + e); } };
+      g.onerror = () => res("get error");
+    } catch (e) { res("read error: " + e); } };
+  })).catch((e) => "evaluate error: " + String(e).slice(0, 80));
+}
+{
+  const t0 = Date.now(), limit = +(process.env.TIER_PROBE_SECS || 90) * 1000;
+  let tier = await tierProbe(), tries = 0;
+  while (tier.free && Date.now() - t0 < limit) {
+    tries++;
+    console.log(`[tier-probe] GKE gate says Free (HTTP ${tier.status}) after ${Math.round((Date.now() - t0) / 1000)}s; licence in IndexedDB: ${await readLicence()}; re-seeding (try ${tries})`);
+    await seedLicence(); await sleep(8000);
+    tier = await tierProbe();
+  }
+  console.log(`[tier-probe] ${tier.free ? "FAIL: GKE gate is STILL Free" : "ok: GKE gate is open"} (HTTP ${tier.status}, ${tries} re-seed(s), ${Math.round((Date.now() - t0) / 1000)}s); licence in IndexedDB: ${await readLicence()}; response: ${tier.text}`);
 }
 
 // 5. the same release check the offline appliance runs
