@@ -919,6 +919,14 @@
       "timeout": 300
     },
     {
+      "id": "nano-ui-endpoint-audit",
+      "target": "nano",
+      "cloud": "all",
+      "kind": "ui",
+      "cmd": "STRICT=1 NANO_DIR=$PWD/wasm node wasm/ui-tests/nano-endpoint-audit.mjs",
+      "timeout": 420
+    },
+    {
       "id": "nano-ui-budget-savings",
       "target": "nano",
       "cloud": "all",

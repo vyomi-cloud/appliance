@@ -388,6 +388,9 @@ def _arm_dispatch(backends: Backends, method: str, params: dict) -> dict:
         arm._public_base = params["origin"]      # shown endpoints point at THIS Nano origin
     resp = arm.handle(method, params.get("path", ""),
                       params.get("query") or {}, params.get("body"))
+    if params.get("origin"):   # endpoints shown to the user are on the local relay (what their SDK/CLI reaches), not the real cloud host
+        from core import public_origin
+        resp = dict(resp); resp["body"] = public_origin.patch_arm_response(params.get("path", ""), resp["status"], resp.get("body"), params["origin"])
     return {"ok": resp["status"] < 400, "__http": resp}
 
 

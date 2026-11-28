@@ -10,4 +10,23 @@
 
 **Test:** `wasm/ui-tests/nano-endpoint-origin.mjs` (suite `nano-ui-aws-endpoint-origin`): QueueUrl is not `amazonaws.com`, is on the relay, matches across Create/Get/List, and round-trips into `GetQueueAttributes` and `SendMessage`.
 
-**Not verified:** other services' URLs on Nano (SNS, API Gateway, GCS, ...) share the same origin source and should now follow, but only SQS is asserted. In-page console features that fetch such a URL from the browser (cross-origin to the relay) were not checked.
+## Round 2: audit through the service worker (16 probes, all drivers verified to return 2xx)
+`wasm/ui-tests/nano-endpoint-audit.mjs` (suite `nano-ui-endpoint-audit`, STRICT: a probe that cannot be driven fails the suite - no silent skips) creates one resource per
+URL-emitting service through `/_wire` exactly like the console and scans the URL it hands out. Verdicts: PASS = relay host; FAIL = real cloud host or empty; NOT-DRIVEN = call errored.
+
+| | released v4.1.2 | this branch |
+|---|---|---|
+| SQS QueueUrl (create/list), SNS Unsubscribe/SigningCert URL, API Gateway invokeUrl + OpenAPI, ECR, OpenSearch, CloudFront, ALB, GCS selfLink/mediaLink, Cloud Run uri | all FAIL (real host) | PASS |
+| Azure Storage primaryEndpoints, Cosmos documentEndpoint, App Service host | FAIL (empty / real host) | PASS |
+| total | 0 / 16 | 16 / 16 |
+
+Second cause (Azure): Nano's ARM requests do not pass through `AwsWireRouter` - `nano-boot.js armGuarded` drops the headers and `wasm/providers/registry.py _arm_dispatch` calls `AzureArm` directly - so the router's `azure-arm` response rewrites (App Service host, Cosmos documentEndpoint, storage primaryEndpoints) never ran on Nano.
+Fix: those rewrites moved into ONE helper, `core/public_origin.patch_arm_response`, called by the router (unchanged behaviour, `scripts/check_endpoint_urls.py` still green) and by `_arm_dispatch` with the relay origin the service worker passes. `arm._base` is deliberately NOT changed (the console polls LRO URLs from the page).
+
+## Verified
+- Audit 16/16 on this branch (0/16 on a clean 4.1.2 worktree). `scripts/check_endpoint_urls.py` router probe unchanged. SQS+SNS UI<->SDK round trips 8/8; Azure storage and home/resource-group UI suites 0 failures; real queue detail page shows the relay URL.
+
+## Not verified / known gaps
+- Services outside the 16 probes (Service Bus, Key Vault, Azure SQL `tcp:` strings, DAX, Redshift, ElastiCache, Monitor DCE, scm/Kudu - see real-endpoint-urls.md "Left") were not audited.
+- Console features that fetch such a URL from the page (cross-origin to the relay) were not exercised.
+- Not run on vyomi.cloud / a Mesh; headless Chromium against the local Nano bundle only. Full nano-ui / nano-cli suites not run on this branch.

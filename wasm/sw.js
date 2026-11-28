@@ -1093,7 +1093,8 @@ async function handleWire(request, url) {
     let body = null;
     if (raw.byteLength) { const t = new TextDecoder().decode(raw); try { body = JSON.parse(t); } catch (_) { body = { raw: t }; } }
     const armHeaders = {}; request.headers.forEach((v, k) => { armHeaders[k] = v; });      // the IAM hook needs the Bearer token (nano-iam-hook.js guardWire)
-    const res = await runInPage(["azure", "_arm", method, { path: wirePath, query, body, headers: armHeaders, body_b64: raw.byteLength ? b64FromBuf(raw) : "" }]);
+    if (!armHeaders["x-forwarded-host"]) { armHeaders["x-forwarded-host"] = "127.0.0.1:8090"; armHeaders["x-forwarded-proto"] = "http"; }   // same as the generic wire path below: the relay, not the real cloud host
+    const res = await runInPage(["azure", "_arm", method, { path: wirePath, query, body, headers: armHeaders, origin: "http://127.0.0.1:8090", body_b64: raw.byteLength ? b64FromBuf(raw) : "" }]);
     const h = (res && res.__http) || { status: 200, body: res };
     return json(h.body === undefined ? null : h.body, h.status, h.headers);
   }
