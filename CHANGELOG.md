@@ -4,6 +4,24 @@ All notable changes to Vyomi will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.3] — 2026-11-29
+
+Corrects 4.1.2: endpoint URLs in the in-browser Nano consoles pointed at the real cloud host (for example a queue showed `https://sqs.us-east-1.amazonaws.com/...`), which 4.1.2 claimed to have fixed. Adds a test that proves it through the Nano service worker.
+
+### Fixed
+- **Nano: endpoint URLs now point at the local relay (`127.0.0.1:8090`), not the real cloud host.** The Nano service worker sends no request origin, so every user-facing URL fell back to the real host. Audited through the service worker on 16 probes (SQS `QueueUrl`, SNS unsubscribe and signing-certificate URLs, API Gateway invoke URL and OpenAPI export, ECR, OpenSearch, CloudFront, ALB, GCS `selfLink`/`mediaLink`, Cloud Run, Azure Storage `primaryEndpoints`, Cosmos DB `documentEndpoint`, App Service host name): **0 of 16 on 4.1.2, 16 of 16 on 4.1.3**.
+- **Nano Azure ARM path** never ran the endpoint rewrites the router applies (App Service host, Cosmos `documentEndpoint`, storage `primaryEndpoints`) because it calls `AzureArm` directly. The rewrites now live in one shared function, `core/public_origin.patch_arm_response`, used by both paths.
+- **Release check `nano-ui-azure-metrics`**: the Key Vault Metrics check read the page after a fixed 2.5 s and saw the Home screen on a slow runner; it now waits for the Metrics page. Not reproduced locally, so the race is the likely, not proven, cause.
+
+### Added
+- **`nano-ui-endpoint-audit`** (strict: a probe that cannot be driven fails) and **`nano-ui-aws-endpoint-origin`** Nano suites. `scripts/check_endpoint_urls.py` probes the router directly with a Host header it sets itself, which is why 4.1.2 passed it.
+- **Release checks**: a failing CLI suite now records the first failing command's full error, not only the names of the failed checks.
+
+### Known limits
+- **4.1.2 and 4.1.3 Release checks may report `nano-cli` `gcp-container` failing (0 of 14)** with `GKE ... requires the Pro, Max or Enterprise tier; the active tier is Free`: the Max licence the harness seeds does not take effect in CI on some runs. Not reproduced yet and not fixed here. `nano-ui-gcp-redis` failed once in the same run and passed in four local runs.
+- Endpoint URLs for Service Bus, Key Vault, Azure SQL `tcp:` strings, DAX, Redshift and ElastiCache were not audited. Console features that fetch a relay URL from the page were not exercised.
+- `nightly-aws-v4-roundtrip` and the 4.1.1 `bidi-aws-cli-ui` failures remain unreproduced.
+
 ## [4.1.2] — 2026-11-28
 
 Fixes for the failures the 4.1.1 release checks reported, SDK endpoint URLs that work through the tunnel, a Nano image catalog (phase 1), and a Mesh cloudshell capacity profile.
