@@ -1,3 +1,13 @@
+### Upstream watch — 2026-11-28T20:35:31+00:00
+
+Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (1): maven/software.amazon.awssdk:dynamodb: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-11-28T19:35:28+00:00
 
 Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4282 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 **19 change(s), 15 actionable.**
 - 🔧 `operation-added` AWS ec2: new operation AssociateKmsKeyId
 - 🔧 `operation-added` AWS ec2: new operation CreateTransitGatewayNetworkFunctionAttachment
-- 🔧 `operation-added` AWS ec2: new operation DeleteTransitGatewayNetworkFunctionAttachment
-- 🔧 `operation-added` AWS ec2: new operation DescribeTransitGatewayNetworkFunctionAttachments
-- 🔧 `operation-added` AWS ec2: new operation DisassociateKmsKeyId
-- 🔧 `operation-added` AWS ec2: new operation ModifyTransitGatewayNetworkFunctionAttachment
-- 🔧 `operation-changed` AWS ec2: operation AcceptVpcEndpointConnections changed
-- 🔧 `operation-changed` AWS ec2: operation CreateSnapshot changed
-- 🔧 `operation-changed` AWS ec2: operation ModifyVpcEndpointServicePermissions changed
-- 🔧 `operation-changed` AWS ec2: operation RejectVpcEndpointConnections changed
-- 🔧 `operation-changed` AWS kms: operation ListKeys changed
-- 🔧 `operation-changed` AWS lambda: operation CreateFunction changed
