@@ -1,3 +1,11 @@
+### Upstream watch — 2026-11-28T18:35:29+00:00
+
+Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-11-28T17:35:21+00:00
 
 Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3006,3 @@ Tracking 4282 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `release` pypi:boto3: 1.44.3 → 1.44.4
 - · `release` pypi:botocore: 1.44.3 → 1.44.4
 
-Filed 11 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-16T20:46:10+00:00
-
-Tracking 4276 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**3 change(s), 0 actionable.**
-- · `announcement` AWS Backup adds logically air-gapped vault support for Amazon RDS ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-backup-air-gapped-vault-rds/))
-- · `spec-commit` Azure apimanagement: update Go naming customization (#48246) ([link](https://github.com/Azure/azure-rest-api-specs/commit/2068e1895b29476cfaa26ccbe3c0bcefd51a3f95))
-- · `release` cli:aws: 2.40.3 → 2.40.4
