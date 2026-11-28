@@ -1,6 +1,6 @@
 # Release checks — v4.1.2
 
-Generated 2026-11-28 19:39 UTC by [Release checks report](https://github.com/vyomi-cloud/appliance/actions/runs/46179986174) for tag `v4.1.2`.
+Generated 2026-11-28 20:07 UTC by [Release checks report](https://github.com/vyomi-cloud/appliance/actions/runs/46179986174) for tag `v4.1.2`.
 
 | Package / check | Platform | Result |
 |---|---|---|
@@ -374,7 +374,7 @@ AWS API Gateway, AWS DynamoDB, AWS EC2, AWS EventBridge, AWS IAM, AWS KMS, AWS L
 | ✅ | gcp-artifactregistry: 11 passed, 0 failed |  |
 | ✅ | gcp: 6 passed, 0 failed |  |
 | ✅ | gcp-cloudscheduler: 13 passed, 0 failed |  |
-| ❌ | gcp-container: 0 passed, 14 failed | ols list shows both pools; gcloud container clusters resize; resize persisted (3 nodes); gcloud container clusters update --update-labels; labels persisted; gcloud container operations list; gcloud container get-server-config; gcloud contai |
+| ❌ | gcp-container: 0 passed, 14 failed | oud container clusters update --update-labels; labels persisted; gcloud container operations list; gcloud container get-server-config; gcloud container node-pools delete; gcloud container clusters delete; deleted cluster is gone (NOT_FOUND) |
 | ✅ | gcp-iamcredentials: 9 passed, 0 failed |  |
 | ✅ | gcp-monitoring: 15 passed, 0 failed |  |
 | ✅ | gcp-redis: 20 passed, 0 failed |  |
@@ -410,11 +410,7 @@ AWS API Gateway, AWS DynamoDB, AWS EC2, AWS EventBridge, AWS IAM, AWS KMS, AWS L
 
 ## Console UI (Nano) — gcp
 
-❌ 24/25 suites passed
-
-| Failing suite | Passed | Failed |
-|---|---|---|
-| `nano-ui-gcp-redis` | 5 | 1 |
+✅ 25/25 suites passed
 
 
 
