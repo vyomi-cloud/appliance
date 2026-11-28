@@ -1,3 +1,13 @@
+### Upstream watch — 2026-11-28T19:35:28+00:00
+
+Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (1): maven/com.google.cloud:google-cloud-pubsub: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-11-28T18:35:29+00:00
 
 Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3008,3 @@ Tracking 4282 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - 🔧 `operation-changed` AWS ec2: operation RejectVpcEndpointConnections changed
 - 🔧 `operation-changed` AWS kms: operation ListKeys changed
 - 🔧 `operation-changed` AWS lambda: operation CreateFunction changed
-- 🔧 `operation-changed` AWS lambda: operation PublishVersion changed
-- 🔧 `operation-changed` AWS lambda: operation UpdateFunctionCode changed
-- 🔧 `operation-changed` AWS lambda: operation UpdateFunctionConfiguration changed
-- · `announcement`  Set up, connect, and govern AI agents faster with Amazon WorkSpaces ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-workspaces-AI-agents-connect-govern))
-- · `operation-changed` AWS lambda: operation GetFunctionConfiguration changed
-- · `release` pypi:boto3: 1.44.3 → 1.44.4
-- · `release` pypi:botocore: 1.44.3 → 1.44.4
-
