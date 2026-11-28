@@ -339,8 +339,14 @@ def cli_suites(ids: dict) -> None:
             what, _, why = line.partition(" :: ")
             not_applicable.append({"suite": name, "check": what, "reason": why})
         skipped = re.search(r"^SKIP ", out, re.M) is not None
-        fails = "; ".join(re.sub(r"^\[?FAIL\]? ", "", l).split(" :: ")[0] for l in out.splitlines()
-                          if re.match(r"\[?FAIL\]? ", l))[:400]
+        fail_lines = [re.sub(r"^\[?FAIL\]? ", "", l) for l in out.splitlines() if re.match(r"\[?FAIL\]? ", l)]
+        # Lead with the FIRST failure in full (its reason after " :: " is the CLI's own error), then the names of the rest. The names alone
+        # (what this used to record) said WHICH checks failed but never WHY (v4.1.2 re-run: gcp-container 0/14, cause unreadable from CI).
+        # The reason is the CLI's whole output and can span lines: take the block up to the next PASS/FAIL/N/A line.
+        first = re.search(r"^\[?FAIL\]? .*?(?=^\[?(?:PASS|FAIL|N/A)\]? |\Z)", out, re.M | re.S)
+        first_txt = re.sub(r"\s+", " ", re.sub(r"^\[?FAIL\]? ", "", first.group(0))).strip()[:700] if first else ""
+        fails = ((("first failure: " + first_txt + " | all: ") if first_txt else "")
+                 + "; ".join(l.split(" :: ")[0] for l in fail_lines))[:1500]
         check("cli-suite", f"{name}: {np} passed, {nf} failed", rc == 0 and nf == 0 and not skipped and np > 0,
               ("CLI not installed (" + out.strip()[:200] + ")") if skipped else (fails or out[-400:]))
 
