@@ -1,3 +1,13 @@
+### Upstream watch — 2026-11-29T19:35:59+00:00
+
+Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (2): maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-11-29T18:35:55+00:00
 
 Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4282 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `release` cli:aws: 2.40.4 → 2.41.0
 - · `release` go:github.com/aws/aws-sdk-go-v2/service/dynamodb: v1.74.0 → v1.74.1
 - · `release` go:github.com/aws/aws-sdk-go-v2/service/s3: v1.114.10 → v1.115.0
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-17T19:12:36+00:00
-
-Tracking 4282 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**5 change(s), 0 actionable.**
-- · `announcement` AWS Split Cost Allocation Data now supports Amazon S3 ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/s3-split-cost-allocation/))
-- · `announcement` Amazon API Gateway REST APIs now support JWT authorizers ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-api-gateway-rest-jwt-authorizers))
