@@ -1,3 +1,14 @@
+### Upstream watch — 2026-11-29T22:35:59+00:00
+
+Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**1 change(s), 0 actionable.**
+- · `release` cli:aws: 2.42.5 → 2.42.6
+
+Sources that failed this run (2): maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-11-29T21:36:00+00:00
 
 Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3009,3 @@ Tracking 4298 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `announcement` [Launched] Generally Available: Azure SQL Managed Instance link support for availability groups with multiple databases  ([link](https://azure.microsoft.com/updates?id=578028))
 - · `announcement` [Launched] Generally Available: Azure SQL Managed Instance updates for mid-November 2026  ([link](https://azure.microsoft.com/updates?id=578465))
 - · `announcement` [Launched] Generally Available: Azure SQL updates for mid-November 2026  ([link](https://azure.microsoft.com/updates?id=578471))
-- · `announcement` [Launched] Generally Available: Customer-managed keys for Azure Functions durable task scheduler  ([link](https://azure.microsoft.com/updates?id=578768))
-- · `announcement` [Launched] Generally Available: Database Hub in Microsoft Fabric ([link](https://azure.microsoft.com/updates?id=579216))
-- · `announcement` [Launched] Generally Available: Durable Task extension for Microsoft Agent Framework ([link](https://azure.microsoft.com/updates?id=578829))
-- · `announcement` [Launched] Generally Available: Fuzzy string match is available across Microsoft SQL offerings  ([link](https://azure.microsoft.com/updates?id=578998))
-- · `announcement` [Launched] Generally Available: Golang support on Azure Functions Flex Consumption ([link](https://azure.microsoft.com/updates?id=578812))
-- · `announcement` [Launched] Generally Available: Managed Connectors in Azure Functions ([link](https://azure.microsoft.com/updates?id=579440))
-- · `announcement` [Launched] Generally Available: Microsoft Agent 365 integration with Azure API Management and Azure AI Gateway  ([link](https://azure.microsoft.com/updates?id=580055))
-- · `announcement` [Launched] Generally Available: Private endpoints for Azure Functions durable task scheduler  ([link](https://azure.microsoft.com/updates?id=578824))
-- · `announcement` [Launched] Generally Available: Smart Tier (Azure Blob and Data Lake Storage) in Azure Government and China regions ([link](https://azure.microsoft.com/updates?id=579040))
-- · `announcement` [Launched] Generally Available: Symmetric keys on Azure Key Vault Premium  ([link](https://azure.microsoft.com/updates?id=579374))
