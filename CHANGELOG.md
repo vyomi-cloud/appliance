@@ -4,6 +4,18 @@ All notable changes to Vyomi will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.4] — 2026-11-29
+
+Corrects 4.1.3 for the queue URL shown in the Nano console.
+
+### Fixed
+- **Nano SQS console: the queue list and detail pages now show the live endpoint URL** (`http://127.0.0.1:8090/<account>/<queue>`, or the tunnel origin), not the URL stored when the queue was created. 4.1.2 and 4.1.3 only corrected the URL the wire returns at creation; the console kept displaying the stored string, so a queue saved with `https://sqs.us-east-1.amazonaws.com/...` still showed it. New suite `nano-ui-aws-sqs-console-url`.
+
+### Known limits
+- Verified in a local Chromium run of the Nano console, not in the reporting user's browser session. Why that queue was stored with the real-AWS URL at creation is not known.
+- Only the SQS detail page is asserted. The list table has no URL column. Other services' console pages that display a stored URL were not audited (the 4.1.3 audit covered the wire).
+- Carried over from 4.1.3: `nano-cli` `gcp-container` tier failure in CI may recur (the new `[tier-probe]` log line reports why); unaudited services (Service Bus, Key Vault, Azure SQL `tcp:` strings, DAX, Redshift, ElastiCache).
+
 ## [4.1.3] — 2026-11-29
 
 Corrects 4.1.2: endpoint URLs in the in-browser Nano consoles pointed at the real cloud host (for example a queue showed `https://sqs.us-east-1.amazonaws.com/...`), which 4.1.2 claimed to have fixed. Adds a test that proves it through the Nano service worker.

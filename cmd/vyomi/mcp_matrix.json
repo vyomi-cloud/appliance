@@ -1,5 +1,5 @@
 {
- "appliance_version": "4.1.3",
+ "appliance_version": "4.1.4",
  "clouds": {
   "aws": {
    "display_name": "AWS",
