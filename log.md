@@ -1,3 +1,13 @@
+### Upstream watch — 2026-11-29T01:35:29+00:00
+
+Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (1): maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-11-29T00:35:30+00:00
 
 Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4282 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 
 **1 change(s), 0 actionable.**
 - · `announcement` Amazon EBS now supports associating additional KMS keys with snapshots ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/ebs-snapshots-associate-kms-keys/))
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-17T00:12:11+00:00
-
-Tracking 4282 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**5 change(s), 1 actionable.**
-- 🔧 `lifecycle` Amazon ECR now replicates image deletions across regions and accounts ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/replication-deletes-amazon-ecr))
-- · `announcement` AWS IAM Identity Center now supports ForceAuthn in SAML requests ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/iam-identity-center-reauth/))
