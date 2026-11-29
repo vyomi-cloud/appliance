@@ -1,10 +1,14 @@
 {
- "at": "2026-11-29T15:35:56+00:00",
+ "at": "2026-11-29T16:35:54+00:00",
  "baseline": false,
  "changes": [],
  "errors": [
+  "maven/software.amazon.awssdk:sqs: The read operation timed out",
   "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
   "maven/com.azure:azure-cosmos: The read operation timed out",
-  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
+  "maven/com.azure:azure-data-appconfiguration: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out"
  ]
 }
