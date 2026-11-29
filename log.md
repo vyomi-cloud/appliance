@@ -1,3 +1,13 @@
+### Upstream watch — 2026-11-29T09:35:53+00:00
+
+Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (6): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-11-29T08:35:45+00:00
 
 Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4282 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 
 **2 change(s), 0 actionable.**
 - · `spec-commit` Azure keyvault: [KeyVault] Add C# client naming customizations (#48291) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6eeeaa99a3a7dea8eef4592a6a238fe2c6c129cc))
-- · `spec-commit` Azure network: Use UUID for Interconnect Group resource GUID in C# (#48282) ([link](https://github.com/Azure/azure-rest-api-specs/commit/48ec8b7133c7f8b005114b990da599762f57724e))
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-17T08:12:20+00:00
-
-Tracking 4282 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
-
