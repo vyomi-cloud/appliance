@@ -919,6 +919,14 @@
       "timeout": 300
     },
     {
+      "id": "nano-ui-aws-sqs-console-url",
+      "target": "nano",
+      "cloud": "aws",
+      "kind": "ui",
+      "cmd": "NANO_DIR=$PWD/wasm node wasm/ui-tests/nano-sqs-console-url.mjs",
+      "timeout": 300
+    },
+    {
       "id": "nano-ui-endpoint-audit",
       "target": "nano",
       "cloud": "all",

@@ -413,7 +413,7 @@ def secrets_delete(p):
 def _queue_row(q: dict) -> dict:
     live = [m for m in q.get("messages", []) if not m.get("deleted")]
     return {"queue_name": q["queue_name"], "name": q["queue_name"],
-            "queue_type": "standard", "queue_url": q["queue_url"],
+            "queue_type": "standard", "queue_url": _live_queue_url(q),
             "queue_arn": q["queue_arn"], "message_count": len(live)}
 
 
@@ -1050,6 +1050,18 @@ def vpc_detail_section(p):
 
 
 # ── SQS queue tabs (core/aws_console_detail.py over sqs_core's attribute map) ──
+def _live_queue_url(q):
+    """URL to DISPLAY for a queue: the endpoint an SDK/CLI can reach now (the request origin, else the
+    local relay), not the URL stored at creation (a queue made before the origin was known, or by a
+    console action, kept https://sqs.<region>.amazonaws.com/... forever). Dispatch still takes the stored URL."""
+    from core import public_origin
+    arn = str(q.get("queue_arn") or "")
+    acct = arn.split(":")[4] if arn.count(":") >= 5 else ""
+    if not acct:
+        return q["queue_url"]
+    return f"{public_origin.origin() or 'http://127.0.0.1:8090'}/{acct}/{q['queue_name']}"
+
+
 def _sqs_view(q):
     now = MSG.now()
     live = [m for m in q.get("messages", []) if not m.get("deleted")]
@@ -1058,7 +1070,7 @@ def _sqs_view(q):
               "delayed": 0}
     counts["delayed"] = len(live) - counts["available"] - counts["in_flight"]
     attrs = {**(q.get("attributes") or {}), "VisibilityTimeout": q.get("visibility_timeout", 30), "DelaySeconds": q.get("delay_seconds", 0)}
-    return DET.sqs_view(q["queue_name"], q["queue_arn"], q["queue_url"], bool(q.get("fifo")), attrs, counts)
+    return DET.sqs_view(q["queue_name"], q["queue_arn"], _live_queue_url(q), bool(q.get("fifo")), attrs, counts)
 
 
 def sqs_section(p):
