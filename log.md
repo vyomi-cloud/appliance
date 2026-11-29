@@ -1,3 +1,13 @@
+### Upstream watch — 2026-11-29T21:36:00+00:00
+
+Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (7): maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-11-29T20:35:58+00:00
 
 Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4298 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `announcement` [Launched] Generally Available: Private endpoints for Azure Functions durable task scheduler  ([link](https://azure.microsoft.com/updates?id=578824))
 - · `announcement` [Launched] Generally Available: Smart Tier (Azure Blob and Data Lake Storage) in Azure Government and China regions ([link](https://azure.microsoft.com/updates?id=579040))
 - · `announcement` [Launched] Generally Available: Symmetric keys on Azure Key Vault Premium  ([link](https://azure.microsoft.com/updates?id=579374))
-- · `announcement` [Launched] Generally Available: Transparent data encryption (TDE) in Azure SQL Database AES keys  ([link](https://azure.microsoft.com/updates?id=579531))
-- · `announcement` [Launched] Generally Available: Unified Model API in Azure API Management  ([link](https://azure.microsoft.com/updates?id=580036))
-- · `announcement` [Launched] Generally Available: Zone-redundant Next-gen GP tier in Azure SQL Managed Instance  ([link](https://azure.microsoft.com/updates?id=578033))
-- · `announcement` Cloud Monitoring: Change (November 17, 2026) ([link](https://docs.cloud.google.com/release-notes#November_17_2026))
-- · `release` pypi:boto3: 1.44.4 → 1.44.5
-- · `release` pypi:botocore: 1.44.4 → 1.44.5
-
-Filed 25 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-17T20:12:50+00:00
