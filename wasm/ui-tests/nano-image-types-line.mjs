@@ -10,6 +10,11 @@ for (const [cloud, route] of [["aws", "#/ec2/launch-instance"], ["gcp", "#/compu
   const t = await p.evaluate(() => document.body.innerText);
   const line = (t.match(/Supported image types on Nano:[^\n]*/) || [""])[0];
   ck(cloud + ": one-liner shown", /Alpine Linux 3\.21, Debian 12, Buildroot 2024\.05/.test(line), line || t.slice(0, 200).replace(/\s+/g, " "));
+  if (cloud === "aws") {
+    const n = (t.match(/Supported image types on Nano:/g) || []).length;
+    ck("aws: also under the Quick Start radios (line shown twice)", n >= 2, "count=" + n);
+    const qs = p.getByText("Quick Start", { exact: true }).first(); await qs.scrollIntoViewIfNeeded();
+  }
   if (cloud === "aws") await p.screenshot({ path: process.env.OUT || "/tmp/image-types.png" });
 }
 console.log(`${pass} passed, ${fail} failed`); await b.close(); try { srv.close(); } catch {} process.exit(fail ? 1 : 0);

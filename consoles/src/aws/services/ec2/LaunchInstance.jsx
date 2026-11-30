@@ -155,7 +155,7 @@ export default function LaunchInstance({ query }) {
                   <Input placeholder={nano ? "Search the images available on Nano" : "Search our full catalog including 1000s of application and OS images"} ariaLabel={nano ? "Search the images available on Nano" : "Search our full catalog including 1000s of application and OS images"}
                     value={search} onChange={({ detail }) => setSearch(detail.value)} type="search" />
                 </FormField>
-                <FormField label="Quick Start">
+                <FormField label="Quick Start" constraintText={imageTypesLine(nano ? "nano" : (sizeSubstrate(types) || sizeSubstrate(images, (i) => i.vyomiSubstrate)))}>
                   <RadioGroup value={quickChoice} onChange={({ detail }) => { setQuickStart(detail.value); setAmiId(""); }}
                     items={(nano ? nanoTiles : []).concat(["Amazon Linux", "macOS", "Ubuntu", "Windows", "Red Hat", "SUSE Linux"].concat(nano ? [] : ["Debian"])).map((v) => ({ value: v, label: v, ...(windowsDisabled(v) ? { disabled: true, description: WINDOWS_IMAGES_REASON } : nano && !nanoTiles.includes(v) ? { disabled: true, description: NANO_REASON } : {}) }))} />
                 </FormField>
