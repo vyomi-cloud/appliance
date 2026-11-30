@@ -230,6 +230,13 @@ def _tagged(store, rec: dict, arn_key: str) -> dict:
     return dict(rec, _tags=tags) if tags else rec
 
 
+def _latest_restorable(db: dict) -> str:
+    """Latest point the WAL can restore to: now while the instance runs, else when it last changed."""
+    if db.get("db_instance_status") == "available":
+        return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    return db.get("updated", db.get("created", ""))
+
+
 def _db_instance_xml(db: dict) -> str:
     parts = [
         "<DBInstance>",
@@ -258,7 +265,7 @@ def _db_instance_xml(db: dict) -> str:
         (_tag_list_xml(db["_tags"]) if db.get("_tags") else ""),
         _el("BackupRetentionPeriod", db.get("backup_retention_period", 7)),
         _el("DeletionProtection", str(db.get("deletion_protection", False)).lower()),
-        _el("LatestRestorableTime", db.get("updated", db.get("created", ""))),
+        (_el("LatestRestorableTime", _latest_restorable(db)) if int(db.get("backup_retention_period", 7) or 0) >= 1 else ""),
         _el("CACertificateIdentifier", db.get("ca_certificate_identifier", DEFAULT_CA)),
         "<Endpoint>",
         _el("Address", db.get("endpoint_address", "")),
@@ -437,18 +444,14 @@ def _event_xml(ev: dict) -> str:
     ])
 
 
-def _automated_backup_xml(db: dict) -> str:
-    return "".join([
-        "<DBInstanceAutomatedBackup>",
-        _el("DBInstanceIdentifier", db["db_instance_identifier"]),
-        _el("Region", "us-east-1"),
-        _el("Engine", db.get("engine", "postgres")),
-        _el("Status", "replicating" if db.get("db_instance_status") == "available" else "retained"),
-        _el("EarliestRestorableTime", db.get("created", "")),
-        _el("LatestRestorableTime", db.get("updated", db.get("created", ""))),
-        _el("Encrypted", "true"),
-        "</DBInstanceAutomatedBackup>",
-    ])
+def _automated_backup_xml(db: dict, store=None) -> str:
+    """A DBInstanceAutomatedBackup; the restore window comes from the real WAL (core/rds_pitr_core)."""
+    p = _pitr()
+    view = p.backup_dict(store, db) if store is not None else {
+        "db": db, "earliest": db.get("created", ""), "latest": db.get("updated", db.get("created", "")),
+        "status": "active" if db.get("db_instance_status") == "available" else "retained",
+        "arn": f"arn:aws:rds:us-east-1:000000000000:auto-backup:ab-{db['db_instance_identifier']}"}
+    return p.backup_xml(view)
 
 
 def _reserved_instance_xml(ri: dict) -> str:
@@ -1490,13 +1493,7 @@ def _describe_reserved_db_instances(store: SqlStore, params: dict) -> RdsRespons
 
 
 def _describe_db_instance_automated_backups(store: SqlStore, params: dict) -> RdsResponse:
-    db_id = str(params.get("DBInstanceIdentifier", "")).strip()
-    ids = [db_id] if db_id else store.instance_ids()
-    dbs = [store.get_instance(i) for i in ids if store.get_instance(i)
-          and store.get_instance(i).get("backup_retention_period", 0) > 0]
-    inner = ("<DBInstanceAutomatedBackups>" + "".join(_automated_backup_xml(d) for d in dbs)
-             + "</DBInstanceAutomatedBackups>")
-    return _success("DescribeDBInstanceAutomatedBackups", inner)
+    return _success("DescribeDBInstanceAutomatedBackups", _pitr().describe_backups(store, params))
 
 
 # ── exports to S3 — the snapshot's REAL table data, as Apache Parquet, written into
@@ -2016,6 +2013,14 @@ def _promote_read_replica(store: SqlStore, params: dict, msg_store=None) -> RdsR
 # The single routing point for the native AWS RDS Query protocol — what an
 # unmodified aws-cli / boto3 RDS client speaks. `params` is the parsed
 # form-encoded body ({"Action": "CreateDBInstance", "DBInstanceIdentifier": ...}).
+def _pitr():
+    try:
+        from core import rds_pitr_core as p
+    except ImportError:  # pragma: no cover - Pyodide flat layout
+        import rds_pitr_core as p  # type: ignore
+    return p
+
+
 def _gap():
     try:
         from core import rds_gap_core as g
@@ -2061,8 +2066,10 @@ def dispatch(store: SqlStore, params: dict | None = None, msg_store=None, s3_sto
             _d = store.get_instance(str(params.get("DBInstanceIdentifier", "")).strip())
             if _d:
                 gap.check_delete_instance(store, _d)
+            _staged = _pitr().pre_delete(store, _d, params) if _d else None   # PITR: stage the retained backup
             r = _delete_db_instance(store, params, msg_store)
             if _d:
+                _pitr().commit_delete(store, _d, _staged)   # WAL -> retained automated backup, or dropped
                 gap.post_delete_instance(store, _d)
             return r
         if action == "StartDBInstance":
@@ -2173,6 +2180,14 @@ def dispatch(store: SqlStore, params: dict | None = None, msg_store=None, s3_sto
         return _error(e.code, e.message, e.status)
 
 
+def _sq_mod():
+    try:
+        from core import sql_store as _sq
+    except ImportError:  # pragma: no cover - Pyodide flat layout
+        import sql_store as _sq  # type: ignore
+    return _sq
+
+
 def _sq_is_async(store) -> bool:
     try:
         from core import sql_store as _sq
@@ -2207,9 +2222,18 @@ async def adispatch(store: SqlStore, params: dict | None = None, msg_store=None,
                     params[_SNAPSHOT_DATA] = await _sq.adump_tables(store, db_id)
                 except Exception:
                     pass
+        if action in ("RestoreDBInstanceToPointInTime", "RestoreDBClusterToPointInTime") and _sq_is_async(store):
+            tid = _gap().pitr_capture_db(store, params)   # PGlite cannot be awaited inside the sync op: dump the source up-front
+            if tid:
+                try:
+                    params[_SNAPSHOT_DATA] = await _sq_mod().adump_tables(store, tid)
+                except Exception:
+                    pass
     except RdsError as e:
         return _error(e.code, e.message, e.status)
-    return dispatch(store, params, msg_store=msg_store, s3_store=s3_store, _internal=True)
+    res = dispatch(store, params, msg_store=msg_store, s3_store=s3_store, _internal=True)
+    await _pitr().aflush(store)   # PITR / restored-cluster data destined for an async engine
+    return res
 
 
 # ── data plane (NOT a native RDS action — the in-tab SQL bridge) ───────────
@@ -2324,6 +2348,7 @@ def execute_sql(store: SqlStore, db_instance_identifier: str, sql: str,
     if err:
         return err
     try:
+        _log_it = _pitr().pre_write(store, db_instance_identifier, sql)   # PITR: base snapshot before a write
         my = _mysql_on_sqlite(store, db_instance_identifier)
         if my:
             md, es = my
@@ -2331,6 +2356,8 @@ def execute_sql(store: SqlStore, db_instance_identifier: str, sql: str,
                             _mysql_name(store, db_instance_identifier), _mysql_ver(store, db_instance_identifier))
         else:
             result = store.execute_sql(db_instance_identifier, sql, params)
+        if _log_it:
+            _pitr().post_write(store, db_instance_identifier, sql, params)   # PITR: write-ahead log
         _push_activity_metrics(store, db_instance_identifier, sql)
         _replicate_write(store, db_instance_identifier, sql, params)
         return {"ok": True, **result}
@@ -2349,6 +2376,7 @@ async def aexecute_sql(store: SqlStore, db_instance_identifier: str, sql: str,
     if err:
         return err
     try:
+        _log_it = await _pitr().apre_write(store, db_instance_identifier, sql)   # PITR: base snapshot before a write
         my = _mysql_on_sqlite(store, db_instance_identifier)
         if my:
             md, es = my
@@ -2356,6 +2384,8 @@ async def aexecute_sql(store: SqlStore, db_instance_identifier: str, sql: str,
                                    _mysql_name(store, db_instance_identifier), _mysql_ver(store, db_instance_identifier))
         else:
             result = await store.aexecute_sql(db_instance_identifier, sql, params)
+        if _log_it:
+            _pitr().post_write(store, db_instance_identifier, sql, params)   # PITR: write-ahead log
         _push_activity_metrics(store, db_instance_identifier, sql)
         await _areplicate_write(store, db_instance_identifier, sql, params)
         return {"ok": True, **result}
@@ -2393,6 +2423,7 @@ async def abegin_transaction(store: SqlStore, db_instance_identifier: str) -> di
     db = store.get_instance(db_instance_identifier)
     limit = _max_connections_for(store, db)
     try:
+        await _pitr().abegin(store, db_instance_identifier)   # PITR: base BEFORE the transaction's first statement
         my = _mysql_on_sqlite(store, db_instance_identifier)
         es = my[1] if my else store
         tx_id = await es.abegin_transaction(db_instance_identifier, limit=limit)
@@ -2419,6 +2450,7 @@ async def aexecute_in_transaction(store: SqlStore, transaction_id: str, sql: str
         else:
             result = await es.aexecute_in_transaction(transaction_id, sql, params)
         if db_id is not None:
+            _pitr().tx_statement(store, transaction_id, db_id, sql, params)   # PITR: logged at commit
             _push_activity_metrics(store, db_id, sql)
         return {"ok": True, **result}
     except TransactionError as e:
@@ -2433,6 +2465,8 @@ async def acommit_transaction(store: SqlStore, transaction_id: str) -> dict:
     es = getattr(store, "_tx_owner", {}).pop(transaction_id, store)
     db_id = es.transaction_db_id(transaction_id)
     ok = await es.acommit_transaction(transaction_id)
+    if ok:
+        _pitr().tx_commit(store, transaction_id)
     if not ok:
         return {"ok": False, "code": "TransactionNotFoundException",
                 "message": f"Transaction {transaction_id} is not found or has expired."}
@@ -2445,6 +2479,7 @@ async def arollback_transaction(store: SqlStore, transaction_id: str) -> dict:
     es = getattr(store, "_tx_owner", {}).pop(transaction_id, store)
     db_id = es.transaction_db_id(transaction_id)
     ok = await es.arollback_transaction(transaction_id)
+    _pitr().tx_rollback(store, transaction_id)
     if not ok:
         return {"ok": False, "code": "TransactionNotFoundException",
                 "message": f"Transaction {transaction_id} is not found or has expired."}

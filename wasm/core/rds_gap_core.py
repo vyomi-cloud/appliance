@@ -11,14 +11,20 @@ event-subscription modification, parameter-group reset / copy, proxy modify + ta
 (derived from live instance state: an instance on an old CA has a real pending ca-certificate-rotation), orderable-option /
 valid-modification / engine-default catalogs.
 
+Point-in-time restore is real (core/rds_pitr_core.py: base snapshot + write-ahead log of the data plane; the instance variant
+accepts SourceDBInstanceIdentifier / SourceDbiResourceId / SourceDBInstanceAutomatedBackupsArn, retained backups of deleted
+instances included; the cluster variant seeds the first instance created in the restored cluster from the writer's history).
+
 Honest limits: cluster storage is not a separate volume (the SQL data lives in the writer instance's engine; a cluster snapshot
-captures the writer's tables for export, and restore recreates the cluster METADATA - data is not replayed into new members);
+captures the writer's tables for export, and restore-from-snapshot recreates the cluster METADATA - data is not replayed into new
+members; PITR seeds only the first/writer instance, readers added later start empty);
 Backtrack, Blue/Green deployments, shard groups, tenant databases, activity streams and cross-region automated-backup
 replication are not modelled; the orderable-option / major-version / reserved-offering catalogs are static tables, not the full
 AWS matrix."""
 from __future__ import annotations
 
 import re
+import time
 import uuid
 from datetime import datetime, timezone
 from xml.sax.saxutils import escape as _esc
@@ -155,8 +161,9 @@ def _cluster_view(store, c):
     v["MultiAZ"] = len({m.get("availability_zone") for m in mem}) > 1
     if c["Status"] == "available" and mem and all(m.get("db_instance_status") == "stopped" for m in mem):
         v["Status"] = "stopped"
-    v["_writer"] = writer["db_instance_identifier"] if writer else None
-    v.pop("_writer")
+    w = _pitr().window(store, writer) if writer else None
+    if w:
+        v["EarliestRestorableTime"], v["LatestRestorableTime"] = _pitr()._iso(w[0]), _pitr()._iso(w[1])
     return v
 
 
@@ -293,6 +300,7 @@ def op_DeleteDBCluster(store, params, msg_store=None):
     for k in [k for k, e in _g(store)["ceps"].items() if e["_cluster"] == cid]:
         del _g(store)["ceps"][k]
     del _g(store)["clusters"][cid]
+    _pitr()._state(store)["seeds"].pop(cid, None)
     store.persist()
     _R()._log_event(store, cid, "db-cluster", f"DB cluster {cid} deleted.", ["deletion"], msg_store)
     return _ok("DeleteDBCluster", view.replace("<Status>available</Status>", "<Status>deleting</Status>", 1))
@@ -458,6 +466,10 @@ def post_create_instance(store, params, c):
     db["endpoint_port"] = c["Port"]
     db["master_username"] = c["MasterUsername"]
     db["backup_retention_period"] = c["BackupRetentionPeriod"]
+    seed = _pitr()._state(store)["seeds"].get(c["DBClusterIdentifier"])
+    if seed is not None and db["is_cluster_writer"]:      # restored-to-a-point-in-time cluster: its writer gets the data
+        _pitr()._state(store)["seeds"].pop(c["DBClusterIdentifier"], None)
+        _pitr().deliver(store, db["db_instance_identifier"], seed)
     store.persist()
 
 
@@ -598,15 +610,41 @@ def op_RestoreDBClusterFromSnapshot(store, params, msg_store=None):
 
 
 def op_RestoreDBClusterToPointInTime(store, params, msg_store=None):
-    src = _need_cluster(store, _p(params, "SourceDBClusterIdentifier").lower())
-    if not _b(params, "UseLatestRestorableTime") and not params.get("RestoreToTime"):
-        _err("InvalidParameterCombination", "Specify RestoreToTime or UseLatestRestorableTime=true.")
+    """Aurora PITR: the new cluster is seeded with the WRITER's tables AS OF RestoreToTime (the writer's write-ahead log). The
+    seed is loaded into the first instance created in the restored cluster (as in real Aurora, a restored cluster has no
+    instances until you add one); readers added later start empty -- members are independent engines here."""
+    P = _pitr()
+    sid, rid = _p(params, "SourceDBClusterIdentifier").lower(), _p(params, "SourceDbClusterResourceId")
+    if sid and rid:
+        _err("InvalidParameterCombination", "Specify only one of SourceDBClusterIdentifier and SourceDbClusterResourceId.")
+    if not sid and not rid:
+        _err("InvalidParameterCombination", "Specify SourceDBClusterIdentifier or SourceDbClusterResourceId.")
+    src = _need_cluster(store, sid) if sid else next((c for c in _g(store)["clusters"].values() if c.get("DbClusterResourceId") == rid), None)
+    if src is None:
+        _err("DBClusterNotFoundFault", f"DBCluster {rid} not found.", 404)
+    rt = _p(params, "RestoreType", "full-copy")
+    if rt not in ("full-copy", "copy-on-write"):
+        _err("InvalidParameterValue", f"Invalid RestoreType: {rt}. Valid values: full-copy | copy-on-write.")
     if src["BackupRetentionPeriod"] < 1:
         _err("InvalidDBClusterStateFault", "Point-in-time restore needs BackupRetentionPeriod >= 1 on the source cluster.")
+    cid = _p(params, "DBClusterIdentifier").lower()
+    if cid and cid in _g(store)["clusters"]:
+        _err("DBClusterAlreadyExistsFault", f"DB cluster {cid} already exists.")
+    writer = next((m for m in _members_of(store, src["DBClusterIdentifier"]) if m.get("is_cluster_writer")), None)
+    if writer is not None:
+        lo, hi = P.window(store, writer)
+    else:   # no instance ever held data: the whole cluster lifetime is restorable (to an empty cluster)
+        lo, hi = P.parse_time(src["ClusterCreateTime"]), time.time()
+    t = _restore_instant(params, "RestoreToTime", lo, hi)
+    pl = P.plan(store, writer["db_instance_identifier"], t, captured=params.get(_R()._SNAPSHOT_DATA)) if writer is not None else {"tables": [], "replay": []}
     p = dict(params)
     p.update({"_restore": "1", "Engine": src["Engine"], "EngineVersion": src["EngineVersion"], "Port": params.get("Port") or src["Port"], "MasterUsername": src["MasterUsername"]})
+    p.setdefault("DBClusterIdentifier", params.get("DBClusterIdentifier"))
     c = create_cluster(store, p, msg_store)
     c["RestoredFrom"] = src["DBClusterIdentifier"]
+    c["RestoreTime"] = P._iso(t)
+    if pl["tables"] or pl["replay"]:
+        P._state(store)["seeds"][c["DBClusterIdentifier"]] = pl
     return _ok("RestoreDBClusterToPointInTime", _cluster_xml(store, c))
 
 
@@ -1042,31 +1080,109 @@ def op_ModifyDBSnapshot(store, params, msg_store=None):
     return _ok("ModifyDBSnapshot", R._db_snapshot_xml(s))
 
 
+def _pitr():
+    try:
+        from core import rds_pitr_core as p
+    except ImportError:  # pragma: no cover - Pyodide flat layout
+        import rds_pitr_core as p  # type: ignore
+    return p
+
+
+def _pitr_source(store, params):
+    """-> (live record | None, retained backup | None) for SourceDBInstanceIdentifier / SourceDbiResourceId /
+    SourceDBInstanceAutomatedBackupsArn (exactly one)."""
+    P = _pitr()
+    sid, rid, arn = _p(params, "SourceDBInstanceIdentifier"), _p(params, "SourceDbiResourceId"), _p(params, "SourceDBInstanceAutomatedBackupsArn")
+    given = [x for x in (sid, rid, arn) if x]
+    if not given:
+        _err("InvalidParameterCombination", "Specify one of SourceDBInstanceIdentifier, SourceDbiResourceId or SourceDBInstanceAutomatedBackupsArn.")
+    if len(given) > 1:
+        _err("InvalidParameterCombination", "Specify only one of SourceDBInstanceIdentifier, SourceDbiResourceId and SourceDBInstanceAutomatedBackupsArn.")
+    live = None
+    for i in store.instance_ids():
+        d = store.get_instance(i)
+        if d and ((sid and i == sid) or (rid and (d.get("dbi_resource_id") or i) == rid) or (arn and P.automated_arn(store, d) == arn)):
+            live = d
+            break
+    if live is not None:
+        return live, None
+    if sid:
+        _err("DBInstanceNotFound", f"DBInstance {sid} not found.", 404)
+    ret = P.retained_find(store, resource_id=rid or None, arn=arn or None)
+    if ret is None:
+        _err("DBInstanceAutomatedBackupNotFound", f"No automated backup found for {rid or arn}.", 404)
+    return None, ret
+
+
+def pitr_capture_db(store, params):
+    """adispatch(): the live DB whose tables an async engine must dump up-front (it cannot be awaited inside the sync op)."""
+    try:
+        if params.get("Action") == "RestoreDBClusterToPointInTime":
+            c = _g(store)["clusters"].get(_p(params, "SourceDBClusterIdentifier").lower())
+            w = next((m for m in _members_of(store, c["DBClusterIdentifier"]) if m.get("is_cluster_writer")), None) if c else None
+            return w["db_instance_identifier"] if w else None
+        live, _ret = _pitr_source(store, params)
+        return live["db_instance_identifier"] if live else None
+    except Exception:  # noqa: BLE001 - the op itself reports the error
+        return None
+
+
+def _restore_instant(params, time_key, lo, hi):
+    """The validated restore instant (epoch seconds)."""
+    P = _pitr()
+    use_latest = _b(params, "UseLatestRestorableTime")
+    given = params.get(time_key)
+    if use_latest and given:
+        _err("InvalidParameterCombination", f"Cannot specify both {time_key} and UseLatestRestorableTime.")
+    if not use_latest and not given:
+        _err("InvalidParameterCombination", f"Specify {time_key} or UseLatestRestorableTime=true.")
+    if use_latest:
+        return hi
+    t = P.parse_time(given, time_key)
+    P.validate_instant(t, lo, hi)
+    return t
+
+
 def op_RestoreDBInstanceToPointInTime(store, params, msg_store=None):
-    R = _R()
-    src_id = _p(params, "SourceDBInstanceIdentifier")
-    src = store.get_instance(src_id)
-    if src is None:
-        _err("DBInstanceNotFound", f"DBInstance {src_id} not found.", 404)
+    """Real time travel: the target holds the source's tables AS OF RestoreTime (base snapshot + replay of the write-ahead log,
+    core/rds_pitr_core). Validation like the real API: exactly one source selector, RestoreTime xor UseLatestRestorableTime,
+    target must not exist, source needs automated backups, RestoreTime within [Earliest, Latest]RestorableTime."""
+    R, P = _R(), _pitr()
+    live, ret = _pitr_source(store, params)
     tgt = _p(params, "TargetDBInstanceIdentifier")
     if not tgt:
         _err("InvalidParameterValue", "TargetDBInstanceIdentifier is required.")
     if store.instance_exists(tgt):
         _err("DBInstanceAlreadyExists", f"DBInstance {tgt} already exists.")
-    if not _b(params, "UseLatestRestorableTime") and not params.get("RestoreTime"):
-        _err("InvalidParameterCombination", "Specify RestoreTime or UseLatestRestorableTime=true.")
-    if int(src.get("backup_retention_period", 0)) < 1:
-        _err("PointInTimeRestoreNotEnabled", "Point-in-time restore needs automated backups (BackupRetentionPeriod >= 1) on the source instance.")
-    rec = {k: v for k, v in src.items() if k not in ("read_replica_db_instance_identifiers", "read_replica_source_db_instance_identifier", "db_cluster_identifier", "is_cluster_writer")}
+    src = live if live is not None else ret["record"]
+    src_id = src["db_instance_identifier"]
+    if live is not None:
+        if P.retention_days(live) < 1:
+            _err("PointInTimeRestoreNotEnabled", "Point-in-time restore needs automated backups (BackupRetentionPeriod >= 1) on the source instance.")
+        lo, hi = P.window(store, live)
+    else:
+        lo, hi = P.retained_window(ret)
+    t = _restore_instant(params, "RestoreTime", lo, hi)
+    if live is not None:
+        pl = P.plan(store, src_id, t, captured=params.get(R._SNAPSHOT_DATA))
+    else:
+        pl = P.plan(store, src_id, t, retained=ret)
+    rec = {k: v for k, v in src.items() if k not in ("read_replica_db_instance_identifiers", "read_replica_source_db_instance_identifier", "db_cluster_identifier", "is_cluster_writer", "pitr_replay_errors")}
     rec.update({"db_instance_identifier": tgt, "db_instance_class": _p(params, "DBInstanceClass", src.get("db_instance_class", "db.t3.micro")), "endpoint_address": f"{tgt}.nano-rds.local",
                 "db_instance_arn": R._instance_arn(store, tgt), "read_replica_db_instance_identifiers": [], "read_replica_source_db_instance_identifier": None,
-                "created": _now(), "updated": _now(), "restored_from": src_id, "db_instance_status": "available", "deletion_protection": False})
+                "dbi_resource_id": "db-" + uuid.uuid4().hex.upper()[:26],
+                "created": _now(), "updated": _now(), "restored_from": src_id, "restore_time": P._iso(t), "db_instance_status": "available", "deletion_protection": False})
+    for pk, rk, cast in (("AvailabilityZone", "availability_zone", str), ("PubliclyAccessible", "publicly_accessible", lambda v: str(v).lower() == "true"),
+                         ("MultiAZ", "multi_az", lambda v: str(v).lower() == "true"), ("DBSubnetGroupName", "db_subnet_group_name", str)):
+        if params.get(pk) is not None:
+            rec[rk] = cast(params[pk])
     if _p(params, "Port"):
         rec["endpoint_port"] = int(params["Port"])
     store.put_instance(tgt, rec)
     store.mirror_create_instance(tgt, rec)
+    P.deliver(store, tgt, pl)
     store.persist()
-    R._log_event(store, tgt, "db-instance", f"Restored DB instance {tgt} from {src_id} (point in time).", ["creation"], msg_store)
+    R._log_event(store, tgt, "db-instance", f"Restored DB instance {tgt} from {src_id} to {P._iso(t)} (point in time).", ["creation"], msg_store)
     return _ok("RestoreDBInstanceToPointInTime", R._db_instance_xml(rec))
 
 
@@ -1093,14 +1209,21 @@ def op_SwitchoverReadReplica(store, params, msg_store=None):
 
 
 def op_DeleteDBInstanceAutomatedBackup(store, params, msg_store=None):
-    R = _R()
-    rid = _p(params, "DbiResourceId")
-    db = next((store.get_instance(i) for i in store.instance_ids() if rid and store.get_instance(i).get("dbi_resource_id", store.get_instance(i)["db_instance_identifier"]) == rid), None)
-    if db is None:
-        _err("DBInstanceAutomatedBackupNotFound", f"No automated backup for {rid}.", 404)
-    if db.get("db_instance_status") != "deleting" and store.instance_exists(db["db_instance_identifier"]):
+    """Deletes a RETAINED automated backup (kept by DeleteDBInstance DeleteAutomatedBackups=false); a live instance's
+    continuous backups cannot be deleted (lower BackupRetentionPeriod or delete the instance)."""
+    R, P = _R(), _pitr()
+    rid, arn = _p(params, "DbiResourceId"), _p(params, "DBInstanceAutomatedBackupsArn")
+    if not rid and not arn:
+        _err("InvalidParameterCombination", "Specify DbiResourceId or DBInstanceAutomatedBackupsArn.")
+    live = next((d for d in (store.get_instance(i) for i in store.instance_ids())
+                 if d and ((rid and (d.get("dbi_resource_id") or d["db_instance_identifier"]) == rid) or (arn and P.automated_arn(store, d) == arn))), None)
+    if live is not None:
         _err("InvalidDBInstanceAutomatedBackupState", "Automated backups of a live instance cannot be deleted; delete the instance or set retention to 0.")
-    return _ok("DeleteDBInstanceAutomatedBackup", R._automated_backup_xml(db))
+    r = P.retained_find(store, resource_id=rid or None, arn=arn or None)
+    if r is None:
+        _err("DBInstanceAutomatedBackupNotFound", f"No automated backup for {rid or arn}.", 404)
+    P.retained_delete(store, r["arn"])
+    return _ok("DeleteDBInstanceAutomatedBackup", R._automated_backup_xml(r["record"], None).replace("<Status>active</Status>", "<Status>deleted</Status>").replace("<Status>retained</Status>", "<Status>deleted</Status>"))
 
 
 def op_StartDBInstanceAutomatedBackupsReplication(store, params, msg_store=None):
@@ -1112,7 +1235,7 @@ def op_StartDBInstanceAutomatedBackupsReplication(store, params, msg_store=None)
     if int(db.get("backup_retention_period", 0)) < 1:
         _err("InvalidDBInstanceState", "Automated backups are disabled on the source instance.")
     _g(store)["automated_repl"][arn] = {"retention": _i(params, "BackupRetentionPeriod", db["backup_retention_period"]), "region": "us-east-2"}
-    return _ok("StartDBInstanceAutomatedBackupsReplication", R._automated_backup_xml(db))
+    return _ok("StartDBInstanceAutomatedBackupsReplication", R._automated_backup_xml(db, store))
 
 
 def op_StopDBInstanceAutomatedBackupsReplication(store, params, msg_store=None):
@@ -1122,7 +1245,7 @@ def op_StopDBInstanceAutomatedBackupsReplication(store, params, msg_store=None):
         _err("DBInstanceAutomatedBackupNotFound", f"No replicated automated backups for {arn}.", 404)
     del _g(store)["automated_repl"][arn]
     db = next(store.get_instance(i) for i in store.instance_ids() if store.get_instance(i).get("db_instance_arn") == arn)
-    return _ok("StopDBInstanceAutomatedBackupsReplication", R._automated_backup_xml(db))
+    return _ok("StopDBInstanceAutomatedBackupsReplication", R._automated_backup_xml(db, store))
 
 
 # ───────────────────────── subnet / option groups / event subscriptions ─────────────────────────

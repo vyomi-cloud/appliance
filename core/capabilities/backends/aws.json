@@ -500,6 +500,7 @@
       "core/sql_store.py",
       "core/rds_data_core.py",
       "core/rds_gap_core.py",
+      "core/rds_pitr_core.py",
       "core/appliance_stores.py (AppStateRdsStore, _FileRowsSqlStore)",
       "core/db_endpoints.py",
       "wasm/pglite-loader.js",

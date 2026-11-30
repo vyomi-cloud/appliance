@@ -172,10 +172,42 @@
    "offline": "limited"
   },
   "limitations": [
-   "The current-region automated backup window is derived from the live instance's retention setting (DescribeDBInstanceAutomatedBackups); cross-region replication of backups and backups retained after instance deletion are not modeled."
+   "DescribeDBInstanceAutomatedBackups (filters DBInstanceIdentifier / DbiResourceId / DBInstanceAutomatedBackupsArn) returns the REAL restore window: EarliestTime from the recorded base snapshot, bounded by BackupRetentionPeriod (1-35 days, old history is compacted away), LatestTime = now; LatestRestorableTime is also on DescribeDBInstances/DescribeDBClusters. DeleteDBInstance with DeleteAutomatedBackups=false keeps the backups as status 'retained' (LatestTime = deletion, expires BackupRetentionPeriod days later; DeleteDBInstanceAutomatedBackup removes them).",
+   "The log and base snapshots live in process memory beside the engine data (a restart restarts the window at the next write); the daily backup window/PreferredBackupWindow is not simulated (a base snapshot is taken lazily on writes, at most every 10 minutes); cross-region replication of automated backups is a record only (no second copy)."
+  ],
+  "api": [
+   "DescribeDBInstanceAutomatedBackups",
+   "DeleteDBInstanceAutomatedBackup",
+   "StartDBInstanceAutomatedBackupsReplication",
+   "StopDBInstanceAutomatedBackupsReplication"
   ],
   "tests": [
-   "tests/conformance/test_rds_console_v4_core.py"
+   "tests/conformance/test_rds_console_v4_core.py",
+   "tests/conformance/test_wire_rds_pitr.py",
+   "tests/conformance/test_rds_pitr_core.py"
+  ]
+ },
+ "rds.pitr": {
+  "tier": "pro",
+  "title": "Point-in-time restore (DB instances and Aurora clusters)",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "RestoreDBInstanceToPointInTime really time-travels: the data plane (rds_core execute_sql / Data API incl. explicit transactions at commit) keeps a base snapshot of the tables plus a write-ahead log of every successful mutating statement (core/rds_pitr_core.py, substrate-free); the new instance is loaded from the latest base at or before RestoreTime and the log is replayed up to it (sqlite3 on Nano/offline, PGlite through the async path, MySQL-family through the sqlite companion). Validated like the real API: exactly one of SourceDBInstanceIdentifier / SourceDbiResourceId / SourceDBInstanceAutomatedBackupsArn, RestoreTime xor UseLatestRestorableTime (InvalidParameterCombination), target must not exist (DBInstanceAlreadyExists), source needs BackupRetentionPeriod >= 1 (PointInTimeRestoreNotEnabled), RestoreTime within [EarliestRestorableTime, LatestRestorableTime] (InvalidRestoreFault), retained backups of deleted instances (DBInstanceAutomatedBackupNotFound).",
+   "RestoreDBClusterToPointInTime seeds the restored Aurora cluster from the WRITER's log: the first instance created in the restored cluster receives the data as of RestoreToTime (as in real Aurora a restored cluster starts with no instances); reader instances added later start empty (members are independent engines here, not shared cluster storage), and the cluster window follows the current writer's history (a failover to a member without history shortens it).",
+   "Not logged: writes that bypass rds_core (a native Postgres/MySQL wire connection straight to the engine through db_endpoints) and writes made while BackupRetentionPeriod was 0 (the window restarts at the next tracked write); the log is capped at 20000 statements (beyond it the window is shortened, never silently wrong); tables and rows are restored, not sequences/users/extensions or non-default parameter groups; history is in process memory and does not survive an appliance restart; point-in-time clone with a different engine or storage type is not modelled."
+  ],
+  "api": [
+   "RestoreDBInstanceToPointInTime",
+   "RestoreDBClusterToPointInTime",
+   "DescribeDBInstanceAutomatedBackups",
+   "DeleteDBInstanceAutomatedBackup"
+  ],
+  "tests": [
+   "tests/conformance/test_wire_rds_pitr.py",
+   "tests/conformance/test_rds_pitr_core.py"
   ]
  },
  "rds.monitoring": {
@@ -408,7 +440,19 @@
    "tests/conformance/test_dms_core.py"
   ]
  },
- "rds.database_insights": {"title": "Database Insights (DB load, cache hit ratio, commits/rollbacks, deadlocks)", "level": {"nano": "limited", "offline": "limited"}, "limitations": ["DBLoad (average active sessions from pg_stat_activity), BufferCacheHitRatio, TransactionCommits/Rollbacks and Deadlocks are read from pg_stat_database / pg_stat_activity by the collector (offline Postgres every 30 s, or pushed to /_obs/rds-stats) and published to CloudWatch AWS/RDS. pg_stat_database is database-wide, so instances sharing one Postgres (schema-per-instance) share these counters. Engines that cannot answer pg_stat (in-memory sqlite) publish nothing. No Top SQL / wait events. Nano PGlite uses the async collector (acollect_rds_stats) but no timer drives it yet."], "tests": ["tests/conformance/test_obs_collectors.py"]},
+ "rds.database_insights": {
+  "title": "Database Insights (DB load, cache hit ratio, commits/rollbacks, deadlocks)",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "DBLoad (average active sessions from pg_stat_activity), BufferCacheHitRatio, TransactionCommits/Rollbacks and Deadlocks are read from pg_stat_database / pg_stat_activity by the collector (offline Postgres every 30 s, or pushed to /_obs/rds-stats) and published to CloudWatch AWS/RDS. pg_stat_database is database-wide, so instances sharing one Postgres (schema-per-instance) share these counters. Engines that cannot answer pg_stat (in-memory sqlite) publish nothing. No Top SQL / wait events. Nano PGlite uses the async collector (acollect_rds_stats) but no timer drives it yet."
+  ],
+  "tests": [
+   "tests/conformance/test_obs_collectors.py"
+  ]
+ },
  "rds.service-health": {
   "title": "Service health dashboard (live probes of DescribeDBInstances, DescribeDBSnapshots, DescribeEvents)",
   "level": {
