@@ -39,8 +39,10 @@ export default { id: "storage", title: "Storage accounts", fn: async ({ shows, u
   // UI delete container
   try {
     await go(blade); await tab("Containers"); await uiRowDelete("fromapi");
-    const ok = await poll(async () => !/<Name>fromapi<\/Name>/.test(await containers()), 20000);
-    rec("UI->API: Delete container in the console removes it via the blob API", ok ? "PASS" : "FAIL");
+    const ok = await poll(async () => !/<Name>fromapi<\/Name>/.test(await containers()), 45000);
+    // On failure say what the blob API still lists and what the page shows, so a CI-only failure is diagnosable.
+    let why = ""; if (!ok) { try { why = "API still lists: " + ((await containers()).match(/<Name>[^<]+<\/Name>/g) || []).join(",") + " | page: " + (await body()).replace(/\s+/g, " ").slice(0, 300); } catch (e) { why = String(e.message).split("\n")[0]; } }
+    rec("UI->API: Delete container in the console removes it via the blob API", ok ? "PASS" : "FAIL", why);
   } catch (e) { rec("UI->API: Delete container", "FAIL", String(e.message).split("\n")[0]); }
   // account delete from UI
   await uiDelete(acct, blade);
