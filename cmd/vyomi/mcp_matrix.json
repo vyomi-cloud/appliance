@@ -1421,18 +1421,18 @@
       "VirtualMachines_Restart",
       "VirtualMachines_Deallocate"
      ],
-     "capabilities": 33,
+     "capabilities": 34,
      "capability_service": "vms",
      "data_plane": "lxd/multipass (LXD-backed VMs with tier-mapped limits)",
      "id": "vm",
      "level_counts": {
       "nano": {
        "full": 7,
-       "limited": 26
+       "limited": 27
       },
       "offline": {
        "full": 7,
-       "limited": 26
+       "limited": 27
       }
      },
      "levels": {
@@ -1441,7 +1441,7 @@
      },
      "name": "Virtual Machines",
      "pack_id": "cloudlearn.azure.vm.basic",
-     "pro_capabilities": 3,
+     "pro_capabilities": 4,
      "protocol": "azure-arm",
      "released_in": "<=3.0.8",
      "status": "released",

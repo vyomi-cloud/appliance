@@ -51,10 +51,11 @@ named operation request (the ``x-ms-authorization-auxiliary`` header and the app
 run on the ``core/schedule_core`` tick (offline loop; a closed Nano tab runs nothing).
 
 NOT modelled (honest limits): AKS PersistentVolume ``snapshotVolumes`` records the volumes in the artifact but Vyomi PVs hold no
-block bytes, so a restore re-creates PV/PVC objects, not disk contents; nothing is scheduled by wall clock -- schedules/retention
+block bytes, so a restore re-creates PV/PVC objects, not disk contents; AKS schedules/retention
 are validated and stored, backups run on demand (``backup`` action) and expired recovery points are removed lazily on listing;
-Cosmos restores recreate account metadata (databases, containers, throughput, indexing) but NOT documents, because the Cosmos data
-plane is a single shared store with no per-account partition or write-ahead log; the App Service archive holds configuration and
+Cosmos restores recreate account metadata (databases, containers, throughput, indexing); for Continuous-backup accounts the
+documents are replayed too, up to the restore instant, from the per-container change log kept by azure_cosmos_core (Periodic
+accounts keep no log and are not restorable sources); the App Service archive holds configuration and
 function code, not a file-system image or databases (Vyomi sites have no content share); deleted storage accounts come back with
 their configuration and the containers still present in the Blob store.
 """
