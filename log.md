@@ -1,3 +1,13 @@
+### Upstream watch — 2026-11-30T04:36:17+00:00
+
+Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (2): maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-11-30T03:36:09+00:00
 
 Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4298 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `announcement` Generally Available: Cobalt 200 Arm-based Dplsv7, Dpsv7, Epsv7, Mpsv4, and Lpsv5-series Virtual Machines ([link](https://azure.microsoft.com/updates?id=581298))
 - · `announcement` [In development] Private Preview: Azure DH/EHasv8 VMs based on 6th Gen AMD EPYC™ (“Venice”) processors  ([link](https://azure.microsoft.com/updates?id=581308))
 - · `announcement` [In preview] Public Preview: Azure SQL DB Hyperscale Cross Database Querying ([link](https://azure.microsoft.com/updates?id=579221))
-- · `announcement` [Launched] Generally Available: Database Hub real-time performance dashboards ([link](https://azure.microsoft.com/updates?id=579644))
-- · `announcement` [Launched] Generally Available: Semantic Reranker in Azure Cosmos DB  ([link](https://azure.microsoft.com/updates?id=577520))
-- · `announcement` [Launched] Generally Available: Throughput buckets in Azure Cosmos DB  ([link](https://azure.microsoft.com/updates?id=571488))
-
-Sources that failed this run (2): maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-17T23:12:48+00:00
-
