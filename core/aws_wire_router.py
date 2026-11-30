@@ -848,6 +848,7 @@ class AwsWireRouter:
             pass
         if getattr(self.gcp_sql, "refs", None) is None:
             self.gcp_sql.refs = self._run_refs          # Cloud SQL CMEK keys are checked against real Cloud KMS keys
+        self.gcp_compute_vm._sql_store = self.gcp_sql   # Backup and DR protects Cloud SQL instances through the Cloud SQL core
         if getattr(self.gcp_run, "refs", None) is None:   # a store already wired by its host (offline routes) keeps its own
             self.gcp_run.refs = self._run_refs          # Cloud SQL / KMS / GCS references in a revision template are checked for real
         # Azure data-plane services.
