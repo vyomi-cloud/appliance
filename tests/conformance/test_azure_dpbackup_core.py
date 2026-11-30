@@ -73,8 +73,8 @@ EOF"""
     _check("missing Default retention rejected", code(h("PUT", P, {"properties": bad})) == "UserErrorInvalidBackupPolicy")
     bad = json.loads(json.dumps(good)); bad["policyRules"][1]["lifecycles"][0]["deleteAfter"]["duration"] = "P400D"
     _check("operational retention > 360d rejected", code(h("PUT", P, {"properties": bad})) == "UserErrorInvalidBackupPolicy")
-    bad = json.loads(json.dumps(good)); bad["datasourceTypes"] = ["Microsoft.Compute/disks"]
-    _check("non-AKS datasource rejected", code(h("PUT", P, {"properties": bad})) == "UserErrorInvalidBackupPolicy")
+    bad = json.loads(json.dumps(good)); bad["datasourceTypes"] = ["Microsoft.DBforPostgreSQL/servers/databases"]
+    _check("PostgreSQL datasource rejected", code(h("PUT", P, {"properties": bad})) == "UserErrorInvalidBackupPolicy")
     okp = json.loads(json.dumps(good)); okp["policyRules"][0]["trigger"]["schedule"]["repeatingTimeIntervals"] = ["R/2026-01-01T02:00:00+00:00/PT6H"]
     _check("policy created", h("PUT", P, {"properties": okp})["status"] == 201)
 

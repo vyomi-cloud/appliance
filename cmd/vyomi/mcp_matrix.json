@@ -1383,19 +1383,19 @@
       "Blob_Get",
       "Blob_Delete"
      ],
-     "capabilities": 54,
+     "capabilities": 55,
      "capability_service": "storage",
      "data_plane": "fake-gcs-server (Blob bytes shared with GCP storage layer)",
      "id": "storage",
      "level_counts": {
       "nano": {
        "full": 9,
-       "limited": 44,
+       "limited": 45,
        "not_simulated": 1
       },
       "offline": {
        "full": 9,
-       "limited": 45
+       "limited": 46
       }
      },
      "levels": {
@@ -1404,7 +1404,7 @@
      },
      "name": "Storage accounts",
      "pack_id": "cloudlearn.azure.storage.basic",
-     "pro_capabilities": 1,
+     "pro_capabilities": 2,
      "protocol": "azure-arm+blob",
      "released_in": "<=3.0.8",
      "status": "released",
@@ -1421,18 +1421,18 @@
       "VirtualMachines_Restart",
       "VirtualMachines_Deallocate"
      ],
-     "capabilities": 32,
+     "capabilities": 33,
      "capability_service": "vms",
      "data_plane": "lxd/multipass (LXD-backed VMs with tier-mapped limits)",
      "id": "vm",
      "level_counts": {
       "nano": {
        "full": 7,
-       "limited": 25
+       "limited": 26
       },
       "offline": {
        "full": 7,
-       "limited": 25
+       "limited": 26
       }
      },
      "levels": {
@@ -1441,7 +1441,7 @@
      },
      "name": "Virtual Machines",
      "pack_id": "cloudlearn.azure.vm.basic",
-     "pro_capabilities": 2,
+     "pro_capabilities": 3,
      "protocol": "azure-arm",
      "released_in": "<=3.0.8",
      "status": "released",
@@ -1615,18 +1615,18 @@
      "status": "v4"
     },
     {
-     "capabilities": 23,
+     "capabilities": 24,
      "id": "aks",
      "level_counts": {
       "nano": {
        "config_only": 2,
        "full": 4,
-       "limited": 17
+       "limited": 18
       },
       "offline": {
        "config_only": 2,
        "full": 4,
-       "limited": 17
+       "limited": 18
       }
      },
      "levels": {
@@ -1641,7 +1641,7 @@
       "azure.aks.workloads"
      ],
      "name": "Kubernetes services",
-     "pro_capabilities": 2,
+     "pro_capabilities": 3,
      "status": "v4"
     },
     {

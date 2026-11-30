@@ -278,7 +278,12 @@ def _gcp_backupdr(router, now, tk, log):
     return n
 
 
-PROVIDERS = [("gcp-backupdr", _gcp_backupdr), ("azure-tasks", _azure_tasks), ("scc", _scc), ("aws-backup", _aws_backup), ("azure-backup", _azure_backup), ("dlm", _dlm), ("cloudsql", _cloudsql), ("ecr", _ecr)]
+def _azure_dpbackup(router, now, tk, log):
+    """Backup vault (Data Protection) blob / disk policies: vaulted + disk schedules, operational checkpoints, expiry."""
+    return _mod("azure_dpbackup_core").tick(router.az_arm, now, tk, log)
+
+
+PROVIDERS = [("gcp-backupdr", _gcp_backupdr), ("azure-tasks", _azure_tasks), ("scc", _scc), ("aws-backup", _aws_backup), ("azure-backup", _azure_backup), ("azure-dpbackup", _azure_dpbackup), ("dlm", _dlm), ("cloudsql", _cloudsql), ("ecr", _ecr)]
 
 
 def tick(router, now: float | None = None) -> dict:

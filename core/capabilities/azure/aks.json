@@ -307,10 +307,25 @@
    "offline": "limited"
   },
   "limitations": [
-   "A backup vault, AKS backup policy (4/6/8/12/24 h schedule, Default retention rule, 1-360 day operational tier) and backup instance are real ARM resources validated like the RP (same-region cluster, backup extension microsoft.dataprotection.kubernetes installed, existing/non-overlapping namespaces, one vault per cluster). An on-demand backup snapshots the cluster's Kubernetes object store (namespace/kind/label filtered, Events never captured) into a JSON artifact in the Blob store; restore re-applies it to the same or another cluster with namespace mapping and Skip|Patch conflict policy, plus validateForRestore, suspend/resume/stop and backup jobs. Persistent volumes are recorded as metadata only (Vyomi PVs hold no block bytes), schedules are validated but never fire on a wall clock, and the trusted-access role binding / snapshot resource group are not modelled."
+   "A backup vault, AKS backup policy (4/6/8/12/24 h schedule, Default retention rule, 1-360 day operational tier) and backup instance are real ARM resources validated like the RP (same-region cluster, backup extension microsoft.dataprotection.kubernetes installed, existing/non-overlapping namespaces, one vault per cluster). An on-demand backup snapshots the cluster's Kubernetes object store (namespace/kind/label filtered, Events never captured) into a JSON artifact in the Blob store; restore re-applies it to the same or another cluster with namespace mapping and Skip|Patch conflict policy, plus validateForRestore, suspend/resume/stop and backup jobs. Persistent volumes are recorded as metadata only (Vyomi PVs hold no block bytes), schedules are validated but never fire on a wall clock, and the trusted-access role binding is not modelled. The same vault also protects Azure Blobs and managed disks and can be linked to a Resource Guard (see azure.storage.backup_vault_blobs, azure.vms.disk_backup_vault, azure.backup.resource_guard); PostgreSQL datasources are rejected."
   ],
   "tests": [
    "tests/conformance/test_azure_dpbackup_core.py"
+  ]
+ },
+ "azure.backup.resource_guard": {
+  "tier": "pro",
+  "title": "Resource Guard (multi-user authorisation) for Backup vaults (Microsoft.DataProtection/resourceGuards)",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Resource guards are real ARM resources (CRUD, vaultCriticalOperationExclusionList, resourceGuardOperations, {operation}Requests/default reads) linked to a vault through backupResourceGuardProxies/DppResourceGuardProxy. A linked vault refuses delete backup instance, modify/stop protection, modify or delete policy, disable soft delete and unlinking unless the request names the guard operation (resourceGuardOperationRequests in the body, properties or query) and that operation is not in the exclusion list; a guard in use cannot be deleted.",
+   "Honest limits: the x-ms-authorization-auxiliary header and the approver's identity / PIM activation do not reach the core, so authorisation is the named operation request, not a verified second principal; the refusal error codes (UserErrorResourceGuardAuthorizationRequired / UserErrorInvalidResourceGuardOperationRequest) are Vyomi's best-effort names. PostgreSQL datasources are rejected precisely (no PostgreSQL server model)."
+  ],
+  "tests": [
+   "tests/conformance/test_azure_dpbackup_blob_disk_core.py"
   ]
  }
 }

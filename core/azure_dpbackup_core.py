@@ -1,4 +1,4 @@
-"""Azure data-protection backups beyond VMs/files: AKS (Microsoft.DataProtection), Cosmos DB restore, App Service backups and
+"""Azure data-protection backups beyond VMs/files: AKS, Azure Blobs, Azure Disks and Resource Guards (Microsoft.DataProtection), Cosmos DB restore, App Service backups and
 deleted storage account restore (Nano / dev_server / unified-ingress core, substrate-free; state in the flat ARM state map,
 artifacts in the simulator's Blob store).
 
@@ -10,6 +10,27 @@ artifacts in the simulator's Blob store).
   (core/azure_aks_k8s_core.py: namespaces + every stored object, filtered by namespace / kind / label selector, Events never
   captured) written as a JSON artifact into the Blob store (account ``vyomidpbackup``); ``restore`` re-applies those objects into
   the same or another cluster with namespace mapping and ``Skip`` | ``Patch`` conflict policy.
+* Azure Blobs (datasourceType ``Microsoft.Storage/storageAccounts/blobServices``): OPERATIONAL (continuous) policies (a Default
+  retention rule on the OperationalStore, 1-360 days) and VAULTED policies (a Discrete backup rule on the VaultStore, daily/weekly,
+  with VaultStore retention). A backup instance needs the account to exist in the vault's region (StorageV2 / BlockBlobStorage), the
+  vault's system identity to hold ``Storage Account Backup Contributor`` on the account (``UserErrorMissingRequiredPermissions``
+  otherwise), the operational prerequisites (blob soft delete, container soft delete, versioning, change feed, point-in-time
+  restore) and, for vaulted, a non-empty ``containersList``. A vaulted backup captures every listed container (properties + every blob's
+  bytes, content type, metadata, tier) as REAL objects in the Blob store (account ``vyomidpbackup``); restore (``validateForRestore`` /
+  ``restore``) recreates them in the same or another account: whole recovery point, container-range (``RangeBasedItemLevelRestoreCriteria``)
+  or container + prefix (``ItemPathBasedRestoreCriteria``). Operational protection keeps checkpoints (at configuration and on the
+  scheduler tick) and restores in place to a point in time (``AzureBackupRecoveryTimeBasedRestoreRequest``): blobs in scope are
+  reverted to the checkpoint and blobs created after it are removed.
+* Azure Disks (``Microsoft.Compute/disks``): policy (snapshot schedule every 1/2/4/6/8/12/24 h, Default retention 1-450 days), instance
+  (disk in the vault's region, not Ultra / Premium SSD v2, snapshot resource group required in the same subscription, Disk Backup
+  Reader on the disk + Disk Snapshot Contributor on the snapshot RG for the vault identity), backup job whose recovery point is a REAL
+  artifact of the disk's ARM record, and restore creating a NEW managed disk through ``azure_disks_core`` (Copy from the source disk
+  while it exists, otherwise Empty with the captured size).
+* Resource Guard (multi-user authorisation): ``Microsoft.DataProtection/resourceGuards`` CRUD + ``{operation}Requests/default`` reads,
+  linked to a vault by ``backupResourceGuardProxies/DppResourceGuardProxy``. A linked vault refuses delete backup instance, stop /
+  modify protection, modify or delete policy, disable soft delete and unlinking unless the request names the guard operation
+  (``resourceGuardOperationRequests``).
+* PostgreSQL datasources are rejected (no PostgreSQL server model to protect).
 * Cosmos DB: ``locations/{loc}/restorableDatabaseAccounts`` (live continuous-backup accounts AND deleted accounts, with the
   oldest restorable time derived from the Continuous7Days/30Days tier), ``restorableSqlDatabases`` / ``restorableSqlContainers`` /
   ``restorableSqlResources`` (a real timeline of database/container create+delete events kept on the ARM state), and account PUT
@@ -20,6 +41,12 @@ artifacts in the simulator's Blob store).
   ``backups`` / ``listbackups`` / ``backups/{id}/restore`` into the same site, a deployment slot or another site, and
   ``discoverbackup`` for a blob zip.
 * Deleted storage accounts: ``locations/{loc}/deletedAccounts`` list/get and the restore action (14-day window, name must be free).
+
+NOT modelled (honest limits, blobs/disks/guard): disk blocks (the disk artifact is the ARM record, no ``Microsoft.Compute/snapshots``
+resource is created in the snapshot RG); blob versions / soft-deleted blobs are not captured (current blobs only); capture is capped
+at 64 MiB per recovery point; operational point-in-time resolution is the checkpoint interval, not every write; the guard check trusts the
+named operation request (the ``x-ms-authorization-auxiliary`` header and the approver's PIM role do not reach this core); schedules
+run on the ``core/schedule_core`` tick (offline loop; a closed Nano tab runs nothing).
 
 NOT modelled (honest limits): AKS PersistentVolume ``snapshotVolumes`` records the volumes in the artifact but Vyomi PVs hold no
 block bytes, so a restore re-creates PV/PVC objects, not disk contents; nothing is scheduled by wall clock -- schedules/retention
@@ -53,6 +80,23 @@ STORAGE_TYPES = ("LocallyRedundant", "GeoRedundant", "ZoneRedundant")
 AKS_INTERVAL_HOURS = (4, 6, 8, 12, 24)
 SKIP_KINDS = ("Event",)
 SYSTEM_NS = ("kube-system", "kube-public", "kube-node-lease")
+BLOB_DS = "Microsoft.Storage/storageAccounts/blobServices"
+DISK_DS = "Microsoft.Compute/disks"
+DISK_T = "microsoft.compute/disks"
+PG_DS_PREFIX = "microsoft.dbforpostgresql/"
+SUPPORTED_DS = (AKS_DS, BLOB_DS, DISK_DS)
+GUARD_T = "microsoft.dataprotection/resourceguards"
+GUARD_PROXY = "DppResourceGuardProxy"
+GUARD_OPS = {"deleteProtectedItem": "Microsoft.DataProtection/backupVaults/backupInstances/delete",
+             "updateProtectedItem": "Microsoft.DataProtection/backupVaults/backupInstances/write",
+             "updatePolicy": "Microsoft.DataProtection/backupVaults/backupPolicies/write",
+             "disableSoftDelete": "Microsoft.DataProtection/backupVaults/securitySettings/softDelete/write",
+             "deleteResourceGuardProxy": "Microsoft.DataProtection/backupVaults/backupResourceGuardProxies/delete"}
+ROLE_BLOB = ("e5e2a7ff-d759-4cd2-bb51-3152d37e2eb1", "Storage Account Backup Contributor")
+ROLE_DISK_READ = ("3e5e47e6-65f7-47ef-90b5-e5dd4d455f24", "Disk Backup Reader")
+ROLE_SNAP = ("7efff54f-a5b4-42b5-a1c5-5411624893ce", "Disk Snapshot Contributor")
+DISK_INTERVAL_HOURS = (1, 2, 4, 6, 8, 12, 24)
+MAX_CAPTURE_BYTES = 64 * 1024 * 1024
 BLOB = {"store": None}            # set by AzureArm before each dispatch (the substrate's AzureBlobStore)
 
 
@@ -174,10 +218,12 @@ def dispatch(state, method, sub, rg, namespace, chain, payload, query, arm_put=N
         return cosmos_locations(state, method, sub, chain, payload)
     if n == "microsoft.storage":
         return deleted_accounts(state, method, sub, chain, payload, arm_put)
-    return _dp(state, method, sub, rg, chain, payload, query)
+    return _dp(state, method, sub, rg, chain, payload, query, arm_put)
 
 
-def _dp(state, method, sub, rg, chain, payload, query):
+def _dp(state, method, sub, rg, chain, payload, query, arm_put=None):
+    if chain and chain[0].lower() == "resourceguards":
+        return _guards(state, method, sub, rg, chain, payload)
     if not chain or chain[0].lower() != "backupvaults":
         return _err(404, "ResourceTypeNotSupported", "Unknown Microsoft.DataProtection resource type.")
     if len(chain) == 1:
@@ -190,14 +236,18 @@ def _dp(state, method, sub, rg, chain, payload, query):
     vid = f"/subscriptions/{sub}/resourceGroups/{rg}/providers/{DP}/backupVaults/{chain[1]}"
     vault = state.get(vid.lower())
     if len(chain) == 2:
-        return _vault(state, method, sub, rg, chain[1], vid, vault, payload)
+        return _vault(state, method, sub, rg, chain[1], vid, vault, payload, query)
     if vault is None:
         return _err(404, "ResourceNotFound", f"The Resource '{DP}/backupVaults/{chain[1]}' under resource group '{rg}' was not found.")
     k = chain[2].lower()
     if k == "backuppolicies":
-        return _policies(state, method, vault, chain[3:], payload)
+        return _policies(state, method, vault, chain[3:], payload, query)
     if k == "backupinstances":
-        return _instances(state, method, sub, vault, chain[3:], payload, query)
+        return _instances(state, method, sub, vault, chain[3:], payload, query, arm_put)
+    if k == "backupresourceguardproxies":
+        return _guard_proxies(state, method, vault, chain[3:], payload, query)
+    if k == "validateforbackup" and method == "POST":
+        return _validate_for_backup(state, sub, vault, payload)
     if k == "backupjobs":
         jobs = sorted(_kids(state, vault["id"], "backupjobs"), key=lambda j: j["properties"]["startTime"], reverse=True)
         if len(chain) == 3:
@@ -207,7 +257,7 @@ def _dp(state, method, sub, rg, chain, payload, query):
     return _err(404, "ResourceNotFound", f"Unknown backup vault operation '{'/'.join(chain[2:])}'.")
 
 
-def _vault(state, method, sub, rg, name, vid, rec, payload):
+def _vault(state, method, sub, rg, name, vid, rec, payload, query=None):
     if method == "GET":
         return _ok(_view(rec)) if rec else _err(404, "ResourceNotFound", f"The Resource '{DP}/backupVaults/{name}' under resource group '{rg}' was not found.")
     if method == "DELETE":
@@ -237,7 +287,7 @@ def _vault(state, method, sub, rg, name, vid, rec, payload):
             return _err(400, "UserErrorStorageRedundancyLocked", "Storage redundancy cannot change once a backup instance has been protected.")
     if rec is None:
         rec = {"id": vid, "name": name, "type": f"{DP}/backupVaults", "location": payload["location"], "tags": dict(payload.get("tags") or {}),
-               "identity": payload.get("identity") or {"type": "SystemAssigned", "principalId": str(uuid.uuid4()), "tenantId": "00000000-0000-0000-0000-000000000000"},
+               "identity": _vault_identity(payload.get("identity")),
                "properties": {"provisioningState": "Succeeded", "storageSettings": ss or [{"datastoreType": "VaultStore", "type": "GeoRedundant"}],
                               "isVaultProtectedByResourceGuard": False, "securitySettings": {"softDeleteSettings": {"state": "On", "retentionDurationInDays": 14}}},
                "_type": VAULT_T, "_sub": sub, "_rg": rg, "_created": _now()}
@@ -252,10 +302,22 @@ def _vault(state, method, sub, rg, name, vid, rec, payload):
             return _err(400, "UserErrorInvalidSoftDelete", "softDeleteSettings.state must be On, Off or AlwaysOn.")
         if rec["properties"]["securitySettings"]["softDeleteSettings"]["state"] == "AlwaysOn" and sd["state"] != "AlwaysOn":
             return _err(400, "UserErrorSoftDeleteAlwaysOn", "Soft delete is AlwaysOn and cannot be relaxed.")
+        if sd["state"] == "Off" and rec["properties"]["securitySettings"]["softDeleteSettings"]["state"] != "Off":
+            bad = _mua(state, rec, "disableSoftDelete", payload, query)
+            if bad:
+                return bad
         rec["properties"]["securitySettings"]["softDeleteSettings"].update(sd)
     if payload.get("tags") is not None:
         rec["tags"] = dict(payload["tags"])
     return _ok(_view(rec))
+
+
+def _vault_identity(ident):
+    ident = dict(ident or {"type": "SystemAssigned"})
+    if "SystemAssigned" in str(ident.get("type")):
+        ident.setdefault("principalId", str(uuid.uuid4()))
+        ident.setdefault("tenantId", "00000000-0000-0000-0000-000000000000")
+    return ident
 
 
 def _kids_deep(state, vid, kind):
@@ -294,8 +356,15 @@ def _validate_policy(p):
     rules = p.get("policyRules")
     if p.get("objectType") != "BackupPolicy":
         return "properties.objectType must be 'BackupPolicy'."
-    if p.get("datasourceTypes") != [AKS_DS]:
-        return f"datasourceTypes must be ['{AKS_DS}'] -- only AKS backup policies are modelled by this engine."
+    dts = p.get("datasourceTypes")
+    if isinstance(dts, list) and any(str(d).lower().startswith(PG_DS_PREFIX) for d in dts):
+        return _PG_MSG
+    if dts == [BLOB_DS]:
+        return _validate_blob_policy(p)
+    if dts == [DISK_DS]:
+        return _validate_disk_policy(p)
+    if dts != [AKS_DS]:
+        return f"datasourceTypes must be exactly one of {', '.join(SUPPORTED_DS)}."
     if not isinstance(rules, list) or not rules:
         return "policyRules must contain at least one AzureBackupRule and the Default AzureRetentionRule."
     names = [r.get("name") for r in rules]
@@ -338,7 +407,7 @@ def _validate_policy(p):
     return None
 
 
-def _policies(state, method, vault, rest, payload):
+def _policies(state, method, vault, rest, payload, query=None):
     base = f"{vault['id']}/backupPolicies"
     if not rest:
         return _ok({"value": [_view(r) for r in _kids(state, vault["id"], "backuppolicies")]}) if method == "GET" else _err(405, "MethodNotAllowed", "Collection supports GET only.")
@@ -353,6 +422,9 @@ def _policies(state, method, vault, rest, payload):
         users = [i["name"] for i in _kids(state, vault["id"], "backupinstances") if i["properties"]["policyInfo"]["policyId"].lower() == rec["id"].lower()]
         if users:
             return _err(409, "UserErrorPolicyInUse", f"The backup policy '{name}' is used by backup instance(s) {', '.join(users)} and cannot be deleted.")
+        bad = _mua(state, vault, "updatePolicy", payload, query)
+        if bad:
+            return bad
         state.pop(key, None)
         return _ok(None, 200)
     if method != "PUT":
@@ -361,6 +433,12 @@ def _policies(state, method, vault, rest, payload):
     bad = _validate_policy(p)
     if bad:
         return _err(400, "UserErrorInvalidBackupPolicy", bad)
+    if rec is not None:
+        bad = _mua(state, vault, "updatePolicy", payload, query)
+        if bad:
+            return bad
+        if rec["properties"].get("datasourceTypes") != p.get("datasourceTypes") and _kids(state, vault["id"], "backupinstances"):
+            return _err(400, "UserErrorPolicyDatasourceImmutable", "The datasource type of an existing policy cannot change.")
     new = {"id": f"{base}/{name}", "name": name, "type": f"{DP}/backupVaults/backupPolicies", "properties": p, "_kind": "policy"}
     state[key] = new
     return _ok(_view(new), 200 if rec else 201)
@@ -390,7 +468,7 @@ def _params(p):
     return d
 
 
-def _instances(state, method, sub, vault, rest, payload, query):
+def _instances(state, method, sub, vault, rest, payload, query, arm_put=None):
     vid = vault["id"]
     if not rest:
         if method != "GET":
@@ -401,7 +479,7 @@ def _instances(state, method, sub, vault, rest, payload, query):
     rec = state.get(iid.lower())
     tail = [t.lower() for t in rest[1:]]
     if not tail:
-        return _instance_crud(state, method, sub, vault, name, iid, rec, payload)
+        return _instance_crud(state, method, sub, vault, name, iid, rec, payload, query)
     if rec is None:
         return _err(404, "ResourceNotFound", f"The backup instance '{name}' was not found.")
     if tail == ["backup"] and method == "POST":
@@ -409,6 +487,8 @@ def _instances(state, method, sub, vault, rest, payload, query):
     if tail == ["recoverypoints"] and method == "GET":
         _expire(state, vault, rec)
         return _ok({"value": [_view(r) for r in sorted(_kids(state, iid, "recoverypoints"), key=lambda x: x["properties"]["recoveryPointTime"], reverse=True)]})
+    if tail == ["findrestorabletimeranges"] and method == "POST":
+        return _time_ranges(state, vault, rec, payload)
     if len(tail) == 2 and tail[0] == "recoverypoints" and method in ("GET", "DELETE"):
         rp = state.get(f"{iid}/recoveryPoints/{rest[2]}".lower())
         if rp is None:
@@ -417,9 +497,13 @@ def _instances(state, method, sub, vault, rest, payload, query):
             return _ok(_view(rp))
         return _err(400, "UserErrorRecoveryPointDeleteNotAllowed", "A recovery point cannot be deleted directly; it expires with the policy retention.")
     if tail in (["validateforrestore"], ["restore"]) and method == "POST":
-        return _restore(state, sub, vault, rec, payload, validate_only=tail[0] == "validateforrestore")
+        return _restore(state, sub, vault, rec, payload, validate_only=tail[0] == "validateforrestore", arm_put=arm_put)
     if tail in (["suspendbackups"], ["resumebackups"], ["stopprotection"], ["resumeprotection"]) and method == "POST":
         st = rec["properties"]
+        if tail[0] == "stopprotection":
+            bad = _mua(state, vault, "updateProtectedItem", payload, query)
+            if bad:
+                return bad
         if tail[0] == "suspendbackups":
             st["currentProtectionState"] = "BackupSchedulesSuspended"
         elif tail[0] == "stopprotection":
@@ -435,14 +519,17 @@ def _instances(state, method, sub, vault, rest, payload, query):
     return _err(404, "ResourceNotFound", f"Unknown backup instance operation '{'/'.join(rest[1:])}'.")
 
 
-def _instance_crud(state, method, sub, vault, name, iid, rec, payload):
+def _instance_crud(state, method, sub, vault, name, iid, rec, payload, query=None):
     if method == "GET":
         return _ok(_view(rec)) if rec else _err(404, "ResourceNotFound", f"The backup instance '{name}' was not found.")
     if method == "DELETE":
         if rec is None:
             return _ok(None, 204)
-        for rp in _kids(state, iid, "recoverypoints"):
-            _art_del(rp.get("_artifact"))
+        bad = _mua(state, vault, "deleteProtectedItem", payload, query)
+        if bad:
+            return bad
+        for rp in _kids(state, iid, "recoverypoints") + _kids(state, iid, "checkpoints"):
+            _art_purge(rp)
         for k in [k for k in state if k.startswith(iid.lower() + "/")]:
             state.pop(k, None)
         state.pop(iid.lower(), None)
@@ -454,8 +541,20 @@ def _instance_crud(state, method, sub, vault, name, iid, rec, payload):
     if p.get("objectType") != "BackupInstance":
         return _err(400, "UserErrorInvalidObjectType", "properties.objectType must be 'BackupInstance'.")
     di = p.get("dataSourceInfo") or {}
+    if str(di.get("datasourceType") or "").lower().startswith(PG_DS_PREFIX):
+        return _err(400, "UserErrorUnsupportedDatasourceType", _PG_MSG)
+    if di.get("datasourceType") in (BLOB_DS, DISK_DS):
+        if rec is not None:
+            bad = _mua(state, vault, "updateProtectedItem", payload, query)
+            if bad:
+                return bad
+        return _dp_instance_put(state, sub, vault, name, iid, rec, p, di)
     if di.get("datasourceType") != AKS_DS:
-        return _err(400, "UserErrorUnsupportedDatasourceType", f"datasourceType '{di.get('datasourceType')}' is not supported; this engine protects '{AKS_DS}'.")
+        return _err(400, "UserErrorUnsupportedDatasourceType", f"datasourceType '{di.get('datasourceType')}' is not supported; this engine protects {', '.join(SUPPORTED_DS)}.")
+    if rec is not None:
+        bad = _mua(state, vault, "updateProtectedItem", payload, query)
+        if bad:
+            return bad
     cluster = state.get(str(di.get("resourceID") or "").lower())
     if cluster is None or (cluster.get("_type") or "").lower() != AKS_T:
         return _err(404, "UserErrorDatasourceNotFound", f"The datasource '{di.get('resourceID')}' was not found.")
@@ -501,7 +600,7 @@ def _job(state, vault, inst, operation, status, extra=None, error=None):
     t = _now()
     props = {"activityID": str(uuid.uuid4()), "backupInstanceFriendlyName": inst["properties"]["friendlyName"], "backupInstanceId": inst["id"],
              "dataSourceId": inst["properties"]["dataSourceInfo"]["resourceID"], "dataSourceName": inst["properties"]["dataSourceInfo"]["resourceName"],
-             "dataSourceType": AKS_DS, "dataSourceLocation": inst["properties"]["dataSourceInfo"]["resourceLocation"],
+             "dataSourceType": inst["properties"]["dataSourceInfo"].get("datasourceType") or AKS_DS, "dataSourceLocation": inst["properties"]["dataSourceInfo"]["resourceLocation"],
              "operation": operation, "status": status, "startTime": t, "endTime": t, "isUserTriggered": True,
              "policyName": inst["properties"]["policyInfo"]["policyId"].rsplit("/", 1)[-1], "vaultName": vault["name"], "subscriptionId": vault["_sub"],
              "sourceResourceGroup": _rg_of(inst["id"]), "supportedActions": [], "extendedInfo": extra or {}}
@@ -564,6 +663,8 @@ def _adhoc_backup(state, vault, inst, payload):
     st = inst["properties"]["currentProtectionState"]
     if st != "ProtectionConfigured":
         return _err(400, "UserErrorBackupNotAllowed", f"Backups cannot run while protection is '{st}'.")
+    if inst["properties"]["dataSourceInfo"].get("datasourceType") in (BLOB_DS, DISK_DS):
+        return _dp_adhoc(state, vault, inst, payload)
     cluster = state.get(inst["properties"]["dataSourceInfo"]["resourceID"].lower())
     if cluster is None:
         _job(state, vault, inst, "OnDemandBackup", "Failed", error=("UserErrorDatasourceNotFound", "The AKS cluster no longer exists."))
@@ -608,14 +709,16 @@ def state_job_id(state, vault):
 
 def _expire(state, vault, inst):
     now = _parse_ts(_now())
-    for rp in _kids(state, inst["id"], "recoverypoints"):
+    for rp in _kids(state, inst["id"], "recoverypoints") + _kids(state, inst["id"], "checkpoints"):
         t = _parse_ts(rp["properties"].get("expiryTime"))
         if t and t < now:
-            _art_del(rp.get("_artifact"))
+            _art_purge(rp)
             state.pop(rp["id"].lower(), None)
 
 
-def _restore(state, sub, vault, inst, payload, validate_only=False):
+def _restore(state, sub, vault, inst, payload, validate_only=False, arm_put=None):
+    if inst["properties"]["dataSourceInfo"].get("datasourceType") in (BLOB_DS, DISK_DS):
+        return _dp_restore(state, sub, vault, inst, payload, validate_only, arm_put)
     pl = (payload or {}).get("restoreRequestObject") or payload or {}
     rpid = pl.get("recoveryPointId")
     rp = state.get(f"{inst['id']}/recoveryPoints/{rpid}".lower()) if rpid else None
@@ -1401,3 +1504,855 @@ def _art_put_acct(account, container, path, data, ctype):
         bs.create_container(key)
     r = _blob.dispatch(bs, "PUT", f"/{container}/{path}", {}, {"x-ms-blob-type": "BlockBlob", "content-type": ctype}, data, account=account)
     return None if r.status >= 300 else {"container": container, "path": path, "account": account}
+
+
+# ═══════════════════════ Azure Blobs + Azure Disks datasources, Resource Guard ═══════════════════════
+_PG_MSG = ("The PostgreSQL datasource is not available: Vyomi has no Azure Database for PostgreSQL server model, so there is nothing "
+           f"to protect. This engine protects {', '.join(SUPPORTED_DS)}.")
+
+
+def _art_purge(rp):
+    """Remove every artifact object a recovery point / checkpoint owns (blob + disk captures own several)."""
+    for a in (rp.get("_artifacts") or []) + ([rp["_artifact"]] if rp.get("_artifact") else []):
+        _art_del(a)
+
+
+def _norm_loc(x):
+    return str(x or "").lower().replace(" ", "")
+
+
+def _vault_container(vault):
+    return "dp-" + re.sub(r"[^a-z0-9-]", "-", vault["name"].lower())
+
+
+def _in_scope(scope, target):
+    s, t = scope.lower().rstrip("/"), target.lower()
+    return s in ("", "/") or t == s or t.startswith(s + "/")
+
+
+def _has_role(state, principal, role, target):
+    guid = role[0]
+    for r in state.values():
+        if not isinstance(r, dict) or str(r.get("_type", "")).lower() != "microsoft.authorization/roleassignments":
+            continue
+        p = r.get("properties") or {}
+        if str(p.get("principalId", "")).lower() != str(principal).lower() or not str(p.get("roleDefinitionId", "")).lower().endswith(guid):
+            continue
+        scope = p.get("scope") or r.get("id", "").lower().split("/providers/microsoft.authorization/roleassignments/")[0]
+        if _in_scope(scope, target):
+            return True
+    return False
+
+
+def _need_role(state, vault, role, target, label):
+    pid = (vault.get("identity") or {}).get("principalId")
+    if not pid:
+        return _err(400, "UserErrorSystemIdentityRequired", f"Vault '{vault['name']}' has no system-assigned identity; enable it and grant '{role[1]}' on {label}.")
+    if not _has_role(state, pid, role, target):
+        return _err(400, "UserErrorMissingRequiredPermissions",
+                    f"The vault's managed identity ({pid}) lacks the '{role[1]}' role on {label} '{target}'. Assign it before configuring or restoring backups.")
+    return None
+
+
+# ── policy validation ──────────────────────────────────────────────────────────────────
+def _retention_rules(p):
+    rules = p.get("policyRules")
+    if not isinstance(rules, list) or not rules:
+        return None, None, "policyRules must contain the Default AzureRetentionRule (and, for vaulted backup, an AzureBackupRule)."
+    names = [r.get("name") for r in rules]
+    if len(set(names)) != len(names):
+        return None, None, "policyRules names must be unique."
+    ret = [r for r in rules if r.get("objectType") == "AzureRetentionRule"]
+    bk = [r for r in rules if r.get("objectType") == "AzureBackupRule"]
+    if len(ret) + len(bk) != len(rules):
+        return None, None, "policyRules may only contain AzureBackupRule and AzureRetentionRule."
+    if not any(r.get("isDefault") and r.get("name") == "Default" for r in ret):
+        return None, None, "A policy needs a retention rule named 'Default' with isDefault true."
+    return ret, bk, None
+
+
+def _lifecycle_days(r, stores, limit_by_store):
+    for lc in r.get("lifecycles") or []:
+        d = (lc.get("deleteAfter") or {}).get("duration")
+        if _iso_dur(d) is None:
+            return f"Retention duration '{d}' is not a valid ISO-8601 duration (P7D, P4W, P3M, P1Y)."
+        store = (lc.get("sourceDataStore") or {}).get("dataStoreType")
+        if store not in stores:
+            return f"sourceDataStore.dataStoreType must be one of {', '.join(stores)}."
+        lo, hi = limit_by_store[store]
+        if not lo <= _dur_days(d) <= hi:
+            return f"{store.replace('Store', '')} retention must be between {lo} and {hi} days."
+    return None
+
+
+def _schedule_ok(r, allowed):
+    sched = ((r.get("trigger") or {}).get("schedule") or {}).get("repeatingTimeIntervals") or []
+    if not sched:
+        return f"Backup rule '{r.get('name')}' needs trigger.schedule.repeatingTimeIntervals."
+    for iv in sched:
+        m = re.fullmatch(r"R/(\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:\d\d))/(PT\d+H|P\d+[DW])", iv)
+        if not m or m.group(2) not in allowed:
+            return f"Schedule '{iv}' is not supported; use R/<start>/<interval> with interval one of {', '.join(allowed)}."
+    return None
+
+
+def _validate_blob_policy(p):
+    ret, bk, bad = _retention_rules(p)
+    if bad:
+        return bad
+    limits = {"OperationalStore": (1, 360), "VaultStore": (1, 3650)}
+    vault_used = False
+    for r in ret:
+        bad = _lifecycle_days(r, ("OperationalStore", "VaultStore"), limits)
+        if bad:
+            return bad
+        stores = {(lc.get("sourceDataStore") or {}).get("dataStoreType") for lc in r.get("lifecycles") or []}
+        vault_used = vault_used or "VaultStore" in stores
+        if r.get("isDefault") and r.get("name") == "Default" and not r.get("lifecycles"):
+            return "The Default retention rule needs at least one lifecycle."
+    dflt = next(r for r in ret if r.get("name") == "Default")
+    if "OperationalStore" not in {(lc.get("sourceDataStore") or {}).get("dataStoreType") for lc in dflt.get("lifecycles") or []} and not bk:
+        return "A blob policy needs operational retention (Default rule, OperationalStore) and/or a vaulted AzureBackupRule."
+    if vault_used and not bk:
+        return "VaultStore retention needs an AzureBackupRule (vaulted backup schedule)."
+    if bk and not vault_used:
+        return "A vaulted AzureBackupRule needs a retention rule with sourceDataStore VaultStore."
+    if len(bk) > 1:
+        return "A blob policy supports a single vaulted AzureBackupRule."
+    names = [r.get("name") for r in ret]
+    for r in bk:
+        if (r.get("backupParameters") or {}).get("backupType") != "Discrete":
+            return f"Blob backup rule '{r.get('name')}' needs backupParameters.backupType Discrete."
+        if (r.get("dataStore") or {}).get("dataStoreType") != "VaultStore":
+            return f"Blob backup rule '{r.get('name')}' must target dataStore VaultStore (operational backup is continuous and has no backup rule)."
+        bad = _schedule_ok(r, ("P1D", "P1W", "P7D"))
+        if bad:
+            return bad
+        for tc in (r.get("trigger") or {}).get("taggingCriteria") or []:
+            if (tc.get("tagInfo") or {}).get("tagName") not in names:
+                return f"taggingCriteria tag '{(tc.get('tagInfo') or {}).get('tagName')}' has no matching retention rule."
+    return None
+
+
+def _validate_disk_policy(p):
+    ret, bk, bad = _retention_rules(p)
+    if bad:
+        return bad
+    for r in ret:
+        bad = _lifecycle_days(r, ("OperationalStore",), {"OperationalStore": (1, 450)})
+        if bad:
+            return bad
+    if len(bk) != 1:
+        return "A disk policy needs exactly one AzureBackupRule (the snapshot schedule)."
+    r = bk[0]
+    if (r.get("backupParameters") or {}).get("backupType") != "Incremental":
+        return f"Disk backup rule '{r.get('name')}' needs backupParameters.backupType Incremental."
+    if (r.get("dataStore") or {}).get("dataStoreType") != "OperationalStore":
+        return f"Disk backup rule '{r.get('name')}' must target dataStore OperationalStore (snapshots live in the snapshot resource group)."
+    bad = _schedule_ok(r, tuple(f"PT{h}H" for h in DISK_INTERVAL_HOURS))
+    if bad:
+        return bad + " Disk snapshots run every 1, 2, 4, 6, 8, 12 or 24 hours."
+    names = [x.get("name") for x in ret]
+    for tc in (r.get("trigger") or {}).get("taggingCriteria") or []:
+        if (tc.get("tagInfo") or {}).get("tagName") not in names:
+            return f"taggingCriteria tag '{(tc.get('tagInfo') or {}).get('tagName')}' has no matching retention rule."
+    return None
+
+
+def _policy_kind(pol):
+    """'blob-vaulted' | 'blob-operational' | 'blob-both' | 'disk' | 'aks'."""
+    dts = pol["properties"].get("datasourceTypes")
+    if dts == [DISK_DS]:
+        return "disk"
+    if dts != [BLOB_DS]:
+        return "aks"
+    has_bk = any(r.get("objectType") == "AzureBackupRule" for r in pol["properties"]["policyRules"])
+    has_op = any(lc.get("sourceDataStore", {}).get("dataStoreType") == "OperationalStore"
+                 for r in pol["properties"]["policyRules"] if r.get("objectType") == "AzureRetentionRule" for lc in r.get("lifecycles") or [])
+    return "blob-both" if has_bk and has_op else ("blob-vaulted" if has_bk else "blob-operational")
+
+
+def _retention_days(pol, tag, store):
+    for r in pol["properties"]["policyRules"]:
+        if r.get("objectType") == "AzureRetentionRule" and r.get("name") == tag:
+            for lc in r.get("lifecycles") or []:
+                if (lc.get("sourceDataStore") or {}).get("dataStoreType") == store:
+                    return _dur_days(lc["deleteAfter"]["duration"])
+    return None
+
+
+# ── backup instances ────────────────────────────────────────────────────────────────────
+def _blob_containers_of(acct):
+    bs = BLOB["store"]
+    if bs is None:
+        return []
+    pre = acct.lower() + "/"
+    return sorted(k[len(pre):] for k in bs.containers if k.startswith(pre))
+
+
+def _build_instance(state, sub, vault, iid, rec, p, di):
+    """Validate a blob/disk backup instance like the RP. Returns (props, None) or (None, error response)."""
+    ds = di.get("datasourceType")
+    src = state.get(str(di.get("resourceID") or "").lower())
+    want_t = STORAGE_T if ds == BLOB_DS else DISK_T
+    if ds == BLOB_DS:
+        sset = p.get("dataSourceSetInfo") or {}
+        if sset and str(sset.get("resourceID", "")).lower() != str(di.get("resourceID", "")).lower():
+            return None, _err(400, "UserErrorInvalidDatasourceSet", "dataSourceSetInfo.resourceID must be the storage account of the datasource.")
+    if src is None or str(src.get("_type", "")).lower() != want_t:
+        return None, _err(404, "UserErrorDatasourceNotFound", f"The datasource '{di.get('resourceID')}' was not found.")
+    if _norm_loc(src.get("location")) != _norm_loc(vault.get("location")):
+        return None, _err(400, "UserErrorDatasourceLocationMismatch",
+                          f"The {'storage account' if ds == BLOB_DS else 'disk'} is in '{src.get('location')}' but the vault is in '{vault.get('location')}'; backup is same-region only.")
+    pid = str((p.get("policyInfo") or {}).get("policyId") or "")
+    pol = state.get(pid.lower())
+    if pol is None or pol.get("_kind") != "policy" or not pid.lower().startswith(vault["id"].lower() + "/backuppolicies/"):
+        return None, _err(404, "UserErrorPolicyNotFound", f"The backup policy '{pid}' was not found in vault '{vault['name']}'.")
+    if pol["properties"].get("datasourceTypes") != [ds]:
+        return None, _err(400, "UserErrorPolicyDatasourceMismatch", f"Policy '{pol['name']}' protects {pol['properties'].get('datasourceTypes')}, not '{ds}'.")
+    for r2 in state.values():
+        if isinstance(r2, dict) and r2.get("_kind") == "dpinstance" and r2["properties"]["dataSourceInfo"]["resourceID"].lower() == src["id"].lower() \
+                and r2["id"].lower() != iid.lower() and (ds == DISK_DS or r2["properties"]["dataSourceInfo"].get("datasourceType") == BLOB_DS):
+            return None, _err(409, "UserErrorDatasourceAlreadyProtected", f"'{src['name']}' is already protected by backup instance '{r2['name']}'.")
+    pparams = (p.get("policyInfo") or {}).get("policyParameters") or {}
+    kind = _policy_kind(pol)
+    policy_params = {}
+    if ds == BLOB_DS:
+        kindv = (src.get("kind") or "StorageV2")
+        if kindv not in ("StorageV2", "BlockBlobStorage"):
+            return None, _err(400, "UserErrorUnsupportedStorageAccount", f"Storage account kind '{kindv}' does not support blob backup; use StorageV2 or BlockBlobStorage.")
+        bad = _need_role(state, vault, ROLE_BLOB, src["id"], "storage account")
+        if bad:
+            return None, bad
+        lst = pparams.get("backupDatasourceParametersList") or []
+        conts = []
+        if lst:
+            if lst[0].get("objectType") != "BlobBackupDatasourceParameters":
+                return None, _err(400, "UserErrorInvalidDatasourceParameters", "backupDatasourceParametersList[0].objectType must be BlobBackupDatasourceParameters.")
+            conts = list(lst[0].get("containersList") or [])
+        if kind in ("blob-vaulted", "blob-both"):
+            if not conts:
+                return None, _err(400, "UserErrorContainersListRequired", "Vaulted blob backup needs BlobBackupDatasourceParameters.containersList with at least one container.")
+            have = set(_blob_containers_of(src["name"]))
+            for c in conts:
+                if c not in have:
+                    return None, _err(400, "UserErrorContainerNotFound", f"Container '{c}' does not exist in storage account '{src['name']}'.")
+            if len(set(conts)) != len(conts):
+                return None, _err(400, "UserErrorDuplicateContainer", "containersList contains duplicates.")
+        if kind in ("blob-operational", "blob-both"):
+            miss = _operational_prereqs(state, src)
+            if miss:
+                return None, _err(400, "UserErrorOperationalBackupPrerequisitesNotMet",
+                                  f"Operational backup of '{src['name']}' needs {', '.join(miss)} enabled on the storage account (blob service properties).")
+        policy_params = {"backupDatasourceParametersList": [{"objectType": "BlobBackupDatasourceParameters", "containersList": conts}]} if conts else {}
+    else:
+        if (src.get("sku") or {}).get("name") in ("UltraSSD_LRS", "PremiumV2_LRS"):
+            return None, _err(400, "UserErrorUnsupportedDisk", f"Azure Disk Backup does not support {(src.get('sku') or {}).get('name')} disks.")
+        dsp = (pparams.get("dataStoreParametersList") or [{}])[0]
+        rgid = str(dsp.get("resourceGroupId") or "")
+        if dsp.get("objectType") != "AzureOperationalStoreParameters" or dsp.get("dataStoreType") != "OperationalStore" or not rgid:
+            return None, _err(400, "UserErrorSnapshotResourceGroupRequired",
+                              "Disk backup needs policyParameters.dataStoreParametersList[0] = {objectType: AzureOperationalStoreParameters, dataStoreType: OperationalStore, resourceGroupId}.")
+        rgrec = state.get(rgid.lower())
+        if rgrec is None or not rgid.lower().startswith(f"/subscriptions/{sub}/resourcegroups/".lower()):
+            return None, _err(400, "UserErrorSnapshotResourceGroupNotFound", f"The snapshot resource group '{rgid}' was not found in subscription '{sub}'.")
+        bad = _need_role(state, vault, ROLE_DISK_READ, src["id"], "disk") or _need_role(state, vault, ROLE_SNAP, rgid, "snapshot resource group")
+        if bad:
+            return None, bad
+        policy_params = {"dataStoreParametersList": [{"objectType": "AzureOperationalStoreParameters", "dataStoreType": "OperationalStore", "resourceGroupId": rgid}]}
+    props = {"friendlyName": p.get("friendlyName") or src["name"], "objectType": "BackupInstance",
+             "dataSourceInfo": {"objectType": "Datasource", "resourceID": src["id"], "resourceName": src["name"], "resourceType": ds,
+                                "resourceUri": src["id"], "resourceLocation": src.get("location"), "datasourceType": ds},
+             "policyInfo": {"policyId": pol["id"], "policyParameters": policy_params},
+             "currentProtectionState": (rec or {}).get("properties", {}).get("currentProtectionState", "ProtectionConfigured"),
+             "protectionStatus": {"status": "ProtectionConfigured"}, "provisioningState": "Succeeded"}
+    if ds == BLOB_DS:
+        props["dataSourceSetInfo"] = {"objectType": "DatasourceSet", "resourceID": src["id"], "resourceName": src["name"], "resourceType": "Microsoft.Storage/storageAccounts",
+                                      "resourceLocation": src.get("location"), "datasourceType": "Microsoft.Storage/storageAccounts/blobServices"}
+    return props, None
+
+
+def _blob_service(state, acct_rec):
+    return state.get(f"{acct_rec['id']}/blobServices/default".lower()) or {}
+
+
+def _operational_prereqs(state, acct_rec):
+    pr = (_blob_service(state, acct_rec).get("properties") or {})
+    miss = []
+    if not (pr.get("deleteRetentionPolicy") or {}).get("enabled"):
+        miss.append("blob soft delete")
+    if not (pr.get("containerDeleteRetentionPolicy") or {}).get("enabled"):
+        miss.append("container soft delete")
+    if not pr.get("isVersioningEnabled"):
+        miss.append("blob versioning")
+    if not (pr.get("changeFeed") or {}).get("enabled"):
+        miss.append("change feed")
+    if not (pr.get("restorePolicy") or {}).get("enabled"):
+        miss.append("point-in-time restore")
+    return miss
+
+
+def _dp_instance_put(state, sub, vault, name, iid, rec, p, di):
+    props, bad = _build_instance(state, sub, vault, iid, rec, p, di)
+    if bad:
+        return bad
+    new = {"id": iid, "name": name, "type": f"{DP}/backupVaults/backupInstances", "properties": props, "_kind": "dpinstance", "_sub": sub}
+    state[iid.lower()] = new
+    if rec is None:
+        _job(state, vault, new, "ConfigureBackup", "Completed")
+        pol = state.get(props["policyInfo"]["policyId"].lower())
+        if _policy_kind(pol) in ("blob-operational", "blob-both"):
+            _checkpoint(state, vault, new, "configure")           # the continuous-protection baseline
+    return _ok(_view(new), 200 if rec else 201)
+
+
+def _validate_for_backup(state, sub, vault, payload):
+    bi = ((payload or {}).get("backupInstance") or {})
+    di = bi.get("dataSourceInfo") or {}
+    if str(di.get("datasourceType") or "").lower().startswith(PG_DS_PREFIX):
+        return _err(400, "UserErrorUnsupportedDatasourceType", _PG_MSG)
+    if di.get("datasourceType") not in (BLOB_DS, DISK_DS):
+        return _ok({"objectType": "OperationJobExtendedInfo", "jobId": None})
+    props, bad = _build_instance(state, sub, vault, f"{vault['id']}/backupInstances/__validate__", None, bi, di)
+    return bad or _ok({"objectType": "OperationJobExtendedInfo", "jobId": None}, 200)
+
+
+# ── capture ─────────────────────────────────────────────────────────────────────────────
+def _capture_blobs(state, acct_rec, conts):
+    """REAL capture: container properties + every blob's bytes written as separate objects into the artifact account. Returns (manifest, artifacts)."""
+    bs = BLOB["store"]
+    if bs is None:
+        raise RuntimeError("no Blob store")
+    acct = acct_rec["name"].lower()
+    manifest, total = [], 0
+    for c in conts:
+        key = f"{acct}/{c}"
+        if not bs.container_exists(key):
+            raise KeyError(f"Container '{c}' no longer exists.")
+        cm = bs.containers.get(key) or {}
+        blobs = []
+        for bn, e in sorted(bs.container_blobs(key).items()):
+            data = _blob._entry_bytes(bs, key, bn, e)
+            total += len(data)
+            if total > MAX_CAPTURE_BYTES:
+                raise OverflowError(f"Capture exceeds the {MAX_CAPTURE_BYTES // (1024 * 1024)} MiB per-recovery-point limit.")
+            blobs.append({"name": bn, "size": len(data), "contentType": e.get("content_type"), "metadata": dict(e.get("metadata") or {}),
+                          "accessTier": e.get("access_tier"), "md5": e.get("md5"), "blobType": e.get("blob_type", "BlockBlob"), "_data": data})
+        manifest.append({"name": c, "publicAccess": cm.get("public_access", ""), "blobs": blobs})
+    return manifest, total
+
+
+def _store_capture(vault, inst, rpid, manifest):
+    cont = _vault_container(vault)
+    arts = []
+    for ci, c in enumerate(manifest):
+        for bi, b in enumerate(c["blobs"]):
+            a = _art_put(cont, f"{inst['name']}/{rpid}/data/{ci}/{bi}", b.pop("_data"), "application/octet-stream")
+            if a is None:
+                raise RuntimeError("The artifact could not be written to the Blob store.")
+            b["artifact"] = a
+            arts.append(a)
+    return arts
+
+
+def _read_capture(rp):
+    doc = json.loads(_art_get(rp.get("_artifact")) or "null")
+    return doc
+
+
+def _blob_backup(state, vault, inst, pol, tag, store, trigger):
+    """One blob capture -> a recovery point (vaulted) or checkpoint (operational). Returns the record."""
+    src = state.get(inst["properties"]["dataSourceInfo"]["resourceID"].lower())
+    if store == "VaultStore":
+        lst = inst["properties"]["policyInfo"]["policyParameters"].get("backupDatasourceParametersList") or [{}]
+        conts = lst[0].get("containersList") or []
+    else:
+        conts = _blob_containers_of(src["name"])
+    rpid = uuid.uuid4().hex
+    manifest, total = _capture_blobs(state, src, conts)
+    arts = _store_capture(vault, inst, rpid, manifest)
+    doc = {"kind": "blob", "account": src["name"], "accountId": src["id"], "store": store, "takenAt": _now(), "trigger": trigger, "containers": manifest}
+    cont = _vault_container(vault)
+    man = _art_put(cont, f"{inst['name']}/{rpid}/manifest.json", doc)
+    if man is None:
+        for a in arts:
+            _art_del(a)
+        raise RuntimeError("The manifest could not be written to the Blob store.")
+    days = _retention_days(pol, tag, store) or 30
+    counts = {"containers": len(manifest), "blobs": sum(len(c["blobs"]) for c in manifest)}
+    t = _now()
+    props = {"objectType": "AzureBackupDiscreteRecoveryPoint", "recoveryPointTime": t, "recoveryPointType": "Full" if store == "VaultStore" else "Continuous",
+             "friendlyName": f"{src['name']}-{rpid[:8]}", "policyName": pol["name"], "retentionTagName": tag, "expiryTime": _now(days),
+             "recoveryPointDataStoresDetails": [{"type": "VaultStore" if store == "VaultStore" else "OperationalStore", "id": rpid, "creationTime": t, "expiryTime": _now(days)}],
+             "sizeBytes": total, "objectCounts": counts, "artifact": man["path"]}
+    kind = "recoverypoints" if store == "VaultStore" else "checkpoints"
+    rec = {"id": f"{inst['id']}/{kind}/{rpid}", "name": rpid, "type": f"{DP}/backupVaults/backupInstances/recoveryPoints", "properties": props,
+           "_kind": "dprp", "_artifact": man, "_artifacts": arts}
+    state[rec["id"].lower()] = rec
+    return rec, total
+
+
+def _checkpoint(state, vault, inst, trigger):
+    pol = state.get(inst["properties"]["policyInfo"]["policyId"].lower())
+    try:
+        rec, total = _blob_backup(state, vault, inst, pol, "Default", "OperationalStore", trigger)
+    except (KeyError, OverflowError, RuntimeError) as e:
+        _job(state, vault, inst, "Backup", "Failed", error=("UserErrorBackupFailed", str(e).strip("'\"")))
+        return None
+    _job(state, vault, inst, "Backup", "Completed", {"recoveryPointId": rec["name"], "operational": True, "blobCount": rec["properties"]["objectCounts"]["blobs"]})
+    inst["properties"]["protectionStatus"] = {"status": "ProtectionConfigured", "lastBackupTime": rec["properties"]["recoveryPointTime"]}
+    return rec
+
+
+def _disk_backup(state, vault, inst, pol, tag):
+    disk = state.get(inst["properties"]["dataSourceInfo"]["resourceID"].lower())
+    rpid = uuid.uuid4().hex
+    rgid = inst["properties"]["policyInfo"]["policyParameters"]["dataStoreParametersList"][0]["resourceGroupId"]
+    doc = {"kind": "disk", "diskId": disk["id"], "snapshotResourceGroupId": rgid, "takenAt": _now(),
+           "disk": json.loads(json.dumps({k: v for k, v in disk.items() if not k.startswith("_") or k in ("_type", "_sub", "_rg")})),
+           "blocks": "not-modelled"}
+    art = _art_put(_vault_container(vault), f"{inst['name']}/{rpid}.json", doc)
+    if art is None:
+        raise RuntimeError("The artifact could not be written to the Blob store.")
+    days = _retention_days(pol, tag, "OperationalStore") or 7
+    t = _now()
+    snap = f"{rgid}/providers/Microsoft.Compute/snapshots/ase_{disk['name']}_{rpid[:12]}"
+    props = {"objectType": "AzureBackupDiscreteRecoveryPoint", "recoveryPointTime": t, "recoveryPointType": "Incremental", "friendlyName": f"{disk['name']}-{rpid[:8]}",
+             "policyName": pol["name"], "retentionTagName": tag, "expiryTime": _now(days),
+             "recoveryPointDataStoresDetails": [{"type": "Snapshot", "id": snap, "creationTime": t, "expiryTime": _now(days)}],
+             "sizeBytes": len(json.dumps(doc)), "diskSizeGB": (disk.get("properties") or {}).get("diskSizeGB"), "artifact": art["path"]}
+    rec = {"id": f"{inst['id']}/recoveryPoints/{rpid}", "name": rpid, "type": f"{DP}/backupVaults/backupInstances/recoveryPoints", "properties": props,
+           "_kind": "dprp", "_artifact": art, "_artifacts": []}
+    state[rec["id"].lower()] = rec
+    return rec, props["sizeBytes"]
+
+
+def _dp_adhoc(state, vault, inst, payload):
+    ds = inst["properties"]["dataSourceInfo"]["resourceID"]
+    src = state.get(ds.lower())
+    if src is None:
+        _job(state, vault, inst, "OnDemandBackup", "Failed", error=("UserErrorDatasourceNotFound", "The datasource no longer exists."))
+        return _err(404, "UserErrorDatasourceNotFound", "The datasource no longer exists.")
+    pol = state.get(inst["properties"]["policyInfo"]["policyId"].lower())
+    kind = _policy_kind(pol)
+    if kind == "blob-operational":
+        return _err(400, "UserErrorAdhocBackupNotSupported", "Operational blob backup is continuous; on-demand backups are supported only for vaulted policies.")
+    opt = (payload or {}).get("backupRuleOptions") or {}
+    rules = {r["name"]: r for r in pol["properties"]["policyRules"]}
+    bkrules = [n for n, r in rules.items() if r.get("objectType") == "AzureBackupRule"]
+    rule = opt.get("ruleName") or (bkrules[0] if bkrules else None)
+    if rule not in rules or rules[rule].get("objectType") != "AzureBackupRule":
+        return _err(400, "UserErrorBackupRuleNotFound", f"The policy has no backup rule '{rule}'.")
+    tag = (opt.get("triggerOption") or {}).get("retentionTagOverride") or "Default"
+    if not any(r.get("objectType") == "AzureRetentionRule" and r["name"] == tag for r in rules.values()):
+        return _err(400, "UserErrorRetentionTagNotFound", f"The policy has no retention rule '{tag}'.")
+    store = "OperationalStore" if kind == "disk" else "VaultStore"
+    if _retention_days(pol, tag, store) is None:
+        return _err(400, "UserErrorRetentionTagNotFound", f"Retention rule '{tag}' has no {store} lifecycle.")
+    try:
+        rec, total = _disk_backup(state, vault, inst, pol, tag) if kind == "disk" else _blob_backup(state, vault, inst, pol, tag, "VaultStore", "OnDemand")
+    except (KeyError, OverflowError, RuntimeError) as e:
+        msg = str(e).strip("'\"")
+        _job(state, vault, inst, "OnDemandBackup", "Failed", error=("UserErrorBackupFailed", msg))
+        return _err(400, "UserErrorBackupFailed", msg)
+    _job(state, vault, inst, "Backup", "Completed", {"recoveryPointId": rec["name"], "sizeBytes": total})
+    inst["properties"]["protectionStatus"] = {"status": "ProtectionConfigured", "lastBackupTime": rec["properties"]["recoveryPointTime"]}
+    return _ok({"objectType": "OperationJobExtendedInfo", "jobId": state_job_id(state, vault), "recoveryPointId": rec["name"]}, 202)
+
+
+def _time_ranges(state, vault, inst, payload):
+    pol = state.get(inst["properties"]["policyInfo"]["policyId"].lower())
+    if inst["properties"]["dataSourceInfo"].get("datasourceType") != BLOB_DS or _policy_kind(pol) not in ("blob-operational", "blob-both"):
+        return _err(400, "UserErrorNoContinuousBackup", "findRestorableTimeRanges applies to blob instances with operational (continuous) protection.")
+    if (payload or {}).get("sourceDataStoreType") not in ("OperationalStore", None):
+        return _err(400, "UserErrorInvalidDataStore", "sourceDataStoreType must be OperationalStore.")
+    _expire(state, vault, inst)
+    cps = sorted(_kids(state, inst["id"], "checkpoints"), key=lambda x: x["properties"]["recoveryPointTime"])
+    rngs = [{"startTime": cps[0]["properties"]["recoveryPointTime"], "endTime": _now(), "objectType": "RestorableTimeRange"}] if cps else []
+    return _ok({"objectType": "AzureBackupFindRestorableTimeRangesResponseResource", "properties": {"restorableTimeRanges": rngs, "objectType": "AzureBackupFindRestorableTimeRangesResponse"}})
+
+
+# ── restore ─────────────────────────────────────────────────────────────────────────────
+def _range_match(crit, container, blob):
+    """True when container/blob is inside the item-level restore criteria."""
+    if not crit:
+        return True
+    ok_any = False
+    for c in crit:
+        ot = c.get("objectType")
+        if ot == "RangeBasedItemLevelRestoreCriteria":
+            lo, hi = c.get("minMatchingValue") or "", c.get("maxMatchingValue")
+            key = f"{container}/{blob}" if ("/" in lo or "/" in str(hi or "")) else container
+            ok_any = ok_any or (key >= lo and (hi is None or key < hi))
+        elif ot == "ItemPathBasedRestoreCriteria":
+            if (c.get("itemPath") or "").strip("/") != container:
+                continue
+            pre = c.get("subItemPathPrefix") or []
+            ok_any = ok_any or (not pre or any(blob.startswith(x) for x in pre))
+    return ok_any
+
+
+def _dp_restore(state, sub, vault, inst, payload, validate_only, arm_put):
+    pl = (payload or {}).get("restoreRequestObject") or payload or {}
+    ds = inst["properties"]["dataSourceInfo"]["datasourceType"]
+    pol = state.get(inst["properties"]["policyInfo"]["policyId"].lower())
+    kind = _policy_kind(pol)
+    ot = pl.get("objectType")
+    timebased = ot == "AzureBackupRecoveryTimeBasedRestoreRequest"
+    if ot not in ("AzureBackupRecoveryPointBasedRestoreRequest", "AzureBackupRecoveryTimeBasedRestoreRequest"):
+        return _err(400, "UserErrorInvalidRestoreRequest", "restoreRequestObject.objectType must be AzureBackupRecoveryPointBasedRestoreRequest or AzureBackupRecoveryTimeBasedRestoreRequest.")
+    tgt = pl.get("restoreTargetInfo") or {}
+    if tgt.get("objectType") not in ("RestoreTargetInfo", "ItemLevelRestoreTargetInfo"):
+        return _err(400, "UserErrorInvalidRestoreTarget", "restoreTargetInfo.objectType must be RestoreTargetInfo or ItemLevelRestoreTargetInfo.")
+    if tgt.get("recoveryOption") != "FailIfExists":
+        return _err(400, "UserErrorInvalidRecoveryOption", "recoveryOption must be FailIfExists.")
+    if timebased:
+        if ds != BLOB_DS or kind not in ("blob-operational", "blob-both"):
+            return _err(400, "UserErrorTimeBasedRestoreNotSupported", "Time-based restore applies to blob instances with operational (continuous) protection.")
+        want_t = _parse_ts(pl.get("recoveryPointTime"))
+        if want_t is None:
+            return _err(400, "UserErrorInvalidRecoveryPointTime", "recoveryPointTime must be an ISO-8601 timestamp.")
+        _expire(state, vault, inst)
+        cps = sorted(_kids(state, inst["id"], "checkpoints"), key=lambda x: x["properties"]["recoveryPointTime"])
+        if not cps or want_t < _parse_ts(cps[0]["properties"]["recoveryPointTime"]) or want_t > _parse_ts(_now(delta_s=5)):
+            return _err(400, "UserErrorRestoreTimeOutOfRange", "recoveryPointTime is outside the restorable time ranges (see findRestorableTimeRanges).")
+        rp = [c for c in cps if _parse_ts(c["properties"]["recoveryPointTime"]) <= want_t][-1]
+    else:
+        rpid = pl.get("recoveryPointId")
+        rp = state.get(f"{inst['id']}/recoveryPoints/{rpid}".lower()) if rpid else None
+        if rp is None:
+            return _err(404, "UserErrorRecoveryPointNotFound", f"The recovery point '{rpid}' was not found.")
+    di = tgt.get("datasourceInfo") or {}
+    if ds == DISK_DS:
+        return _restore_disk(state, sub, vault, inst, rp, tgt, di, validate_only, arm_put)
+    # ── blobs ──
+    target = state.get(str(di.get("resourceID") or "").lower())
+    if target is None or str(target.get("_type", "")).lower() != STORAGE_T:
+        return _err(404, "UserErrorTargetNotFound", "The target storage account was not found.")
+    if di.get("datasourceType") not in (None, BLOB_DS):
+        return _err(400, "UserErrorInvalidRestoreTarget", f"The target datasourceType must be {BLOB_DS}.")
+    src_acct = inst["properties"]["dataSourceInfo"]["resourceID"].lower()
+    if timebased and target["id"].lower() != src_acct:
+        return _err(400, "UserErrorOperationalRestoreSameAccount", "Operational (point-in-time) blob restore is in place: the target must be the protected storage account. Use a vaulted recovery point to restore to another account.")
+    if _norm_loc(target.get("location")) != _norm_loc(vault.get("location")):
+        return _err(400, "UserErrorTargetLocationMismatch", f"The target account is in '{target.get('location')}' but the vault is in '{vault.get('location')}'.")
+    bad = _need_role(state, vault, ROLE_BLOB, target["id"], "target storage account")
+    if bad:
+        return bad
+    crit = tgt.get("restoreCriteria") or []
+    if crit and tgt["objectType"] != "ItemLevelRestoreTargetInfo":
+        return _err(400, "UserErrorInvalidRestoreTarget", "restoreCriteria is only valid with ItemLevelRestoreTargetInfo (container-range or prefix restore).")
+    if tgt["objectType"] == "ItemLevelRestoreTargetInfo" and not crit:
+        return _err(400, "UserErrorInvalidRestoreTarget", "ItemLevelRestoreTargetInfo needs restoreCriteria (RangeBasedItemLevelRestoreCriteria or ItemPathBasedRestoreCriteria).")
+    for c in crit:
+        if c.get("objectType") not in ("RangeBasedItemLevelRestoreCriteria", "ItemPathBasedRestoreCriteria"):
+            return _err(400, "UserErrorInvalidRestoreCriteria", f"Unsupported restore criteria '{c.get('objectType')}'.")
+    doc = _read_capture(rp)
+    if not doc:
+        return _err(500, "InternalError", "The recovery point artifact could not be read from the Blob store.")
+    bs = BLOB["store"]
+    tacct = target["name"].lower()
+    plan, conflicts = [], []
+    for c in doc["containers"]:
+        for b in c["blobs"]:
+            if not _range_match(crit, c["name"], b["name"]):
+                continue
+            plan.append((c["name"], b))
+            ex = (bs.container_blobs(f"{tacct}/{c['name']}") if bs and bs.container_exists(f"{tacct}/{c['name']}") else {}).get(b["name"])
+            if ex is not None and ex.get("md5") != b.get("md5") and not timebased:
+                conflicts.append(f"{c['name']}/{b['name']}")
+    if crit and not plan and not any(_range_match(crit, c["name"], "") for c in doc["containers"]):
+        return _err(400, "UserErrorNothingToRestore", "The restore criteria match nothing in this recovery point.")
+    if conflicts:
+        return _err(409, "UserErrorRestoreConflict", f"FailIfExists: {len(conflicts)} blob(s) already exist in the target with different content: {', '.join(conflicts[:5])}.")
+    if validate_only:
+        return _ok({"objectType": "OperationJobExtendedInfo", "validated": True, "blobsToRestore": len(plan)})
+    created, same, removed, failed = [], [], [], []
+    done_c = set()
+    for c in doc["containers"]:
+        if not any(n == c["name"] for n, _ in plan) and not (crit and _range_match(crit, c["name"], "")) and crit:
+            continue
+        key = f"{tacct}/{c['name']}"
+        if bs is not None and not bs.container_exists(key):
+            r = _blob.dispatch(bs, "PUT", f"/{c['name']}", {"restype": "container"}, {"x-ms-blob-public-access": c.get("publicAccess") or ""} if c.get("publicAccess") else {}, b"", account=tacct, arm_state=state)
+            if r.status >= 300:
+                failed.append(f"container/{c['name']}: HTTP {r.status}")
+                continue
+        done_c.add(c["name"])
+    for cname, b in plan:
+        if cname not in done_c:
+            continue
+        data = _art_get(b.get("artifact"))
+        if data is None:
+            failed.append(f"{cname}/{b['name']}: artifact unreadable")
+            continue
+        ex = bs.container_blobs(f"{tacct}/{cname}").get(b["name"])
+        if ex is not None and ex.get("md5") == b.get("md5"):
+            same.append(f"{cname}/{b['name']}")
+            continue
+        hdrs = {"x-ms-blob-type": b.get("blobType") or "BlockBlob", "content-type": b.get("contentType") or "application/octet-stream"}
+        if b.get("accessTier"):
+            hdrs["x-ms-access-tier"] = b["accessTier"]
+        for k, v in (b.get("metadata") or {}).items():
+            hdrs["x-ms-meta-" + k] = v
+        r = _blob.dispatch(bs, "PUT", f"/{cname}/{b['name']}", {}, hdrs, data, account=tacct, arm_state=state)
+        (created if r.status < 300 else failed).append(f"{cname}/{b['name']}" if r.status < 300 else f"{cname}/{b['name']}: HTTP {r.status}")
+    if timebased:                    # point-in-time restore reverts the scope: blobs created after the checkpoint are removed
+        keep = {(cn, b["name"]) for cn, b in plan}
+        for c in doc["containers"]:
+            if c["name"] not in done_c:
+                continue
+            for bn in sorted(bs.container_blobs(f"{tacct}/{c['name']}")):
+                if (c["name"], bn) not in keep and _range_match(crit, c["name"], bn):
+                    r = _blob.dispatch(bs, "DELETE", f"/{c['name']}/{bn}", {}, {}, b"", account=tacct, arm_state=state)
+                    (removed if r.status < 300 else failed).append(f"{c['name']}/{bn}")
+    status = "Completed" if not failed else "CompletedWithWarnings"
+    job = _job(state, vault, inst, "Restore", status, {"recoveryPointId": rp["name"], "created": created, "unchanged": same, "removed": removed, "failed": failed,
+                                                        "targetAccount": target["name"]})
+    return _ok({"objectType": "OperationJobExtendedInfo", "jobId": job["name"], "created": len(created), "unchanged": len(same), "removed": len(removed), "failed": failed}, 202)
+
+
+def _restore_disk(state, sub, vault, inst, rp, tgt, di, validate_only, arm_put):
+    if tgt.get("objectType") != "RestoreTargetInfo":
+        return _err(400, "UserErrorInvalidRestoreTarget", "Disk restore takes restoreTargetInfo.objectType RestoreTargetInfo (item-level restore is not applicable).")
+    rid = str(di.get("resourceID") or "")
+    parts = [x for x in rid.split("/") if x]
+    low = [x.lower() for x in parts]
+    if len(parts) != 8 or low[0] != "subscriptions" or low[2] != "resourcegroups" or low[4] != "providers" or low[5] != "microsoft.compute" or low[6] != "disks":
+        return _err(400, "UserErrorInvalidRestoreTarget", "datasourceInfo.resourceID must be /subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.Compute/disks/{name}.")
+    if parts[1].lower() != sub.lower():
+        return _err(400, "UserErrorTargetSubscriptionMismatch", "The restored disk must be created in the vault's subscription.")
+    if state.get(f"/subscriptions/{parts[1]}/resourceGroups/{parts[3]}".lower()) is None:
+        return _err(404, "UserErrorTargetResourceGroupNotFound", f"Resource group '{parts[3]}' was not found.")
+    if state.get(rid.lower()) is not None:
+        return _err(409, "UserErrorTargetDiskExists", f"FailIfExists: the disk '{parts[7]}' already exists in resource group '{parts[3]}'.")
+    loc = di.get("resourceLocation") or tgt.get("restoreLocation") or vault.get("location")
+    if _norm_loc(loc) != _norm_loc(vault.get("location")):
+        return _err(400, "UserErrorTargetLocationMismatch", f"The restored disk must be in the vault's region '{vault.get('location')}'.")
+    doc = json.loads(_art_get(rp.get("_artifact")) or "null")
+    if not doc:
+        return _err(500, "InternalError", "The recovery point artifact could not be read from the Blob store.")
+    bad = _need_role(state, vault, ("b50d9833-a0cb-478e-945f-707fcc997c13", "Disk Restore Operator"), f"/subscriptions/{sub}/resourceGroups/{parts[3]}", "target resource group")
+    if bad:
+        return bad
+    d = doc["disk"]
+    dp = d.get("properties") or {}
+    src_alive = state.get(doc["diskId"].lower()) is not None
+    cd = {"createOption": "Copy", "sourceResourceId": doc["diskId"]} if src_alive else {"createOption": "Empty"}
+    body = {"location": vault["location"], "sku": d.get("sku") or {"name": "Standard_LRS"}, "tags": dict(d.get("tags") or {}, **{"vyomi:restoredFrom": rp["name"]}),
+            "properties": {"creationData": cd, "diskSizeGB": dp.get("diskSizeGB") or 1}}
+    if d.get("zones"):
+        body["zones"] = d["zones"]
+    if validate_only:
+        return _ok({"objectType": "OperationJobExtendedInfo", "validated": True, "createOption": cd["createOption"]})
+    if arm_put is None:
+        return _err(500, "InternalError", "No ARM write hook is available to create the restored disk.")
+    r = arm_put(rid, "2023-10-02", body)
+    if r["status"] >= 300:
+        _job(state, vault, inst, "Restore", "Failed", error=((r["body"].get("error") or {}).get("code", "RestoreFailed"), (r["body"].get("error") or {}).get("message", "")))
+        return _err(r["status"], (r["body"].get("error") or {}).get("code", "RestoreFailed"), (r["body"].get("error") or {}).get("message", "The restored disk could not be created."))
+    job = _job(state, vault, inst, "Restore", "Completed", {"recoveryPointId": rp["name"], "restoredDiskId": rid, "createOption": cd["createOption"]})
+    return _ok({"objectType": "OperationJobExtendedInfo", "jobId": job["name"], "restoredDiskId": rid}, 202)
+
+
+# ── scheduler seam (core/schedule_core PROVIDERS) ──────────────────────────────────────
+def _spec_of(iv):
+    m = re.fullmatch(r"R/\d{4}-\d\d-\d\dT(\d\d):(\d\d)[\d:.]*(?:Z|[+-]\d\d:\d\d)?/(PT(\d+)H|P1D|P1W|P7D)", iv)
+    if not m:
+        return None
+    if m.group(4):
+        return f"hourly@{int(m.group(4))}"
+    if m.group(3) == "P1D":
+        return f"daily@{m.group(1)}:{m.group(2)}"
+    dow = datetime.datetime.fromisoformat(iv.split("/")[1].replace("Z", "+00:00")).weekday()
+    return f"weekly@{m.group(1)}:{m.group(2)}@{['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'][dow]}"
+
+
+def tick(arm, now, tk, log):
+    """Run due blob/disk policies (vaulted + disk schedules; operational checkpoints daily) and expire recovery points."""
+    state = arm.state
+    BLOB["store"] = getattr(arm, "blob_store", None)
+    ran = 0
+    live = set()
+    for inst in [r for r in list(state.values()) if isinstance(r, dict) and r.get("_kind") == "dpinstance"]:
+        ds = inst["properties"]["dataSourceInfo"].get("datasourceType")
+        if ds not in (BLOB_DS, DISK_DS):
+            continue
+        vault = state.get(inst["id"].lower().split("/backupinstances/")[0])
+        pol = state.get(inst["properties"]["policyInfo"]["policyId"].lower())
+        if vault is None or pol is None:
+            continue
+        _expire(state, vault, inst)
+        if inst["properties"]["currentProtectionState"] != "ProtectionConfigured" or state.get(inst["properties"]["dataSourceInfo"]["resourceID"].lower()) is None:
+            continue
+        kind = _policy_kind(pol)
+        jobs = []
+        for r in pol["properties"]["policyRules"]:
+            if r.get("objectType") == "AzureBackupRule":
+                spec = _spec_of(((r.get("trigger") or {}).get("schedule") or {}).get("repeatingTimeIntervals", [""])[0])
+                if spec:
+                    jobs.append(("rule:" + r["name"], spec, r))
+        if kind in ("blob-operational", "blob-both"):
+            jobs.append(("checkpoint", "hourly@24", None))
+        for nm, spec, r in jobs:
+            k = f"dpbackup:{inst['id'].lower()}:{nm}"
+            live.add(k)
+            if not tk.due(k, spec, now):
+                continue
+            if r is None:
+                if _checkpoint(state, vault, inst, "Scheduled"):
+                    ran += 1
+                    log.append({"provider": "azure-dpbackup", "instance": inst["name"], "checkpoint": True})
+                continue
+            try:
+                tag = next((((tc.get("tagInfo") or {}).get("tagName")) for tc in (r.get("trigger") or {}).get("taggingCriteria") or [] if tc.get("isDefault")), "Default") or "Default"
+                if kind == "disk":
+                    rec, _ = _disk_backup(state, vault, inst, pol, tag)
+                else:
+                    rec, _ = _blob_backup(state, vault, inst, pol, tag, "VaultStore", "Scheduled")
+            except (KeyError, OverflowError, RuntimeError) as e:
+                _job(state, vault, inst, "Backup", "Failed", error=("UserErrorBackupFailed", str(e).strip("'\"")))
+                continue
+            _job(state, vault, inst, "Backup", "Completed", {"recoveryPointId": rec["name"], "scheduled": True}).get("properties", {})["isUserTriggered"] = False
+            inst["properties"]["protectionStatus"] = {"status": "ProtectionConfigured", "lastBackupTime": rec["properties"]["recoveryPointTime"]}
+            ran += 1
+            log.append({"provider": "azure-dpbackup", "instance": inst["name"], "recoveryPoint": rec["name"]})
+    tk.forget_missing("dpbackup:", live)
+    return ran
+
+
+# ── Resource Guard (multi-user authorisation) ─────────────────────────────────────────────
+def _guard_view(g):
+    return _view(g)
+
+
+def _guards(state, method, sub, rg, chain, payload):
+    if len(chain) == 1:
+        if method != "GET":
+            return _err(405, "MethodNotAllowed", "Collection supports GET only.")
+        return _ok({"value": [_view(r) for r in state.values() if isinstance(r, dict) and r.get("_type") == GUARD_T and r.get("_sub") == sub
+                              and (rg is None or (r.get("_rg") or "").lower() == rg.lower())]})
+    if rg is None:
+        return _err(400, "InvalidRequest", "A resource guard path needs a resource group.")
+    gid = f"/subscriptions/{sub}/resourceGroups/{rg}/providers/{DP}/resourceGuards/{chain[1]}"
+    rec = state.get(gid.lower())
+    name = chain[1]
+    if len(chain) == 2:
+        if method == "GET":
+            return _ok(_view(rec)) if rec else _err(404, "ResourceNotFound", f"The Resource '{DP}/resourceGuards/{name}' under resource group '{rg}' was not found.")
+        if method == "DELETE":
+            if rec is None:
+                return _ok(None, 204)
+            linked = [v["name"] for v in state.values() if isinstance(v, dict) and v.get("_kind") == "guardproxy" and v["properties"]["resourceGuardResourceId"].lower() == gid.lower()]
+            if linked:
+                return _err(409, "UserErrorResourceGuardInUse", f"The resource guard '{name}' protects vault(s) {', '.join(linked)}; unlink it first.")
+            state.pop(gid.lower(), None)
+            return _ok(None, 200)
+        if method not in ("PUT", "PATCH"):
+            return _err(405, "MethodNotAllowed", f"{method} is not supported on a resource guard.")
+        if rec is None and method == "PATCH":
+            return _err(404, "ResourceNotFound", f"The Resource '{DP}/resourceGuards/{name}' under resource group '{rg}' was not found.")
+        if rec is None and not NAME_RE.match(name):
+            return _err(400, "InvalidResourceName", "A resource guard name is 2-50 characters: letters, digits and hyphens, starting with a letter.")
+        if rec is None and not (payload or {}).get("location"):
+            return _err(400, "LocationRequired", "The location property is required for a resource guard.")
+        p = (payload or {}).get("properties") or {}
+        excl = p.get("vaultCriticalOperationExclusionList", (rec or {}).get("properties", {}).get("vaultCriticalOperationExclusionList", []))
+        if not isinstance(excl, list) or any(x not in GUARD_OPS for x in excl):
+            return _err(400, "UserErrorInvalidExclusionList", f"vaultCriticalOperationExclusionList entries must be among {', '.join(GUARD_OPS)}.")
+        if rec is None:
+            rec = {"id": gid, "name": name, "type": f"{DP}/resourceGuards", "location": payload["location"], "tags": dict(payload.get("tags") or {}),
+                   "etag": uuid.uuid4().hex, "properties": {"provisioningState": "Succeeded", "allowAutoApprovals": False, "description": p.get("description", "")},
+                   "_type": GUARD_T, "_sub": sub, "_rg": rg, "_created": _now()}
+            state[gid.lower()] = rec
+            status = 201
+        else:
+            status = 200
+            if payload.get("tags") is not None:
+                rec["tags"] = dict(payload["tags"])
+            if "description" in p:
+                rec["properties"]["description"] = p["description"]
+        rec["properties"]["vaultCriticalOperationExclusionList"] = excl
+        rec["properties"]["resourceGuardOperations"] = [{"vaultCriticalOperation": op, "requestResourceType": f"{k}Requests"} for k, op in GUARD_OPS.items() if k not in excl]
+        return _ok(_view(rec), status)
+    if rec is None:
+        return _err(404, "ResourceNotFound", f"The Resource '{DP}/resourceGuards/{name}' under resource group '{rg}' was not found.")
+    req = chain[2]
+    op = req[:-len("Requests")] if req.endswith("Requests") else None
+    if op not in GUARD_OPS or op in rec["properties"]["vaultCriticalOperationExclusionList"] or len(chain) not in (3, 4):
+        return _err(404, "ResourceNotFound", f"The resource guard '{name}' has no protected operation '{req}'.")
+    if len(chain) == 3:
+        return _ok({"value": [_guard_op(rec, op)]}) if method == "GET" else _err(405, "MethodNotAllowed", "Collection supports GET only.")
+    if chain[3] != "default":
+        return _err(404, "ResourceNotFound", f"The request '{chain[3]}' was not found; use 'default'.")
+    return _ok(_guard_op(rec, op)) if method == "GET" else _err(405, "MethodNotAllowed", "A guard operation request supports GET only.")
+
+
+def _guard_op(guard, op):
+    return {"id": f"{guard['id']}/{op}Requests/default", "name": "default", "type": f"{DP}/resourceGuards/{op}Requests",
+            "properties": {"objectType": "DppBaseResource", "vaultCriticalOperation": GUARD_OPS[op]}}
+
+
+def _guard_proxies(state, method, vault, rest, payload, query):
+    base = f"{vault['id']}/backupResourceGuardProxies"
+    if not rest:
+        return _ok({"value": [_view(r) for r in _kids(state, vault["id"], "backupresourceguardproxies")]}) if method == "GET" else _err(405, "MethodNotAllowed", "Collection supports GET only.")
+    if rest[0] != GUARD_PROXY:
+        return _err(400, "UserErrorInvalidProxyName", f"The resource guard proxy of a vault must be named '{GUARD_PROXY}'.")
+    key = f"{base}/{GUARD_PROXY}".lower()
+    rec = state.get(key)
+    if method == "GET":
+        return _ok(_view(rec)) if rec else _err(404, "ResourceNotFound", f"The resource guard proxy '{rest[0]}' was not found.")
+    if method == "DELETE":
+        if rec is None:
+            return _ok(None, 204)
+        bad = _mua(state, vault, "deleteResourceGuardProxy", payload, query)
+        if bad:
+            return bad
+        state.pop(key, None)
+        vault["properties"]["isVaultProtectedByResourceGuard"] = False
+        return _ok(None, 200)
+    if method != "PUT":
+        return _err(405, "MethodNotAllowed", f"{method} is not supported on a resource guard proxy.")
+    gid = str(((payload or {}).get("properties") or {}).get("resourceGuardResourceId") or "")
+    g = state.get(gid.lower())
+    if g is None or str(g.get("_type", "")).lower() != GUARD_T:
+        return _err(404, "UserErrorResourceGuardNotFound", f"The resource guard '{gid}' was not found.")
+    if rec is not None and rec["properties"]["resourceGuardResourceId"].lower() != gid.lower():
+        bad = _mua(state, vault, "deleteResourceGuardProxy", payload, query)
+        if bad:
+            return bad
+    new = {"id": f"{base}/{GUARD_PROXY}", "name": GUARD_PROXY, "type": f"{DP}/backupVaults/backupResourceGuardProxies",
+           "properties": {"resourceGuardResourceId": g["id"], "lastUpdatedTime": _now(),
+                          "resourceGuardOperationDetails": [{"vaultCriticalOperation": op, "defaultResourceRequest": f"{g['id']}/{k}Requests/default"}
+                                                            for k, op in GUARD_OPS.items() if k not in g["properties"]["vaultCriticalOperationExclusionList"]]},
+           "_kind": "guardproxy"}
+    state[key] = new
+    vault["properties"]["isVaultProtectedByResourceGuard"] = True
+    return _ok(_view(new), 200 if rec else 201)
+
+
+def _mua(state, vault, op, payload, query):
+    """Gate a critical operation when the vault is linked to a Resource Guard. None = allowed, else the refusal."""
+    proxy = state.get(f"{vault['id']}/backupResourceGuardProxies/{GUARD_PROXY}".lower())
+    if proxy is None:
+        return None
+    gid = proxy["properties"]["resourceGuardResourceId"]
+    g = state.get(gid.lower())
+    if g is None or op in g["properties"]["vaultCriticalOperationExclusionList"]:
+        return None
+    reqs = []
+    for src in ((payload or {}), (payload or {}).get("properties") or {}):
+        v = src.get("resourceGuardOperationRequests") if isinstance(src, dict) else None
+        reqs += v if isinstance(v, list) else ([v] if isinstance(v, str) else [])
+    q = (query or {}).get("resourceGuardOperationRequests")
+    reqs += [x for x in str(q).split(",") if x] if q else []
+    want = f"{gid}/{op}Requests/default".lower()
+    if not reqs:
+        return _err(403, "UserErrorResourceGuardAuthorizationRequired",
+                    f"Vault '{vault['name']}' is protected by Resource Guard '{g['name']}': '{GUARD_OPS[op]}' needs multi-user authorisation. "
+                    f"Send resourceGuardOperationRequests: ['{gid}/{op}Requests/default'] approved by the guard owner.")
+    if want not in [str(x).lower() for x in reqs]:
+        return _err(400, "UserErrorInvalidResourceGuardOperationRequest",
+                    f"The authorisation does not name this vault's guard operation '{gid}/{op}Requests/default'.")
+    return None

@@ -216,5 +216,21 @@
    "tests/conformance/test_azure_vm_guest_views.py",
    "tests/conformance/test_nano_vm_runtime.py"
   ]
+ },
+ "azure.vms.disk_backup_vault": {
+  "tier": "pro",
+  "title": "Azure Backup vault for managed disks (Microsoft.DataProtection: snapshot policy, instance, jobs, restore to a new disk)",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Policy: snapshot schedule every 1/2/4/6/8/12/24 h, Default operational retention 1-450 days. Instance: disk in the vault's region, not Ultra / Premium SSD v2, a snapshot resource group that exists in the subscription (policyParameters.dataStoreParametersList), vault identity with Disk Backup Reader on the disk and Disk Snapshot Contributor on the snapshot RG. The backup job captures the disk's ARM record (sku, size, zones, tags, encryption) as a real artifact in the Blob store; restore (validateForRestore/restore, FailIfExists, vault region, Disk Restore Operator on the target RG) creates a NEW managed disk through azure_disks_core (createOption Copy from the source disk while it exists, otherwise Empty with the captured size).",
+   "Honest limits: disk blocks are not modelled anywhere in Vyomi, so a restored disk carries the captured configuration and no data; no Microsoft.Compute/snapshots resource is created in the snapshot resource group (the recovery point records the snapshot id it would have); schedules fire from the schedule_core tick only."
+  ],
+  "tests": [
+   "tests/conformance/test_azure_dpbackup_blob_disk_core.py",
+   "tests/conformance/test_azure_disks_core.py"
+  ]
  }
 }
