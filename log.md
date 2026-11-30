@@ -1,3 +1,13 @@
+### Upstream watch — 2026-11-30T02:36:08+00:00
+
+Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (4): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-11-30T01:36:05+00:00
 
 Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4298 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 
 Sources that failed this run (1): maven/com.azure:azure-security-keyvault-secrets: The read operation timed out
 
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-17T22:12:40+00:00
-
-Tracking 4298 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**7 change(s), 1 actionable.**
-- 🔧 `spec-commit` Azure cosmos-db: Add Cosmos DB preview API version 2026-09-01-preview (#45791) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bef29bc88400d23665b90ef5b2c07b4f711ffffe))
-- · `announcement` AWS Lambda durable functions now supports pausing and deleting executions ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/lambda-durable-pause-delete/))
-- · `announcement` AWS Workload Credentials Provider adds container support for ACM certificates ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/acm-certificates-container-support/))

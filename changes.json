@@ -1,10 +1,11 @@
 {
- "at": "2026-11-30T01:36:05+00:00",
+ "at": "2026-11-30T02:36:08+00:00",
  "baseline": false,
  "changes": [],
  "errors": [
   "maven/software.amazon.awssdk:s3: The read operation timed out",
-  "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out",
   "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
  ]
 }
