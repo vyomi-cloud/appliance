@@ -1,32 +1,23 @@
 {
- "at": "2026-11-30T22:36:32+00:00",
+ "at": "2026-11-30T23:36:52+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "azure",
-   "service": "app",
-   "kind": "spec-commit",
-   "key": "azure:app:0b176a3e8d",
-   "title": "Azure app: [Microsoft.App] Rename SRE Agent supported model fields to match service (#48322)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/0b176a3e8d99db61d1054d434a32bdda21d72dce",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "Azure SQL",
-   "kind": "announcement",
-   "key": "feed:azure:e186760c3f44",
-   "title": "[Launched] Generally Available: Support for Up to Four Geo-Replicas with Hyperscale",
-   "link": "https://azure.microsoft.com/updates?id=582195",
-   "detail": "Azure SQL Database Hyperscale now supports up to four geo-replicas to provide more flexibility for disaster recovery, regional scale-out, and migration scenarios.Learn more.",
+   "cloud": "sdk",
+   "service": "cli:azure",
+   "kind": "release",
+   "key": "ver:cli:azure:azure-cli-2.94.0",
+   "title": "cli:azure: azure-cli-2.93.0 \u2192 azure-cli-2.94.0",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/software.amazon.awssdk:sqs: The read operation timed out",
-  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
+  "maven/software.amazon.awssdk:s3: The read operation timed out",
+  "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
   "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
-  "maven/com.azure:azure-data-appconfiguration: The read operation timed out",
+  "maven/com.azure:azure-data-appconfiguration: HTTP Error 403: Forbidden",
   "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: HTTP Error 403: Forbidden",
   "maven/com.azure.resourcemanager:azure-resourcemanager-dns: HTTP Error 403: Forbidden",
   "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: HTTP Error 403: Forbidden"

@@ -1,3 +1,14 @@
+### Upstream watch — 2026-11-30T23:36:52+00:00
+
+Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**1 change(s), 0 actionable.**
+- · `release` cli:azure: azure-cli-2.93.0 → azure-cli-2.94.0
+
+Sources that failed this run (9): maven/software.amazon.awssdk:s3: The read operation timed out; maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure:azure-data-appconfiguration: HTTP Error 403: Forbidden; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: HTTP Error 403: Forbidden; maven/com.azure.resourcemanager:azure-resourcemanager-dns: HTTP Error 403: Forbidden; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: HTTP Error 403: Forbidden
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-11-30T22:36:32+00:00
 
 Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,15 +3009,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 ### Upstream watch — 2026-11-18T18:13:04+00:00
 
 Tracking 4298 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**3 change(s), 0 actionable.**
-- · `announcement` Amazon RDS for MySQL supports MySQL minor version 8.4.13 ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-rds-mysql-8413-available/))
-- · `announcement` Amazon RDS now supports fast storage volume initialization ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-rds-fast-storage-volume-initialization/))
-- · `spec-commit` Azure keyvault: [KeyVault] Use CA initialism for EKM certificate fields in Go (#48339) ([link](https://github.com/Azure/azure-rest-api-specs/commit/4ac82504eaa646635a6305032b2c838058e1bd7d))
-
-Sources that failed this run (3): maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-18T17:13:10+00:00
-
