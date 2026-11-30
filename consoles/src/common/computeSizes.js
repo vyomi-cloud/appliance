@@ -25,15 +25,15 @@ export const onNano = (sizeRows) => { const s = sizeSubstrate(sizeRows); return 
 
 export const PHASE_B_REASON = "x86_64/riscv64 emulation: coming later (needs legal review, ~90-200 MB download)";
 export const NANO_CATALOG = [
-  { key: "alpine", runnable: true, arch: "i386", archLabel: "32-bit (x86)", summary: "Alpine Linux 3.21, 32-bit x86: Python 3, pip, apk, git",
+  { key: "alpine", runnable: true, short: "Python 3, pip, apk, git", arch: "i386", archLabel: "32-bit (x86)", summary: "Alpine Linux 3.21, 32-bit x86: Python 3, pip, apk, git",
     aws: { name: "Alpine Linux 3.21 (i386) - Vyomi Nano", quickStart: "Alpine Linux" },
     gcp: { os: ["vyomi-nano-cloud", "alpine-3-21-i386", "Alpine Linux", "Alpine Linux 3.21 (32-bit x86)"] },
     azure: { display: "Alpine Linux 3.21 (32-bit x86) - Vyomi Nano", arch: "x64", ref: { publisher: "vyomi", offer: "alpine-nano", sku: "3.21-i386", version: "latest" } } },
-  { key: "debian", runnable: true, arch: "i386", archLabel: "32-bit (x86)", summary: "Debian GNU/Linux 12 (bookworm), 32-bit x86: Python 3, pip, apt/dpkg, git",
+  { key: "debian", runnable: true, short: "Python 3, pip, apt, git", arch: "i386", archLabel: "32-bit (x86)", summary: "Debian GNU/Linux 12 (bookworm), 32-bit x86: Python 3, pip, apt/dpkg, git",
     aws: { name: "Debian 12 (i386) - Vyomi Nano", quickStart: "Debian" },
     gcp: { os: ["vyomi-nano-cloud", "debian-12-i386", "Debian GNU/Linux (Vyomi Nano)", "Debian GNU/Linux 12 (bookworm, 32-bit x86)"] },
     azure: { display: "Debian GNU/Linux 12 (32-bit x86) - Vyomi Nano", arch: "x64", ref: { publisher: "vyomi", offer: "debian-nano", sku: "12-i386", version: "latest" } } },
-  { key: "buildroot", runnable: true, arch: "i386", archLabel: "32-bit (x86)", summary: "Buildroot 2024.05, 32-bit x86, minimal: busybox shell only (no git, Python, pip or package manager)",
+  { key: "buildroot", runnable: true, short: "busybox shell only (no git, Python or pip)", arch: "i386", archLabel: "32-bit (x86)", summary: "Buildroot 2024.05, 32-bit x86, minimal: busybox shell only (no git, Python, pip or package manager)",
     aws: { name: "Buildroot 2024.05 (i386, minimal) - Vyomi Nano", quickStart: "Buildroot" },
     gcp: { os: ["vyomi-nano-cloud", "buildroot-2024-i386", "Buildroot Linux (Vyomi Nano)", "Buildroot 2024.05 (32-bit x86, minimal: busybox only)"] },
     azure: { display: "Buildroot 2024.05 (32-bit x86, minimal) - Vyomi Nano", arch: "x64", ref: { publisher: "vyomi", offer: "buildroot-nano", sku: "2024-i386", version: "latest" } } },
@@ -60,8 +60,8 @@ export const IMAGES_NOTE = `Nano runs VMs inside your browser. Runnable images, 
 /** One line under the image picker: which image types this substrate can run ("" on an unrestricted appliance). */
 const SHORT_IMAGE = { alpine: "Alpine Linux 3.21", debian: "Debian 12", buildroot: "Buildroot 2024.05" };
 export function imageTypesLine(substrate) {
-  if (substrate === "nano") return `Supported image types on Nano: ${NANO_RUNNABLE.map((e) => SHORT_IMAGE[e.key] || e.key).join(", ")} (32-bit x86 Linux). Other images are greyed out.`;
-  if (substrate === "mesh") return "Supported image types on Mesh: Linux, run as Docker containers (Ubuntu 24.04 by default). Windows and macOS images are not supported.";
+  if (substrate === "nano") return `Supported on Nano: ${NANO_RUNNABLE.map((e) => SHORT_IMAGE[e.key] || e.key).join(", ")} (32-bit x86 Linux).`;
+  if (substrate === "mesh") return "Supported on Mesh: Linux as Docker containers (Ubuntu 24.04 default). No Windows or macOS.";
   return "";
 }
 /** A size / image row the substrate can run. Nano lists everything and flags the rest `vyomiRunnable: false` (core/compute_sizes.py); other substrates never flag. */
