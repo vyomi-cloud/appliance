@@ -4,6 +4,19 @@ All notable changes to Vyomi will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.5] — 2026-12-01
+
+Nano console guidance: where to connect from, and which images a launch accepts.
+
+### Added
+- **Nano: an (i) hint next to every live endpoint URL** explaining that your machine reaches Nano through `vyomi-tunnel` (`wasm/nano-url-hint.js`, loaded by the AWS, GCP and Azure consoles).
+- **Nano and Mesh: a one-line list of supported image types** under the image picker in the AWS (EC2 launch, including the Quick Start radios), GCP (Compute Engine create instance) and Azure (create virtual machine) launch forms.
+
+### Known limits
+- Both additions are console text only; no API, SDK or CLI behaviour changed.
+- Checked by the new `nano-url-hint` and `nano-image-types-line` UI scripts in a local Chromium run of the Nano consoles, not yet in a Mesh session.
+- Carried over from 4.1.4: `nano-cli` `gcp-container` tier failure in CI may recur (the `[tier-probe]` log line reports why); unaudited services (Service Bus, Key Vault, Azure SQL `tcp:` strings, DAX, Redshift, ElastiCache).
+
 ## [4.1.4] — 2026-11-29
 
 Corrects 4.1.3 for the queue URL shown in the Nano console.
