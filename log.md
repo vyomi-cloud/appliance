@@ -1,3 +1,13 @@
+### Upstream watch — 2026-11-30T01:36:05+00:00
+
+Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (3): maven/software.amazon.awssdk:s3: The read operation timed out; maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-11-30T00:36:03+00:00
 
 Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,16 +3008,3 @@ Tracking 4298 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - 🔧 `spec-commit` Azure cosmos-db: Add Cosmos DB preview API version 2026-09-01-preview (#45791) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bef29bc88400d23665b90ef5b2c07b4f711ffffe))
 - · `announcement` AWS Lambda durable functions now supports pausing and deleting executions ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/lambda-durable-pause-delete/))
 - · `announcement` AWS Workload Credentials Provider adds container support for ACM certificates ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/acm-certificates-container-support/))
-- · `announcement` Amazon EVS launches support for r7i.metal instances, external principal storage, and an Agent Skill  ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-evs-r7i-agent-skill-support/))
-- · `announcement` [In preview] Generally Available: Private endpoint support for Azure HorizonDB clusters ([link](https://azure.microsoft.com/updates?id=574153))
-- · `announcement` [In preview] Public Preview: Azure API Management Application ([link](https://azure.microsoft.com/updates?id=581277))
-- · `announcement` [Launched] Generally Available: Snapshot backup for SQL Server in Azure VMs ([link](https://azure.microsoft.com/updates?id=564668))
-
-Filed 1 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-17T21:12:40+00:00
-
-Tracking 4298 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**95 change(s), 25 actionable.**
-- 🔧 `operation-changed` AWS apigateway: operation CreateAuthorizer changed
