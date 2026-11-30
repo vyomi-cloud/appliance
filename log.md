@@ -1,3 +1,13 @@
+### Upstream watch — 2026-11-30T05:36:13+00:00
+
+Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (4): maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-11-30T04:36:17+00:00
 
 Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 ### Upstream watch — 2026-11-18T00:12:42+00:00
 
-Tracking 4298 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**10 change(s), 0 actionable.**
-- · `announcement` Amazon EC2 C8gn instances are now available in AWS Israel (Tel Aviv) region ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-ec2-c8gn/))
-- · `announcement` Amazon EC2 C8ine instances are now available in AWS Europe (Ireland) region ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-ec2-c8ine))
-- · `announcement` Amazon S3 adds post-quantum TLS key exchange support to additional S3 endpoints ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-post-quantum-tls-key-exchange-support/))
-- · `announcement` Amazon S3 now provides post-quantum TLS visibility in AWS CloudTrail ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-post-quantum-tls-aws-cloudtrail/))
-- · `announcement` Generally Available: Cobalt 200 Arm-based Dplsv7, Dpsv7, Epsv7, Mpsv4, and Lpsv5-series Virtual Machines ([link](https://azure.microsoft.com/updates?id=581298))
-- · `announcement` [In development] Private Preview: Azure DH/EHasv8 VMs based on 6th Gen AMD EPYC™ (“Venice”) processors  ([link](https://azure.microsoft.com/updates?id=581308))
-- · `announcement` [In preview] Public Preview: Azure SQL DB Hyperscale Cross Database Querying ([link](https://azure.microsoft.com/updates?id=579221))
