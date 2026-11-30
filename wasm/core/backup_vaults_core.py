@@ -7,7 +7,10 @@ handle(...) returns (status, json-doc) or None when the path is not one of these
   DynamoDB table -> a dynamodb_core backup (artifact in the simulator S3); RDS instance -> an ``awsbackup:job-*`` DB snapshot with
   the table data; S3 bucket -> a JSON artifact of every object in the simulator's own S3 (bucket ``vyomi-aws-backup``);
   EBS volume -> an EC2 snapshot. Restore jobs create a real table / DB instance / bucket+objects / volume.
-Honest limits: see core/backup_core.py docstring (cron/rate rules run via core/schedule_core, EC2 (AMI) + FSx OpenZFS recovery points; no EFS/Aurora (no such resources), no audit/report/restore-testing).
+Aurora DB clusters are protected too (recovery point = a real ``awsbackup:job-*`` DB cluster snapshot via core/rds_gap_core; restore
+recreates the cluster through RestoreDBClusterFromSnapshot - cluster METADATA only, the snapshot's data is not replayed into new
+members, the data limit documented in rds_gap_core). Restore testing and Backup Audit Manager live in core/backup_extras_core.
+Honest limits: see core/backup_core.py docstring (cron/rate rules run via core/schedule_core, EC2 (AMI) + FSx OpenZFS recovery points; no EFS (no such resource)).
 """
 from __future__ import annotations
 
@@ -147,6 +150,8 @@ def _classify(arn):
         return "DynamoDB", arn.rsplit("/", 1)[1]
     if re.match(r"^arn:aws[a-z-]*:rds:[^:]+:\d{12}:db:.+$", arn):
         return "RDS", arn.split(":db:", 1)[1]
+    if re.match(r"^arn:aws[a-z-]*:rds:[^:]+:\d{12}:cluster:.+$", arn):
+        return "Aurora", arn.split(":cluster:", 1)[1]            # a real DB cluster snapshot (core/rds_gap_core)
     if re.match(r"^arn:aws[a-z-]*:s3:::[^/]+$", arn):
         return "S3", arn.split(":::", 1)[1]
     if re.match(r"^arn:aws[a-z-]*:ec2:[^:]+:\d{12}:volume/vol-.+$", arn):
@@ -164,9 +169,7 @@ def _unsupported(arn):
     """Why a resource ARN can't be protected (a precise message beats a generic one)."""
     if re.match(r"^arn:aws[a-z-]*:elasticfilesystem:", arn or ""):
         return "Vyomi has no Amazon EFS file-system resource, so there is nothing to back up (EFS recovery points are not simulated)."
-    if re.match(r"^arn:aws[a-z-]*:rds:[^:]+:\d{12}:cluster:", arn or ""):
-        return "Vyomi's RDS models DB instances only (no Aurora DB clusters), so an Aurora cluster has nothing to back up; protect the DB instance ARN instead."
-    return "Resource type is not supported by Vyomi's AWS Backup (supported: DynamoDB, RDS instances, S3, EBS, EC2 (AMI), FSx for OpenZFS volumes, EKS clusters)."
+    return "Resource type is not supported by Vyomi's AWS Backup (supported: DynamoDB, RDS instances, Aurora DB clusters, S3, EBS, EC2 (AMI), FSx for OpenZFS volumes, EKS clusters)."
 
 
 def _s3c(): return _lazy("s3_object_core")
@@ -193,6 +196,20 @@ def _capture(ddb, s3, rds, vpc, rtype, name, job_id, vault):
         snap = r._make_snapshot(rds, rds.get_instance(name), snap_id, snapshot_type="awsbackup")
         rds.persist()
         return snap["db_snapshot_arn"], len(json.dumps(snap.get("data", {}), default=str)), None
+    if rtype == "Aurora":
+        if rds is None:
+            return None, 0, "RDS is not available."
+        g = _lazy("rds_gap_core")
+        c = g._g(rds)["clusters"].get(name.lower())
+        if c is None:
+            return None, 0, f"DB cluster {name} does not exist."
+        if c.get("Status") != "available":
+            return None, 0, f"DB cluster {name} is not in available state."
+        try:
+            snap = g._snapshot_cluster(rds, c, f"awsbackup:job-{job_id.lower()}", "awsbackup")
+        except Exception as e:  # noqa: BLE001
+            return None, 0, getattr(e, "message", str(e))
+        return snap["DBClusterSnapshotArn"], len(json.dumps(snap.get("_data") or {}, default=str)), None
     if rtype == "S3":
         if not s3.bucket_exists(name):
             return None, 0, f"Bucket {name} does not exist."
@@ -298,6 +315,9 @@ def _drop_rp(ddb, s3, rds, vpc, rp):
                 ddb.drop_backup(arn)
         elif t == "RDS" and rds is not None:
             rds.drop_snapshot(arn.split(":snapshot:", 1)[1])
+        elif t == "Aurora" and rds is not None:
+            _lazy("rds_gap_core")._g(rds)["csnaps"].pop(arn.split(":cluster-snapshot:", 1)[1], None)
+            rds.persist()
         elif t == "S3":
             rid = arn.rsplit(":", 1)[1]
             s3.bucket_objects(ART_BUCKET).pop(f"{rp['BackupVaultName']}/{rid}.json", None)
@@ -398,6 +418,21 @@ def _restore(ddb, s3, rds, vpc, st, p):
                 sq = _lazy("sql_store")
                 for stmt in sq.split_sql(sq.sql_dump(tables, sq.engine_dialect(rds), "AWS Backup restore")):
                     rds.execute_sql(target, stmt)
+        elif t == "Aurora":
+            target = md.get("DBClusterIdentifier") or md.get("dbclusteridentifier")
+            if not target:
+                return _e(400, "InvalidParameterValueException", "Metadata.DBClusterIdentifier is required to restore an Aurora recovery point.")
+            r = _lazy("rds_core")
+            g = _lazy("rds_gap_core")
+            params = {"SnapshotIdentifier": arn.split(":cluster-snapshot:", 1)[1], "DBClusterIdentifier": target}
+            for k in ("Engine", "EngineVersion", "Port", "DBSubnetGroupName", "DBClusterParameterGroupName"):
+                if md.get(k):
+                    params[k] = md[k]
+            try:
+                g.op_RestoreDBClusterFromSnapshot(rds, params)
+            except r.RdsError as e:
+                raise ValueError(e.message if hasattr(e, "message") else str(e))
+            created = g._carn(rds, target.lower())
         elif t == "S3":
             dest = md.get("DestinationBucketName") or md.get("destinationbucketname")
             if not dest:
@@ -508,6 +543,8 @@ def handle(ddb, s3, rds, vpc, st, method, path, query, p):
     if not segs:
         return None
     k = segs[0]
+    if k in ("restore-testing", "audit") or (k == "restore-jobs" and len(segs) == 3 and segs[2] == "validations"):
+        return _lazy("backup_extras_core").handle(ddb, s3, rds, vpc, st, method, segs, query, p)
     # vaults
     if k == "backup-vaults":
         if len(segs) == 1:
@@ -706,6 +743,8 @@ def handle(ddb, s3, rds, vpc, st, method, path, query, p):
                 rows = list(st["rjobs"].values())
                 if query.get("status"):
                     rows = [r for r in rows if r["Status"] == query["status"]]
+                if query.get("restoreTestingPlanArn"):
+                    rows = [r for r in rows if (r.get("CreatedBy") or {}).get("RestoreTestingPlanArn") == query["restoreTestingPlanArn"]]
                 return 200, {"RestoreJobs": rows}
         else:
             j = st["rjobs"].get(segs[1])
@@ -719,6 +758,7 @@ def handle(ddb, s3, rds, vpc, st, method, path, query, p):
         if rp is None:
             return _e(404, "ResourceNotFoundException", f"Recovery point {arn} does not exist.")
         md = {"DynamoDB": {"targetTableName": rp.get("ResourceName", "")}, "RDS": {"DBInstanceIdentifier": rp.get("ResourceName", ""), "DBInstanceClass": "db.t3.micro"},
+              "Aurora": {"DBClusterIdentifier": rp.get("ResourceName", "")},
               "S3": {"DestinationBucketName": "", "NewBucket": "true"}, "EBS": {"availabilityZone": f"{REGION}a", "volumeType": "gp3"},
               "EKS": {"ClusterName": rp.get("ResourceName", "")}}.get(rp["ResourceType"], {})
         return 200, {"BackupVaultArn": rp["BackupVaultArn"], "RecoveryPointArn": arn, "ResourceType": rp["ResourceType"], "RestoreMetadata": md}
@@ -743,5 +783,5 @@ def handle(ddb, s3, rds, vpc, st, method, path, query, p):
             st["tags"].get(arn, {}).pop(t, None)
         return 200, None
     if k == "supported-resource-types" and method == "GET":
-        return 200, {"ResourceTypes": ["DynamoDB", "EBS", "EKS", "RDS", "S3"]}
+        return 200, {"ResourceTypes": ["Aurora", "DynamoDB", "EBS", "EC2", "EKS", "FSx", "RDS", "S3"]}
     return None

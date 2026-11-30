@@ -33,6 +33,7 @@ CORES = [
     "ai_model_catalog.py", "ai_models_core.py", "bedrock_guardrails_core.py", "bedrock_ctl_core.py", "bedrock_build_core.py", "training_core.py", "import_core.py", "azure_openai_agents_core.py", "bedrock_agents_core.py", "code_sandbox_core.py", "agentcore_runtime_host.py", "cedar_wasm_shim.py", "agentcore_command_core.py", "agent_spec_core.py", "agentcore_ext_core.py", "knowledge_core.py", "opensearch_core.py", "redshift_core.py", "zeroetl_core.py",
     "dms_core.py",
     "backup_vaults_core.py",
+    "backup_extras_core.py",
     "nosql_store.py", "dynamodb_core.py",           # DynamoDB
     "dynamodb_expr.py",                             # DynamoDB expression engine (v4 C0: key/filter/condition/update/projection)
     "dax_core.py",                                  # DynamoDB Accelerator (DAX): clusters, subnet/parameter groups, cache engine

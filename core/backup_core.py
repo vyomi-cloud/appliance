@@ -17,9 +17,13 @@ real resources (DynamoDB table, RDS instance with the snapshot's data, S3 bucket
 
 Honest limit: Vyomi simulates one account and one data plane, so "another Region/account" is a destination ARN + its own
 S3 artifact + its own backup record, not a separate isolated Region. Backup PLANS are not run on their cron schedule (there is
-no scheduler): run them with StartBackupJob; EC2 instance/AMI, EFS, FSx, Aurora clusters, Redshift and VM-level resources are not
-backed up (StartBackupJob for them fails with an unsupported-resource message); Backup Audit Manager, report plans, restore testing
-and logically air-gapped vaults are not modelled. State: `s3_store.account["backup"]`.
+no scheduler): run them with StartBackupJob; EFS, Redshift and VM-level resources are not backed up (StartBackupJob for them fails
+with an unsupported-resource message); logically air-gapped vaults are not modelled. State: `s3_store.account["backup"]`.
+
+Aurora DB clusters (arn:aws:rds:...:cluster:...) are protected: the recovery point is a real DB cluster snapshot and a restore job
+recreates a real cluster (cluster metadata only; rds_gap_core does not replay data into new members). Restore testing plans /
+selections / jobs, Backup Audit Manager frameworks, report plans and report jobs (a real CSV/JSON object in the simulator's S3) are
+in core/backup_extras_core.py; plans run from the shared scheduler seam (core/schedule_core).
 """
 from __future__ import annotations
 

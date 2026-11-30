@@ -106,17 +106,17 @@
       "BatchGetItem",
       "BatchWriteItem"
      ],
-     "capabilities": 30,
+     "capabilities": 32,
      "capability_service": "dynamodb",
      "id": "dynamodb",
      "level_counts": {
       "nano": {
        "full": 6,
-       "limited": 24
+       "limited": 26
       },
       "offline": {
        "full": 6,
-       "limited": 24
+       "limited": 26
       }
      },
      "levels": {
@@ -125,7 +125,7 @@
      },
      "name": "DynamoDB",
      "pack_id": "cloudlearn.dynamodb.basic",
-     "pro_capabilities": 6,
+     "pro_capabilities": 8,
      "protocol": "aws-like",
      "released_in": "<=3.0.8",
      "status": "released",
