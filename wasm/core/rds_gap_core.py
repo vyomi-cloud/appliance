@@ -587,7 +587,8 @@ def op_DescribeDBClusterSnapshotAttributes(store, params, msg_store=None):
 
 
 def op_RestoreDBClusterFromSnapshot(store, params, msg_store=None):
-    s = _need_csnap(store, _p(params, "SnapshotIdentifier").rsplit(":", 1)[-1])
+    sid = _p(params, "SnapshotIdentifier")
+    s = _need_csnap(store, sid.split(":cluster-snapshot:", 1)[1] if ":cluster-snapshot:" in sid else sid)   # an ARN names the snapshot after ":cluster-snapshot:" (ids may contain ':', e.g. awsbackup:job-*)
     p = dict(params)
     p.update({"_restore": "1", "Engine": params.get("Engine") or s["Engine"], "EngineVersion": params.get("EngineVersion") or s["EngineVersion"],
               "Port": params.get("Port") or s["Port"], "MasterUsername": s["MasterUsername"]})

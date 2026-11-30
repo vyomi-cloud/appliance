@@ -1,4 +1,4 @@
-"""AWS Backup recovery points for EC2 instances (real AMIs), FSx for OpenZFS volumes (file trees), and honest refusals for EFS / Aurora.
+"""AWS Backup recovery points for EC2 instances (real AMIs), FSx for OpenZFS volumes (file trees), and an honest refusal for EFS.
 Run: PYTHONPATH=. ../appliance/.venv/bin/python tests/conformance/test_aws_backup_ec2_fsx.py"""
 import base64
 import json
@@ -60,8 +60,8 @@ def main():
     s, d = bk("GET", f"/restore-jobs/{d['RestoreJobId']}")
     _check("EC2 restore launches an instance from the AMI", d["Status"] == "COMPLETED" and ":instance/i-" in d["CreatedResourceArn"] and d["CreatedResourceArn"].rsplit("/", 1)[1] != iid)
 
-    # EFS / Aurora honest refusals
-    for arn, needle in (("arn:aws:elasticfilesystem:us-east-1:123456789012:file-system/fs-1", "EFS"), ("arn:aws:rds:us-east-1:123456789012:cluster:aurora1", "Aurora")):
+    # EFS honest refusal (Aurora is real now: see test_aws_backup_central.py)
+    for arn, needle in (("arn:aws:elasticfilesystem:us-east-1:123456789012:file-system/fs-1", "EFS"),):
         s, d = bk("PUT", "/backup-jobs", {"BackupVaultName": "v1", "ResourceArn": arn, "IamRoleArn": ROLE})
         j = bk("GET", f"/backup-jobs/{d['BackupJobId']}")[1]
         _check(f"{needle} refused honestly", j["State"] == "FAILED" and needle in j["StatusMessage"])

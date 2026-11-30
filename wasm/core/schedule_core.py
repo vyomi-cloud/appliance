@@ -136,6 +136,7 @@ def _aws_backup(router, now, tk, log):
             bv._drop_rp(router.ddb, router.s3, router.rds, router.vpc, rp)
             st["rps"].pop(arn, None)
             log.append({"provider": "aws-backup", "expired": arn})
+    ran += _mod("backup_extras_core").tick(router, now, tk, log)     # restore testing plans, report plans, restore-test cleanup
     return ran
 
 
