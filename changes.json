@@ -1,96 +1,9 @@
 {
- "at": "2026-11-30T07:36:15+00:00",
+ "at": "2026-11-30T08:36:12+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "sdk",
-   "service": "pypi:boto3",
-   "kind": "release",
-   "key": "ver:pypi:boto3:1.44.15",
-   "title": "pypi:boto3: 1.44.14 \u2192 1.44.15",
-   "actionable": false
-  },
-  {
-   "cloud": "sdk",
-   "service": "pypi:botocore",
-   "kind": "release",
-   "key": "ver:pypi:botocore:1.44.15",
-   "title": "pypi:botocore: 1.44.14 \u2192 1.44.15",
-   "actionable": false
-  },
-  {
-   "cloud": "sdk",
-   "service": "cli:aws",
-   "kind": "release",
-   "key": "ver:cli:aws:2.42.7",
-   "title": "cli:aws: 2.42.6 \u2192 2.42.7",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "DynamoDB",
-   "kind": "announcement",
-   "key": "feed:aws:e448ea8d2b5d",
-   "title": "AWS CloudFormation and CDK expand AWS-managed proactive controls for data protection and business continuity",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/11/cloudformation-cdk-proactive-controls/",
-   "detail": "AWS CloudFormation and AWS CDK now support 88 new AWS-managed proactive controls for data protection and business continuity. The controls help your developers and AI agents that deploy with CloudFormation and AWS CDK prevent common deployment mistakes, such as deleting data or disrupting a running application. AWS already offers proactive controls that you can enable to check security and compliance requirements. The new controls are built from the checks AWS runs on its own infrastructure at large scale. Data protection controls that check whether a resource is still in use are enabled by de",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "Amazon EC2",
-   "kind": "announcement",
-   "key": "feed:aws:f34a011bfde0",
-   "title": "Announcing Amazon EC2 M9i instances (Preview) ",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/11/ec2-m9i-instances-preview/",
-   "detail": "Starting today, new general purpose Amazon Elastic Compute Cloud (Amazon EC2) M9i instances, powered by Intel Next-Gen Xeon processors (codenamed Diamond Rapids), are available in preview. These instances deliver up to 47% higher compute performance, and higher networking and Amazon Elastic Block Store (Amazon EBS) bandwidth than M8i instances. They are up to 47% faster on Java-based workloads, up to 67% faster for CPU-based inference, and up to 65% faster for web applications such as NGINX compared to M8i instances. M9i instances can be used for a broad range of workloads, including web and a",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "Amazon S3",
-   "kind": "announcement",
-   "key": "feed:aws:6ff8ef2ce3e3",
-   "title": "Amazon Bedrock AgentCore Runtime adds x86 support",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/11/agentcore-runtime-x86-support/",
-   "detail": "Today, Amazon Bedrock AgentCore Runtime v2 supports agents built for x86 (x86_64). Until now, agents on Runtime had to run on ARM64, so teams whose agents depend on x86-native code (such as compiled libraries, vendor binaries, or tools with no ARM64 build) had to cross-compile and re-validate their images before deploying. Those agents now run unchanged, with the same hardware-isolated microVM sessions and consistent cold-start times as other Runtime v2 agents. Runtime v2 also gives agents more room to run. A build warmup hook lets agents load what every session needs ahead of time, so session",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "Amazon EC2",
-   "kind": "announcement",
-   "key": "feed:aws:01265dc9c10b",
-   "title": "Announcing new Amazon EC2 compute optimized C9a instances (Preview)  ",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/11/ec2-c9a-instances-preview/",
-   "detail": "Starting today, new compute optimized Amazon Elastic Compute Cloud (Amazon EC2) C9a instances, powered by sixth generation AMD EPYC processors, are available in preview. These instances deliver up to 20% higher compute performance, and higher networking and Amazon Elastic Block Store (Amazon EBS) bandwidth than C8a instances. They are up to 20% faster for video encoding and up to 37% faster for CPU-based AI inference compared to C8a instances. C9a instances are built on the AWS Nitro System, a collection of hardware and software innovations designed by AWS. The AWS Nitro System enables the del",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "Amazon S3",
-   "kind": "announcement",
-   "key": "feed:aws:b7810d3176eb",
-   "title": "AWS expands system tables to 20 AWS services and adds analytics visualizations",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/11/aws-expands-system-tables-20-services/",
-   "detail": "AWS now publishes metadata from 20 AWS services as more than 100 system tables that you can query as open Apache Iceberg tables. The tables include data from storage, database, streaming, analytics, and machine learning services and stay up to date in Amazon S3 Tables in your account. Query them with Amazon Athena, Amazon Redshift, or any Iceberg-compatible engine, or with AWS Agent Toolkit skills in Kiro or any other agent that supports skills. The tables hold two kinds of data. Resource tables list your resources and their settings, such as database clusters, streams, buckets, and machine le",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "Amazon S3",
-   "kind": "announcement",
-   "key": "feed:aws:c1154797111e",
-   "title": "Amazon SageMaker Unified Studio introduces system tables for domain resources and user profiles",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/11/sagemaker-unified-studio-system-tables/",
-   "detail": "Amazon SageMaker Unified Studio now offers system tables with daily snapshots of the projects, user profiles, and resources in each of your SageMaker Unified Studio domains, stored as Apache Iceberg tables in Amazon S3 Tables in your AWS account. Administrators use this history to see which domain units and projects are growing, which blueprints their environments use, and how notebooks, assets, and subscriptions change over time. AWS manages partitioning and compaction, and SageMaker Unified Studio keeps 365 days of history by default, which you can change. For each domain, SageMaker Unified ",
-   "actionable": false
-  }
- ],
+ "changes": [],
  "errors": [
-  "maven/software.amazon.awssdk:sqs: The read operation timed out",
-  "maven/com.azure:azure-storage-blob: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
   "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out",
   "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
  ]
