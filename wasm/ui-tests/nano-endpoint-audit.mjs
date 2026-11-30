@@ -106,6 +106,9 @@ await run("Azure ARM", async () => {
 
 await b.close(); try { srv.close(); } catch {}
 const c = (v) => rows.filter((r) => r[0] === v).length;
+// One "PASS <probe>" / "FAIL <probe>" line per probe: run_suites.py scores a suite from these (its PASS regex does not match the
+// markdown table rows below, so a 16/16 run was reported as "NO CHECKS RAN" = red).
+for (const [v, n, d] of rows) if (v === "PASS" || v === "FAIL") console.log(`${v} ${n}: ${String(d).slice(0, 160)}`);
 console.log("\n## Nano endpoint-URL audit (through the service worker)\n\n| Verdict | Probe | Value / detail |\n|---|---|---|");
 for (const [v, n, d] of rows) console.log(`| ${v === "PASS" ? "✅ PASS" : v === "FAIL" ? "❌ FAIL" : "⚪ NOT-DRIVEN"} | ${n} | ${String(d).replace(/\|/g, "\\|")} |`);
 console.log(`\n${c("PASS")} pass, ${c("FAIL")} fail, ${c("NOT-DRIVEN")} not driven (no verdict)`);
