@@ -157,7 +157,7 @@ export default function LaunchInstance({ query }) {
                 </FormField>
                 <FormField label="Quick Start" constraintText={imageTypesLine(nano ? "nano" : (sizeSubstrate(types) || sizeSubstrate(images, (i) => i.vyomiSubstrate)))}>
                   <RadioGroup value={quickChoice} onChange={({ detail }) => { setQuickStart(detail.value); setAmiId(""); }}
-                    items={(nano ? nanoTiles : []).concat(["Amazon Linux", "macOS", "Ubuntu", "Windows", "Red Hat", "SUSE Linux"].concat(nano ? [] : ["Debian"])).map((v) => ({ value: v, label: v, ...(windowsDisabled(v) ? { disabled: true, description: WINDOWS_IMAGES_REASON } : nano && !nanoTiles.includes(v) ? { disabled: true, description: NANO_REASON } : {}) }))} />
+                    items={(nano ? nanoTiles : []).concat(["Amazon Linux", "macOS", "Ubuntu", "Windows", "Red Hat", "SUSE Linux"].concat(nano ? [] : ["Debian"])).map((v) => ({ value: v, label: v, ...(windowsDisabled(v) ? { disabled: true, description: WINDOWS_IMAGES_REASON } : nano && !nanoTiles.includes(v) ? { disabled: true, description: NANO_REASON } : nano ? { description: NANO_RUNNABLE.find((e) => e.aws.quickStart === v)?.summary } : {}) }))} />
                 </FormField>
                 {windowsDisabled(images.find((i) => i.imageId === effectiveAmiId)) && <Alert type="warning">{WINDOWS_IMAGES_REASON} Pick another Quick Start option to launch.</Alert>}
                 {macOs && <Alert type="info">macOS requires a Dedicated Host, which Vyomi doesn't model — pick another Quick Start option to launch.</Alert>}

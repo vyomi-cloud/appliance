@@ -13,7 +13,11 @@ for (const [cloud, route] of [["aws", "#/ec2/launch-instance"], ["gcp", "#/compu
   if (cloud === "aws") {
     const n = (t.match(/Supported image types on Nano:/g) || []).length;
     ck("aws: also under the Quick Start radios (line shown twice)", n >= 2, "count=" + n);
-    const qs = p.getByText("Quick Start", { exact: true }).first(); await qs.scrollIntoViewIfNeeded();
+    for (const frag of ["Alpine Linux 3.21, 32-bit x86: Python 3", "Debian GNU/Linux 12 (bookworm), 32-bit x86", "Buildroot 2024.05, 32-bit x86, minimal"]) {
+      const c = t.split(frag).length - 1;   // once in the long note, once more as the radio's description
+      ck("aws: Quick Start radio has its one-liner: " + frag.slice(0, 22), c >= 2, "count=" + c);
+    }
+    await p.evaluate(() => { const e = [...document.querySelectorAll("*")].find((x) => x.children.length === 0 && x.textContent.trim() === "Quick Start"); e && e.scrollIntoView({ block: "start" }); window.scrollBy(0, -20); });
   }
   if (cloud === "aws") await p.screenshot({ path: process.env.OUT || "/tmp/image-types.png" });
 }
