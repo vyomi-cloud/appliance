@@ -13,7 +13,7 @@ import CreateWizard, { FormRow, FormSection } from "../../kit/CreateWizard.jsx";
 import { Glyph } from "../../kit/common.jsx";
 import { useSubscription } from "../../kit/subscription.js";
 import * as api from "./api.js";
-import { sizesNote, sizeSubstrate, onNano, NANO_CATALOG, NANO_DEFAULT, nanoEntryByAzureDisplay, IMAGES_NOTE, NANO_REASON, runnableRow } from "../../../common/computeSizes.js";
+import { sizesNote, sizeSubstrate, imageTypesLine, onNano, NANO_CATALOG, NANO_DEFAULT, nanoEntryByAzureDisplay, IMAGES_NOTE, NANO_REASON, runnableRow } from "../../../common/computeSizes.js";
 import { WINDOWS_IMAGES_ENABLED, WINDOWS_IMAGES_REASON } from "../../../common/windowsImages.js";
 import { TagRows } from "./VmBlade.jsx";
 
@@ -117,6 +117,7 @@ export default function CreateVirtualMachine() {
             ? <Select id="vm-image" value={f.image} onChange={nanoImageChange} aria-label="Image">{NANO_CATALOG.map((e) => e.runnable ? <option key={e.key} value={e.azure.display}>{e.azure.display}</option> : <option key={e.key} value={e.azure.display} disabled title={e.reason}>{e.azure.display} ({e.reason})</option>)}{["Ubuntu Server 24.04 LTS - x64 Gen2", "Windows Server 2022 Datacenter", "Debian 12"].map((o) => <option key={o} disabled title={NANO_REASON}>{o} ({NANO_REASON})</option>)}</Select>
             : <Select id="vm-image" value={f.image} onChange={set("image")} aria-label="Image"><option>Ubuntu Server 24.04 LTS - x64 Gen2</option><option disabled={!WINDOWS_IMAGES_ENABLED} title={WINDOWS_IMAGES_REASON}>{`Windows Server 2022 Datacenter${WINDOWS_IMAGES_ENABLED ? "" : " (not supported yet)"}`}</option><option>Debian 12</option></Select>}
         </FormRow>
+        {imageTypesLine(sizeSubstrate(sizes.data)) && <FormRow label=""><span data-testid="image-types-line" style={{ fontSize: 12, opacity: 0.75 }}>{imageTypesLine(sizeSubstrate(sizes.data))}</span></FormRow>}
         {nano && <FormRow label=""><span data-testid="compute-images-note" style={{ fontSize: 12, opacity: 0.75 }}>{IMAGES_NOTE}</span></FormRow>}
         {nano && <FormRow label=""><span data-testid="image-summary" style={{ fontSize: 12 }}>{(nanoEntryByAzureDisplay(f.image) || NANO_DEFAULT).summary}</span></FormRow>}
         <FormRow label="VM architecture"><RadioGroup layout="horizontal" value={f.architecture} onChange={set("architecture")} aria-label="VM architecture"><Radio value="Arm64" label="Arm64" disabled={nano} title={nano ? NANO_REASON : undefined} /><Radio value="x64" label="x64" /></RadioGroup></FormRow>

@@ -14,7 +14,7 @@ import { ErrorAlert, NotSimulated, PageHeader } from "../../kit/common.jsx";
 import { hashHref } from "../../link.jsx";
 import { useProject } from "../../project.js";
 import * as api from "./api.js";
-import { sizesNote, sizeSubstrate, onNano, gcpOsList, IMAGES_NOTE, NANO_REASON, runnableRow } from "../../../common/computeSizes.js";
+import { sizesNote, sizeSubstrate, imageTypesLine, onNano, gcpOsList, IMAGES_NOTE, NANO_REASON, runnableRow } from "../../../common/computeSizes.js";
 import { getProject } from "../../project.js";
 import ScrollTable from "../../kit/ScrollTable.jsx";
 
@@ -228,6 +228,7 @@ export default function CreateInstance() {
             </FormControl>
             <TextField label="Size (GB)" type="number" value={diskSize} onChange={(e) => setDiskSize(e.target.value)} sx={{ width: 140 }} />
           </Stack>
+          {imageTypesLine(sizeSubstrate(machineTypes)) && <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }} data-testid="image-types-line">{imageTypesLine(sizeSubstrate(machineTypes))}</Typography>}
         </Sub>
         <Sub title="Additional storage">
           <Stack spacing={1}>

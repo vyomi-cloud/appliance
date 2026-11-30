@@ -57,6 +57,13 @@ export const rowReason = (r) => (r && (r.vyomiReason || r.Reason)) || NANO_REASO
 /** Back-compat: the default image's contents. Each image has its own `summary`; pickers show the SELECTED image's. */
 export const IMAGE_SUMMARY = NANO_DEFAULT.summary;
 export const IMAGES_NOTE = `Nano runs VMs inside your browser. Runnable images, each with exactly what it contains: ${NANO_RUNNABLE.map((e) => e.summary).join("; ")}. Everything else is greyed out with the reason; launch a Mesh for the full catalog.`;
+/** One line under the image picker: which image types this substrate can run ("" on an unrestricted appliance). */
+const SHORT_IMAGE = { alpine: "Alpine Linux 3.21", debian: "Debian 12", buildroot: "Buildroot 2024.05" };
+export function imageTypesLine(substrate) {
+  if (substrate === "nano") return `Supported image types on Nano: ${NANO_RUNNABLE.map((e) => SHORT_IMAGE[e.key] || e.key).join(", ")} (32-bit x86 Linux). Other images are greyed out.`;
+  if (substrate === "mesh") return "Supported image types on Mesh: Linux, run as Docker containers (Ubuntu 24.04 by default). Windows and macOS images are not supported.";
+  return "";
+}
 /** A size / image row the substrate can run. Nano lists everything and flags the rest `vyomiRunnable: false` (core/compute_sizes.py); other substrates never flag. */
 export const runnableRow = (r) => !(r && (r.vyomiRunnable === false || r.vyomiRunnable === "false" || r.Runnable === false));
 
