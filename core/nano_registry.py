@@ -172,6 +172,7 @@ def get() -> dict:
             _egx.bind_destinations(lambda: _REG["az_queue"], None)
         except Exception:
             pass
+        _REG["az_arm"].cosmos_store = _REG.get("az_cosmos")   # continuous-backup change log + restored-account data partitions
         _REG["az_arm"].sql_store = _REG.get("rds")       # Azure SQL database export/import (the shared SqlStore)
         _REG["az_arm"].blob_store = _REG.get("az_blob")  # … to/from this space's Azure Blob store (.bacpac)
         _REG["gcp_logging"].mon_store = _REG["gcp_mon"]   # Logs Storage "Create usage alert" mirrors live byte/entry counts into Monitoring

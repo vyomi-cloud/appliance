@@ -232,5 +232,17 @@
    "tests/conformance/test_azure_dpbackup_blob_disk_core.py",
    "tests/conformance/test_azure_disks_core.py"
   ]
+ },
+ "azure.vms.disk_snapshots": {
+  "tier": "pro",
+  "title": "Managed disk snapshots (Microsoft.Compute/snapshots) and restore to a new disk",
+  "level": { "nano": "limited", "offline": "limited" },
+  "limitations": [
+   "Real ARM resource at resource-group and subscription scope (PUT/PATCH/GET/DELETE/list): sku Standard_LRS | Premium_LRS | Standard_ZRS, creationData.createOption Copy (an existing disk or snapshot, same region) | CopyStart (cross-region copy of an incremental snapshot) | Import | Upload | Empty, incremental (Standard SKUs only; only from a disk or another incremental snapshot) with an incrementalSnapshotFamilyId, diskSizeGB derived from the source, timeCreated / uniqueId / diskState / provisioningState / supportsHibernation, 1-80 character name rules, immutable creationData (409 PropertyChangeNotAllowed), no shrink.",
+   "POST beginGetAccess (access Read, durationInSeconds required) returns an accessSAS URL of the real shape and sets diskState ActiveSAS; endGetAccess revokes it; a snapshot or disk with an active SAS cannot be deleted (409 OperationNotAllowed). Disks accept Write access too (ActiveUpload).",
+   "A disk created with createOption Copy / Restore from a snapshot works end to end: same region required, size must not be smaller than the snapshot, and the new disk takes the snapshot's size and, when the request names none, the captured source disk's sku / zones / osType. The snapshot freezes the source disk's ARM record at creation, so deleting or growing the source disk does not change what a restore produces. VM restore points (Microsoft.Compute/restorePointCollections) are unchanged.",
+   "NO BLOCK DATA: the simulator models no disk blocks, so a snapshot is the captured ARM record plus metadata (and a content digest of it), not a copy of the data; the SAS URL has the real shape but serves no bytes; Import cannot read the VHD (diskSizeGB is required) and Upload returns no upload channel. Copy and CopyStart complete instantly (completionPercent 100, copyCompletionError never set); incremental is a flag + family id + sku rule, not a block delta chain. Snapshot schedules and cross-subscription / cross-tenant copy are not modelled."
+  ],
+  "tests": ["tests/conformance/test_azure_disk_snapshots.py", "tests/conformance/test_azure_disks_core.py"]
  }
 }

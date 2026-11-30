@@ -30,11 +30,24 @@ Wire summary (paths are the azure-cosmos resource hierarchy):
                                            whose _lsn is above the `If-None-Match` continuation (none -> from the start);
                                            the new continuation is returned in `etag`, 304 when nothing changed.
 
+Continuous-backup change log + per-account partitions (azure.cosmos.backup_restore): for an account whose ARM ``backupPolicy.type`` is
+``Continuous`` (tier Continuous7Days / Continuous30Days) every document write/delete and container create/drop the data plane
+serves for that account (requests that resolve to it via ``x-vyomi-account`` / the ``{name}.documents.azure.com`` Host, or the only
+account) is appended to a per-container change log ``store.changelog[account id][db/container]`` (base snapshot + ordered entries;
+trimmed and compacted to the tier's retention, hard cap ``_MAX_LOG_ENTRIES`` per container). ``restore_account_data`` replays that
+log up to ``restoreTimestampInUtc`` into a NEW account that owns its own data partition (``store.partitions[account id]``; requests
+for that account are served from it, everything else from the shared store), honouring ``databasesToRestore`` /
+``collectionNames``. Limits: containers/documents that existed before the account was first written to under tracking are seeded
+from their state at that first write (a restore earlier than that keeps seeded documents whose ``_ts`` <= the instant); accounts with
+a customer-managed key keep no log (the plaintext history would defeat the sealed store); the window the log can serve shrinks if a
+single container exceeds the entry cap.
+
 Errors: JSON {"code": "NotFound", "message": ...} matching the HTTP status
 (404 NotFound, 409 Conflict, 400 BadRequest).
 """
 from __future__ import annotations
 
+import contextvars
 import json
 import re
 import time
@@ -88,6 +101,8 @@ class CosmosStore:
         self.dbs: dict[str, dict] = {}
         self.colls: dict[str, dict[str, dict]] = {}
         self.docs: dict[str, dict[str, dict[str, dict]]] = {}
+        self.changelog: dict[str, dict[str, dict]] = {}       # Continuous-backup change log: account id -> "db/container" -> {base, entries, ...}
+        self.partitions: dict[str, dict] = {}                 # restored accounts' own data: account id -> {dbs, colls, docs}
 
     def persist(self) -> None:
         """Write-through hook (no-op in-memory; a backed subclass overrides it)."""
@@ -99,6 +114,219 @@ def _next_lsn(store: "CosmosStore") -> int:
         cur = max([int(d.get("_lsn", 0)) for cs in store.docs.values() for c in cs.values() for d in c.values()] or [0])
     store._lsn_seq = cur + 1
     return store._lsn_seq
+
+
+# ── Continuous-backup change log (azure.cosmos.backup_restore) ────────────────────────────────────────────────────────
+_CDC: contextvars.ContextVar = contextvars.ContextVar("vyomi_cosmos_cdc", default=None)   # (account id lower, tier days) while serving a tracked account
+_log_clock = time.time        # tests replace it
+_MAX_LOG_ENTRIES = 5000
+
+
+def _clog(store) -> dict:
+    cl = getattr(store, "changelog", None)
+    if cl is None:
+        cl = {}
+        store.changelog = cl
+    return cl
+
+
+def _copy(o):
+    return json.loads(json.dumps(o))
+
+
+def continuous_days(acct: dict | None) -> int:
+    """Retention days of a Continuous-backup account (7 / 30), 0 when the account is not Continuous."""
+    bp = ((acct or {}).get("properties") or {}).get("backupPolicy") or {}
+    if bp.get("type") != "Continuous":
+        return 0
+    return 30 if (bp.get("continuousModeProperties") or {}).get("tier") == "Continuous30Days" else 7
+
+
+def _apply_entry(state: dict, e: dict) -> None:
+    """state = {"docs": {id: doc}, "exists": bool, "pk": ...}; mutate by one log entry."""
+    op = e["op"]
+    if op == "u":
+        state["docs"][e["id"]] = e["doc"]
+    elif op == "d":
+        state["docs"].pop(e["id"], None)
+    elif op == "c":
+        state.update(docs={}, exists=True, pk=e.get("pk"))
+    elif op == "x":
+        state.update(docs={}, exists=False)
+
+
+def _compact(c: dict) -> None:
+    """Fold entries older than the retention horizon (relative to the newest entry, so a deleted account's window stays whole) and
+    anything beyond the cap into the base snapshot."""
+    ents = c["entries"]
+    if not ents:
+        return
+    horizon = ents[-1]["at"] - c["days"] * 86400
+    n = 0
+    while n < len(ents) and (ents[n]["at"] < horizon or len(ents) - n > _MAX_LOG_ENTRIES):
+        n += 1
+    if not n:
+        return
+    st = {"docs": c["base"], "exists": c["existed"], "pk": c.get("pk")}
+    for e in ents[:n]:
+        _apply_entry(st, e)
+    c["base"], c["existed"], c["pk"] = st["docs"], st["exists"], st.get("pk")
+    c["since"] = ents[n - 1]["at"]
+    del ents[:n]
+
+
+def _cdc_seed(store, db: str, coll: str) -> None:
+    """Start tracking a container: its base is its content right now (before the write that triggered tracking)."""
+    ctx = _CDC.get()
+    if ctx is None:
+        return
+    acct, days = ctx
+    log = _clog(store).setdefault(acct, {})
+    key = f"{db}/{coll}"
+    if key in log:
+        log[key]["days"] = days
+        return
+    cd = (getattr(store, "colls", {}) or {}).get(db, {}).get(coll)
+    log[key] = {"base": _copy(store.docs.get(db, {}).get(coll, {})) if cd is not None else {}, "since": _log_clock(), "days": days,
+                "existed": cd is not None, "pk": (cd or {}).get("partitionKey"), "entries": []}
+
+
+def _cdc_log(store, db: str, coll: str, op: str, doc_id=None, doc=None, pk=None) -> None:
+    ctx = _CDC.get()
+    if ctx is None:
+        return
+    acct, days = ctx
+    _cdc_seed(store, db, coll)
+    c = _clog(store)[acct][f"{db}/{coll}"]
+    e = {"at": _log_clock(), "op": op}
+    if op in ("u", "d"):
+        e["id"] = doc_id
+    if op == "u":
+        e["doc"] = _copy(doc)
+    if op == "c":
+        e["pk"] = pk
+    c["entries"].append(e)
+    _compact(c)
+
+
+def _cdc_mark(store, db: str, coll: str):
+    ctx = _CDC.get()
+    if ctx is None:
+        return None
+    _cdc_seed(store, db, coll)
+    return len(_clog(store)[ctx[0]][f"{db}/{coll}"]["entries"])
+
+
+def _cdc_rollback(store, db: str, coll: str, mark) -> None:
+    ctx = _CDC.get()
+    if ctx is None or mark is None:
+        return
+    ents = _clog(store)[ctx[0]][f"{db}/{coll}"]["entries"]
+    del ents[mark:]
+
+
+def container_state_at(c: dict, ts: float) -> dict:
+    """The container's state at epoch ``ts`` replayed from its change log: {"docs", "exists", "pk"}."""
+    if ts < c["since"]:     # before tracking began: keep seeded documents whose last write is not after the instant
+        return {"docs": {k: v for k, v in c["base"].items() if int(v.get("_ts", 0)) <= int(ts)}, "exists": c["existed"], "pk": c.get("pk")}
+    st = {"docs": dict(c["base"]), "exists": c["existed"], "pk": c.get("pk")}
+    for e in c["entries"]:
+        if e["at"] > ts:
+            break
+        _apply_entry(st, e)
+    return st
+
+
+def restore_account_data(store, src_acct_id: str, new_acct: dict, ts: float, restored_containers: dict, wanted: dict | None = None,
+                         days: int = 7) -> dict:
+    """Give ``new_acct`` its own data partition holding the databases/containers/documents of ``src_acct_id`` at epoch ``ts``.
+
+    ``restored_containers`` = {(db, container or None): ARM resource dict} the ARM restore already recreated (partition key / indexing come from
+    there); containers found only in the change log are added too (SDK-created ones have no ARM record), both filtered by ``wanted``
+    ({database: set(collection names)}, empty = everything). Returns {"databases": n, "containers": n, "documents": n}."""
+    log = _clog(store).get(src_acct_id.lower(), {})
+    nid = new_acct["id"].lower()
+    part = {"dbs": {}, "colls": {}, "docs": {}}
+    out = {"databases": 0, "containers": 0, "documents": 0}
+    seq = [0]
+
+    def _take(db, coll, res):
+        if wanted and (db not in wanted or (wanted[db] and coll not in wanted[db])):
+            return
+        c = log.get(f"{db}/{coll}")
+        st = container_state_at(c, ts) if c else {"docs": {}, "exists": True, "pk": None}
+        if c and not st["exists"]:
+            return
+        if db not in part["dbs"]:
+            part["dbs"][db] = {"_rid": _rid(), "_etag": _etag(), "_ts": _now_ts()}
+            part["colls"][db], part["docs"][db] = {}, {}
+            out["databases"] += 1
+        pk = (res or {}).get("partitionKey") or st.get("pk") or {"paths": ["/id"], "kind": "Hash"}
+        ent = {"_rid": _rid(), "_etag": _etag(), "_ts": _now_ts(), "partitionKey": pk}
+        if (res or {}).get("indexingPolicy"):
+            ent["indexingPolicy"] = res["indexingPolicy"]
+        part["colls"][db][coll] = ent
+        dd = {}
+        for did, d in sorted(st["docs"].items(), key=lambda kv: int(kv[1].get("_lsn", 0))):
+            seq[0] += 1
+            nd = _copy(d)
+            nd["_rid"], nd["_etag"], nd["_lsn"] = _rid(), _etag(), seq[0]
+            nd["_self"] = f"dbs/{part['dbs'][db]['_rid']}/colls/{ent['_rid']}/docs/{nd['_rid']}/"
+            dd[did] = nd
+        part["docs"][db][coll] = dd
+        out["containers"] += 1
+        out["documents"] += len(dd)
+
+    def _ensure_db(db):
+        if db not in part["dbs"] and not (wanted and db not in wanted):
+            part["dbs"][db] = {"_rid": _rid(), "_etag": _etag(), "_ts": _now_ts()}
+            part["colls"][db], part["docs"][db] = {}, {}
+            out["databases"] += 1
+
+    for (db, coll), res in restored_containers.items():
+        if coll is None:
+            _ensure_db(db)                                 # a restored database that holds no container
+        else:
+            _take(db, coll, res)
+    for key in list(log):                                  # containers only the change log knows (created through the data plane)
+        db, _, coll = key.partition("/")
+        if coll not in part["colls"].get(db, {}) and (db, coll) not in restored_containers:
+            _take(db, coll, None)
+    # the restored account is itself Continuous: its own history starts from the restored state
+    now = _log_clock()
+    nlog = _clog(store).setdefault(nid, {})
+    for db, cs in part["docs"].items():
+        for coll, dd in cs.items():
+            nlog[f"{db}/{coll}"] = {"base": _copy(dd), "since": now, "days": days, "existed": True, "pk": part["colls"][db][coll].get("partitionKey"), "entries": []}
+    parts = getattr(store, "partitions", None)
+    if parts is None:
+        parts = store.partitions = {}
+    parts[nid] = part
+    store.persist()
+    return out
+
+
+def drop_account_partition(store, acct_id: str) -> None:
+    """An account left the ARM state: its restored data partition goes with it (its change log stays: a deleted account is restorable)."""
+    parts = getattr(store, "partitions", None)
+    if parts and parts.pop(acct_id.lower(), None) is not None:
+        store.persist()
+
+
+def _partition_view(store, acct):
+    """The store a request for ``acct`` runs against: a restored account's own partition, else the shared store."""
+    parts = getattr(store, "partitions", None)
+    if not parts or acct is None:
+        return store
+    p = parts.get(str(acct.get("id") or "").lower())
+    if p is None:
+        return store
+    v = CosmosStore()
+    v.dbs, v.colls, v.docs = p["dbs"], p["colls"], p["docs"]
+    v.changelog = _clog(store)
+    v.partitions = {}
+    v.persist = store.persist
+    return v
 
 
 # ── resource views ────────────────────────────────────────────────────────
@@ -498,6 +726,7 @@ def _batch(store: CosmosStore, db_id: str, coll_id: str, headers: dict, ops) -> 
     base = f"/dbs/{db_id}/colls/{coll_id}/docs"
     pk_hdr = headers.get("x-ms-documentdb-partitionkey")
     snapshot = copy.deepcopy(store.docs[db_id][coll_id])
+    _mark = _cdc_mark(store, db_id, coll_id)
     results, failed = [], None
     for i, o in enumerate(ops):
         kind = str(o.get("operationType", "")).lower()
@@ -534,6 +763,7 @@ def _batch(store: CosmosStore, db_id: str, coll_id: str, headers: dict, ops) -> 
             break
     if failed is not None:
         store.docs[db_id][coll_id] = snapshot
+        _cdc_rollback(store, db_id, coll_id, _mark)
         store.persist()
         out = [{"statusCode": 424, "requestCharge": 0.0} for _ in ops]
         out[failed] = results[failed]
@@ -612,6 +842,9 @@ def _dispatch_inner(store: CosmosStore, method: str, path: str,
         if method == "GET":
             return _json(200, _db_view(db_id, store.dbs[db_id]))
         if method == "DELETE":
+            for _c in list(store.colls.get(db_id, {})):
+                _cdc_seed(store, db_id, _c)
+                _cdc_log(store, db_id, _c, "x")
             store.dbs.pop(db_id, None)
             store.colls.pop(db_id, None)
             store.docs.pop(db_id, None)
@@ -649,8 +882,10 @@ def _dispatch_inner(store: CosmosStore, method: str, path: str,
             }
             if "indexingPolicy" in b:
                 entry["indexingPolicy"] = b["indexingPolicy"]
+            _cdc_seed(store, db_id, coll_id)
             colls[coll_id] = entry
             store.docs[db_id][coll_id] = {}
+            _cdc_log(store, db_id, coll_id, "c", pk=pk)
             store.persist()
             return _json(201, _coll_view(db_entry, coll_id, entry),
                          {"etag": entry["_etag"]})
@@ -670,6 +905,8 @@ def _dispatch_inner(store: CosmosStore, method: str, path: str,
         if method == "GET":
             return _json(200, _coll_view(db_entry, coll_id, colls[coll_id]))
         if method == "DELETE":
+            _cdc_seed(store, db_id, coll_id)
+            _cdc_log(store, db_id, coll_id, "x")
             colls.pop(coll_id, None)
             store.docs[db_id].pop(coll_id, None)
             store.persist()
@@ -730,7 +967,9 @@ def _dispatch_inner(store: CosmosStore, method: str, path: str,
             doc["_attachments"] = "attachments/"
             doc["_lsn"] = _next_lsn(store)
             existed = doc_id in docs
+            _cdc_seed(store, db_id, coll_id)
             docs[doc_id] = doc
+            _cdc_log(store, db_id, coll_id, "u", doc_id, doc)
             store.persist()
             return _json(200 if (existed and is_upsert) else 201, doc,
                          {"etag": doc["_etag"]})
@@ -780,7 +1019,9 @@ def _dispatch_inner(store: CosmosStore, method: str, path: str,
         doc["_ts"] = _now_ts()
         doc["_attachments"] = "attachments/"
         doc["_lsn"] = _next_lsn(store)
+        _cdc_seed(store, db_id, coll_id)
         docs[doc_id] = doc
+        _cdc_log(store, db_id, coll_id, "u", doc_id, doc)
         store.persist()
         return _json(200, doc, {"etag": doc["_etag"]})
     if method == "PATCH":                             # partial document update (JSON patch operations)
@@ -811,7 +1052,9 @@ def _dispatch_inner(store: CosmosStore, method: str, path: str,
         doc["_etag"] = _etag()
         doc["_ts"] = _now_ts()
         doc["_lsn"] = _next_lsn(store)
+        _cdc_seed(store, db_id, coll_id)
         docs[doc_id] = doc
+        _cdc_log(store, db_id, coll_id, "u", doc_id, doc)
         store.persist()
         return _json(200, doc, {"etag": doc["_etag"]})
     if method == "DELETE":
@@ -820,7 +1063,9 @@ def _dispatch_inner(store: CosmosStore, method: str, path: str,
         bad = _precondition(headers, docs[doc_id])
         if bad is not None:
             return bad
+        _cdc_seed(store, db_id, coll_id)
         docs.pop(doc_id, None)
+        _cdc_log(store, db_id, coll_id, "d", doc_id)
         store.persist()
         return Response(status=204, body=b"", media_type=None)
     return _err(400, "BadRequest", f"Unsupported method {method} on document")
@@ -1202,6 +1447,7 @@ def _dispatch_data(store: CosmosStore, method: str, path: str, query: dict | Non
     """CMK-aware entry: seals / opens the account's data around `_dispatch_plain`."""
     hd = {(k or "").lower(): v for k, v in (headers or {}).items()}
     acct = resolve_account(arm_state, hd) if arm_state else None
+    store = _partition_view(store, acct)       # a restored account is served from its own data partition
     if acct is not None and _dedicated_request(hd) and [x for x in path.split("/") if x][:2] != ["vyomi", "dedicatedgateway"]:
         if not _gateway_running(arm_state, acct):
             return _err(503, "ServiceUnavailable", f"The dedicated gateway endpoint of account '{acct.get('name')}' is not available: no running "
@@ -1228,6 +1474,20 @@ def _dispatch_cmk(store, method, path, query, headers, body, arm_state, kv_store
 
 
 def _dispatch_plain(store: CosmosStore, method: str, path: str, query: dict | None = None, headers: dict | None = None,
+                    body: bytes = b"", arm_state: dict | None = None) -> Response:
+    """Tracks the change log for a Continuous-backup account around the real dispatch (see `_dispatch_plain_impl`)."""
+    acct = resolve_account(arm_state, {(k or "").lower(): v for k, v in (headers or {}).items()}) if arm_state else None
+    days = continuous_days(acct)
+    if days and not any((a.get("properties") or {}).get("keyVaultKeyUri") for a in _cosmos_accounts(arm_state or {})):
+        tok = _CDC.set((str(acct["id"]).lower(), days))
+        try:
+            return _dispatch_plain_impl(store, method, path, query, headers, body, arm_state)
+        finally:
+            _CDC.reset(tok)
+    return _dispatch_plain_impl(store, method, path, query, headers, body, arm_state)
+
+
+def _dispatch_plain_impl(store: CosmosStore, method: str, path: str, query: dict | None = None, headers: dict | None = None,
                     body: bytes = b"", arm_state: dict | None = None) -> Response:
     """Data-plane dispatch. With `arm_state` (the Azure ARM state) the target account's network rules and provisioned /
     autoscale throughput are ENFORCED: a denied caller gets 403, a request that would exceed the offer in the trailing
