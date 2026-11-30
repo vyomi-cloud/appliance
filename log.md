@@ -1,3 +1,13 @@
+### Upstream watch — 2026-11-30T12:36:22+00:00
+
+Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (4): maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-11-30T11:36:18+00:00
 
 Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4298 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `spec-commit` Azure cognitiveservices: Add config for provisioning-ts package (#48135) ([link](https://github.com/Azure/azure-rest-api-specs/commit/e0333a0c217d2c3385261f305a9f9664b680b492))
 - · `spec-commit` Azure cosmos-db: Add config for provisioning-ts package (#48135) ([link](https://github.com/Azure/azure-rest-api-specs/commit/e0333a0c217d2c3385261f305a9f9664b680b492))
 - · `spec-commit` Azure keyvault: Add config for provisioning-ts package (#48135) ([link](https://github.com/Azure/azure-rest-api-specs/commit/e0333a0c217d2c3385261f305a9f9664b680b492))
-- · `spec-commit` Azure operationalinsights: Add config for provisioning-ts package (#48135) ([link](https://github.com/Azure/azure-rest-api-specs/commit/e0333a0c217d2c3385261f305a9f9664b680b492))
-- · `spec-commit` Azure servicebus: Add config for provisioning-ts package (#48135) ([link](https://github.com/Azure/azure-rest-api-specs/commit/e0333a0c217d2c3385261f305a9f9664b680b492))
-- · `spec-commit` Azure sql: Add config for provisioning-ts package (#48135) ([link](https://github.com/Azure/azure-rest-api-specs/commit/e0333a0c217d2c3385261f305a9f9664b680b492))
-- · `spec-commit` Azure storage: Add config for provisioning-ts package (#48135) ([link](https://github.com/Azure/azure-rest-api-specs/commit/e0333a0c217d2c3385261f305a9f9664b680b492))
-
-Sources that failed this run (1): maven/software.amazon.awssdk:sqs: The read operation timed out
-
-Filed 1 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-18T07:12:54+00:00
