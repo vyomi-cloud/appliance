@@ -1,6 +1,6 @@
 # v4/native-backup-sim-scope - Simulated scope of native-cloud backup, DR and per-service data protection
 
-Owner: design session - Started: 2026-11-30 - Base: origin/v4-on-main (5c6ee03b5) - Status: DESIGN + AUDIT (no feature code in this branch)
+Owner: design session - Started: 2026-11-30 - Base: origin/v4-on-main (5c6ee03b5) - Status: DESIGN + AUDIT; phase P0 (confirm) DONE 2026-11-30, results in section 7a; re-run with `python3 scripts/backup_scope_audit.py --check`
 
 Related: `byos-backup.md` (backing up the *simulator itself* to the user's own storage). This document is about the opposite direction: **simulating the clouds' own backup features** for the user's simulated resources. The two meet in one place, see "Relationship to Bring-your-own-storage".
 
@@ -42,7 +42,7 @@ Source: every record in `core/capabilities/{aws,gcp,azure}/*.json` whose key/tit
 ### 5.1 AWS
 | Capability | Nano / offline | Tier | Backend used | What is real | Known limit |
 |---|---|---|---|---|---|
-| AWS Backup: vaults, plans, selections, jobs, recovery points, restore jobs, Vault Lock, copy jobs | limited / limited | Pro | `core/backup_core.py` + `backup_vaults_core.py`; artifacts in the simulator S3 (bucket `vyomi-aws-backup`; S3 core: Nano in-memory store + IndexedDB snapshot; offline SQLite state + MinIO byte mirror); RDS/EBS/DynamoDB through their own cores; schedules via `core/schedule_core` | DynamoDB table (backup artifact), RDS instance (DB snapshot with data), S3 bucket (every object as JSON artifact), EBS volume (EC2 snapshot), EC2 AMI, FSx OpenZFS recovery points; restore creates real resources; plan rules run from the scheduler tick | single account/region (cross-Region/account copy = destination ARN + own artifact); no restore testing, no audit/report frameworks; no EFS/Aurora (no such resources) |
+| AWS Backup: vaults, plans, selections, jobs, recovery points, restore jobs, Vault Lock, copy jobs | limited / limited | Pro | `core/backup_core.py` + `backup_vaults_core.py`; artifacts in the simulator S3 (bucket `vyomi-aws-backup`; S3 core: Nano in-memory store + IndexedDB snapshot; offline SQLite state + MinIO byte mirror); RDS/EBS/DynamoDB through their own cores; schedules via `core/schedule_core` | DynamoDB table (backup artifact), RDS instance (DB snapshot with data), S3 bucket (every object as JSON artifact), EBS volume (EC2 snapshot), EC2 AMI, FSx OpenZFS recovery points; restore creates real resources; plan rules run from the scheduler tick | single account/region (cross-Region/account copy = destination ARN + own artifact); no restore testing, no audit/report frameworks; **rejects Aurora cluster ARNs with a stale message although Aurora clusters ARE modelled (P0 finding)**; no EFS (service absent) |
 | DynamoDB on-demand backups + AWS Backup copy | limited / limited | Pro | DynamoDB core: Nano in-memory NoSqlStore + IndexedDB; offline SQLite kernel store; artifact (table definition + items as DynamoDB-JSON) in the simulator S3 | CreateBackup, RestoreTableFromBackup, StartCopyJob copies the artifact | full copies, synchronous; no incremental |
 | DynamoDB PITR | limited / limited | - | DynamoDB core: Nano in-memory NoSqlStore + IndexedDB; offline SQLite kernel store | RestoreTableToPointInTime enforced against the PITR window | see capability record |
 | EBS snapshots (create/copy/delete) | full / full | Pro | EC2/VPC Python model (Nano Pyodide, optional v86 VM; offline Docker `vyomi/instance`); snapshot records in the EC2 model | real EC2 snapshots | completes instantly; incremental sizing not modelled |
@@ -57,7 +57,14 @@ Source: every record in `core/capabilities/{aws,gcp,azure}/*.json` whose key/tit
 | ECR replication / lifecycle | limited-full | - | ECR core + scheduler tick (Nano: while the page is open) | lifecycle expiry runs on the tick; replication stays in the account | other destination registry reports FAILED |
 | Secrets Manager replication, scheduled deletion/restore | limited / full | - | Secrets core (Nano in-memory; offline SQLite kernel store) | real replica regions, promote to standalone | - |
 | AWS Backup for EKS | **not_simulated** / limited | - | offline: k3s API server (Docker) -> JSON artifact; Nano: none (no control plane) | captures user namespaces/objects from the real k3s API server | Nano has no cluster |
-| Elastic Disaster Recovery, EFS backup, Redshift snapshots | **no record found** | - | - | - | audit found no capability record; confirm absent vs named differently |
+| Aurora DB clusters, cluster snapshots (+copy, restore), cluster PITR, global clusters, failover | limited / limited | - | `core/rds_gap_core.py` on the RDS store (members are real DB instances; Nano PGlite/sqlite3, offline SQLite) | cluster snapshot captures the writer's tables for export; restore recreates the cluster **metadata** | data is not replayed into new members; no Backtrack / Blue-Green; cross-region automated-backup replication not modelled |
+| RDS point-in-time restore (instance + cluster) | limited / limited | - | `rds_gap_core.op_RestoreDBInstanceToPointInTime`; RDS store | validates retention >= 1 and RestoreTime/UseLatestRestorableTime, creates a new instance | **clones the source's CURRENT state and ignores RestoreTime** - not a time-travel restore (P2) |
+| Application Migration Service (MGN) | limited / limited | - | `core/mgn_core.py` in the shared EC2 model bag; cutover launches a real EC2 instance via `vpc_core._launch_one` | source servers, lifecycle state machine, test/cutover launch a real instance from a synthetic AMI | records-only replication: no agent, no disk data; the launched instance boots the synthetic image |
+| AMIs (CreateImage from an instance, copy, deregister) / DynamoDB + RDS exports to S3 | full-limited | - | EC2 model; DynamoDB/RDS cores -> simulator S3 | real | see capability records |
+| EventBridge archives + replay, global endpoints (failover routing) | limited / limited | - | EventBridge core | archive and replay real; failover routing config | - |
+| Elastic Disaster Recovery (drs) | **absent (P0 confirmed)** | - | - | - | no DRS service; MGN above is the reusable model |
+| EFS file systems / EFS backup | **absent (P0 confirmed)** | - | - | - | no EFS service (AWS Backup rejects EFS ARNs with an explicit message); only S3 Files + FSx OpenZFS exist |
+| Redshift cluster snapshots | **absent (P0 confirmed)** | - | - | - | Redshift = cluster + Data API only (`redshift.cluster`); snapshot actions appear only in IAM action tables; Redshift is not in the service registry |
 
 ### 5.2 GCP
 | Capability | Nano / offline | Tier | Backend used | What is real | Known limit |
@@ -79,7 +86,8 @@ Source: every record in `core/capabilities/{aws,gcp,azure}/*.json` whose key/tit
 | Backup for GKE | limited / limited | Pro | Kubernetes core (Python; offline optional k3s) | real create/list/get/delete of backupPlans/backups | see record |
 | Pub/Sub snapshots + seek | full / full | - | Pub/Sub core: Nano in-memory; offline SQLite (optional emulator) | real | - |
 | Secret Manager replication | limited / limited | - | Secret Manager core (SQLite offline) | policy validated like the real API | - |
-| Bigtable / Spanner / AlloyDB / Filestore backups | **no record found** | - | - | - | confirm absent vs named differently |
+| Memorystore failover (full), read replicas, import/export (RDB via GCS); Cloud SQL read replicas (full) + export/import; custom images | limited-full | - | Memorystore core; Cloud SQL core (Nano sqlite3 + PGlite, offline Postgres 16 / MySQL 8); GCS | real | see capability records |
+| Bigtable / Spanner / AlloyDB / Filestore (and their backups) | **absent (P0 confirmed) - not applicable** | - | - | - | the services themselves are not simulated (0 matches in code); their backups would arrive only with the service |
 
 ### 5.3 Azure
 | Capability | Nano / offline | Tier | Backend used | What is real | Known limit |
@@ -102,42 +110,48 @@ Source: every record in `core/capabilities/{aws,gcp,azure}/*.json` whose key/tit
 | Site Recovery (VM replication, test failover, failover, re-protect) | limited / limited | - | `azure_backup_core` + VM model (Nano Pyodide, optional v86; offline Docker / LXD) | enable replication (validated); test/unplanned failover create a replica VM + NIC in the target network | no continuous block replication |
 | Service Bus geo-disaster recovery | limited / limited | - | Service Bus core (Python AMQP 1.0 engine + ARM) | pairing, roles, FailOver enforced | - |
 | ACR geo-replication / retention, APIM soft delete, App Config soft delete + replicas, Cognitive Services soft delete | limited-full | - | respective Python cores (ARM state) | enforced | - |
-| Backup vault for blobs / disks / PostgreSQL, managed-disk snapshots, MySQL/PostgreSQL flexible-server backups | **no record found** | - | - | - | confirm absent vs named differently |
+| VM restore points (`Microsoft.Compute/restorePointCollections`, "Backup as a snapshot" blade) | limited / limited | - | `core/azure_arm_ext_core.py` (flat ARM state map, substrate-free) | real create/list/delete restore points | no disk blocks |
+| Managed disks (`Microsoft.Compute/disks`) | limited / limited | - | `core/azure_disks_core.py` (flat ARM state map) | real ARM resources with validation; Copy/Restore createOption from an existing disk | disk blocks are not modelled |
+| Azure SQL bacpac export/import; Cosmos data migration; App Service clone; Storage data migration | limited / limited | - | SQLite store + Blob; Cosmos core; ARM state | real data movement | see capability records |
+| Backup vault (Data Protection) datasources: **blobs, managed disks** | **absent (P0 confirmed)** | - | - | - | `azure_dpbackup_core` protects AKS only and rejects any other datasourceType; blobs and disks both exist as real resources, so they are buildable |
+| Managed-disk **snapshot resource** (`Microsoft.Compute/snapshots`) | **absent (P0 confirmed)** | - | - | - | referenced only as a disk copy source; no handler |
+| Backup vault datasource **PostgreSQL**, PostgreSQL / MySQL flexible servers and their backups | **absent (P0 confirmed) - not applicable** | - | - | - | the servers are not modelled (named only in the subnet-delegation service list); nothing to back up |
 
 ### 5.4 Cross-cutting observations
 - The **central services and most per-service protections are already real** (artifacts, snapshots, real restores, enforced policy). The remaining work is breadth and data fidelity, not a new foundation.
 - Almost everything is `limited` on both substrates, not `full`: the recurring honest limits are one account/region, synchronous "replication", scheduler-tick (not wall-clock) execution, and **no block-level data for disks** (GCP instant snapshots/async replication, EBS "instant" completion).
 - Nano differs from offline mainly where a real cluster/VM is needed (EKS backup `not_simulated` on Nano).
+- **P0 corrections to the first draft:** Aurora clusters ARE modelled (AWS Backup's "no Aurora" message is stale); Azure VM restore points ARE real; RDS point-in-time restore is a current-state clone, not time travel; EFS, Redshift snapshots, DRS, GCP Bigtable/Spanner/AlloyDB/Filestore, Azure PostgreSQL/MySQL flexible are genuinely absent.
 
 ## 6. Proposed scope by wave
 **Wave 1 - finish the central services**
-- AWS Backup: restore testing plans/jobs, audit frameworks + backup reports (control plane + real report artifacts), cross-account copy semantics within the one account.
-- Azure Backup: Backup vault (Data Protection) datasource types blobs / managed disks / PostgreSQL, Resource Guard (multi-user authorisation) as an enforced gate.
+- AWS Backup: accept Aurora **cluster** ARNs as protectable resources (clusters exist; fix the stale rejection message), restore testing plans/jobs, audit frameworks + backup reports (control plane + real report artifacts), cross-account copy semantics within the one account.
+- Azure Backup: Backup vault (Data Protection) datasource types **blobs and managed disks** (PostgreSQL is not applicable: no server model), Resource Guard (multi-user authorisation) as an enforced gate.
 - GCP Backup and DR: further protected resource types that exist as real resources in the engine; vault-level enforced-retention and access rules.
 
 **Wave 2 - disaster recovery**
-- AWS Elastic Disaster Recovery (source servers, replication, launch of a recovery instance from the last replicated snapshot); reuse P2/P7.
+- AWS Elastic Disaster Recovery (absent today): build on the existing `mgn_core` source-server / lifecycle / real-launch model (records-only replication until P3 supplies data), launching a recovery instance from the last replicated snapshot; reuse P2/P7.
 - Azure Site Recovery: complete re-protect and recovery plans; RPO/health computed from the last real sync (not wall-clock theatre).
 - GCP: DR via real replicated snapshots (blocked by the block-data gap below).
 
 **Wave 3 - data fidelity for disks and VMs** (the biggest honest gap)
-- Today instant snapshots / async replication hold no block data. Define per substrate: Mesh (Docker) = real volume/container filesystem capture; Nano = browser-VM disk state where the VM engine allows it; otherwise stay labelled `limited` with the reason. Needs a decision before build (see section 9).
+- Today instant snapshots / async replication hold no block data. Define per substrate: Mesh (Docker) = real volume/container filesystem capture; Nano = browser-VM disk state where the VM engine allows it; otherwise stay labelled `limited` with the reason. Needs a decision before build (see section 10).
 - EBS: incremental snapshot sizing and non-instant progress (cosmetic, lower value).
 
 **Wave 4 - remaining per-service gaps**
-- Firestore backup schedules that keep firing (scheduler tick), RDS automated backups with real PITR using P3 (WAL pattern from Azure SQL), Redshift snapshots, Cloud SQL PITR depth, Azure managed-disk snapshots and MySQL/PostgreSQL flexible-server backups, Cosmos continuous-backup restore with data.
-- Each of these only if the underlying service has real data in the engine; otherwise it stays `not_simulated` with a reason.
+- Firestore backup schedules that keep firing (scheduler tick); **RDS point-in-time restore that honours RestoreTime** (today a current-state clone) using the base-snapshot + WAL pattern proven in Azure SQL, for instances and Aurora clusters (and data replay into new cluster members); Cloud SQL PITR depth; Azure managed-disk **snapshot resource** (disks and restore points exist); Cosmos continuous-backup restore with data.
+- Each of these only if the underlying service has real data in the engine; otherwise it stays `not_simulated` with a reason. **Dropped as not applicable (service absent): Bigtable, Spanner, AlloyDB, Filestore, EFS, Azure PostgreSQL/MySQL flexible. Redshift snapshots deprioritised** (Redshift is not in the service registry); they come back only if the owner adds those services.
 
 ## 7. Phased plan
 Sizing is relative (S = days, M = 1-2 weeks, L = several weeks), not a commitment; each phase ships behind the acceptance criteria in section 9 and lands on the trunk only through the normal topic-branch flow. Within a phase, work is split into waves of about ten capabilities, as in the v4 depth-pass plan.
 
 | Phase | Goal | Deliverables | Backend used | Depends on | Size | Exit gate |
 |---|---|---|---|---|---|---|
-| **P0 - Confirm** | Turn "no record found" into facts and freeze the gap list | Per-item check of: Elastic Disaster Recovery, EFS, Redshift snapshots, GCP Bigtable/Spanner/AlloyDB/Filestore backups, Azure Backup vault (blobs/disks/PostgreSQL), managed-disk snapshots, MySQL/PostgreSQL flexible backups; each marked absent / present-under-another-name / not applicable; generate the audit as a script in `scripts/` so it re-runs | none (read-only audit of `core/capabilities/**`) | - | S | gap list signed off by the owner |
-| **P1 - Central services** | Close the control-plane gaps of the three central services | AWS Backup: restore testing plans/jobs, audit frameworks + backup reports (real report artifact in S3), cross-account copy semantics; Azure: Backup vault datasource types blobs / managed disks / PostgreSQL, Resource Guard (multi-user authorisation) enforced gate; GCP Backup and DR: further protected resource types that already exist as real resources, vault enforced-retention and access rules | existing artifact stores (simulator S3 / Blob / GCS) + compute-core snapshots + `core/schedule_core` | P0 | M-L | native SDK/CLI round trips green on Nano and offline for every new operation |
-| **P2 - Per-service gaps** | Finish per-service protections where the service already has real data | Firestore backup schedules that keep firing (scheduler tick); RDS automated backups with real PITR using the base-snapshot + WAL pattern proven in Azure SQL; Cloud SQL PITR depth; Cosmos continuous-backup restore with data; Azure managed-disk snapshots and MySQL/PostgreSQL flexible-server backups; Redshift snapshots if the service exists | RDS/SQL cores (Nano PGlite/sqlite3; offline SQLite / Postgres / MySQL), Firestore core, Cosmos core, Blob store for artifacts | P0 (P1 not required) | M-L | each capability record moves to `full` or has a stated, tested limit |
+| **P0 - Confirm** (DONE 2026-11-30) | Turn "no record found" into facts and freeze the gap list | Every open item checked against the code (section 7a); `scripts/backup_scope_audit.py` re-runs the audit and `--check` fails when a probe no longer matches | none (read-only audit of `core/capabilities/**` and the code) | - | S | gap list verified; owner sign-off pending |
+| **P1 - Central services** | Close the control-plane gaps of the three central services | AWS Backup: Aurora cluster ARNs (stale rejection), restore testing plans/jobs, audit frameworks + backup reports (real report artifact in S3), cross-account copy semantics; Azure: Backup vault datasource types blobs and managed disks (PostgreSQL N/A), Resource Guard (multi-user authorisation) enforced gate; GCP Backup and DR: further protected resource types that already exist as real resources, vault enforced-retention and access rules | existing artifact stores (simulator S3 / Blob / GCS) + compute-core snapshots + `core/schedule_core` | P0 | M-L | native SDK/CLI round trips green on Nano and offline for every new operation |
+| **P2 - Per-service gaps** | Finish per-service protections where the service already has real data | Firestore backup schedules that keep firing (scheduler tick); RDS PITR that honours RestoreTime (instances + Aurora clusters) using the base-snapshot + WAL pattern proven in Azure SQL; Cloud SQL PITR depth; Cosmos continuous-backup restore with data; Azure managed-disk snapshot resource. Dropped: Bigtable/Spanner/AlloyDB/Filestore, EFS, PostgreSQL/MySQL flexible (services absent); Redshift snapshots deprioritised | RDS/SQL cores (Nano PGlite/sqlite3; offline SQLite / Postgres / MySQL), Firestore core, Cosmos core, Blob store for artifacts | P0 (P1 not required) | M-L | each capability record moves to `full` or has a stated, tested limit |
 | **P3 - Disk and VM data fidelity** | Make disk/VM snapshots carry data | Decision first (section 10): Mesh = capture of the Docker instance filesystem/volume; Nano = browser-VM disk state where the VM engine allows it, otherwise stay `limited` with the reason. Then: GCP instant snapshots and async replication copy real data; EBS snapshot progress and incremental sizing (cosmetic, last) | Mesh/offline: Docker (`vyomi/instance`) volumes and layers; Nano: v86 VM state in IndexedDB | owner decision; P1 for the snapshot consumers | L | restored disk/VM boots with the original files (checksum test) on Mesh; Nano limit documented |
-| **P4 - Disaster recovery** | Real DR flows on top of real replicated data | AWS Elastic Disaster Recovery (source servers, replication, recovery launch from the last replicated snapshot); Azure Site Recovery re-protect + recovery plans; GCP DR via real replicated snapshots; RPO/health computed from the last real sync | replicated snapshot artifacts (P3) in the simulator stores + compute/VM model for the recovery instance | P3 | L | failover creates a runnable instance from replicated data; RPO reflects the real last sync |
+| **P4 - Disaster recovery** | Real DR flows on top of real replicated data | AWS Elastic Disaster Recovery (new service, built on the existing `mgn_core` model; recovery launch from the last replicated snapshot); Azure Site Recovery re-protect + recovery plans; GCP DR via real replicated snapshots; RPO/health computed from the last real sync | replicated snapshot artifacts (P3) in the simulator stores + compute/VM model for the recovery instance | P3 | L | failover creates a runnable instance from replicated data; RPO reflects the real last sync |
 | **P5 - Hardening** | Keep it honest over time | all new capabilities added to the hourly conformance suites on both substrates; MCP knowledge regenerated with each change; console pages verified by the Playwright harness; limits text reviewed per release | existing runner + `scripts/gen_mcp_matrix.py` | each phase as it lands | S, continuous | runner green; no capability claims `full` without a passing suite |
 
 **Sequencing.** P0 first (cheap, decides scope). P1 and P2 are independent and can run in parallel in separate worktrees (different cores). P3 is the one that needs an owner decision and carries the technical risk, so P4 waits for it. P5 is not a phase at the end: it runs with every phase.
@@ -154,6 +168,25 @@ Sizing is relative (S = days, M = 1-2 weeks, L = several weeks), not a commitmen
 | Large artifacts (S3 bucket backups, share contents) bloat the simulator stores and, later, BYOS bundles | size caps and a per-space artifact budget; surface backup storage use on the Disk widget |
 | Scheduler runs only when the page/appliance is alive | keep the documented catch-up semantics (coalesce); never claim wall-clock execution |
 | New operations drift from the real API | validation-parity tests against the documented ranges/errors; runner on every release |
+
+## 7a. P0 results (verified 2026-11-30)
+Method: for each open item, search the code for the native API surface (`scripts/backup_scope_audit.py`, 15 probes) and read the module docstrings where something matched. A first draft of the probes produced four false alarms that were read one by one: two were real features I had assumed missing (Aurora, Azure VM restore points), two were loose patterns (EFS, PostgreSQL).
+
+| Item | Verdict | Evidence | Consequence for the plan |
+|---|---|---|---|
+| AWS Elastic Disaster Recovery | **Absent** | 0 matches for the drs service; `mgn_core.py` (Application Migration Service) exists with source servers + lifecycle + real EC2 launch from a synthetic AMI | P4: build DRS on the MGN model (replication stays records-only until P3 supplies disk data) |
+| AWS EFS backup | **Absent, not applicable** | no EFS service; `backup_vaults_core._unsupported` says so; `vpc_encryption_core` lists ElasticFileSystem only as an exclusion | none until an EFS service exists |
+| Aurora | **Present** (first draft was wrong) | `rds_gap_core.py`: DB clusters, cluster snapshots/copy/restore, cluster PITR, global clusters, failover | P1: AWS Backup must accept cluster ARNs; its "RDS models DB instances only" message is stale |
+| RDS point-in-time restore | **Present but not time travel** | `op_RestoreDBInstanceToPointInTime` / cluster variant clone the source's current state; RestoreTime is only validated | P2: real PITR (base snapshot + WAL) for instances and clusters |
+| Redshift snapshots | **Absent** | Redshift is `redshift.cluster` (cluster + Data API); snapshot actions exist only in IAM action tables; not in `services/registry.json` | deprioritised; only if Redshift is brought into the registry |
+| GCP Bigtable / Spanner / AlloyDB / Filestore | **Absent, not applicable** | 0 matches; none are in the registry (18 GCP services) | dropped from backup scope |
+| Azure Backup vault: blobs / managed disks | **Absent, buildable** | `azure_dpbackup_core` supports `AKS_DS` only and rejects other datasource types; blobs and disks both exist as real resources | P1 |
+| Azure Backup vault: PostgreSQL; PostgreSQL / MySQL flexible servers | **Absent, not applicable** | servers are named only in the subnet-delegation list in `azure_cfgext_core.py` | dropped |
+| Azure managed disks | **Present** | `azure_disks_core.py` (real ARM resources; blocks not modelled) | context for P3 |
+| Azure VM restore points | **Present** (first draft was wrong) | `Microsoft.Compute/restorePointCollections` in `azure_arm_ext_core.py`; "Backup as a snapshot" blade | none |
+| Azure managed-disk snapshot resource | **Absent, buildable** | `Microsoft.Compute/snapshots` is referenced only as a disk copy source | P2 |
+
+Pass 2 of the capability audit (65 protection-adjacent records) added already-simulated features the first table missed: MGN, AMIs, DynamoDB/RDS exports to S3, EventBridge archive/replay and global endpoints, Memorystore failover/replicas/import-export, Cloud SQL replicas and export/import, Azure SQL bacpac export/import, Cosmos data migration. They are in the tables above.
 
 ## 8. Honest limits (always visible in capability records and the UI)
 - One simulated account and one data plane: cross-Region / cross-account copy and replication are destination records + their own artifact, not isolated regions.
@@ -175,7 +208,7 @@ Sizing is relative (S = days, M = 1-2 weeks, L = several weeks), not a commitmen
 ## 10. Open decisions (owner)
 - [ ] Block data for disks/VMs (Phase P3): Mesh = capture the Docker filesystem/volume; Nano = browser-VM state or stay `limited`? (owner: owner)
 - [ ] Phase order; recommended P0 -> P1 and P2 in parallel -> P3 -> P4, with P5 continuous. (owner: owner)
-- [ ] Items marked "no record found" in the audit: confirm each is genuinely absent (not just named differently) before scoping. (owner: next session)
+- [x] Items marked "no record found": confirmed in P0 (section 7a). New decision: **do we want any of the absent services added** (EFS, Redshift snapshots, Bigtable, Spanner, AlloyDB, Filestore, Azure PostgreSQL/MySQL flexible)? Default: no; they stay out of the backup scope until the service itself is scheduled. (owner: owner)
 - [ ] Licence tier for new central-service features: keep the existing pattern (central = Pro, per-service basics = all tiers)? (owner: owner)
 
 ## 11. Relationship to Bring-your-own-storage
@@ -185,3 +218,4 @@ Sizing is relative (S = days, M = 1-2 weeks, L = several weeks), not a commitmen
 ## Appendix - how the audit was produced
 Script over `core/capabilities/{aws,gcp,azure}/*.json`: keep records whose key or `title` matches `backup|snapshot|restore|recover|pitr|point.in.time|replicat|versioning|soft.?delete|retention|disaster|object.?lock|lifecycle.?polic|immutab`; print `level.nano`, `level.offline`, `tier` and the first `limitations[]` entry. Central-service details come from the module docstrings of `core/backup_core.py`, `backup_vaults_core.py`, `gcp_backupdr_core.py`, `azure_backup_core.py`, `azure_dpbackup_core.py`, `azure_sqlbackup_core.py`. "No record found" means the keyword match found nothing, not that the feature is proven absent.
 "Backend used" comes from `core/capabilities/backends/{aws,gcp,azure}.json` (per-service Nano / offline `tech` lists) plus the module docstrings above; where a row has no backend record of its own it names the core that implements it.
+Re-run: `python3 scripts/backup_scope_audit.py` prints the full report; `--check` exits 1 if a feature documented as absent has landed (or a present one disappeared), so this document cannot silently go stale. Probes live in `PROBES` at the top of the script; add one when a new absent/present claim is made here.
