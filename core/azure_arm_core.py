@@ -1283,6 +1283,7 @@ class AzureArm:
         self.kv_secrets_store = None             # set by aws_wire_router.py: this space's Key Vault secrets store (APIM named-value listValue)
         self.sql_store = None                    # set by the platform: the Azure SQL data plane's SqlStore (database export/import)
         self.blob_store = None                   # set by the platform: the simulator's Azure Blob store (.bacpac target/source)
+        self.cosmos_store = None                 # set by the platform: the Cosmos data-plane store (continuous-backup change log + restored partitions)
         self._vm_tokens: dict = {}               # minted managed-identity token (string) -> {principalId, resource, vmRid}
                                                    # — Run command's IMDS simulation (azure.vms.identity / azure.vms.run_command)
         self.billing_properties: dict = {}       # {"accountAdmin": …} — Settings > Billing properties (PATCH .../Microsoft.Billing/billingProperties)
@@ -2370,6 +2371,8 @@ class AzureArm:
                 resp["body"] = _view(self.state[key])
             if full_type.lower() == "microsoft.documentdb/databaseaccounts" and key in self.state:
                 dpb.cosmos_after_restore(self.state, sub, rg, self.state[key], payload)
+                if self._cosmos_restore_data(sub, rg, self.state[key], payload):
+                    resp["body"] = _view(self.state[key])
             if sqlbk.handles(full_type) and key in self.state:
                 blocked = sqlbk.after_put(self.state, self.state[key], payload, _net_prev, self.sql_store, self.blob_store)
                 if blocked:
@@ -2486,6 +2489,12 @@ class AzureArm:
                 aksmon_engine.cleanup(self.state, rec)
             if rec is not None:
                 dpb.cosmos_before_delete(self.state, rec)
+                if str(rec.get("_type") or "").lower() == "microsoft.documentdb/databaseaccounts" and getattr(self, "cosmos_store", None) is not None:
+                    try:
+                        from core.azure_cosmos_core import drop_account_partition as _drop_part
+                    except ImportError:  # pragma: no cover - Pyodide flat layout
+                        from azure_cosmos_core import drop_account_partition as _drop_part  # type: ignore
+                    _drop_part(self.cosmos_store, rec.get("id") or "")
                 dpb.storage_before_delete(self.state, rec)
             if rec is not None and sqlbk.handles(rec.get("_type") or ""):
                 sqlbk.on_delete(self.state, rec, self.sql_store, self.blob_store)
@@ -3406,6 +3415,41 @@ class AzureArm:
                         "Hierarchical namespace (Data Lake Gen2) requires a general-purpose v2 "
                         "or premium block blob storage account.")
         return None
+
+    def _cosmos_restore_data(self, sub, rg, rec, payload) -> bool:
+        """After the databases/containers of a createMode Restore account exist: replay the source account's change log up to
+        restoreTimestampInUtc into the new account's own data partition (documents). True when the record was changed."""
+        p = (payload or {}).get("properties") or {}
+        if str(p.get("createMode") or "") != "Restore" or not rec.get("_restore"):
+            return False
+        try:
+            from core import azure_cosmos_core as _cc
+        except ImportError:  # pragma: no cover - Pyodide flat layout
+            import azure_cosmos_core as _cc  # type: ignore
+        meta = rec["_restore"]
+        bp = (rec.setdefault("properties", {}).get("backupPolicy") or {})
+        if bp.get("type") != "Continuous":        # a restored account is always Continuous (real RP default)
+            rec["properties"]["backupPolicy"] = {"type": "Continuous", "continuousModeProperties": {"tier": "Continuous7Days"}}
+        store = getattr(self, "cosmos_store", None)
+        if store is None:
+            meta["data"] = {"restored": False, "reason": "no Cosmos data-plane store is bound to this ARM engine"}
+            return True
+        rp = p["restoreParameters"]
+        iid = re.search(r"/restorableDatabaseAccounts/([^/]+)$", rp["restoreSource"], re.I).group(1)
+        src, dead = dpb._source_by_instance(self.state, sub, iid)
+        src_id = (dead["account"]["id"] if dead else src["id"])
+        ts = dpb._parse_ts(rp["restoreTimestampInUtc"]).timestamp()
+        restored = {}
+        for rid in meta.get("restoredResources") or []:
+            parts = [x for x in rid[len(rec["id"]):].split("/") if x]
+            res = ((self.state.get(rid.lower()) or {}).get("properties") or {}).get("resource")
+            if len(parts) == 2:
+                restored[(parts[1], None)] = res
+            elif len(parts) == 4:
+                restored[(parts[1], parts[3])] = res
+        wanted = {d["databaseName"]: set(d.get("collectionNames") or []) for d in rp.get("databasesToRestore") or []}
+        meta["data"] = dict(_cc.restore_account_data(store, src_id, rec, ts, restored, wanted, days=_cc.continuous_days(rec) or 7), restored=True)
+        return True
 
     def _cosmos_validate_block(self, type_chain, names, payload, sub, rg):
         # Real Cosmos DB ARM rejects an invalid consistencyPolicy / backupPolicy / locations
@@ -4635,6 +4679,11 @@ class AzureArm:
             return self._apim_namedvalue_listvalue(resource_name, parent_rid)
         if ns == "microsoft.apimanagement" and typ == "service" and len(type_chain) > 2 and type_chain[2].lower() == "apis" and action == "testconnect":
             return self._apim_test_connect(resource_name, parent_rid, payload or {})
+        if ns == "microsoft.compute" and typ in ("disks", "snapshots") and len(type_chain) == 3 and action in ("begingetaccess", "endgetaccess"):
+            _drec = self.state.get((parent_rid or "").lower())
+            if _drec is None:
+                return _err(404, "ResourceNotFound", f"The Resource 'Microsoft.Compute/{type_chain[1]}/{resource_name}' under resource group '{rg}' was not found.")
+            return diskcore.access_action(self.state, _drec, action, payload)
         if action in ("start", "poweroff", "restart", "deallocate"):
             if ns != "microsoft.compute" or typ != "virtualmachines":
                 return _err(400, "ActionNotSupported",

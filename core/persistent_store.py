@@ -233,7 +233,7 @@ class PersistentFirestoreStore(_PersistentMixin, FirestoreStore):
 class PersistentCosmosStore(_PersistentMixin, CosmosStore):
     """Durable Cosmos (v2.5.0): dbs/colls/docs persisted; the core calls persist()
     after each mutation (added in azure_cosmos_core)."""
-    _STATE_ATTRS = ("dbs", "colls", "docs")
+    _STATE_ATTRS = ("dbs", "colls", "docs", "changelog", "partitions")
 
     def __init__(self, backend: SqliteStateBackend, store_id: str = "cosmos"):
         CosmosStore.__init__(self)

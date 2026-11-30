@@ -1695,6 +1695,11 @@ def core_arm():
         arm.graph_store = graph_store()
     except Exception:
         pass
+    try:   # Cosmos continuous-backup restore replays the change log kept by this space's Cosmos data-plane store
+        from core.appliance_stores import cosmos_store as _cosmos_store
+        arm.cosmos_store = _cosmos_store()
+    except Exception:
+        pass
     try:   # Azure SQL database export/import: the Azure SQL data plane (/azure-sql) + the Blob store
         from core.appliance_stores import az_blob_store, net_new_core_stores
         arm.sql_store = net_new_core_stores()["rds"]

@@ -871,6 +871,8 @@ class AwsWireRouter:
             self.az_arm.sql_store = self.rds
         if getattr(self.az_arm, "blob_store", None) is None:
             self.az_arm.blob_store = self.az_blob
+        if getattr(self.az_arm, "cosmos_store", None) is None:
+            self.az_arm.cosmos_store = self.az_cosmos
         self.az_sb = s.get("az_sb") or InMemoryMessagingStore()   # Service Bus topics (fan-out)
         self.az_arm = s.get("az_arm") or AzureArm()   # Azure Resource Manager — the console's ARM store
         # AI Search indexers (blob / Cosmos DB / Azure SQL) read these data planes; re-attached here because the line above can
