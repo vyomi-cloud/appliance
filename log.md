@@ -1,3 +1,13 @@
+### Upstream watch — 2026-11-30T13:36:23+00:00
+
+Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (3): maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-11-30T12:36:22+00:00
 
 Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4298 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 Sources that failed this run (2): maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-18T08:12:50+00:00
-
-Tracking 4298 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**8 change(s), 1 actionable.**
-- 🔧 `spec-commit` Azure network: Release Network API Version 2026-05-01 (#48139) ([link](https://github.com/Azure/azure-rest-api-specs/commit/f980ce180b45eb0350b8b1f6215c8c1a201fbe3a))
-- · `spec-commit` Azure cognitiveservices: Add config for provisioning-ts package (#48135) ([link](https://github.com/Azure/azure-rest-api-specs/commit/e0333a0c217d2c3385261f305a9f9664b680b492))
-- · `spec-commit` Azure cosmos-db: Add config for provisioning-ts package (#48135) ([link](https://github.com/Azure/azure-rest-api-specs/commit/e0333a0c217d2c3385261f305a9f9664b680b492))
-- · `spec-commit` Azure keyvault: Add config for provisioning-ts package (#48135) ([link](https://github.com/Azure/azure-rest-api-specs/commit/e0333a0c217d2c3385261f305a9f9664b680b492))
