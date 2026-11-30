@@ -2300,6 +2300,7 @@
     {"id": "aws-dynamodb-wire-timestamps-core", "target": "nano", "cloud": "aws", "kind": "api", "cmd": "PYTHONPATH=. python3 tests/conformance/test_dynamodb_wire_timestamps_core.py", "timeout": 120},
     {"id": "aws-lambda-invocation-count-core", "target": "nano", "cloud": "aws", "kind": "api", "cmd": "PYTHONPATH=. python3 tests/conformance/test_lambda_invocation_count_core.py", "timeout": 120},
     {"id": "aws-secrets-detail-last-changed-core", "target": "nano", "cloud": "aws", "kind": "api", "cmd": "PYTHONPATH=. python3 tests/conformance/test_secrets_detail_last_changed_core.py", "timeout": 120},
+    {"id": "aws-rds-pitr-core", "target": "nano", "cloud": "aws", "kind": "api", "cmd": "PYTHONPATH=. python3 tests/conformance/test_rds_pitr_core.py", "timeout": 120},
     {"id": "aws-rds-modify-deletion-protection-core", "target": "nano", "cloud": "aws", "kind": "api", "cmd": "PYTHONPATH=. python3 tests/conformance/test_rds_modify_deletion_protection_core.py", "timeout": 120},
     {"id": "aws-cfn-template-url-core", "target": "nano", "cloud": "aws", "kind": "api", "cmd": "PYTHONPATH=. python3 tests/conformance/test_cfn_template_url_core.py", "timeout": 120},
     {"id": "aws-iam-list-member-shape-core", "target": "nano", "cloud": "aws", "kind": "api", "cmd": "PYTHONPATH=. python3 tests/conformance/test_iam_list_member_shape_core.py", "timeout": 120},

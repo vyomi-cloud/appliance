@@ -363,18 +363,18 @@
       "CreateDBSubnetGroup",
       "CreateDBParameterGroup"
      ],
-     "capabilities": 31,
+     "capabilities": 32,
      "capability_service": "rds",
      "data_plane": "metadata-only (Postgres engine reuse for real connections is post-MVP — see [[mvp-backend-stack-shipped]])",
      "id": "rds",
      "level_counts": {
       "nano": {
        "full": 10,
-       "limited": 21
+       "limited": 22
       },
       "offline": {
        "full": 10,
-       "limited": 21
+       "limited": 22
       }
      },
      "levels": {
@@ -383,7 +383,7 @@
      },
      "name": "RDS",
      "pack_id": "cloudlearn.rds.basic",
-     "pro_capabilities": 5,
+     "pro_capabilities": 6,
      "protocol": "aws-like",
      "released_in": "<=3.0.8",
      "status": "released",
