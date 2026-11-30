@@ -93,19 +93,21 @@
     "title": "Backup schedules and backups",
     "level": { "nano": "limited", "offline": "limited" },
     "limitations": [
-      "Creating a backup schedule is real and immediately takes one backup (there is no background scheduler in Vyomi to fire later ticks on the daily/weekly recurrence).",
-      "`databases:restore` now really repopulates a brand-new database's documents, indexes and fields from the backup's snapshot, synchronously (the real API returns a long-running operation)."
+      "Backup schedules really keep firing: daily recurrence at the time of day the schedule was created, weekly recurrence on its `day`, through the shared schedule seam (core/schedule_core, plus a lazy pulse on every admin call). Missed fires while nothing was ticking (Nano tab closed) coalesce into ONE backup; times are UTC.",
+      "Real limits are enforced: exactly one of dailyRecurrence/weeklyRecurrence, `retention` required (<= 7 days daily, <= 14 weeks weekly), `weeklyRecurrence.day` required, at most one daily + one weekly schedule per database; a backup's expireTime = snapshotTime + retention and expired backups are deleted. The max-schedules error text is approximated.",
+      "Backups hold a real copy of every document, index and field config in the simulator; `databases:restore` recreates them in a NEW database (returns a done long-running Operation with RestoreDatabaseMetadata, new databaseUid, `sourceInfo.backup`, `encryptionConfig` validated: useSourceEncryption / googleDefaultEncryption / customerManagedEncryption sets `cmekConfig`). No real encryption is performed.",
+      "Creating a schedule also takes one backup immediately (real Firestore takes its first at the next slot) so a new schedule always has a restorable backup; fire times are not randomised; backup `stats` are derived from the stored copy."
     ],
-    "tests": ["tests/conformance/test_gcp_firestore_admin_core.py"]
+    "tests": ["tests/conformance/test_gcp_firestore_admin_core.py", "tests/conformance/test_gcp_backup_firestore_sql_pitr.py"]
   },
   "gcp.firestore.point-in-time-recovery": {
     "title": "Point-in-time recovery (PITR)",
     "level": { "nano": "limited", "offline": "limited" },
     "limitations": [
       "While enabled, Vyomi keeps a per-document version history and `documents.get` / `documents.list` / `:runQuery` / `:batchGet` honor a `readTime` in the past, really returning the document as it was at that time.",
-      "There is no one-click whole-database PITR restore into a new database (unlike backup restore) — recovering a prior state means reading documents at that `readTime` yourself."
+      "Whole-database restore from a point in time is done through backups (`databases:restore` of a scheduled backup); `readTime` reads of the per-document history are exact but the 7-day PITR window bound is not enforced on reads."
     ],
-    "tests": ["tests/conformance/test_gcp_firestore_admin_core.py"]
+    "tests": ["tests/conformance/test_gcp_firestore_admin_core.py", "tests/conformance/test_gcp_backup_firestore_sql_pitr.py"]
   },
   "gcp.firestore.insights": {
     "title": "Insights (query and index usage recommendations)",

@@ -298,6 +298,14 @@
       "timeout": 120
     },
     {
+      "id": "nano-gcp-backup-firestore-sql-pitr",
+      "target": "nano",
+      "cloud": "gcp",
+      "kind": "core",
+      "cmd": "PYTHONPATH=$PWD python3 tests/conformance/test_gcp_backup_firestore_sql_pitr.py",
+      "timeout": 180
+    },
+    {
       "id": "nano-gcp-cloudsql-core",
       "target": "nano",
       "cloud": "gcp",

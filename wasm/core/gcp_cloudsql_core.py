@@ -19,6 +19,10 @@ instance) is deliberately OUT OF SCOPE here: in the browser it is the shared
 SqlStore / PGlite engine (the same one rds_core.execute_sql drives), exposed
 separately — this core only models the control plane, mirroring rds_core.
 
+Point-in-time recovery (`instances.clone` with `pointInTime`, `instances.getLatestRecoveryTime`) is real: a base snapshot + write-ahead log
+of the statements run through the query endpoint, capped by `transactionLogRetentionDays` and compacted on new bases (see the PITR
+section below, same pattern as core/azure_sqlbackup_core.py).
+
 GCP errors use the Google JSON API shape `{"error":{"code","message","status"}}`
 (status is the canonical enum, e.g. NOT_FOUND / ALREADY_EXISTS).
 """
@@ -180,7 +184,9 @@ def _instance_view(rec: dict) -> dict:
             "backupConfiguration": {
                 "kind": "sql#backupConfiguration",
                 "enabled": backup_config.get("enabled", True),
-                "pointInTimeRecoveryEnabled": backup_config.get("pointInTimeRecoveryEnabled", True),
+                "pointInTimeRecoveryEnabled": bool(backup_config.get("pointInTimeRecoveryEnabled", False)),
+                "binaryLogEnabled": bool(backup_config.get("binaryLogEnabled", False)),
+                "transactionLogRetentionDays": backup_config.get("transactionLogRetentionDays", 7),
                 "startTime": backup_config.get("startTime", "03:00"),
             },
         },
@@ -306,7 +312,7 @@ def _check_settings(store, project: str, region: str, settings: dict) -> str | N
     if mode is not None and mode not in _SSL_MODES:
         return f"Invalid value for sslMode: {mode}. Allowed: {', '.join(_SSL_MODES)}."
     bc = settings.get("backupConfiguration") or {}
-    if bc.get("pointInTimeRecoveryEnabled") and bc.get("enabled") is False:
+    if (bc.get("pointInTimeRecoveryEnabled") or bc.get("binaryLogEnabled")) and bc.get("enabled") is False:
         return "Point-in-time recovery requires automated backups to be enabled (backupConfiguration.enabled)."
     if bc.get("transactionLogRetentionDays") is not None and not (isinstance(bc["transactionLogRetentionDays"], int) and 1 <= bc["transactionLogRetentionDays"] <= 35):
         return "backupConfiguration.transactionLogRetentionDays must be between 1 and 35."
@@ -395,6 +401,8 @@ def _insert_instance(store: SqlStore, project: str, body: dict) -> CloudSqlRespo
     store.put_instance(_key(project, name), rec)
     if master:
         _mirror_to_replicas(store, project, master)  # seed the new replica from the primary's current state
+    else:
+        _wal_sync(store, project, name, rec)
     if hasattr(store, "mirror_create_instance") and not rec.get("masterInstanceName"):
         store.mirror_create_instance(_key(project, name), rec)   # PGlite store: publish a host port via the tunnel
     store.persist()
@@ -450,6 +458,7 @@ def _patch_instance(store: SqlStore, project: str, instance: str, body: dict) ->
             rec["state"] = "STOPPED"
         elif policy:
             rec["state"] = "RUNNABLE"
+        _wal_sync(store, project, instance, rec)
     rec["etag"] = _etag()
     op = _log_op(rec, "UPDATE")
     store.persist()
@@ -508,6 +517,7 @@ def _delete_instance(store: SqlStore, project: str, instance: str) -> CloudSqlRe
                     f"The instance cannot be deleted because it has read replicas. Instance: {instance}")
     for bid in _list_backup_ids(store, project, instance):
         store.snapshots.pop(_backup_key(project, instance, bid), None)
+    _wal_drop(store, project, instance)
     store.drop_instance(_key(project, instance))
     store.persist()
     return _json(200, {"kind": "sql#operation", "operationType": "DELETE",
@@ -648,7 +658,6 @@ def _delete_user(store: SqlStore, project: str, instance: str, name: str, host: 
 
 # ── real data movement for backups / restores / clones / PITR ────────────────────────
 _WRITE_RE = re.compile(r"^\s*(insert|update|delete|replace|create|drop|alter|truncate)\b", re.IGNORECASE)
-_BASE_EVERY_S = 600
 
 
 def _data_script(store: SqlStore, project: str, instance: str) -> str:
@@ -673,47 +682,193 @@ def _apply_data(store: SqlStore, project: str, instance: str, script: str, repla
         store.execute_sql(db_id, stmt)
     for _ts, sql, params in replay:
         store.execute_sql(db_id, sql, params)
-    w = _wal(store)       # the data was rewritten outside the log: start a fresh history from this state
-    w["bases"][db_id] = [(time.time(), script)] if not replay else [(time.time(), _data_script(store, project, instance))]
-    w["log"][db_id] = []
+    # the data was rewritten outside the log: start a fresh history from this state (when PITR is on for the instance)
+    _wal_reset(store, project, instance, _get_instance(store, project, instance))
 
 
-def _wal(store):
-    w = getattr(store, "_cloudsql_wal", None)
+# ── point-in-time recovery: base snapshot + write-ahead log (substrate-free) ─────────────────────────────
+# Per instance the WAL record {"bases": [[ts, script], ...], "log": [[ts, sql, params], ...], "floor": ts} lives in the
+# SqlStore snapshot map (key `cloudsql-wal:{project}/{instance}`), so it persists exactly like backup runs do and is the same on
+# Nano (sqlite3) and offline (the Postgres / MySQL container stores). It only exists while PITR is enabled (Postgres
+# `pointInTimeRecoveryEnabled`, MySQL `binaryLogEnabled`), is capped by `transactionLogRetentionDays` (default 7) and compacted
+# whenever a new base snapshot is taken: entries at or before the oldest retained base are dropped. Restore = the latest base at
+# or before the instant + replay of the logged writes up to it. Base cadence scales with the retention (about 24 bases per
+# window) so the window is real for any retention, not just the last few minutes.
+_LOG_CAP = 20000
+_MAX_BASES = 30
+
+
+def _wal_key(project: str, instance: str) -> str:
+    return f"cloudsql-wal:{project}/{instance}"
+
+
+def _pitr_on(rec: dict | None) -> bool:
+    if not rec or rec.get("masterInstanceName"):
+        return False
+    bc = (rec.get("settings") or {}).get("backupConfiguration") or {}
+    if str(rec.get("databaseVersion", "")).upper().startswith("MYSQL"):
+        return bool(bc.get("binaryLogEnabled") or bc.get("pointInTimeRecoveryEnabled"))
+    return bool(bc.get("pointInTimeRecoveryEnabled"))
+
+
+def _log_days(rec: dict) -> int:
+    bc = (rec.get("settings") or {}).get("backupConfiguration") or {}
+    return int(bc.get("transactionLogRetentionDays") or 7)
+
+
+def _base_every(days: int) -> float:
+    return max(600.0, days * 3600.0)       # ~24 bases per retention window
+
+
+def _wal_get(store, project, instance):
+    return store.snapshots.get(_wal_key(project, instance))
+
+
+def _wal_drop(store, project, instance) -> None:
+    store.snapshots.pop(_wal_key(project, instance), None)
+
+
+def _wal_reset(store, project, instance, rec) -> None:
+    """Fresh WAL history from the instance's current data (PITR on), or no WAL at all (PITR off)."""
+    if not _pitr_on(rec):
+        _wal_drop(store, project, instance)
+        return
+    store.snapshots[_wal_key(project, instance)] = {"bases": [[time.time(), _data_script(store, project, instance)]], "log": [], "floor": 0.0}
+
+
+def _wal_prune(w: dict, now: float, days: int) -> None:
+    """Retention + compaction: keep the newest base at or before the cutoff and everything after it; drop the log it already contains."""
+    cutoff = now - days * 86400
+    bases = w["bases"]
+    old = [i for i, b in enumerate(bases) if b[0] <= cutoff]
+    if old:
+        del bases[:old[-1]]
+    if len(bases) > _MAX_BASES:
+        del bases[:len(bases) - _MAX_BASES]
+    if bases:
+        w["log"] = [e for e in w["log"] if e[0] > bases[0][0]]
+    if len(w["log"]) > _LOG_CAP:
+        w["floor"] = max(w.get("floor", 0.0), w["log"][-_LOG_CAP - 1][0])
+        w["log"] = w["log"][-_LOG_CAP:]
+    fl = w.get("floor", 0.0)
+    if fl:
+        keep = [b for b in bases if b[0] >= fl]
+        if keep:
+            del bases[:len(bases) - len(keep)]
+
+
+def wal_maintain(store, project, instance, now=None) -> None:
+    """Retention sweep (also run from the shared scheduler tick)."""
+    rec = _get_instance(store, project, instance)
+    w = _wal_get(store, project, instance)
     if w is None:
-        w = {"bases": {}, "log": {}}
-        store._cloudsql_wal = w
+        return
+    if not _pitr_on(rec):
+        _wal_drop(store, project, instance)
+        return
+    _wal_prune(w, time.time() if now is None else now, _log_days(rec))
+
+
+def _wal_ensure(store, project, instance, rec):
+    """The WAL record of a PITR-enabled instance (created with a base snapshot of the current data on first use)."""
+    if not _pitr_on(rec):
+        return None
+    w = _wal_get(store, project, instance)
+    if w is None or not w["bases"]:
+        _wal_reset(store, project, instance, rec)
+        w = _wal_get(store, project, instance)
     return w
 
 
 def _wal_pre(store, project, instance, sql):
     if not _WRITE_RE.match(sql):
         return
-    w = _wal(store)
-    bases = w["bases"].setdefault(_key(project, instance), [])
-    if not bases or time.time() - bases[-1][0] > _BASE_EVERY_S:
-        bases.append((time.time(), _data_script(store, project, instance)))
-        del bases[:-20]
+    rec = _get_instance(store, project, instance)
+    w = _wal_ensure(store, project, instance, rec)
+    if w is None:
+        return
+    now = time.time()
+    if now - w["bases"][-1][0] > _base_every(_log_days(rec)):
+        w["bases"].append([now, _data_script(store, project, instance)])
+    _wal_prune(w, now, _log_days(rec))
 
 
 def _wal_post(store, project, instance, sql, params):
-    if _WRITE_RE.match(sql):
-        log = _wal(store)["log"].setdefault(_key(project, instance), [])
-        log.append((time.time(), sql, params))
-        del log[:-5000]
+    if not _WRITE_RE.match(sql):
+        return
+    w = _wal_get(store, project, instance)
+    if w is None or not _pitr_on(_get_instance(store, project, instance)):
+        return
+    try:
+        json.dumps(params)
+    except (TypeError, ValueError):
+        params = str(params)
+    w["log"].append([time.time(), sql, params])
+
+
+def _wal_sync(store, project, instance, rec) -> None:
+    """Settings changed: PITR turned on -> base snapshot now (the recovery window starts here); off -> logs dropped; retention
+    changed -> re-pruned."""
+    if _pitr_on(rec):
+        w = _wal_ensure(store, project, instance, rec)
+        _wal_prune(w, time.time(), _log_days(rec))
+    else:
+        _wal_drop(store, project, instance)
+
+
+def _wal_note_base(store, project, instance, rec, script) -> None:
+    """A backup run is also a base snapshot of the WAL (and compacts it)."""
+    w = _wal_ensure(store, project, instance, rec)
+    if w is not None:
+        w["bases"].append([time.time(), script])
+        _wal_prune(w, time.time(), _log_days(rec))
+
+
+def _iso_ms(ts: float) -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(ts)) + ".%03dZ" % int((ts % 1) * 1000)
+
+
+def _parse_rfc3339(v) -> float:
+    import datetime as _dt
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})[Tt ](\d{2}:\d{2}:\d{2})(?:\.(\d+))?([Zz]|[+-]\d{2}:\d{2})?$", str(v).strip())
+    if not m:
+        raise ValueError(v)
+    off = m.group(4) or "Z"
+    off = "+00:00" if off in ("Z", "z") else off
+    base = _dt.datetime.fromisoformat(f"{m.group(1)}T{m.group(2)}{off}")
+    return base.timestamp() + (float("0." + m.group(3)) if m.group(3) else 0.0)
+
+
+def recovery_window(store, project: str, instance: str, now=None):
+    """(earliestRecoveryTime, latestRecoveryTime) as epoch seconds from the real WAL, or None when PITR is off."""
+    rec = _get_instance(store, project, instance)
+    w = _wal_ensure(store, project, instance, rec)
+    if w is None:
+        return None
+    now = time.time() if now is None else now
+    _wal_prune(w, now, _log_days(rec))
+    return max(w["bases"][0][0], now - _log_days(rec) * 86400), now
 
 
 def _pitr_state(store, project, instance, when: float):
-    w = _wal(store)
-    k = _key(project, instance)
-    bases, log = w["bases"].get(k) or [], w["log"].get(k) or []
-    if not bases:
+    w = _wal_get(store, project, instance)
+    if not w or not w["bases"]:
         return _data_script(store, project, instance), []
-    pick = bases[0]
-    for b in bases:
+    pick = w["bases"][0]
+    for b in w["bases"]:
         if b[0] <= when:
             pick = b
-    return pick[1], [e for e in log if pick[0] < e[0] <= when]
+    return pick[1], [tuple(e) for e in w["log"] if pick[0] < e[0] <= when]
+
+
+def _get_latest_recovery_time(store, project: str, instance: str) -> CloudSqlResponse:
+    rec = _get_instance(store, project, instance)
+    if not rec:
+        return _not_found(f"The Cloud SQL instance does not exist. Instance: {instance}")
+    win = recovery_window(store, project, instance)
+    if win is None:
+        return _err(400, "FAILED_PRECONDITION", f"Point-in-time recovery is not enabled on instance {instance}; enable backupConfiguration.pointInTimeRecoveryEnabled (binaryLogEnabled for MySQL).")
+    return _json(200, {"kind": "sql#getLatestRecoveryTimeResponse", "latestRecoveryTime": _iso_ms(win[1]), "earliestRecoveryTime": _iso_ms(win[0])})
 
 
 def _clone_instance(store: SqlStore, project: str, instance: str, body: dict) -> CloudSqlResponse:
@@ -729,20 +884,27 @@ def _clone_instance(store: SqlStore, project: str, instance: str, body: dict) ->
     if _get_instance(store, project, dest):
         return _err(409, "ALREADY_EXISTS", f"The Cloud SQL instance already exists. Instance: {dest}")
     pit = ctx.get("pointInTime")
+    if pit is None and ctx.get("pitrTimestampMs") is not None:        # deprecated epoch-millisecond form
+        try:
+            pit = _iso_ms(int(ctx["pitrTimestampMs"]) / 1000.0)
+        except (TypeError, ValueError):
+            return _err(400, "INVALID_ARGUMENT", "pitrTimestampMs must be an epoch time in milliseconds.")
     script, replay = None, []
     if pit:
-        bc = (src.get("settings") or {}).get("backupConfiguration") or {}
-        if not bc.get("pointInTimeRecoveryEnabled"):
-            return _err(400, "FAILED_PRECONDITION", f"Point-in-time recovery is not enabled on instance {instance}; enable backupConfiguration.pointInTimeRecoveryEnabled.")
+        if not _pitr_on(src):
+            return _err(400, "FAILED_PRECONDITION", f"Point-in-time recovery is not enabled on instance {instance}; enable backupConfiguration.pointInTimeRecoveryEnabled (binaryLogEnabled for MySQL).")
         try:
-            when = __import__("datetime").datetime.fromisoformat(str(pit).replace("Z", "+00:00")).timestamp()
+            when = _parse_rfc3339(pit)
         except ValueError:
             return _err(400, "INVALID_ARGUMENT", "pointInTime must be an RFC 3339 timestamp.")
-        days = bc.get("transactionLogRetentionDays", 7)
-        if when > time.time() + 1:
-            return _err(400, "INVALID_ARGUMENT", "pointInTime is in the future.")
-        if when < time.time() - days * 86400:
-            return _err(400, "INVALID_ARGUMENT", f"pointInTime is outside the {days}-day transaction log retention window.")
+        from core import sql_store as sq
+        if sq.is_async_engine(store):
+            return _err(400, "FAILED_PRECONDITION", "Row-level point-in-time recovery needs a synchronous SQL engine; this engine (PGlite) is async-only, so only the control plane could be cloned.")
+        earliest, latest = recovery_window(store, project, instance)
+        if when > latest + 1:
+            return _err(400, "INVALID_ARGUMENT", f"The requested pointInTime {_iso_ms(when)} is in the future; the latest recovery time is {_iso_ms(latest)}.")
+        if when < earliest - 0.001:
+            return _err(400, "INVALID_ARGUMENT", f"The requested pointInTime {_iso_ms(when)} is outside the {_log_days(src)}-day transaction log retention window; the earliest recovery time is {_iso_ms(earliest)}.")
         script, replay = _pitr_state(store, project, instance, when)
     res = _insert_instance(store, project, {"name": dest, "databaseVersion": src["databaseVersion"], "region": src["region"],
                                            "settings": json.loads(json.dumps(src.get("settings") or {}))})
@@ -800,6 +962,7 @@ def _insert_backup(store: SqlStore, project: str, instance: str, body: dict) -> 
                       "users": {k: dict(v) for k, v in rec.get("users", {}).items()}},
          "databaseVersion": rec.get("databaseVersion"), "dataScript": _data_script(store, project, instance)}
     store.put_snapshot(_backup_key(project, instance, backup_id), b)
+    _wal_note_base(store, project, instance, rec, b["dataScript"])
     _log_op(rec, "BACKUP_VOLUME")
     store.persist()
     return _json(200, _backup_view(b))
@@ -1409,6 +1572,9 @@ def dispatch(store: SqlStore, method: str, path: str,
             return _err(400, "INVALID_ARGUMENT", f"Unsupported method {method} on sslCert")
 
     # /projects/{p}/instances/{i}/queries — Cloud SQL Studio's real query log (gcp.sql.insights)
+    if segs[4] == "getLatestRecoveryTime" and len(segs) == 5 and method == "GET":
+        return _get_latest_recovery_time(store, project, instance)
+
     if segs[4] == "queries" and len(segs) == 5 and method == "GET":
         return _list_queries(store, project, instance)
 
