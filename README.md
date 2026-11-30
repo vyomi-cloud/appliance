@@ -1,73 +1,28 @@
 # Vyomi service pipeline
 
-_Updated 2026-11-30 09:43 UTC · refreshes after every pipeline run_
+_Updated 2026-11-30 10:40 UTC · refreshes after every pipeline run_
 
 ## At a glance
 
 - **Released:** 55 services (AWS 19 · GCP 18 · Azure 18) of 1,068 the clouds publish
-- **Building now:** Amazon Cognito Identity Provider (AWS, 18/18 checks), Amazon EC2 Container Service (AWS, 19/19 checks), Amazon Elastic Container Registry (AWS, 20/20 checks), Amazon ElastiCache (AWS, 20/20 checks), Amazon Kinesis (AWS, 20/20 checks), Amazon Route 53 (AWS, 20/20 checks), Amazon Simple Email Service (AWS, 20/20 checks), AWS CloudFormation (AWS, 20/20 checks), AWS Security Token Service (AWS, 18/18 checks), BigQuery API (GCP, 17/18 checks), Cloud DNS API (GCP, 17/18 checks), Cloud Logging API (GCP, 17/18 checks), Cloud Run Admin API (GCP, 19/19 checks), Cloud Tasks API (GCP, 20/20 checks), Workflows API (GCP, 17/18 checks), Application Insights (Azure, 16/17 checks), Container Registry (Azure, 20/20 checks), Azure Kubernetes Service (Azure, 16/17 checks), Event Hubs (Azure, 16/17 checks), Managed Identities (Azure, 17/17 checks), Azure Cache for Redis (Azure, 20/20 checks)
+- **Building now:** nothing
 - **In the gate / releasing:** nothing
-- **Queued:** 41 services (P1 first, then P2)
-- **Consoles really implemented:** offline 97% · Nano 97%
-- **Hourly tests:** 291 of 292 suites passing (run 15:10 UTC)
+- **Queued:** 62 services (P1 first, then P2)
+- **Consoles really implemented:** offline not measured yet · Nano not measured yet
+- **Hourly tests:** 0 of 0 suites passing
 - **Upstream watch:** 164 open changes from the real clouds to adopt
 
 ## By cloud
 
 | Cloud | Released | Building | In gate | Queued | Console live (offline · Nano) |
 |---|---|---|---|---|---|
-| AWS | 19 | 9 | 0 | 17 | 93% · 93% |
-| GCP | 18 | 6 | 0 | 12 | 100% · 100% |
-| Azure | 18 | 6 | 0 | 12 | 100% · 100% |
+| AWS | 19 | 0 | 0 | 26 | not measured yet · not measured yet |
+| GCP | 18 | 0 | 0 | 18 | not measured yet · not measured yet |
+| Azure | 18 | 0 | 0 | 18 | not measured yet · not measured yet |
 
 ## In progress
 
-- **Real backend:** what the service should run on · **Backend in the code:** what the branch really runs on — ✅ the code reaches it · ⚠️ not in code: the manifest names it but no code reaches it · in-process: the engine itself is the backend
-
-| Service | Cloud | Stage | Checks | Real backend | Backend in the code | Still missing |
-|---|---|---|---|---|---|---|
-| Amazon Cognito Identity Provider [#53](https://github.com/vyomi-cloud/appliance/issues/53) | AWS | 🛠 Building | 18/18 | in-process | in-process | — |
-| Amazon EC2 Container Service [#55](https://github.com/vyomi-cloud/appliance/issues/55) | AWS | 🛠 Building | 19/19 | docker · Pro · + caddy gateway | docker · Pro ✅ | — |
-| Amazon Elastic Container Registry [#54](https://github.com/vyomi-cloud/appliance/issues/54) | AWS | 🛠 Building | 20/20 | registry · Lite | registry · 10 MB · Lite ✅ | — |
-| Amazon ElastiCache [#56](https://github.com/vyomi-cloud/appliance/issues/56) | AWS | 🛠 Building | 20/20 | valkey · Lite | valkey · 8 MB · Lite ✅ | — |
-| Amazon Kinesis [#58](https://github.com/vyomi-cloud/appliance/issues/58) | AWS | 🛠 Building | 20/20 | nats · Lite | nats · 10 MB · Lite ⚠️ not in code | — |
-| Amazon Route 53 [#60](https://github.com/vyomi-cloud/appliance/issues/60) | AWS | 🛠 Building | 20/20 | coredns · Lite | coredns · 15 MB · Lite ✅ | — |
-| Amazon Simple Email Service [#61](https://github.com/vyomi-cloud/appliance/issues/61) | AWS | 🛠 Building | 20/20 | mailpit · Lite | mailpit · 15 MB · Lite ✅ | — |
-| AWS CloudFormation [#51](https://github.com/vyomi-cloud/appliance/issues/51) | AWS | 🛠 Building | 20/20 | iac-engine · in-process | in-process | — |
-| AWS Security Token Service [#65](https://github.com/vyomi-cloud/appliance/issues/65) | AWS | 🛠 Building | 18/18 | in-process | in-process | — |
-| BigQuery API [#67](https://github.com/vyomi-cloud/appliance/issues/67) | GCP | 🛠 Building | 17/18 | duckdb · in-process | in-process | backend is the recommended one, or a different real backend the manifest justifies |
-| Cloud DNS API [#71](https://github.com/vyomi-cloud/appliance/issues/71) | GCP | 🛠 Building | 17/18 | coredns · Lite | in-process | backend is the recommended one, or a different real backend the manifest justifies |
-| Cloud Logging API [#73](https://github.com/vyomi-cloud/appliance/issues/73) | GCP | 🛠 Building | 17/18 | logstore · in-process · + fluent-bit agent | in-process | backend is the recommended one, or a different real backend the manifest justifies |
-| Cloud Run Admin API [#76](https://github.com/vyomi-cloud/appliance/issues/76) | GCP | 🛠 Building | 19/19 | docker · Pro · + caddy gateway | docker · Pro ⚠️ not in code | — |
-| Cloud Tasks API [#69](https://github.com/vyomi-cloud/appliance/issues/69) | GCP | 🛠 Building | 20/20 | nats · Lite | nats · 10 MB · Lite ✅ | — |
-| Workflows API [#77](https://github.com/vyomi-cloud/appliance/issues/77) | GCP | 🛠 Building | 17/18 | workflow-engine · in-process · + temporal engine | in-process | backend is the recommended one, or a different real backend the manifest justifies |
-| Application Insights [#80](https://github.com/vyomi-cloud/appliance/issues/80) | Azure | 🛠 Building | 16/17 | logstore · in-process · + fluent-bit agent | in-process | backend is the recommended one, or a different real backend the manifest justifies |
-| Container Registry [#82](https://github.com/vyomi-cloud/appliance/issues/82) | Azure | 🛠 Building | 20/20 | registry · Lite | registry · 10 MB · Lite ✅ | — |
-| Azure Kubernetes Service [#83](https://github.com/vyomi-cloud/appliance/issues/83) | Azure | 🛠 Building | 16/17 | k3s · Max | in-process | backend is the recommended one, or a different real backend the manifest justifies |
-| Event Hubs [#85](https://github.com/vyomi-cloud/appliance/issues/85) | Azure | 🛠 Building | 16/17 | nats · Lite · + amqp protocol | in-process | backend is the recommended one, or a different real backend the manifest justifies |
-| Managed Identities [#87](https://github.com/vyomi-cloud/appliance/issues/87) | Azure | 🛠 Building | 17/17 | in-process | in-process | — |
-| Azure Cache for Redis [#89](https://github.com/vyomi-cloud/appliance/issues/89) | Azure | 🛠 Building | 20/20 | valkey · Lite | valkey · 8 MB · Lite ✅ | — |
-
-<details><summary><b>Backend evidence</b> — where each service's code reaches its backend, or why it runs in-process</summary>
-
-| Service | Cloud | Evidence |
-|---|---|---|
-| Amazon EC2 Container Service | AWS | docker · Pro: `core/ecs_docker_runtime.py` runs docker |
-| Amazon Elastic Container Registry | AWS | registry · 10 MB · Lite: `routes/aws_ecr.py` uses VYOMI_ECR_REGISTRY_URL |
-| Amazon ElastiCache | AWS | valkey · 8 MB · Lite: `routes/aws_elasticache.py` uses VYOMI_VALKEY_HOST |
-| Amazon Kinesis | AWS | the manifest says nats, but no code the branch adds reaches it |
-| Amazon Route 53 | AWS | coredns · 15 MB · Lite: `routes/aws_route53.py` uses VYOMI_DNS_ZONES_DIR |
-| Amazon Simple Email Service | AWS | mailpit · 15 MB · Lite: `core/ses_mail.py` uses VYOMI_MAILPIT_HOST |
-| BigQuery API | GCP | in-process: SQL runs on the stdlib sqlite3 engine inside the core (a GoogleSQL-to-SQLite translation): zero containers, no extra dependency, and it is exactly what Nano runs in Pyodide, where DuckDB is not available |
-| Cloud DNS API | GCP | in-process: Zones, record sets and changes are control-plane state held by the engine (identical offline and in Nano, zero extra containers or idle memory). The shared CoreDNS data plane (dig/nslookup answering from these zones) is better added once, for Route 53 / Cloud DNS / Azure DNS together, with a zone-file sync from the shared store; it needs no change to this API surface. |
-| Cloud Run Admin API | GCP | the manifest says docker, but no code the branch adds reaches it |
-| Cloud Tasks API | GCP | nats · 10 MB · Lite: `core/gcp_cloudtasks_delivery.py` imports nats |
-| Container Registry | Azure | registry · 10 MB · Lite: `providers/azure_containerregistry_routes.py` uses CLOUDLEARN_REGISTRY_URL |
-| Azure Kubernetes Service | Azure | in-process: This release is control plane only (clusters, node pools, upgrades, credentials, maintenance, snapshots); the console says so. The recommended Max-tier k3s container would only add a real Kubernetes API behind the cluster FQDN, which is not served yet, so no container is added and every tier runs the same in-process engine. |
-| Event Hubs | Azure | in-process: Event Hubs' native wire is AMQP 1.0 / Kafka, which no Vyomi tier exposes; the engine keeps the partitioned event log in-process (state in the ARM store, identical in Nano), served over the REST send API and the console Data Explorer, so the shared NATS container would add memory without a reachable data plane. |
-| Azure Cache for Redis | Azure | valkey · 8 MB · Lite: `providers/azure_redis_routes.py` uses CLOUDLEARN_VALKEY_HOST |
-
-</details>
+- Nothing is being built right now.
 
 ## Released services
 
@@ -79,80 +34,87 @@ _Updated 2026-11-30 09:43 UTC · refreshes after every pipeline run_
 
 | Service | Real backend | Wired today | Console live | UI issues | Upstream | Release |
 |---|---|---|---|---|---|---|
-| EC2 | — | not audited | 🧩 17/18 · 🧩 17/18 | 0 · 0 | ⚠️ 62 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+ec2) | before gate |
-| S3 | — | not audited | 🧩 17/18 · 🧩 17/18 | 0 · 0 | ⚠️ 8 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+s3) | before gate |
-| IAM | — | not audited | ✅ 11/11 · ✅ 11/11 | 0 · 0 | ⚠️ 10 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+iam) | before gate |
-| RDS | — | not audited | 🧩 17/18 · 🧩 17/18 | 0 · 0 | ⚠️ 3 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+rds) | before gate |
-| DynamoDB | — | not audited | 🧩 18/19 · 🧩 18/19 | 0 · 0 | ✅ watched | before gate |
-| SQS | — | not audited | 🧩 12/13 · 🧩 12/13 | 0 · 0 | ✅ watched | before gate |
-| Lambda | — | not audited | 🧩 15/16 · 🧩 15/16 | 0 · 0 | ⚠️ 7 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+lambda) | before gate |
-| API Gateway | caddy · Lite | not audited | 🧩 14/15 · 🧩 14/15 | 0 · 0 | ⚠️ 2 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+apigateway) | before gate |
-| VPC | — | not audited | ✅ 14/14 · ✅ 14/14 | 0 · 0 | ⚠️ 62 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+ec2) | before gate |
-| EventBridge | nats · Lite | 🟡 rules match and deliver to SQS only; Lambda/HTTP/other targets not delivered | 🧩 13/14 · 🧩 13/14 | 0 · 0 | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+events) | before gate |
-| Secrets Manager | — | not audited | 🧩 14/15 · 🧩 14/15 | 0 · 0 | ⚠️ 8 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+secretsmanager) | before gate |
-| KMS | — | not audited | 🧩 15/16 · 🧩 15/16 | 0 · 0 | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+kms) | before gate |
-| CloudWatch Logs | logstore · in-process · + fluent-bit agent | ✅ in-process engine, SQLite store; filter + Insights queries | 🧩 10/11 · 🧩 10/11 | 0 · 0 | ✅ watched | [v3.0.11](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.11) |
-| Elastic Load Balancing | caddy · Lite | ⚪ no traffic forwarded (Caddy not wired) | 🧩 7/8 · 🧩 7/8 | 0 · 0 | ✅ watched | [v3.0.10](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.10) |
-| Systems Manager | in-process | 🟡 Parameter Store real; Run Command reports Success without running | 🧩 9/10 · 🧩 9/10 | 0 · 0 | ⚠️ 4 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+ssm) | [v3.0.12](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.12) |
-| Step Functions | workflow-engine · in-process · + temporal engine | ✅ ASL interpreter runs executions and calls Lambda; Wait doesn't sleep | 🧩 11/12 · 🧩 11/12 | 0 · 0 | ✅ watched | [v3.0.13](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.13) |
-| API Gateway V2 | caddy · Lite | not audited | 🧩 12/13 · 🧩 12/13 | 0 · 0 | ✅ watched | [v3.0.25](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.25) |
+| EC2 | — | not audited | — | – · – | ⚠️ 62 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+ec2) | before gate |
+| S3 | — | not audited | — | – · – | ⚠️ 8 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+s3) | before gate |
+| IAM | — | not audited | — | – · – | ⚠️ 10 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+iam) | before gate |
+| RDS | — | not audited | — | – · – | ⚠️ 3 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+rds) | before gate |
+| DynamoDB | — | not audited | — | – · – | ✅ watched | before gate |
+| SQS | — | not audited | — | – · – | ✅ watched | before gate |
+| Lambda | — | not audited | — | – · – | ⚠️ 7 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+lambda) | before gate |
+| API Gateway | caddy · Lite | not audited | — | – · – | ⚠️ 2 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+apigateway) | before gate |
+| VPC | — | not audited | — | – · – | ⚠️ 62 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+ec2) | before gate |
+| EventBridge | nats · Lite | 🟡 rules match and deliver to SQS only; Lambda/HTTP/other targets not delivered | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+events) | before gate |
+| Secrets Manager | — | not audited | — | – · – | ⚠️ 8 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+secretsmanager) | before gate |
+| KMS | — | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+kms) | before gate |
+| CloudWatch Logs | logstore · in-process · + fluent-bit agent | ✅ in-process engine, SQLite store; filter + Insights queries | — | – · – | ✅ watched | [v3.0.11](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.11) |
+| Elastic Load Balancing | caddy · Lite | ⚪ no traffic forwarded (Caddy not wired) | — | – · – | ✅ watched | [v3.0.10](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.10) |
+| Systems Manager | in-process | 🟡 Parameter Store real; Run Command reports Success without running | — | – · – | ⚠️ 4 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+ssm) | [v3.0.12](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.12) |
+| Step Functions | workflow-engine · in-process · + temporal engine | ✅ ASL interpreter runs executions and calls Lambda; Wait doesn't sleep | — | – · – | ✅ watched | [v3.0.13](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.13) |
+| API Gateway V2 | caddy · Lite | not audited | — | – · – | ✅ watched | [v3.0.25](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.25) |
 | Amazon CloudWatch | victoriametrics · Lite · + vmalert agent | not audited | — | – · – | ⚠️ 7 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+cloudwatch) | [v3.0.26](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.26) |
-| Amazon SNS | nats · Lite | not audited | 🧩 9/10 · 🧩 9/10 | 0 · 0 | ✅ watched | [v3.0.28](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.28) |
+| Amazon SNS | nats · Lite | not audited | — | – · – | ✅ watched | [v3.0.28](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.28) |
 
 ### GCP
 
 | Service | Real backend | Wired today | Console live | UI issues | Upstream | Release |
 |---|---|---|---|---|---|---|
-| Compute Engine | — | not audited | ✅ 18/18 · ✅ 18/18 | 0 · 0 | ⚠️ 2 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+compute/v1) | before gate |
-| Cloud Storage | — | not audited | ✅ 14/14 · ✅ 14/14 | 0 · 0 | ⚠️ 2 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+storage/v1) | before gate |
-| Cloud SQL | — | not audited | ✅ 17/17 · ✅ 17/17 | 0 · 0 | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+sqladmin/v1beta4) | before gate |
-| Pub/Sub | — | not audited | ✅ 13/13 · ✅ 13/13 | 0 · 0 | ✅ watched | before gate |
-| Firestore | — | not audited | ✅ 13/13 · ✅ 13/13 | 0 · 0 | ✅ watched | before gate |
-| Cloud Functions | — | not audited | ✅ 15/15 · ✅ 15/15 | 0 · 0 | ✅ watched | before gate |
-| API Gateway | caddy · Lite | not audited | ✅ 12/12 · ✅ 12/12 | 0 · 0 | ⚠️ 2 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+apigateway/v1) | before gate |
-| VPC Network | — | not audited | ✅ 13/13 · ✅ 13/13 | 0 · 0 | ✅ watched | before gate |
-| IAM & Admin | — | not audited | ✅ 9/9 · ✅ 9/9 | 0 · 0 | ⚠️ 10 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+iam/v1) | before gate |
-| Eventarc | — | not audited | ✅ 12/12 · ✅ 12/12 | 0 · 0 | ✅ watched | before gate |
-| Secret Manager | — | not audited | ✅ 13/13 · ✅ 13/13 | 0 · 0 | ✅ watched | before gate |
-| Cloud KMS | — | not audited | ✅ 13/13 · ✅ 13/13 | 0 · 0 | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+cloudkms/v1) | before gate |
-| Cloud Scheduler | in-process | 🟡 cron fires only on reads; HTTP targets not sent (#147-#149) | ✅ 11/11 · ✅ 11/11 | 0 · 0 | ✅ watched | [v3.0.14](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.14) |
-| Kubernetes Engine | k3s · Max | ⚪ no Kubernetes API; kubectl can't connect (k3s not wired) | ✅ 11/11 · ✅ 11/11 | 0 · 0 | ✅ watched | [v3.0.15](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.15) |
-| IAM Service Account Credentials | in-process | ✅ real RS256-signed tokens, JWTs and blobs | ✅ 11/11 · ✅ 11/11 | 0 · 0 | ✅ watched | [v3.0.16](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.16) |
-| Memorystore for Redis | valkey · Lite | 🟡 one shared 64 MB Valkey; port not published, no per-instance AUTH | ✅ 11/11 · ✅ 11/11 | 0 · 0 | ✅ watched | [v3.0.17](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.17) |
-| Artifact Registry | registry · Lite | not audited | ✅ 12/12 · ✅ 12/12 | 0 · 0 | ✅ watched | [v3.0.29](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.29) |
-| Cloud Monitoring | victoriametrics · Lite · + vmalert agent | not audited | ✅ 11/11 · ✅ 11/11 | 0 · 0 | ✅ watched | [v3.0.30](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.30) |
+| Compute Engine | — | not audited | — | – · – | ⚠️ 2 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+compute/v1) | before gate |
+| Cloud Storage | — | not audited | — | – · – | ⚠️ 2 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+storage/v1) | before gate |
+| Cloud SQL | — | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+sqladmin/v1beta4) | before gate |
+| Pub/Sub | — | not audited | — | – · – | ✅ watched | before gate |
+| Firestore | — | not audited | — | – · – | ✅ watched | before gate |
+| Cloud Functions | — | not audited | — | – · – | ✅ watched | before gate |
+| API Gateway | caddy · Lite | not audited | — | – · – | ⚠️ 2 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+apigateway/v1) | before gate |
+| VPC Network | — | not audited | — | – · – | ✅ watched | before gate |
+| IAM & Admin | — | not audited | — | – · – | ⚠️ 10 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+iam/v1) | before gate |
+| Eventarc | — | not audited | — | – · – | ✅ watched | before gate |
+| Secret Manager | — | not audited | — | – · – | ✅ watched | before gate |
+| Cloud KMS | — | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+cloudkms/v1) | before gate |
+| Cloud Scheduler | in-process | 🟡 cron fires only on reads; HTTP targets not sent (#147-#149) | — | – · – | ✅ watched | [v3.0.14](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.14) |
+| Kubernetes Engine | k3s · Max | ⚪ no Kubernetes API; kubectl can't connect (k3s not wired) | — | – · – | ✅ watched | [v3.0.15](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.15) |
+| IAM Service Account Credentials | in-process | ✅ real RS256-signed tokens, JWTs and blobs | — | – · – | ✅ watched | [v3.0.16](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.16) |
+| Memorystore for Redis | valkey · Lite | 🟡 one shared 64 MB Valkey; port not published, no per-instance AUTH | — | – · – | ✅ watched | [v3.0.17](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.17) |
+| Artifact Registry | registry · Lite | not audited | — | – · – | ✅ watched | [v3.0.29](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.29) |
+| Cloud Monitoring | victoriametrics · Lite · + vmalert agent | not audited | — | – · – | ✅ watched | [v3.0.30](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.30) |
 
 ### Azure
 
 | Service | Real backend | Wired today | Console live | UI issues | Upstream | Release |
 |---|---|---|---|---|---|---|
-| Virtual Machines | — | not audited | ✅ 22/22 · ✅ 22/22 | 0 · 0 | ⚠️ 2 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+compute) | before gate |
-| Storage accounts | — | not audited | ✅ 22/22 · ✅ 22/22 | 0 · 0 | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+storage) | before gate |
-| SQL servers | — | not audited | ✅ 22/22 · ✅ 22/22 | 0 · 0 | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+sql) | before gate |
-| Service Bus | messaging-core · in-process · + nats agent · + amqp protocol | 🟡 REST management + messaging only; native SDKs need AMQP (in PRs #35-#45, not merged) | ✅ 17/17 · ✅ 17/17 | 0 · 0 | ✅ watched | before gate |
-| Cosmos DB | — | not audited | ✅ 20/20 · ✅ 20/20 | 0 · 0 | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+cosmos-db) | before gate |
-| Function apps | — | not audited | ✅ 23/23 · ✅ 23/23 | 0 · 0 | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+web) | before gate |
-| API Management | caddy · Lite | not audited | ✅ 20/20 · ✅ 20/20 | 0 · 0 | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+apimanagement) | before gate |
-| Virtual networks | — | not audited | ✅ 17/17 · ✅ 17/17 | 0 · 0 | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+network) | before gate |
-| Network Security Group | — | not audited | ✅ 11/11 · ✅ 11/11 | 0 · 0 | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+network) | before gate |
-| Event Grid topics | — | not audited | ✅ 16/16 · ✅ 16/16 | 0 · 0 | ✅ watched | before gate |
-| Key vaults | — | not audited | ✅ 17/17 · ✅ 17/17 | 0 · 0 | ⚠️ 2 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+keyvault) | before gate |
-| Entra ID / RBAC | — | not audited | ✅ 6/6 · ✅ 6/6 | 0 · 0 | ✅ watched | before gate |
-| Container Apps | docker · Pro · + caddy gateway | 🟡 real containers on Pro/Max only; no ingress URL | ✅ 17/17 · ✅ 17/17 | 0 · 0 | ✅ watched | [v3.0.18](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.18) |
-| App Configuration | in-process | ✅ real key-value data plane | ✅ 16/16 · ✅ 16/16 | 0 · 0 | ✅ watched | [v3.0.19](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.19) |
-| Azure AI services | ollama · Max | ⚪ no model inference (Ollama not wired) | ✅ 16/16 · ✅ 16/16 | 0 · 0 | ⚠️ 4 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+cognitiveservices) | [v3.0.20](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.20) |
-| DNS zones | coredns · Lite | ⚪ no DNS server answers (CoreDNS not wired) | ✅ 14/14 · ✅ 14/14 | 0 · 0 | ✅ watched | [v3.0.21](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.21) |
-| Monitor alerts | victoriametrics · Lite · + vmalert agent | ⚪ alert rules stored, never evaluated or fired (vmalert not wired) | ✅ 15/15 · ✅ 15/15 | 0 · 0 | ✅ watched | [v3.0.22](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.22) |
-| Log Analytics | logstore · in-process · + fluent-bit agent | ⚪ workspaces only; no ingestion or KQL queries | ✅ 16/16 · ✅ 16/16 | 0 · 0 | ✅ watched | [v3.0.23](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.23) |
-
-- **Nano ↔ offline gaps:** Blob containers (Nano-only), Cosmos databases (Nano-only), Key Vault keys (Nano-only), Key Vault secrets (Nano-only), Storage queues (Nano-only), azure_subresource_core (Nano-only)
+| Virtual Machines | — | not audited | — | – · – | ⚠️ 2 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+compute) | before gate |
+| Storage accounts | — | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+storage) | before gate |
+| SQL servers | — | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+sql) | before gate |
+| Service Bus | messaging-core · in-process · + nats agent · + amqp protocol | 🟡 REST management + messaging only; native SDKs need AMQP (in PRs #35-#45, not merged) | — | – · – | ✅ watched | before gate |
+| Cosmos DB | — | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+cosmos-db) | before gate |
+| Function apps | — | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+web) | before gate |
+| API Management | caddy · Lite | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+apimanagement) | before gate |
+| Virtual networks | — | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+network) | before gate |
+| Network Security Group | — | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+network) | before gate |
+| Event Grid topics | — | not audited | — | – · – | ✅ watched | before gate |
+| Key vaults | — | not audited | — | – · – | ⚠️ 2 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+keyvault) | before gate |
+| Entra ID / RBAC | — | not audited | — | – · – | ✅ watched | before gate |
+| Container Apps | docker · Pro · + caddy gateway | 🟡 real containers on Pro/Max only; no ingress URL | — | – · – | ✅ watched | [v3.0.18](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.18) |
+| App Configuration | in-process | ✅ real key-value data plane | — | – · – | ✅ watched | [v3.0.19](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.19) |
+| Azure AI services | ollama · Max | ⚪ no model inference (Ollama not wired) | — | – · – | ⚠️ 4 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+cognitiveservices) | [v3.0.20](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.20) |
+| DNS zones | coredns · Lite | ⚪ no DNS server answers (CoreDNS not wired) | — | – · – | ✅ watched | [v3.0.21](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.21) |
+| Monitor alerts | victoriametrics · Lite · + vmalert agent | ⚪ alert rules stored, never evaluated or fired (vmalert not wired) | — | – · – | ✅ watched | [v3.0.22](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.22) |
+| Log Analytics | logstore · in-process · + fluent-bit agent | ⚪ workspaces only; no ingestion or KQL queries | — | – · – | ✅ watched | [v3.0.23](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.23) |
 
 ## Up next
 
-<details><summary><b>AWS</b> — 17 queued</summary>
+<details><summary><b>AWS</b> — 26 queued</summary>
 
 | Service | Priority | Issue | Real backend |
 |---|---|---|---|
+| Amazon Cognito Identity Provider | P1 | [#53](https://github.com/vyomi-cloud/appliance/issues/53) | in-process |
+| Amazon EC2 Container Service | P1 | [#55](https://github.com/vyomi-cloud/appliance/issues/55) | docker · Pro · + caddy gateway |
+| Amazon Elastic Container Registry | P1 | [#54](https://github.com/vyomi-cloud/appliance/issues/54) | registry · Lite |
+| Amazon ElastiCache | P1 | [#56](https://github.com/vyomi-cloud/appliance/issues/56) | valkey · Lite |
+| Amazon Kinesis | P1 | [#58](https://github.com/vyomi-cloud/appliance/issues/58) | nats · Lite |
+| Amazon Route 53 | P1 | [#60](https://github.com/vyomi-cloud/appliance/issues/60) | coredns · Lite |
+| Amazon Simple Email Service | P1 | [#61](https://github.com/vyomi-cloud/appliance/issues/61) | mailpit · Lite |
+| AWS CloudFormation | P1 | [#51](https://github.com/vyomi-cloud/appliance/issues/51) | iac-engine · in-process |
+| AWS Security Token Service | P1 | [#65](https://github.com/vyomi-cloud/appliance/issues/65) | in-process |
 | Amazon Athena | P2 | not filed | duckdb · in-process |
 | Amazon Bedrock Runtime | P2 | not filed | ollama · Max |
 | Amazon DynamoDB Streams | P2 | not filed | in-process |
@@ -173,10 +135,16 @@ _Updated 2026-11-30 09:43 UTC · refreshes after every pipeline run_
 
 </details>
 
-<details><summary><b>GCP</b> — 12 queued</summary>
+<details><summary><b>GCP</b> — 18 queued</summary>
 
 | Service | Priority | Issue | Real backend |
 |---|---|---|---|
+| BigQuery API | P1 | [#67](https://github.com/vyomi-cloud/appliance/issues/67) | duckdb · in-process |
+| Cloud DNS API | P1 | [#71](https://github.com/vyomi-cloud/appliance/issues/71) | coredns · Lite |
+| Cloud Logging API | P1 | [#73](https://github.com/vyomi-cloud/appliance/issues/73) | logstore · in-process · + fluent-bit agent |
+| Cloud Run Admin API | P1 | [#76](https://github.com/vyomi-cloud/appliance/issues/76) | docker · Pro · + caddy gateway |
+| Cloud Tasks API | P1 | [#69](https://github.com/vyomi-cloud/appliance/issues/69) | nats · Lite |
+| Workflows API | P1 | [#77](https://github.com/vyomi-cloud/appliance/issues/77) | workflow-engine · in-process · + temporal engine |
 | Agent Platform API | P2 | not filed | ollama · Max |
 | Batch API | P2 | not filed | docker · Pro |
 | Certificate Manager API | P2 | not filed | in-process |
@@ -192,10 +160,16 @@ _Updated 2026-11-30 09:43 UTC · refreshes after every pipeline run_
 
 </details>
 
-<details><summary><b>Azure</b> — 12 queued</summary>
+<details><summary><b>Azure</b> — 18 queued</summary>
 
 | Service | Priority | Issue | Real backend |
 |---|---|---|---|
+| applicationinsights | P1 | [#80](https://github.com/vyomi-cloud/appliance/issues/80) | logstore · in-process · + fluent-bit agent |
+| containerregistry | P1 | [#82](https://github.com/vyomi-cloud/appliance/issues/82) | registry · Lite |
+| containerservice | P1 | [#83](https://github.com/vyomi-cloud/appliance/issues/83) | k3s · Max |
+| eventhub | P1 | [#85](https://github.com/vyomi-cloud/appliance/issues/85) | nats · Lite · + amqp protocol |
+| msi | P1 | [#87](https://github.com/vyomi-cloud/appliance/issues/87) | in-process |
+| redis | P1 | [#89](https://github.com/vyomi-cloud/appliance/issues/89) | valkey · Lite |
 | batch | P2 | not filed | docker · Pro |
 | cdn | P2 | not filed | caddy · Lite |
 | datafactory | P2 | not filed | in-process |
@@ -313,889 +287,6 @@ AMQP isn't the common protocol: only Azure Service Bus/Event Hubs and Amazon MQ 
 </details>
 
 ## Details
-
-<details><summary>Gate checks — Amazon Cognito Identity Provider (AWS)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/cognito_idp_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/cognito_idp_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | aws-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | cognito-idp |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'in-process'} |
-| ✅ | backend is the recommended one, or a different real backend the manifest justifies | recommended: in-process; chose in-process |
-| ✅ | claimed operations exist in the real API | not upstream: [] |
-
-</details>
-
-<details><summary>Gate checks — Amazon EC2 Container Service (AWS)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/ecs_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/ecs_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | aws-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | ecs |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'substrate', 'name': 'docker', 'tier': 'pro'} |
-| ✅ | backend is the recommended one, or a different real backend the manifest justifies | recommended: docker; chose docker |
-| ✅ | substrate backends are Pro or Max only | tier=pro |
-| ✅ | claimed operations exist in the real API | not upstream: [] |
-
-</details>
-
-<details><summary>Gate checks — Amazon Elastic Container Registry (AWS)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/ecr_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/ecr_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | aws-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | ecr |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'container', 'name': 'registry', 'image': 'registry:2.8.3', 'license': 'Apache-2.0', 'tier': 'lite', 'compose_service': 'vy |
-| ✅ | backend is the recommended one, or a different real backend the manifest justifies | recommended: registry; chose registry |
-| ✅ | backend license is permissive (or GPL as an unmodified separate container) | license=Apache-2.0 |
-| ✅ | backend license is not denied (SSPL / BSL / RSAL / Elastic / AGPL / proprietary) | license=Apache-2.0 |
-| ✅ | backend image is pinned to a version (not latest) | registry:2.8.3 |
-
-</details>
-
-<details><summary>Gate checks — Amazon ElastiCache (AWS)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/elasticache_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/elasticache_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | aws-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | elasticache |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'container', 'name': 'valkey', 'image': 'valkey/valkey:8.0.1-alpine', 'license': 'BSD-3-Clause', 'tier': 'lite', 'compose_s |
-| ✅ | backend is the recommended one, or a different real backend the manifest justifies | recommended: valkey; chose valkey |
-| ✅ | backend license is permissive (or GPL as an unmodified separate container) | license=BSD-3-Clause |
-| ✅ | backend license is not denied (SSPL / BSL / RSAL / Elastic / AGPL / proprietary) | license=BSD-3-Clause |
-| ✅ | backend image is pinned to a version (not latest) | valkey/valkey:8.0.1-alpine |
-
-</details>
-
-<details><summary>Gate checks — Amazon Kinesis (AWS)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/kinesis_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/kinesis_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | aws-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | kinesis |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'container', 'name': 'nats', 'image': 'nats:2-alpine', 'license': 'Apache-2.0', 'tier': 'lite', 'compose_service': 'vyomi-n |
-| ✅ | backend is the recommended one, or a different real backend the manifest justifies | recommended: nats; chose nats |
-| ✅ | backend license is permissive (or GPL as an unmodified separate container) | license=Apache-2.0 |
-| ✅ | backend license is not denied (SSPL / BSL / RSAL / Elastic / AGPL / proprietary) | license=Apache-2.0 |
-| ✅ | backend image is pinned to a version (not latest) | nats:2-alpine |
-
-</details>
-
-<details><summary>Gate checks — Amazon Route 53 (AWS)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/route53_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/route53_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | aws-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | route53 |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'container', 'name': 'coredns', 'image': 'coredns/coredns:1.11.3', 'license': 'Apache-2.0', 'tier': 'lite', 'compose_servic |
-| ✅ | backend is the recommended one, or a different real backend the manifest justifies | recommended: coredns; chose coredns |
-| ✅ | backend license is permissive (or GPL as an unmodified separate container) | license=Apache-2.0 |
-| ✅ | backend license is not denied (SSPL / BSL / RSAL / Elastic / AGPL / proprietary) | license=Apache-2.0 |
-| ✅ | backend image is pinned to a version (not latest) | coredns/coredns:1.11.3 |
-
-</details>
-
-<details><summary>Gate checks — Amazon Simple Email Service (AWS)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/sesv2_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/sesv2_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | aws-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | sesv2 |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'container', 'name': 'mailpit', 'image': 'axllent/mailpit:v1.20', 'license': 'MIT', 'tier': 'lite', 'compose_service': 'vyo |
-| ✅ | backend is the recommended one, or a different real backend the manifest justifies | recommended: mailpit; chose mailpit |
-| ✅ | backend license is permissive (or GPL as an unmodified separate container) | license=MIT |
-| ✅ | backend license is not denied (SSPL / BSL / RSAL / Elastic / AGPL / proprietary) | license=MIT |
-| ✅ | backend image is pinned to a version (not latest) | axllent/mailpit:v1.20 |
-
-</details>
-
-<details><summary>Gate checks — AWS CloudFormation (AWS)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/cloudformation_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/cloudformation_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | aws-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | cloudformation |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'in-process', 'name': 'iac-engine'} |
-| ✅ | backend is the recommended one, or a different real backend the manifest justifies | recommended: iac-engine; chose iac-engine |
-| ✅ | claimed operations exist in the real API | not upstream: [] |
-| ✅ | blank like the real console: Events / Status reason | AWS console shows - for the Status reason of successful stack events |
-| ✅ | blank like the real console: Outputs / Export name | AWS console shows - for an output that declares no Export |
-
-</details>
-
-<details><summary>Gate checks — AWS Security Token Service (AWS)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/sts_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/sts_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | aws-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | sts |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'in-process'} |
-| ✅ | backend is the recommended one, or a different real backend the manifest justifies | recommended: in-process; chose in-process |
-| ✅ | claimed operations exist in the real API | not upstream: [] |
-
-</details>
-
-<details><summary>Gate checks — BigQuery API (GCP)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/gcp_bigquery_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/gcp_bigquery_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | gcp-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | bigquery/v2 |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'in-process', 'name': 'sqlite', 'reason': 'SQL runs on the stdlib sqlite3 engine inside the core (a GoogleSQL-to-SQLite tra |
-| ❌ | backend is the recommended one, or a different real backend the manifest justifies | recommended: duckdb; chose sqlite |
-| ✅ | claimed operations exist in the real API | not upstream: [] |
-
-</details>
-
-<details><summary>Gate checks — Cloud DNS API (GCP)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/gcp_dns_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/gcp_dns_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | gcp-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | dns/v1 |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'in-process', 'reason': 'Zones, record sets and changes are control-plane state held by the engine (identical offline and i |
-| ❌ | backend is the recommended one, or a different real backend the manifest justifies | recommended: coredns; chose in-process |
-| ✅ | claimed operations exist in the real API | not upstream: [] |
-
-</details>
-
-<details><summary>Gate checks — Cloud Logging API (GCP)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/gcp_logging_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/gcp_logging_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | gcp-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | logging/v2 |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'in-process'} |
-| ❌ | backend is the recommended one, or a different real backend the manifest justifies | recommended: logstore; chose in-process |
-| ✅ | claimed operations exist in the real API | not upstream: [] |
-
-</details>
-
-<details><summary>Gate checks — Cloud Run Admin API (GCP)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/gcp_run_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/gcp_run_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | gcp-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | run/v2 |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'substrate', 'name': 'docker', 'tier': 'pro'} |
-| ✅ | backend is the recommended one, or a different real backend the manifest justifies | recommended: docker; chose docker |
-| ✅ | substrate backends are Pro or Max only | tier=pro |
-| ✅ | claimed operations exist in the real API | not upstream: [] |
-
-</details>
-
-<details><summary>Gate checks — Cloud Tasks API (GCP)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/gcp_cloudtasks_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/gcp_cloudtasks_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | gcp-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | cloudtasks/v2 |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'container', 'name': 'nats', 'image': 'nats:2-alpine', 'license': 'Apache-2.0', 'tier': 'lite', 'compose_service': 'vyomi-n |
-| ✅ | backend is the recommended one, or a different real backend the manifest justifies | recommended: nats; chose nats |
-| ✅ | backend license is permissive (or GPL as an unmodified separate container) | license=Apache-2.0 |
-| ✅ | backend license is not denied (SSPL / BSL / RSAL / Elastic / AGPL / proprietary) | license=Apache-2.0 |
-| ✅ | backend image is pinned to a version (not latest) | nats:2-alpine |
-
-</details>
-
-<details><summary>Gate checks — Workflows API (GCP)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/gcp_workflows_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/gcp_workflows_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | gcp-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | workflows/v1 |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'in-process'} |
-| ❌ | backend is the recommended one, or a different real backend the manifest justifies | recommended: workflow-engine; chose in-process |
-| ✅ | claimed operations exist in the real API | not upstream: [] |
-
-</details>
-
-<details><summary>Gate checks — Application Insights (Azure)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/azure_applicationinsights_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/azure_applicationinsights_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | azure-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | applicationinsights |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'in-process'} |
-| ❌ | backend is the recommended one, or a different real backend the manifest justifies | recommended: logstore; chose in-process |
-
-</details>
-
-<details><summary>Gate checks — Container Registry (Azure)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/azure_containerregistry_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/azure_containerregistry_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | azure-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | containerregistry |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'container', 'name': 'registry', 'image': 'registry:2.8.3', 'license': 'Apache-2.0', 'tier': 'lite', 'compose_service': 'vy |
-| ✅ | backend is the recommended one, or a different real backend the manifest justifies | recommended: registry; chose registry |
-| ✅ | backend license is permissive (or GPL as an unmodified separate container) | license=Apache-2.0 |
-| ✅ | backend license is not denied (SSPL / BSL / RSAL / Elastic / AGPL / proprietary) | license=Apache-2.0 |
-| ✅ | backend image is pinned to a version (not latest) | registry:2.8.3 |
-
-</details>
-
-<details><summary>Gate checks — Azure Kubernetes Service (Azure)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/azure_containerservice_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/azure_containerservice_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | azure-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | containerservice |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'in-process', 'reason': 'This release is control plane only (clusters, node pools, upgrades, credentials, maintenance, snap |
-| ❌ | backend is the recommended one, or a different real backend the manifest justifies | recommended: k3s; chose in-process |
-
-</details>
-
-<details><summary>Gate checks — Event Hubs (Azure)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/azure_eventhub_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/azure_eventhub_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | azure-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | eventhub |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'in-process', 'reason': "Event Hubs' native wire is AMQP 1.0 / Kafka, which no Vyomi tier exposes; the engine keeps the par |
-| ❌ | backend is the recommended one, or a different real backend the manifest justifies | recommended: nats; chose in-process |
-
-</details>
-
-<details><summary>Gate checks — Managed Identities (Azure)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/azure_msi_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/azure_msi_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | azure-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | msi |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'in-process'} |
-| ✅ | backend is the recommended one, or a different real backend the manifest justifies | recommended: in-process; chose in-process |
-
-</details>
-
-<details><summary>Gate checks — Azure Cache for Redis (Azure)</summary>
-
-| | Check | Detail |
-|---|---|---|
-| ✅ | manifest has cloud, key, name, upstream, core, operations, suites |  |
-| ✅ | manifest status is ready | status=ready |
-| ✅ | engine exists in core/ | core/azure_redis_core.py |
-| ✅ | Nano copy is byte-identical (wasm/core/) | wasm/core/azure_redis_core.py |
-| ✅ | engine listed in wasm/build_cores.py |  |
-| ✅ | service in the Nano console catalog (wasm/fixtures) | azure-catalog.json |
-| ✅ | Nano console entry is identical to the offline catalog's (build_fixtures.py) |  |
-| ✅ | registry entry (pending-release or released) |  |
-| ✅ | every manifest suite is registered in the hourly suites.json | missing: [] |
-| ✅ | has a offline sdk-java test bed |  |
-| ✅ | has a offline sdk-go test bed |  |
-| ✅ | has a offline cli test bed |  |
-| ✅ | has a offline ui test bed |  |
-| ✅ | has a nano ui test bed |  |
-| ✅ | upstream id tracked by the hourly upstream watcher | redis |
-| ✅ | manifest declares its offline backend (in-process / container / substrate) | backend={'kind': 'container', 'name': 'valkey', 'image': 'valkey/valkey:8.0.1-alpine', 'license': 'BSD-3-Clause', 'tier': 'lite', 'compose_s |
-| ✅ | backend is the recommended one, or a different real backend the manifest justifies | recommended: valkey; chose valkey |
-| ✅ | backend license is permissive (or GPL as an unmodified separate container) | license=BSD-3-Clause |
-| ✅ | backend license is not denied (SSPL / BSL / RSAL / Elastic / AGPL / proprietary) | license=BSD-3-Clause |
-| ✅ | backend image is pinned to a version (not latest) | valkey/valkey:8.0.1-alpine |
-
-</details>
-
-<details><summary>Console parts not live yet — AWS (36)</summary>
-
-| Service | Console | Part | State |
-|---|---|---|---|
-| EC2 | offline | tab: Tags | static |
-| Lambda | offline | tab: Tags | static |
-| S3 | offline | tab: Tags | static |
-| RDS | offline | tab: Tags | static |
-| DynamoDB | offline | tab: Tags | static |
-| SQS | offline | tab: Tags | static |
-| Amazon SNS | offline | tab: Tags | static |
-| API Gateway | offline | tab: Tags | static |
-| API Gateway V2 | offline | tab: Tags | static |
-| EventBridge | offline | tab: Tags | static |
-| Step Functions | offline | tab: Tags | static |
-| Kinesis | offline | tab: Tags | static |
-| Elastic Load Balancing | offline | tab: Tags | static |
-| Secrets Manager | offline | tab: Tags | static |
-| KMS | offline | tab: Tags | static |
-| CloudWatch Logs | offline | tab: Tags | static |
-| Systems Manager | offline | tab: Tags | static |
-| CloudWatch | offline | tab: Tags | static |
-| EC2 | nano | tab: Tags | static |
-| Lambda | nano | tab: Tags | static |
-| S3 | nano | tab: Tags | static |
-| RDS | nano | tab: Tags | static |
-| DynamoDB | nano | tab: Tags | static |
-| SQS | nano | tab: Tags | static |
-| Amazon SNS | nano | tab: Tags | static |
-| API Gateway | nano | tab: Tags | static |
-| API Gateway V2 | nano | tab: Tags | static |
-| EventBridge | nano | tab: Tags | static |
-| Step Functions | nano | tab: Tags | static |
-| Kinesis | nano | tab: Tags | static |
-| Elastic Load Balancing | nano | tab: Tags | static |
-| Secrets Manager | nano | tab: Tags | static |
-| KMS | nano | tab: Tags | static |
-| CloudWatch Logs | nano | tab: Tags | static |
-| Systems Manager | nano | tab: Tags | static |
-| CloudWatch | nano | tab: Tags | static |
-
-</details>
-
-<details><summary>Latest hourly test results</summary>
-
-| Suite | Result | Checks |
-|---|---|---|
-| offline-ui-crawl | ✅ | 58/58 |
-| offline-console-actions | ✅ | 375/375 |
-| offline-api-ec2-instance-detail | ✅ | 3/3 |
-| offline-api-s3-bucket-creation-date | ✅ | 3/3 |
-| offline-sdk-python-azure-ops | ✅ | 8/8 |
-| offline-api-azure-new-api-versions | ✅ | 8/8 |
-| offline-sdk-python-azure-vm-runcommand | ✅ | 11/11 |
-| offline-api-azure-console-data-planes | ✅ | 36/36 |
-| offline-api-aws-provider-connect | ✅ | 11/11 |
-| offline-api-gcp-provider-connect | ✅ | 15/15 |
-| offline-sdk-python-aws-kms-kem | ✅ | 6/6 |
-| offline-sdk-python-aws-ops5 | ✅ | 4/4 |
-| offline-core-aws-vpc-nacl | ✅ | 6/6 |
-| offline-sdk-python-aws-ops4 | ✅ | 17/17 |
-| offline-sdk-python-aws-ops3 | ✅ | 12/12 |
-| offline-sdk-python-aws-ops2 | ✅ | 20/20 |
-| offline-sdk-python-aws-ops | ✅ | 12/12 |
-| offline-api-gcp-eventarc-trigger-defaults | ✅ | 6/6 |
-| offline-api-aws-sdk-info-routes | ✅ | 8/8 |
-| offline-api-ec2-capacity-reservation-fleet | ✅ | 9/9 |
-| offline-api-ec2-capacity-manager-scores | ✅ | 6/6 |
-| offline-api-ec2-get-image-findings | ✅ | 4/4 |
-| offline-api-ec2-default-public-ip | ✅ | 3/3 |
-| offline-sdk-python-aws | ✅ | 79/79 |
-| offline-sdk-go-aws | ✅ | 14/14 |
-| offline-sdk-go-gcp | ✅ | 5/5 |
-| offline-sdk-go-gcp-admin | ✅ | 26/26 |
-| offline-sdk-go-azure | ✅ | 14/14 |
-| offline-sdk-java-aws | ✅ | 29/29 |
-| offline-sdk-java-gcp | ✅ | 6/6 |
-| offline-sdk-java-azure | ✅ | 5/5 |
-| offline-cost-savings | ✅ | 11/11 |
-| offline-cli-aws | ✅ | 15/15 |
-| offline-cli-gcp | ✅ | 6/6 |
-| offline-cli-azure | ✅ | 6/6 |
-| offline-ui-core | ✅ | 9/9 |
-| nano-ui-crawl | ✅ | 63/63 |
-| nano-cores | ✅ | 347/347 |
-| nano-gcp-kms-core | ✅ | 35/35 |
-| nano-gcp-cloudsql-core | ✅ | 45/45 |
-| nano-gcp-compute-core | ✅ | 18/18 |
-| nano-store-delete-sync | ✅ | 4/4 |
-| nano-aws-iam-detail | ✅ | 8/8 |
-| nano-aws-ec2-launch | ✅ | 13/13 |
-| offline-request-metrics | ✅ | 4/4 |
-| nano-ui-azure-metrics | ✅ | 12/12 |
-| offline-ui-azure-metrics | ✅ | 12/12 |
-| nano-ui-aws-metrics | ✅ | 10/10 |
-| offline-ui-aws-metrics | ✅ | 10/10 |
-| nano-ui-aws-api | ✅ | 6/6 |
-| nano-ui-aws-tabs | ✅ | 16/16 |
-| nano-ui-gcp-tabs | ✅ | 6/6 |
-| nano-ui-gcp-activity-detail | ✅ | 2/2 |
-| nano-ui-gcp-grid-defaults | ✅ | 59/59 |
-| nano-ui-gcp-pubsub-subscriptions | ✅ | 3/3 |
-| nano-ui-gcp-firestore-usage | ✅ | 2/2 |
-| nano-ui-gcp-metrics-counts | ✅ | 3/3 |
-| offline-ui-gcp-pubsub-subscriptions | ✅ | 3/3 |
-| offline-ui-gcp-activity-detail | ✅ | 2/2 |
-| offline-ui-gcp-grid-defaults | ✅ | 59/59 |
-| nano-ui-aws-vpc-apigw-lists | ✅ | 5/5 |
-| nano-ui-aws-compute-reload | ✅ | 4/4 |
-| nano-ui-azure-savings | ✅ | 8/8 |
-| nano-ui-aws-compute-savings | ✅ | 6/6 |
-| nano-ui-aws-ec2-detail-tabs | ✅ | 5/5 |
-| offline-ui-aws-ec2-detail-tabs | ✅ | 5/5 |
-| offline-api-aws-detail-tabs | ✅ | 200/200 |
-| nano-core-aws-detail-tabs | ✅ | 104/104 |
-| nano-ui-aws-real-tabs | ✅ | 59/59 |
-| offline-ui-aws-real-tabs | ✅ | 59/59 |
-| offline-ui-aws-sqs-dlq-tab | ✅ | 2/2 |
-| nano-ui-aws-sqs-dlq-tab | ✅ | 2/2 |
-| nano-ui-aws-rds-connectivity-tabs | ✅ | 3/3 |
-| offline-ui-aws-rds-connectivity-tabs | ✅ | 3/3 |
-| nano-ui-aws-vpc-details-tab | ✅ | 2/2 |
-| offline-ui-aws-vpc-details-tab | ✅ | 2/2 |
-| nano-ui-aws-vpc-sg-iam-cells | ✅ | 3/3 |
-| offline-ui-aws-vpc-sg-iam-cells | ✅ | 3/3 |
-| offline-api-gcp-artifactregistry-console | ✅ | 16/16 |
-| offline-api-gcp-pubsub-tabs-project | ✅ | 6/6 |
-| offline-api-gcp-pubsub-savings | ✅ | 11/11 |
-| offline-api-gcp-apigateway-savings | ✅ | 5/5 |
-| offline-api-gcp-console-next | ✅ | 28/28 |
-| offline-api-gcp-grid-columns | ✅ | 21/21 |
-| offline-api-azure-console-lens | ✅ | 33/33 |
-| offline-api-azure-console-routes | ✅ | 35/35 |
-| offline-api-gcp-console-vault-lens | ✅ | 15/15 |
-| offline-api-gcp-console-pubsub-lens | ✅ | 16/16 |
-| offline-api-gcp-vault-console-secrets | ✅ | 9/9 |
-| offline-api-aws-console-savings | ✅ | 12/12 |
-| offline-api-aws-sdk-info-extras-config | ✅ | 11/11 |
-| offline-api-aws-wire-routes | ✅ | 7/7 |
-| nano-ui-azure-flat-create | ✅ | 11/11 |
-| offline-ui-azure-flat-create | ✅ | 11/11 |
-| nano-ui-azure-dp-detail | ✅ | 12/12 |
-| nano-ui-azure-rail-last | ✅ | 3/3 |
-| nano-ui-azure-rg-nav | ✅ | 3/3 |
-| offline-ui-azure-rg-nav | ✅ | 3/3 |
-| nano-ui-azure-keyvault-tabs | ✅ | 9/9 |
-| nano-ui-gcp-pubsub-grid | ✅ | 3/3 |
-| offline-ui-gcp-pubsub-grid | ✅ | 3/3 |
-| offline-api-cost-savings-extras | ✅ | 12/12 |
-| offline-ui-aws-detail-name | ✅ | 4/4 |
-| offline-ui-aws-apigw-tabs | ✅ | 4/4 |
-| offline-api-aws-eventbridge-rule-defaults | ✅ | 14/14 |
-| nano-ui-azure-tabs | ✅ | 71/71 |
-| nano-ui-azure-dp | ✅ | 5/5 |
-| nano-ui-azure-home | ✅ | 8/8 |
-| nano-ui-budget-savings | ✅ | 5/5 |
-| nano-ui-reload-backend | ✅ | 3/3 |
-| nano-ui-azure-storage-console | ✅ | 12/12 |
-| offline-sdk-java-aws-elbv2 | ✅ | 41/41 |
-| offline-sdk-go-aws-elbv2 | ✅ | 60/60 |
-| offline-cli-aws-elbv2 | ✅ | 27/27 |
-| offline-ui-aws-elbv2 | ✅ | 24/24 |
-| nano-ui-aws-elbv2 | ✅ | 24/24 |
-| offline-sdk-java-aws-logs | ✅ | 16/16 |
-| offline-sdk-go-aws-logs | ✅ | 29/29 |
-| offline-cli-aws-logs | ✅ | 19/19 |
-| offline-ui-aws-logs | ✅ | 33/33 |
-| nano-ui-aws-logs | ✅ | 33/33 |
-| offline-sdk-java-aws-ssm | ✅ | 33/33 |
-| offline-sdk-go-aws-ssm | ✅ | 38/38 |
-| offline-cli-aws-ssm | ✅ | 34/34 |
-| offline-ui-aws-ssm | ✅ | 19/19 |
-| nano-ui-aws-ssm | ✅ | 19/19 |
-| offline-sdk-java-aws-stepfunctions | ✅ | 41/41 |
-| offline-sdk-go-aws-stepfunctions | ✅ | 39/39 |
-| offline-cli-aws-stepfunctions | ✅ | 26/26 |
-| offline-ui-aws-stepfunctions | ✅ | 22/22 |
-| nano-ui-aws-event-delivery | ✅ | 9/9 |
-| nano-ui-gcp-eventarc-delivery | ✅ | 7/7 |
-| aws-dynamodb-bulk-ops-core | ✅ | 13/13 |
-| nano-core-triggers | ✅ | 11/11 |
-| nano-ui-aws-stepfunctions | ✅ | 22/22 |
-| offline-sdk-java-gcp-cloudscheduler | ✅ | 12/12 |
-| offline-sdk-go-gcp-cloudscheduler | ✅ | 13/13 |
-| offline-api-gcp-cloudscheduler-timer | ✅ | 9/9 |
-| offline-api-gcp-cloudscheduler-pubsub | ✅ | 7/7 |
-| offline-api-gcp-sql-patch-monitoring | ✅ | 10/10 |
-| offline-api-gcp-kms-importjobs-ar-tags | ✅ | 17/17 |
-| offline-sdk-gcp-kms-python | ✅ | 5/5 |
-| offline-api-gcp-cloudscheduler-http | ✅ | 10/10 |
-| offline-cli-gcp-cloudscheduler | ✅ | 13/13 |
-| offline-cli-gcp-scheduler-pubsub | ✅ | 6/6 |
-| offline-ui-gcp-cloudscheduler | ✅ | 24/24 |
-| nano-ui-gcp-cloudscheduler | ✅ | 23/23 |
-| nano-ui-gcp-scheduler-pubsub | ✅ | 5/5 |
-| offline-sdk-java-gcp-container | ✅ | 14/14 |
-| offline-sdk-go-gcp-container | ✅ | 15/15 |
-| offline-cli-gcp-container | ✅ | 14/14 |
-| offline-ui-gcp-container | ✅ | 21/21 |
-| nano-ui-gcp-container | ✅ | 21/21 |
-| offline-sdk-java-gcp-iamcredentials | ✅ | 11/11 |
-| offline-sdk-go-gcp-iamcredentials | ✅ | 17/17 |
-| offline-cli-gcp-iamcredentials | ✅ | 9/9 |
-| offline-ui-gcp-iamcredentials | ✅ | 21/21 |
-| nano-ui-gcp-iamcredentials | ✅ | 21/21 |
-| offline-sdk-java-gcp-redis | ✅ | 15/15 |
-| offline-sdk-go-gcp-redis | ✅ | 16/16 |
-| offline-cli-gcp-redis | ✅ | 20/20 |
-| offline-ui-gcp-redis | ✅ | 22/22 |
-| nano-ui-gcp-redis | ✅ | 22/22 |
-| offline-sdk-java-azure-app | ✅ | 15/15 |
-| offline-sdk-go-azure-app | ✅ | 29/29 |
-| offline-cli-azure-app | ✅ | 23/23 |
-| offline-ui-azure-app | ✅ | 29/29 |
-| nano-ui-azure-app | ✅ | 29/29 |
-| offline-sdk-java-azure-appconfiguration | ✅ | 28/28 |
-| offline-sdk-go-azure-appconfiguration | ✅ | 34/34 |
-| offline-cli-azure-appconfiguration | ✅ | 32/32 |
-| offline-ui-azure-appconfiguration | ✅ | 31/31 |
-| nano-ui-azure-appconfiguration | ✅ | 28/28 |
-| offline-sdk-java-azure-cognitiveservices | ✅ | 28/28 |
-| offline-sdk-go-azure-cognitiveservices | ✅ | 39/39 |
-| offline-cli-azure-cognitiveservices | ✅ | 20/20 |
-| offline-ui-azure-cognitiveservices | ✅ | 31/31 |
-| nano-ui-azure-cognitiveservices | ✅ | 29/29 |
-| offline-sdk-java-azure-dns | ✅ | 20/20 |
-| offline-sdk-go-azure-dns | ✅ | 31/31 |
-| offline-cli-azure-dns | ✅ | 24/24 |
-| offline-ui-azure-dns | ✅ | 30/30 |
-| nano-ui-azure-dns | ✅ | 28/28 |
-| offline-sdk-java-azure-monitor | ✅ | 20/20 |
-| offline-sdk-go-azure-monitor | ✅ | 30/30 |
-| offline-cli-azure-monitor | ✅ | 21/21 |
-| offline-ui-azure-monitor | ✅ | 30/30 |
-| nano-ui-azure-monitor | ✅ | 29/29 |
-| offline-sdk-java-azure-operationalinsights | ✅ | 23/23 |
-| offline-sdk-go-azure-operationalinsights | ❌ | 0/400 |
-| offline-cli-azure-operationalinsights | ✅ | 20/20 |
-| offline-ui-azure-operationalinsights | ✅ | 34/34 |
-| nano-ui-azure-operationalinsights | ✅ | 33/33 |
-| nano-ui-aws-lambda-row | ✅ | 4/4 |
-| nano-ui-aws-ec2-row | ✅ | 6/6 |
-| nano-ui-aws-apigw-row | ✅ | 6/6 |
-| nano-ui-aws-detail-tabs | ✅ | 6/6 |
-| offline-ui-aws-detail-tabs | ✅ | 6/6 |
-| nano-ui-aws-vpc-row | ✅ | 7/7 |
-| nano-ui-aws-eventbridge-row | ✅ | 4/4 |
-| nano-ui-aws-settings-tabs | ✅ | 10/10 |
-| nano-ui-aws-iam-detail | ✅ | 4/4 |
-| nano-ui-gcp-create-defaults | ✅ | 36/36 |
-| offline-ui-gcp-create-defaults | ✅ | 36/36 |
-| offline-api-gcp-console-savings | ✅ | 12/12 |
-| offline-ui-azure-nsg-roledef-create | ✅ | 7/7 |
-| nano-ui-azure-nsg-roledef-create | ✅ | 7/7 |
-| offline-ui-azure-tags-tab | ✅ | 36/36 |
-| nano-ui-azure-tags-tab | ✅ | 36/36 |
-| offline-ui-azure-nsg-rules | ✅ | 8/8 |
-| nano-ui-azure-nsg-rules | ✅ | 8/8 |
-| offline-sdk-java-aws-kinesis | ✅ | 34/34 |
-| offline-sdk-go-aws-kinesis | ✅ | 26/26 |
-| offline-cli-aws-kinesis | ✅ | 20/20 |
-| offline-ui-aws-kinesis | ✅ | 19/19 |
-| offline-sdk-java-gcp-artifactregistry | ✅ | 13/13 |
-| offline-sdk-go-gcp-artifactregistry | ✅ | 21/21 |
-| offline-cli-gcp-artifactregistry | ✅ | 11/11 |
-| offline-ui-sdk-roundtrip | ✅ | 18/18 |
-| offline-post-create-aws-event-delivery | ✅ | 6/6 |
-| offline-post-create-gcp-event-delivery | ✅ | 7/7 |
-| offline-post-create-azure-event-delivery | ✅ | 7/7 |
-| offline-post-create-aws-ec2-ssh | ✅ | 10/10 |
-| offline-post-create-gcp-gce-ssh | ✅ | 10/10 |
-| offline-post-create-azure-vm-ssh | ✅ | 10/10 |
-| offline-post-create-aws-rds-db-connect | ✅ | 6/6 |
-| offline-post-create-gcp-cloudsql-db-connect | ✅ | 5/5 |
-| nano-post-create-aws-ec2-ssh | ✅ | 18/18 |
-| nano-post-create-gcp-gce-ssh | ✅ | 18/18 |
-| nano-post-create-azure-vm-ssh | ✅ | 18/18 |
-| offline-ui-console-home | ✅ | 35/35 |
-| offline-ui-gcp-artifactregistry | ✅ | 16/16 |
-| offline-ui-gcp-metrics-tab | ✅ | 6/6 |
-| nano-ui-aws-kinesis | ✅ | 19/19 |
-| offline-sdk-java-aws-apigatewayv2 | ✅ | 46/46 |
-| offline-sdk-go-aws-apigatewayv2 | ✅ | 39/39 |
-| offline-cli-aws-apigatewayv2 | ✅ | 40/40 |
-| offline-ui-aws-apigatewayv2 | ✅ | 21/21 |
-| nano-ui-aws-apigatewayv2 | ✅ | 21/21 |
-| offline-sdk-java-aws-cloudwatch | ✅ | 26/26 |
-| offline-sdk-go-aws-cloudwatch | ✅ | 37/37 |
-| offline-cli-aws-cloudwatch | ✅ | 31/31 |
-| offline-ui-aws-cloudwatch | ✅ | 23/23 |
-| nano-ui-aws-cloudwatch | ✅ | 23/23 |
-| offline-sdk-java-aws-sns | ✅ | 73/73 |
-| offline-sdk-go-aws-sns | ✅ | 71/71 |
-| offline-cli-aws-ec2-sg-description | ✅ | 2/2 |
-| offline-cli-aws-sns | ✅ | 76/76 |
-| offline-ui-aws-sns | ✅ | 36/36 |
-| nano-ui-aws-sns | ✅ | 36/36 |
-| nano-ui-gcp-artifactregistry | ✅ | 16/16 |
-| nano-ui-gcp-apigw-monitoring-tabs | ✅ | 7/7 |
-| offline-sdk-java-gcp-monitoring | ✅ | 24/24 |
-| offline-sdk-go-gcp-sqladmin | ✅ | 4/4 |
-| offline-sdk-go-gcp-monitoring | ✅ | 36/36 |
-| offline-cli-gcp-monitoring | ✅ | 15/15 |
-| offline-ui-gcp-monitoring | ✅ | 23/23 |
-| nano-ui-gcp-monitoring | ✅ | 23/23 |
-| nano-ui-aws-secrets-created | ✅ | 3/3 |
-| nano-ui-azure-resource-group-detail | ✅ | 6/6 |
-| offline-ui-azure-resource-group-detail | ✅ | 6/6 |
-| nano-ui-azure-apim-appinsights | ✅ | 6/6 |
-| offline-ui-azure-apim-appinsights | ✅ | 6/6 |
-| offline-sweepA-azure | ✅ | 13/13 |
-| nano-sweepA-azure | ✅ | 8/8 |
-| offline-sweepA-aws | ✅ | 14/14 |
-| offline-post-create-gcp-memorystore-reachable | ✅ | 5/5 |
-| offline-post-create-gcp-artifactregistry-reachable | ✅ | 5/5 |
-| offline-post-create-gcp-apigateway-invoke | ✅ | 5/5 |
-| offline-post-create-azure-keyvault-uri | ✅ | 3/3 |
-| offline-post-create-azure-eventgrid-endpoint | ✅ | 2/2 |
-| offline-post-create-azure-servicebus-endpoint | ✅ | 2/2 |
-| offline-post-create-azure-sql-fqdn | ✅ | 2/2 |
-| offline-post-create-aws-apigateway-invoke | ✅ | 4/4 |
-| offline-post-create-aws-apigatewayv2-invoke | ✅ | 1/1 |
-| offline-post-create-azure-container-app | ✅ | 9/9 |
-| offline-post-create-azure-loganalytics | ✅ | 6/6 |
-| offline-post-create-azure-openai | ✅ | 6/6 |
-| offline-post-create-aws-iam-actions | ✅ | 13/13 |
-| offline-post-create-azure-rbac-checkaccess | ✅ | 6/6 |
-| offline-ui-drawer | ✅ | 87/87 |
-| nano-ui-drawer | ✅ | 72/72 |
-| offline-ui-default-cloud | ✅ | 18/18 |
-| nano-ui-default-cloud | ✅ | 15/15 |
-| nano-ui-gcp-properties | ✅ | 12/12 |
-| offline-ui-gcp-properties | ✅ | 12/12 |
-| offline-api-gcp-console-tools-routes | ✅ | 16/16 |
-| offline-cli-gcp-scheduler-pubsub-gcloud | ✅ | 7/7 |
-| offline-api-gcp-console-maintenance-routes | ✅ | 5/5 |
-| nano-ui-gcp-metrics | ✅ | 11/11 |
-| offline-core-gcp-apigateway-deadline | ✅ | 4/4 |
-| offline-ui-gcp-metrics | ✅ | 11/11 |
-
-</details>
 
 <details><summary>Not yet scheduled — AWS (390 of 435 published)</summary>
 

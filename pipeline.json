@@ -1,24 +1,24 @@
 {
- "updated": "2026-11-30 09:43 UTC",
+ "updated": "2026-11-30 10:40 UTC",
  "totals": {
   "aws": {
    "released": 19,
    "queue": 26,
-   "building": 9,
+   "building": 0,
    "in_gate": 0,
    "upstream": 435
   },
   "gcp": {
    "released": 18,
    "queue": 18,
-   "building": 6,
+   "building": 0,
    "in_gate": 0,
    "upstream": 316
   },
   "azure": {
    "released": 18,
    "queue": 18,
-   "building": 6,
+   "building": 0,
    "in_gate": 0,
    "upstream": 317
   }
