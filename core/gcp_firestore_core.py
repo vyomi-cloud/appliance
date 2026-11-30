@@ -25,9 +25,10 @@ Scope:
     database is auto-provisioned on first document-plane use, exactly like
     real Firestore), `collectionGroups/{cid|-}/indexes` (composite indexes),
     `collectionGroups/{cid|-}/fields` (per-field TTL + index-exemption
-    config), `backupSchedules` + `locations/{loc}/backups` (a schedule's
-    first tick fires immediately — there is no background scheduler in this
-    sim), `:exportDocuments` / `:importDocuments` (recorded as completed
+    config), `backupSchedules` + `locations/{loc}/backups` (daily/weekly
+    schedules keep firing through the shared schedule seam `core/schedule_core`
+    — see `tick()` — with the real retention limits, expiry deletion and
+    `databases:restore` into a new database; see the backup section below), `:exportDocuments` / `:importDocuments` (recorded as completed
     `Operation`s; the console's Import/Export page lists them — Vyomi does
     not actually read/write Cloud Storage objects for the transfer), and a
     pragmatic `:getSecurityRules` / `:updateSecurityRules` pair (real
@@ -48,6 +49,7 @@ import json
 import re
 import math
 import re
+import time
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -1761,6 +1763,7 @@ def _admin_dispatch(store: FirestoreStore, method: str, path: str,
     project = segs[1]
     if segs[2] in ("rulesets", "releases") or segs[2] == "test" or (len(segs) == 3 and segs[2].endswith(":test")):
         return _dispatch_rules_api(store, project, method, segs[2:], body)
+    tick(store)    # lazy schedule pulse: due backup schedules fire, expired backups are deleted
     if segs[2] == "locations":
         return _dispatch_backups(store, project, method, segs[3:])
     base_seg, admin_suffix = _split_suffix(segs[2])
@@ -1995,6 +1998,84 @@ def _dispatch_operations(store: FirestoreStore, dbid: str, method: str,
     return _err(400, "INVALID_ARGUMENT", f"Unsupported method {method} on operation")
 
 
+# ── backup schedules + backups ────────────────────────────────────────────────────────────────────────────
+# Real Firestore backup rules, enforced here: a database has at most ONE daily and ONE weekly schedule; `retention` is required and
+# is at most 7 days for a daily and 14 weeks for a weekly recurrence; a weekly recurrence names its `day`; a backup's expireTime is
+# snapshotTime + retention and an expired backup is deleted. Schedules keep firing through the shared schedule seam
+# (core/schedule_core: `tick(store)` below is registered there, and is also pulled lazily on every admin call, so Nano ticks while
+# the page is open): daily at the time of day the schedule was created, weekly on its `day`; missed fires while nothing ticked coalesce
+# into ONE backup. Creating a schedule still takes one backup immediately (real Firestore takes its first at the next slot) so a
+# fresh schedule always has a restorable backup — documented limit.
+_DAYS = {"MONDAY": "MON", "TUESDAY": "TUE", "WEDNESDAY": "WED", "THURSDAY": "THU", "FRIDAY": "FRI", "SATURDAY": "SAT", "SUNDAY": "SUN"}
+_MAX_DAILY_S = 7 * 86400
+_MAX_WEEKLY_S = 14 * 7 * 86400
+_KMS_KEY = re.compile(r"^projects/[^/]+/locations/[^/]+/keyRings/[^/]+/cryptoKeys/[^/]+$")
+_BACKUP_NAME = re.compile(r"^projects/([^/]+)/locations/([^/]+)/backups/([^/]+)$")
+
+
+def _sc():
+    try:
+        from core import schedule_core as m
+    except ImportError:
+        import schedule_core as m  # type: ignore
+    return m
+
+
+def _iso(epoch: float) -> str:
+    return datetime.fromtimestamp(epoch, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f") + "Z"
+
+
+def _epoch(ts: str) -> float:
+    return datetime.fromisoformat(str(ts).replace("Z", "+00:00")).timestamp()
+
+
+def _duration_s(v) -> float | None:
+    m = re.match(r"^(\d+(?:\.\d+)?)s$", str(v or ""))
+    return float(m.group(1)) if m else None
+
+
+def _sched_view(rec: dict) -> dict:
+    return {k: v for k, v in rec.items() if not k.startswith("_")}
+
+
+def _sched_spec(rec: dict) -> str:
+    hhmm = _iso(_epoch(rec["createTime"]))[11:16]
+    if "weeklyRecurrence" in rec:
+        return f"weekly@{hhmm}@{_DAYS[rec['weeklyRecurrence']['day']]}"
+    return f"daily@{hhmm}"
+
+
+def _validate_schedule(data: dict, scheds: dict, current: dict | None = None) -> str | None:
+    """None when valid, else the INVALID_ARGUMENT message (shapes/limits of the real BackupSchedule)."""
+    daily, weekly = "dailyRecurrence" in data, "weeklyRecurrence" in data
+    if current is None and daily == weekly:
+        return "Exactly one of dailyRecurrence or weeklyRecurrence must be set." if daily else \
+            "A backup schedule needs a recurrence: set dailyRecurrence or weeklyRecurrence."
+    if daily and weekly:
+        return "Exactly one of dailyRecurrence or weeklyRecurrence must be set."
+    kind_weekly = weekly if current is None else ("weeklyRecurrence" in current)
+    if current is not None and (daily and kind_weekly or weekly and not kind_weekly):
+        return "The recurrence type of an existing backup schedule cannot be changed."
+    if weekly:
+        wr = data["weeklyRecurrence"]
+        if not isinstance(wr, dict) or wr.get("day") not in _DAYS:
+            return "weeklyRecurrence.day is required and must be one of MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY."
+    if daily and not isinstance(data["dailyRecurrence"], dict):
+        return "dailyRecurrence must be an object."
+    if "retention" in data or current is None:
+        secs = _duration_s(data.get("retention"))
+        if secs is None or secs <= 0:
+            return "retention is required and must be a positive Duration such as \"604800s\"."
+        cap, label = (_MAX_WEEKLY_S, "14 weeks") if kind_weekly else (_MAX_DAILY_S, "7 days")
+        if secs > cap:
+            return f"retention for a {'weekly' if kind_weekly else 'daily'} backup schedule can be at most {label} ({int(cap)}s)."
+    if current is None:
+        for other in scheds.values():
+            if ("weeklyRecurrence" in other) == kind_weekly:
+                return f"The database already has a {'weekly' if kind_weekly else 'daily'} backup schedule; a database can have at most one daily and one weekly schedule."
+    return None
+
+
 def _dispatch_backup_schedules(store: FirestoreStore, project: str, dbid: str, method: str,
                                rest: list[str], body: bytes) -> FirestoreResponse:
     if dbid not in store.databases:
@@ -2002,119 +2083,192 @@ def _dispatch_backup_schedules(store: FirestoreStore, project: str, dbid: str, m
     scheds = store.backup_schedules.setdefault(dbid, {})
     if not rest:
         if method == "GET":
-            items = sorted(scheds.values(), key=lambda s: s["name"])
+            items = [_sched_view(s) for s in sorted(scheds.values(), key=lambda s: s["name"])]
             return _json(200, {"backupSchedules": items} if items else {})
         if method == "POST":
             data = _load_json(body)
-            sid = _auto_id()[:12]
-            ts = _now()
-            rec = {
-                "name": f"projects/{project}/databases/{dbid}/backupSchedules/{sid}",
-                "createTime": ts, "updateTime": ts,
-                "retention": data.get("retention", "604800s"),
-            }
-            if "weeklyRecurrence" in data:
-                rec["weeklyRecurrence"] = data["weeklyRecurrence"]
-            else:
-                rec["dailyRecurrence"] = data.get("dailyRecurrence", {})
+            bad = _validate_schedule(data, scheds)
+            if bad:
+                return _err(400, "INVALID_ARGUMENT", bad)
+            sid = _auto_id()
+            now = time.time()
+            ts = _iso(now)
+            rec = {"name": f"projects/{project}/databases/{dbid}/backupSchedules/{sid}",
+                   "createTime": ts, "updateTime": ts, "retention": data["retention"],
+                   "_lastFire": now}
+            rec["weeklyRecurrence" if "weeklyRecurrence" in data else "dailyRecurrence"] = (
+                {"day": data["weeklyRecurrence"]["day"]} if "weeklyRecurrence" in data else {})
             scheds[sid] = rec
-            # No background scheduler in this sim: the first tick fires immediately.
-            _take_backup(store, project, dbid)
-            return _json(200, rec)
+            _take_backup(store, project, dbid, rec["retention"])
+            store.persist()
+            return _json(200, _sched_view(rec))
         return _err(400, "INVALID_ARGUMENT", f"Unsupported method {method} on backupSchedules")
     sid, _ = _split_suffix(rest[0])
     rec = scheds.get(sid)
     if rec is None:
         return _err(404, "NOT_FOUND", f"Backup schedule not found: {sid}")
     if method == "GET":
-        return _json(200, rec)
+        return _json(200, _sched_view(rec))
     if method in ("PATCH", "PUT"):
         data = _load_json(body)
-        for k in ("retention", "dailyRecurrence", "weeklyRecurrence"):
-            if k in data:
-                rec[k] = data[k]
-        rec["updateTime"] = _now()
-        return _json(200, rec)
+        bad = _validate_schedule(data, scheds, current=rec)
+        if bad:
+            return _err(400, "INVALID_ARGUMENT", bad)
+        if "retention" in data:
+            rec["retention"] = data["retention"]
+        if "weeklyRecurrence" in data:
+            rec["weeklyRecurrence"] = {"day": data["weeklyRecurrence"]["day"]}
+        rec["updateTime"] = _iso(time.time())
+        store.persist()
+        return _json(200, _sched_view(rec))
     if method == "DELETE":
         scheds.pop(sid, None)
+        store.persist()
         return _json(200, {})
     return _err(400, "INVALID_ARGUMENT", f"Unsupported method {method} on backup schedule")
 
 
-def _take_backup(store: FirestoreStore, project: str, dbid: str) -> dict:
+def _take_backup(store: FirestoreStore, project: str, dbid: str, retention: str = "604800s", now: float | None = None) -> dict:
+    """A real backup: a copy of every document, index and field config of the database, kept inside the simulator."""
     bid = _auto_id()[:12]
-    ts = _now()
+    now = time.time() if now is None else now
     db = store.databases.get(dbid, {})
+    prefix = f"{dbid}/"
+    docs = {k[len(prefix):]: json.loads(json.dumps(v)) for k, v in store.documents.items() if k.startswith(prefix)}
+    idx = json.loads(json.dumps(store.indexes.get(dbid) or {}))
     rec = {
         "name": f"projects/{project}/locations/{db.get('locationId', 'nam5')}/backups/{bid}",
         "database": f"projects/{project}/databases/{dbid}",
         "databaseUid": db.get("uid", ""),
-        "snapshotTime": ts,
-        "expireTime": ts,
+        "snapshotTime": _iso(now),
+        "expireTime": _iso(now + (_duration_s(retention) or 604800.0)),
+        "stats": {"sizeBytes": str(sum(len(json.dumps(v.get("fields", {}))) for v in docs.values())),
+                  "documentCount": str(len(docs)), "indexCount": str(len(idx))},
         "state": "READY",
     }
     store.backups[bid] = rec
-    # A real document-data snapshot (not API-visible) so `databases:restore` can
-    # actually reconstruct a new database from this backup.
-    prefix = f"{dbid}/"
     store.backup_snapshots[bid] = {
-        "documents": {k[len(prefix):]: json.loads(json.dumps(v))
-                      for k, v in store.documents.items() if k.startswith(prefix)},
-        "indexes": json.loads(json.dumps(store.indexes.get(dbid) or {})),
+        "documents": docs, "indexes": idx,
         "fields": json.loads(json.dumps(store.fields.get(dbid) or {})),
         "pitr": db.get("pointInTimeRecoveryEnablement", "POINT_IN_TIME_RECOVERY_DISABLED"),
+        "type": db.get("type", "FIRESTORE_NATIVE"), "locationId": db.get("locationId", "nam5"),
     }
     return rec
+
+
+def tick(store: FirestoreStore, now: float | None = None) -> int:
+    """Shared-seam pass: fire due backup schedules (missed fires coalesce into one backup) and delete expired backups."""
+    now = time.time() if now is None else now
+    ran = 0
+    for dbid, scheds in list(store.backup_schedules.items()):
+        db = store.databases.get(dbid)
+        if db is None:
+            continue
+        project = (db.get("name") or "projects/-").split("/")[1]
+        for rec in scheds.values():
+            last = rec.get("_lastFire")
+            if last is None:
+                rec["_lastFire"] = now
+                continue
+            nxt = _sc().next_after(_sched_spec(rec), last)
+            if nxt is not None and nxt <= now:
+                _take_backup(store, project, dbid, rec["retention"], now)
+                rec["_lastFire"] = now
+                ran += 1
+    for bid, b in list(store.backups.items()):
+        if _epoch(b["expireTime"]) <= now:
+            store.backups.pop(bid, None)
+            store.backup_snapshots.pop(bid, None)
+    if ran:
+        store.persist()
+    return ran
 
 
 def _dispatch_backups(store: FirestoreStore, project: str, method: str,
                       rest: list[str]) -> FirestoreResponse:
     if len(rest) < 2 or rest[1] != "backups":
         return _err(404, "NOT_FOUND", "Unknown path")
-    items = [b for b in store.backups.values() if b["database"].startswith(f"projects/{project}/")]
+    loc = rest[0]
+    items = [b for b in store.backups.values() if b["database"].startswith(f"projects/{project}/")
+             and (loc == "-" or b["name"].split("/")[3] == loc)]
     if len(rest) == 2:
         if method != "GET":
             return _err(400, "INVALID_ARGUMENT", f"Unsupported method {method} on backups")
         return _json(200, {"backups": sorted(items, key=lambda b: b["name"])} if items else {})
     bid, _ = _split_suffix(rest[2])
     rec = store.backups.get(bid)
-    if rec is None or rec["database"].split("/")[1] != project:
-        return _err(404, "NOT_FOUND", f"Backup not found: {bid}")
+    if rec is None or rec["database"].split("/")[1] != project or (loc != "-" and rec["name"].split("/")[3] != loc):
+        return _err(404, "NOT_FOUND", f"Backup not found: projects/{project}/locations/{loc}/backups/{bid}")
     if method == "GET":
         return _json(200, rec)
     if method == "DELETE":
         store.backups.pop(bid, None)
         store.backup_snapshots.pop(bid, None)
+        store.persist()
         return _json(200, {})
     return _err(400, "INVALID_ARGUMENT", f"Unsupported method {method} on backup")
 
 
 def _dispatch_database_restore(store: FirestoreStore, project: str, method: str,
                                body: bytes) -> FirestoreResponse:
-    """`databases:restore` — real Firestore's restore-a-backup-into-a-new-database RPC
-    (`databaseId` + `backup`). Synchronous here (no LRO) but genuinely repopulates the
-    new database's documents/indexes/fields from the backup's snapshot."""
+    """`databases:restore` — recreate a backup as a NEW database (`databaseId`, `backup`, optional `encryptionConfig`). Returns the
+    long-running Operation (done, response = the new Database); the documents, indexes and field config really are copied from
+    the backup's stored snapshot."""
     if method != "POST":
         return _err(400, "INVALID_ARGUMENT", f"Unsupported method {method} on databases:restore")
     data = _load_json(body)
     dbid = data.get("databaseId")
     backup_name = data.get("backup", "")
-    if not dbid:
-        return _err(400, "INVALID_ARGUMENT", "databaseId is required")
+    if not dbid or not _DB_ID.match(dbid):
+        return _err(400, "INVALID_ARGUMENT", "databaseId is required: 4-63 characters, lowercase letters, digits and hyphens, starting with a letter (or '(default)').")
+    m = _BACKUP_NAME.match(backup_name)
+    if not m:
+        return _err(400, "INVALID_ARGUMENT", "backup is required and must look like projects/{project}/locations/{location}/backups/{backup}.")
+    if m.group(1) != project:
+        return _err(400, "INVALID_ARGUMENT", "The backup must be in the same project as the restored database.")
+    enc = data.get("encryptionConfig") or {}
+    kinds = [k for k in ("useSourceEncryption", "googleDefaultEncryption", "customerManagedEncryption") if k in enc]
+    if len(kinds) > 1:
+        return _err(400, "INVALID_ARGUMENT", "encryptionConfig: only one of useSourceEncryption, googleDefaultEncryption or customerManagedEncryption may be set.")
+    kms = ""
+    if "customerManagedEncryption" in enc:
+        kms = str((enc["customerManagedEncryption"] or {}).get("kmsKeyName") or "")
+        if not _KMS_KEY.match(kms):
+            return _err(400, "INVALID_ARGUMENT", "encryptionConfig.customerManagedEncryption.kmsKeyName must be projects/{p}/locations/{l}/keyRings/{r}/cryptoKeys/{k}.")
     if dbid in store.databases:
         return _err(409, "ALREADY_EXISTS", f"Database already exists: {dbid}")
-    bid = backup_name.rsplit("/", 1)[-1]
+    tick(store)    # a backup past its expireTime is gone
+    bid = m.group(3)
     backup = store.backups.get(bid)
     snap = store.backup_snapshots.get(bid)
-    if backup is None or snap is None or backup["database"].split("/")[1] != project:
+    if backup is None or snap is None or backup["name"] != backup_name:
         return _err(404, "NOT_FOUND", f"Backup not found: {backup_name}")
+    start = _now()
     rec = _ensure_db(store, project, dbid)
+    rec["locationId"] = snap.get("locationId") or backup["name"].split("/")[3]
+    rec["type"] = snap.get("type", "FIRESTORE_NATIVE")
     rec["pointInTimeRecoveryEnablement"] = snap.get("pitr", "POINT_IN_TIME_RECOVERY_DISABLED")
+    rec["sourceInfo"] = {"backup": {"backup": backup_name}}
+    if kms:
+        rec["cmekConfig"] = {"kmsKeyName": kms, "activeKeyVersion": []}
+    elif "useSourceEncryption" in enc:
+        src_cmek = (store.databases.get(backup["database"].split("/")[-1]) or {}).get("cmekConfig")
+        if src_cmek:
+            rec["cmekConfig"] = json.loads(json.dumps(src_cmek))
     for rel, entry in snap["documents"].items():
         store.put(dbid, rel, json.loads(json.dumps(entry)))
     store.indexes[dbid] = json.loads(json.dumps(snap.get("indexes") or {}))
     store.fields[dbid] = json.loads(json.dumps(snap.get("fields") or {}))
-    return _json(200, rec)
+    opid = _auto_id()
+    op = {"name": f"projects/{project}/databases/{dbid}/operations/{opid}",
+          "metadata": {"@type": "type.googleapis.com/google.firestore.admin.v1.RestoreDatabaseMetadata",
+                       "startTime": start, "endTime": _now(), "operationState": "SUCCESSFUL",
+                       "database": f"projects/{project}/databases/{dbid}", "backup": backup_name, "progressPercentage": {"completed": "100", "estimated": "100"}},
+          "done": True,
+          "response": {"@type": "type.googleapis.com/google.firestore.admin.v1.Database", **rec}}
+    store.operations.setdefault(dbid, {})[opid] = op
+    store.persist()
+    return _json(200, op)
 
 
 def _dispatch_indexes(store: FirestoreStore, project: str, dbid: str, cid: str, method: str,

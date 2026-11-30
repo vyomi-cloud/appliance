@@ -7,7 +7,7 @@ their schedule instead of only on a button.
   * `Ticker` — per-key last-fired state kept in `store.account["schedule_seam"]` (so it persists with the S3 store);
   * `tick(router, now)` — one pass over the providers: AWS Backup plans (+ recovery-point DeleteAfterDays expiry),
     Azure Backup policies (+ expiry of recovery points), DLM (reuses core/dlm_core), Cloud SQL automated backup
-    windows (+ retainedBackups pruning) and ECR lifecycle policies / continuous scans, and Security Command Center notification configs (new/changed findings -> Pub/Sub). Cloud Scheduler and EventBridge
+    windows (+ retainedBackups pruning) and ECR lifecycle policies / continuous scans, and Security Command Center notification configs (new/changed findings -> Pub/Sub), Firestore backup schedules (+ expiry of backups past their retention) and the Cloud SQL PITR WAL retention sweep. Cloud Scheduler and EventBridge
     Scheduler already advance themselves and are NOT re-run here.
 
 Honest limits: schedules fire from `tick`, which the appliance calls from a background loop (offline) and which Nano calls
@@ -216,6 +216,7 @@ def _cloudsql(router, now, tk, log):
         if not bc.get("enabled"):
             continue
         project, _, instance = iid[len("cloudsql:"):].partition("/")
+        cs.wal_maintain(store, project, instance, now)    # PITR: retention sweep + WAL compaction
         k = "cloudsql:" + iid
         live.add(k)
         spec = f"daily@{bc.get('startTime', '03:00')}"
@@ -270,6 +271,14 @@ def _azure_tasks(router, now, tk, log):
     return _mod("azure_tasks_core").tick(router.az_arm, now, tk, log)
 
 
+def _gcp_firestore(router, now, tk, log):
+    """Firestore backup schedules (daily/weekly recurrence) + expiry of backups past their retention; state lives on the Firestore store."""
+    n = _mod("gcp_firestore_core").tick(router.gcp_fs, now)
+    if n:
+        log.append({"provider": "gcp-firestore", "backups": n})
+    return n
+
+
 def _gcp_backupdr(router, now, tk, log):
     """Backup and DR plan rules + backup expiry (state on the Compute store; own tick bag, so lazy ticks never double-fire)."""
     n = _mod("gcp_backupdr_core").tick(router.gcp_compute_vm, now)
@@ -278,7 +287,7 @@ def _gcp_backupdr(router, now, tk, log):
     return n
 
 
-PROVIDERS = [("gcp-backupdr", _gcp_backupdr), ("azure-tasks", _azure_tasks), ("scc", _scc), ("aws-backup", _aws_backup), ("azure-backup", _azure_backup), ("dlm", _dlm), ("cloudsql", _cloudsql), ("ecr", _ecr)]
+PROVIDERS = [("gcp-backupdr", _gcp_backupdr), ("gcp-firestore", _gcp_firestore), ("azure-tasks", _azure_tasks), ("scc", _scc), ("aws-backup", _aws_backup), ("azure-backup", _azure_backup), ("dlm", _dlm), ("cloudsql", _cloudsql), ("ecr", _ecr)]
 
 
 def tick(router, now: float | None = None) -> dict:
