@@ -1,269 +1,37 @@
 {
- "at": "2026-12-01T03:36:46+00:00",
+ "at": "2026-12-01T04:37:00+00:00",
  "baseline": false,
  "changes": [
   {
    "cloud": "aws",
-   "service": "ec2",
-   "kind": "operation-added",
-   "key": "aws:ec2:FailoverVolumes:added",
-   "title": "AWS ec2: new operation FailoverVolumes",
-   "detail": {
-    "in": [
-     "DryRun",
-     "InstanceId",
-     "SourceActiveAvailabilityZone",
-     "SourceActiveAvailabilityZoneId",
-     "VolumeId"
-    ],
-    "required": [],
-    "out": [
-     "VolumeFailovers"
-    ],
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "aws",
-   "service": "ec2",
-   "kind": "operation-changed",
-   "key": "aws:ec2:AttachVolume:b19f163fa68b",
-   "title": "AWS ec2: operation AttachVolume changed",
-   "detail": {
-    "out": {
-     "was": [
-      "AssociatedResource",
-      "AttachTime",
-      "DeleteOnTermination",
-      "Device",
-      "EbsCardIndex",
-      "InstanceId",
-      "InstanceOwningService",
-      "State",
-      "VolumeId"
-     ],
-     "now": [
-      "AssociatedResource",
-      "AttachTime",
-      "AvailabilityZone",
-      "AvailabilityZoneId",
-      "DeleteOnTermination",
-      "Device",
-      "EbsCardIndex",
-      "InstanceId",
-      "InstanceOwningService",
-      "State",
-      "TrimState",
-      "VolumeId"
-     ]
-    }
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "aws",
-   "service": "ec2",
-   "kind": "operation-changed",
-   "key": "aws:ec2:CreateVolume:2c99a908f387",
-   "title": "AWS ec2: operation CreateVolume changed",
-   "detail": {
-    "in": {
-     "was": [
-      "AvailabilityZone",
-      "AvailabilityZoneId",
-      "ClientToken",
-      "DryRun",
-      "Encrypted",
-      "Iops",
-      "KmsKeyId",
-      "MultiAttachEnabled",
-      "Operator",
-      "OutpostArn",
-      "Size",
-      "SnapshotId",
-      "TagSpecifications",
-      "Throughput",
-      "VolumeInitializationRate",
-      "VolumeType"
-     ],
-     "now": [
-      "AvailabilityZone",
-      "AvailabilityZoneId",
-      "ClientToken",
-      "DryRun",
-      "Encrypted",
-      "Iops",
-      "KmsKeyId",
-      "MultiAttachEnabled",
-      "MultiAvailabilityZoneConfiguration",
-      "Operator",
-      "OutpostArn",
-      "Size",
-      "SnapshotId",
-      "TagSpecifications",
-      "Throughput",
-      "TrimOnAttach",
-      "VolumeInitializationRate",
-      "VolumeType"
-     ]
-    },
-    "out": {
-     "was": [
-      "Attachments",
-      "AvailabilityZone",
-      "AvailabilityZoneId",
-      "CreateTime",
-      "Encrypted",
-      "FastRestored",
-      "Iops",
-      "KmsKeyId",
-      "MultiAttachEnabled",
-      "Operator",
-      "OutpostArn",
-      "OwnerId",
-      "Size",
-      "SnapshotId",
-      "SourceVolumeId",
-      "SseType",
-      "State",
-      "Tags",
-      "Throughput",
-      "VolumeArn",
-      "VolumeId",
-      "VolumeInitializationRate",
-      "VolumeType"
-     ],
-     "now": [
-      "Attachments",
-      "AvailabilityZone",
-      "AvailabilityZoneId",
-      "CreateTime",
-      "Encrypted",
-      "FastRestored",
-      "Iops",
-      "KmsKeyId",
-      "MultiAttachEnabled",
-      "MultiAvailabilityZoneConfiguration",
-      "Operator",
-      "OutpostArn",
-      "OwnerId",
-      "Size",
-      "SnapshotId",
-      "SourceVolumeId",
-      "SseType",
-      "State",
-      "Tags",
-      "Throughput",
-      "TrimOnAttach",
-      "VolumeArn",
-      "VolumeId",
-      "VolumeInitializationRate",
-      "VolumeType"
-     ]
-    }
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "aws",
-   "service": "ec2",
-   "kind": "operation-changed",
-   "key": "aws:ec2:DetachVolume:d1a6a222aab0",
-   "title": "AWS ec2: operation DetachVolume changed",
-   "detail": {
-    "out": {
-     "was": [
-      "AssociatedResource",
-      "AttachTime",
-      "DeleteOnTermination",
-      "Device",
-      "EbsCardIndex",
-      "InstanceId",
-      "InstanceOwningService",
-      "State",
-      "VolumeId"
-     ],
-     "now": [
-      "AssociatedResource",
-      "AttachTime",
-      "AvailabilityZone",
-      "AvailabilityZoneId",
-      "DeleteOnTermination",
-      "Device",
-      "EbsCardIndex",
-      "InstanceId",
-      "InstanceOwningService",
-      "State",
-      "TrimState",
-      "VolumeId"
-     ]
-    }
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "aws",
-   "service": "ec2",
-   "kind": "operation-changed",
-   "key": "aws:ec2:ModifyVolume:303cec6e014d",
-   "title": "AWS ec2: operation ModifyVolume changed",
-   "detail": {
-    "in": {
-     "was": [
-      "DryRun",
-      "Iops",
-      "MultiAttachEnabled",
-      "Size",
-      "Throughput",
-      "VolumeId",
-      "VolumeType"
-     ],
-     "now": [
-      "DryRun",
-      "Iops",
-      "MultiAttachEnabled",
-      "MultiAvailabilityZoneConfiguration",
-      "Size",
-      "Throughput",
-      "TrimOnAttach",
-      "VolumeId",
-      "VolumeType"
-     ]
-    }
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "sdk",
-   "service": "pypi:boto3",
-   "kind": "release",
-   "key": "ver:pypi:boto3:1.44.16",
-   "title": "pypi:boto3: 1.44.15 \u2192 1.44.16",
+   "service": "CloudWatch",
+   "kind": "announcement",
+   "key": "feed:aws:1f3efaa5a11b",
+   "title": "Amazon EBS announces Adaptive Volumes that charge for the storage you use, not the volume size you provision",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/11/ebs-adaptive-volumes",
+   "detail": "Amazon EBS announces Adaptive Volumes, the only cloud block storage that charges for the data stored on each volume, not the size you provision. Now you can size an Adaptive Volume for future growth without paying for unused storage and spend less time resizing volumes and moving data to lower-cost storage. When you migrate from on-premises you can keep your existing volume sizes without paying for unused storage. Adaptive Volumes are available for both the General Purpose and Provisioned IOPS volume types. EBS General Purpose Adaptive (gp3a) volumes are suited for large, long-running workload",
    "actionable": false
   },
   {
-   "cloud": "sdk",
-   "service": "pypi:botocore",
-   "kind": "release",
-   "key": "ver:pypi:botocore:1.44.16",
-   "title": "pypi:botocore: 1.44.15 \u2192 1.44.16",
+   "cloud": "aws",
+   "service": "Amazon S3",
+   "kind": "announcement",
+   "key": "feed:aws:c67742baac00",
+   "title": "Reintroducing AWS Amplify for web apps that go live in under a minute",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/11/reintroducing-aws-amplify-for-web-apps/",
+   "detail": "AWS Amplify now gives you hosting, a PostgreSQL database, authentication, and an autogenerated Data API in one service. You go from code to a live URL in under a minute with your framework of choice, including full server-side rendering for Next.js, SvelteKit, Astro, and more. One monthly plan covers your hosting, database, and sign-in, with no per-seat fees. With this launch, existing Amplify apps and backends continue to run and deploy as they do today, with no code changes required. Builders use AI coding agents such as Kiro, Claude Code, Codex, and Cursor to build web apps in minutes. Ship",
    "actionable": false
   },
   {
-   "cloud": "sdk",
-   "service": "cli:aws",
-   "kind": "release",
-   "key": "ver:cli:aws:2.43.0",
-   "title": "cli:aws: 2.43.0-credsd-preview \u2192 2.43.0",
+   "cloud": "aws",
+   "service": "Amazon EC2",
+   "kind": "announcement",
+   "key": "feed:aws:52ddb0d02555",
+   "title": "Amazon EBS adds TRIM support for all volume types to reduce snapshot storage costs ",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/11/ebs-trim-command-all-volume-types/",
+   "detail": "Amazon EBS adds TRIM support for all volume types, so deleted data on your volume is no longer included in your new snapshots, which lowers your snapshot storage costs. Applications that regularly write and delete data, such as databases that compact pages or drop temporary tables, benefit the most. TRIM is an industry-standard way for operating systems to tell storage which blocks no longer hold data. After you turn on TRIM for a volume and your operating system sends TRIM requests, Amazon EBS leaves those blocks out of the snapshots you take from then on. Existing snapshots do not change, an",
    "actionable": false
   }
  ],
- "errors": [
-  "maven/com.azure:azure-storage-blob: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: HTTP Error 403: Forbidden"
- ]
+ "errors": []
 }

@@ -1,3 +1,14 @@
+### Upstream watch — 2026-12-01T04:37:00+00:00
+
+Tracking 4334 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**3 change(s), 0 actionable.**
+- · `announcement` Amazon EBS adds TRIM support for all volume types to reduce snapshot storage costs  ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/ebs-trim-command-all-volume-types/))
+- · `announcement` Amazon EBS announces Adaptive Volumes that charge for the storage you use, not the volume size you provision ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/ebs-adaptive-volumes))
+- · `announcement` Reintroducing AWS Amplify for web apps that go live in under a minute ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/reintroducing-aws-amplify-for-web-apps/))
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-01T03:36:46+00:00
 
 Tracking 4334 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,21 +3009,3 @@ Sources that failed this run (5): maven/software.amazon.awssdk:s3: The read oper
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 ### Upstream watch — 2026-11-18T22:14:49+00:00
-
-Tracking 4298 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**4 change(s), 0 actionable.**
-- · `announcement` Amazon Aurora DSQL now supports audit logging ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-aurora-dsql-audit-logging/))
-- · `announcement` Amazon OpenSearch Ingestion Service now supports next-generation time series collections ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-opensearch-ingestion-service-nextgen-time-series-collections))
-- · `announcement` Amazon OpenSearch Memory is now generally available ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-opensearch-memory-generally-available/))
-- · `announcement` Amazon SageMaker AI now supports cross-Region inference routing ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/sagemaker-cross-region-routing/))
-
-Sources that failed this run (6): maven/software.amazon.awssdk:s3: The read operation timed out; maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-18T21:13:09+00:00
-
-Tracking 4298 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**8 change(s), 4 actionable.**
