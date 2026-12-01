@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-01T02:36:43+00:00
+
+Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (4): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: HTTP Error 403: Forbidden
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-01T01:36:41+00:00
 
 Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,14 +3008,3 @@ Tracking 4298 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `release` pypi:botocore: 1.44.5 → 1.44.6
 
 Sources that failed this run (5): maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
-
-Filed 4 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-18T20:13:09+00:00
-
-Tracking 4298 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**4 change(s), 0 actionable.**
-- · `announcement` AWS Lambda adds support for GPU instances on Lambda Managed Instances  ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-lambda-gpu-managed-instances/))
-- · `announcement` AWS Lambda now supports customer-managed runtimes, giving platform teams centralized control over runtime contents and updates ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-lambda-customer-managed-runtimes/))
-- · `announcement` Amazon CloudFront Announces WebSocket and gRPC Support for Origin Mutual TLS ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-cloudfront-origin-mtls-websockets-grpc/))
