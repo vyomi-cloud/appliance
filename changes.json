@@ -1,15 +1,6 @@
 {
- "at": "2026-12-01T10:37:00+00:00",
+ "at": "2026-12-01T11:36:54+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "sdk",
-   "service": "go:github.com/Azure/azure-sdk-for-go/sdk/storage/azblob",
-   "kind": "release",
-   "key": "ver:go:github.com/Azure/azure-sdk-for-go/sdk/storage/azblob:v1.8.4",
-   "title": "go:github.com/Azure/azure-sdk-for-go/sdk/storage/azblob: v1.8.3 \u2192 v1.8.4",
-   "actionable": false
-  }
- ],
+ "changes": [],
  "errors": []
 }
