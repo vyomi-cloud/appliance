@@ -1,17 +1,6 @@
 {
- "at": "2026-12-01T14:37:00+00:00",
+ "at": "2026-12-01T15:37:05+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "gcp",
-   "service": "Identity and Access Management",
-   "kind": "announcement",
-   "key": "feed:gcp:b81887e9e8b3",
-   "title": "Identity and Access Management: Feature (November 23, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#November_23_2026",
-   "detail": "Authenticating agents on Google Cloud to external services and workloads hosted on Cloud Run or Google Kubernetes Engine (GKE) by using an agent's own identity is generally available . Agent Identity issues OpenID Connect (OIDC) ID tokens that external APIs, third-party cloud platforms, and on-premises backends can verify through public Security Token Service discovery and JSON Web Key Set (JWKS) endpoints. For more information, see Authenticate to external services using an agent's own identity .",
-   "actionable": false
-  }
- ],
+ "changes": [],
  "errors": []
 }
