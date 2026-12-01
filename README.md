@@ -2,13 +2,13 @@
 
 Hourly diff of the real clouds for the services Vyomi simulates. Actionable changes are filed as [`upstream-drift` issues](https://github.com/vyomi-cloud/appliance/issues?q=label%3Aupstream-drift) and worked by the conformance agent. Every run: [log.md](log.md).
 
-### Upstream watch — 2026-12-01T04:37:00+00:00
+### Upstream watch — 2026-12-01T05:36:49+00:00
 
 Tracking 4334 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
 **3 change(s), 0 actionable.**
-- · `announcement` Amazon EBS adds TRIM support for all volume types to reduce snapshot storage costs  ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/ebs-trim-command-all-volume-types/))
-- · `announcement` Amazon EBS announces Adaptive Volumes that charge for the storage you use, not the volume size you provision ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/ebs-adaptive-volumes))
-- · `announcement` Reintroducing AWS Amplify for web apps that go live in under a minute ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/reintroducing-aws-amplify-for-web-apps/))
+- · `release` go:github.com/aws/aws-sdk-go-v2/service/dynamodb: v1.74.3 → v1.74.4
+- · `release` go:github.com/aws/aws-sdk-go-v2/service/s3: v1.117.0 → v1.117.1
+- · `release` go:github.com/aws/aws-sdk-go-v2/service/sqs: v1.53.2 → v1.53.3
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.

@@ -1,3 +1,14 @@
+### Upstream watch — 2026-12-01T05:36:49+00:00
+
+Tracking 4334 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**3 change(s), 0 actionable.**
+- · `release` go:github.com/aws/aws-sdk-go-v2/service/dynamodb: v1.74.3 → v1.74.4
+- · `release` go:github.com/aws/aws-sdk-go-v2/service/s3: v1.117.0 → v1.117.1
+- · `release` go:github.com/aws/aws-sdk-go-v2/service/sqs: v1.53.2 → v1.53.3
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-01T04:37:00+00:00
 
 Tracking 4334 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,14 +3009,3 @@ Sources that failed this run (3): maven/com.google.cloud:google-cloud-pubsub: Th
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
-### Upstream watch — 2026-11-18T22:22:07+00:00
-
-Tracking 4298 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
-
-Sources that failed this run (5): maven/software.amazon.awssdk:s3: The read operation timed out; maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-18T22:14:49+00:00
