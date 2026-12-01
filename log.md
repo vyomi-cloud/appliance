@@ -1,3 +1,21 @@
+### Upstream watch — 2026-12-01T03:36:46+00:00
+
+Tracking 4334 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**8 change(s), 5 actionable.**
+- 🔧 `operation-added` AWS ec2: new operation FailoverVolumes
+- 🔧 `operation-changed` AWS ec2: operation AttachVolume changed
+- 🔧 `operation-changed` AWS ec2: operation CreateVolume changed
+- 🔧 `operation-changed` AWS ec2: operation DetachVolume changed
+- 🔧 `operation-changed` AWS ec2: operation ModifyVolume changed
+- · `release` cli:aws: 2.43.0-credsd-preview → 2.43.0
+- · `release` pypi:boto3: 1.44.15 → 1.44.16
+- · `release` pypi:botocore: 1.44.15 → 1.44.16
+
+Sources that failed this run (4): maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: HTTP Error 403: Forbidden
+
+Filed 5 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-01T02:36:43+00:00
 
 Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3016,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 Tracking 4298 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
 **8 change(s), 4 actionable.**
-- 🔧 `operation-changed` AWS iam: operation CreateLoginProfile changed
-- 🔧 `operation-changed` AWS iam: operation CreateRole changed
-- 🔧 `operation-changed` AWS iam: operation UpdateLoginProfile changed
-- 🔧 `operation-changed` AWS iam: operation UpdateRole changed
-- · `announcement` Amazon RDS for MySQL now supports MySQL major version 9.7 ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-rds-mysql-974-available/))
-- · `release` go:github.com/aws/aws-sdk-go-v2/service/s3: v1.115.0 → v1.116.0
-- · `release` pypi:boto3: 1.44.5 → 1.44.6
-- · `release` pypi:botocore: 1.44.5 → 1.44.6
-
-Sources that failed this run (5): maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out

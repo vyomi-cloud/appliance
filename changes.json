@@ -1,9 +1,267 @@
 {
- "at": "2026-12-01T02:36:43+00:00",
+ "at": "2026-12-01T03:36:46+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "aws",
+   "service": "ec2",
+   "kind": "operation-added",
+   "key": "aws:ec2:FailoverVolumes:added",
+   "title": "AWS ec2: new operation FailoverVolumes",
+   "detail": {
+    "in": [
+     "DryRun",
+     "InstanceId",
+     "SourceActiveAvailabilityZone",
+     "SourceActiveAvailabilityZoneId",
+     "VolumeId"
+    ],
+    "required": [],
+    "out": [
+     "VolumeFailovers"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "ec2",
+   "kind": "operation-changed",
+   "key": "aws:ec2:AttachVolume:b19f163fa68b",
+   "title": "AWS ec2: operation AttachVolume changed",
+   "detail": {
+    "out": {
+     "was": [
+      "AssociatedResource",
+      "AttachTime",
+      "DeleteOnTermination",
+      "Device",
+      "EbsCardIndex",
+      "InstanceId",
+      "InstanceOwningService",
+      "State",
+      "VolumeId"
+     ],
+     "now": [
+      "AssociatedResource",
+      "AttachTime",
+      "AvailabilityZone",
+      "AvailabilityZoneId",
+      "DeleteOnTermination",
+      "Device",
+      "EbsCardIndex",
+      "InstanceId",
+      "InstanceOwningService",
+      "State",
+      "TrimState",
+      "VolumeId"
+     ]
+    }
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "ec2",
+   "kind": "operation-changed",
+   "key": "aws:ec2:CreateVolume:2c99a908f387",
+   "title": "AWS ec2: operation CreateVolume changed",
+   "detail": {
+    "in": {
+     "was": [
+      "AvailabilityZone",
+      "AvailabilityZoneId",
+      "ClientToken",
+      "DryRun",
+      "Encrypted",
+      "Iops",
+      "KmsKeyId",
+      "MultiAttachEnabled",
+      "Operator",
+      "OutpostArn",
+      "Size",
+      "SnapshotId",
+      "TagSpecifications",
+      "Throughput",
+      "VolumeInitializationRate",
+      "VolumeType"
+     ],
+     "now": [
+      "AvailabilityZone",
+      "AvailabilityZoneId",
+      "ClientToken",
+      "DryRun",
+      "Encrypted",
+      "Iops",
+      "KmsKeyId",
+      "MultiAttachEnabled",
+      "MultiAvailabilityZoneConfiguration",
+      "Operator",
+      "OutpostArn",
+      "Size",
+      "SnapshotId",
+      "TagSpecifications",
+      "Throughput",
+      "TrimOnAttach",
+      "VolumeInitializationRate",
+      "VolumeType"
+     ]
+    },
+    "out": {
+     "was": [
+      "Attachments",
+      "AvailabilityZone",
+      "AvailabilityZoneId",
+      "CreateTime",
+      "Encrypted",
+      "FastRestored",
+      "Iops",
+      "KmsKeyId",
+      "MultiAttachEnabled",
+      "Operator",
+      "OutpostArn",
+      "OwnerId",
+      "Size",
+      "SnapshotId",
+      "SourceVolumeId",
+      "SseType",
+      "State",
+      "Tags",
+      "Throughput",
+      "VolumeArn",
+      "VolumeId",
+      "VolumeInitializationRate",
+      "VolumeType"
+     ],
+     "now": [
+      "Attachments",
+      "AvailabilityZone",
+      "AvailabilityZoneId",
+      "CreateTime",
+      "Encrypted",
+      "FastRestored",
+      "Iops",
+      "KmsKeyId",
+      "MultiAttachEnabled",
+      "MultiAvailabilityZoneConfiguration",
+      "Operator",
+      "OutpostArn",
+      "OwnerId",
+      "Size",
+      "SnapshotId",
+      "SourceVolumeId",
+      "SseType",
+      "State",
+      "Tags",
+      "Throughput",
+      "TrimOnAttach",
+      "VolumeArn",
+      "VolumeId",
+      "VolumeInitializationRate",
+      "VolumeType"
+     ]
+    }
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "ec2",
+   "kind": "operation-changed",
+   "key": "aws:ec2:DetachVolume:d1a6a222aab0",
+   "title": "AWS ec2: operation DetachVolume changed",
+   "detail": {
+    "out": {
+     "was": [
+      "AssociatedResource",
+      "AttachTime",
+      "DeleteOnTermination",
+      "Device",
+      "EbsCardIndex",
+      "InstanceId",
+      "InstanceOwningService",
+      "State",
+      "VolumeId"
+     ],
+     "now": [
+      "AssociatedResource",
+      "AttachTime",
+      "AvailabilityZone",
+      "AvailabilityZoneId",
+      "DeleteOnTermination",
+      "Device",
+      "EbsCardIndex",
+      "InstanceId",
+      "InstanceOwningService",
+      "State",
+      "TrimState",
+      "VolumeId"
+     ]
+    }
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "ec2",
+   "kind": "operation-changed",
+   "key": "aws:ec2:ModifyVolume:303cec6e014d",
+   "title": "AWS ec2: operation ModifyVolume changed",
+   "detail": {
+    "in": {
+     "was": [
+      "DryRun",
+      "Iops",
+      "MultiAttachEnabled",
+      "Size",
+      "Throughput",
+      "VolumeId",
+      "VolumeType"
+     ],
+     "now": [
+      "DryRun",
+      "Iops",
+      "MultiAttachEnabled",
+      "MultiAvailabilityZoneConfiguration",
+      "Size",
+      "Throughput",
+      "TrimOnAttach",
+      "VolumeId",
+      "VolumeType"
+     ]
+    }
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "sdk",
+   "service": "pypi:boto3",
+   "kind": "release",
+   "key": "ver:pypi:boto3:1.44.16",
+   "title": "pypi:boto3: 1.44.15 \u2192 1.44.16",
+   "actionable": false
+  },
+  {
+   "cloud": "sdk",
+   "service": "pypi:botocore",
+   "kind": "release",
+   "key": "ver:pypi:botocore:1.44.16",
+   "title": "pypi:botocore: 1.44.15 \u2192 1.44.16",
+   "actionable": false
+  },
+  {
+   "cloud": "sdk",
+   "service": "cli:aws",
+   "kind": "release",
+   "key": "ver:cli:aws:2.43.0",
+   "title": "cli:aws: 2.43.0-credsd-preview \u2192 2.43.0",
+   "actionable": false
+  }
+ ],
  "errors": [
-  "maven/software.amazon.awssdk:s3: The read operation timed out",
+  "maven/com.azure:azure-storage-blob: The read operation timed out",
   "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
   "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out",
   "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: HTTP Error 403: Forbidden"
