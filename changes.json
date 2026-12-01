@@ -1,31 +1,6 @@
 {
- "at": "2026-12-01T05:36:49+00:00",
+ "at": "2026-12-01T06:36:47+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "sdk",
-   "service": "go:github.com/aws/aws-sdk-go-v2/service/s3",
-   "kind": "release",
-   "key": "ver:go:github.com/aws/aws-sdk-go-v2/service/s3:v1.117.1",
-   "title": "go:github.com/aws/aws-sdk-go-v2/service/s3: v1.117.0 \u2192 v1.117.1",
-   "actionable": false
-  },
-  {
-   "cloud": "sdk",
-   "service": "go:github.com/aws/aws-sdk-go-v2/service/dynamodb",
-   "kind": "release",
-   "key": "ver:go:github.com/aws/aws-sdk-go-v2/service/dynamodb:v1.74.4",
-   "title": "go:github.com/aws/aws-sdk-go-v2/service/dynamodb: v1.74.3 \u2192 v1.74.4",
-   "actionable": false
-  },
-  {
-   "cloud": "sdk",
-   "service": "go:github.com/aws/aws-sdk-go-v2/service/sqs",
-   "kind": "release",
-   "key": "ver:go:github.com/aws/aws-sdk-go-v2/service/sqs:v1.53.3",
-   "title": "go:github.com/aws/aws-sdk-go-v2/service/sqs: v1.53.2 \u2192 v1.53.3",
-   "actionable": false
-  }
- ],
+ "changes": [],
  "errors": []
 }
