@@ -1,6 +1,97 @@
 {
- "at": "2026-12-01T15:37:05+00:00",
+ "at": "2026-12-01T16:37:13+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "aws",
+   "service": "AWS IAM",
+   "kind": "announcement",
+   "key": "feed:aws:b7bee3d49233",
+   "title": "Service-affiliated operating mode is now generally available for AWS Private CA",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/private-ca-service-affiliated-mode/",
+   "detail": "AWS Private Certificate Authority (AWS Private CA) announces the general availability of a service-affiliated operating mode for certificate authorities (CAs). A service-affiliated CA is a private CA in your account that only a single AWS service can request certificates from, and only for the resources that the CA is associated with. At launch, you can use a service-affiliated CA with AWS IAM for agents, now in preview, to issue short-lived X.509 credentials to your workloads from a CA that you own. Previously, to let an AWS service issue certificates from a CA you own, you granted the servic",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Amazon EC2",
+   "kind": "announcement",
+   "key": "feed:aws:31289d285ca0",
+   "title": "Introducing High-Frequency Graviton5-based Amazon EC2 X9gdz instances",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/high-frequency-graviton5-ec2-x9gdz/",
+   "detail": "AWS is announcing the preview of Amazon EC2 X9gdz instances, the fastest instances in AWS for electronic design automation (EDA) workloads and the highest-frequency Graviton-based instances available. X9gdz instances are powered by a high-frequency variant of AWS Graviton5 processors and are purpose-built for workloads that demand high per-core performance, including EDA, relational databases, real-time analytics, and simulation modeling. X9gdz instances offer a 1:16 vCPU to memory ratio with up to 96 vCPUs, 1.5TiB of memory, and 11.4TB of local NVMe SSD storage. This lets customers keep large",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Identity and Access Management, Amazon VPC",
+   "kind": "announcement",
+   "key": "feed:aws:247bf47c039f",
+   "title": "AWS Greenlight (Preview) ",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-greenlight-preview",
+   "detail": "Today, AWS announced the preview of AWS Greenlight, a new automated reasoning service that keeps your agent within bounds and on task, so you can trust it with complex work. It's for builders who want their agents to do more without a person approving every step. The rules an agent needs are spread across regulations, procedures, and your experts' knowledge. Greenlight drafts them for you to review, infers the ones no one wrote down from your agent's traces, and starts each agent from a safe default setup with only the tools and network access you approve. AWS has used automated reasoning for ",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Amazon S3, DynamoDB, Amazon RDS, Aurora",
+   "kind": "announcement",
+   "key": "feed:aws:c984f2bdd367",
+   "title": "AWS Context is now generally available",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-context-is-now-generally-available/",
+   "detail": "Today, AWS announces the general availability of AWS Context, a new service that gives your agents a shared understanding of how your business works, so they provide answers and actions you can validate and rely on. AWS Context connects to your data and knowledge where they already live, including AWS Glue Data Catalog, Amazon S3, Amazon Redshift, Amazon Aurora, Amazon RDS, Amazon DynamoDB, SharePoint, Google Drive, Confluence, Salesforce and more. It builds a context graph that maps your business: what your terms mean, how your numbers are calculated, and which rules apply. Any agent can conn",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Amazon EC2",
+   "kind": "announcement",
+   "key": "feed:aws:7c8e2c552a55",
+   "title": "\u200b\u200b\u200b\u200bAmazon EC2 M6 and Amazon EC2 M5 Pro Mac instances now in preview\u200b\u200b\u200b ",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/ec2-m6-m5-pro-mac-preview/",
+   "detail": "\u200b\u200b\u200b\u200b\u200b\u200b\u200bAmazon EC2 M6 and Amazon EC2 M5 Pro Mac instances are now available in preview for iOS and macOS developers. These instances, built on Apple M6 and M5 Pro chips, deliver performance improvements for application builds, testing, CI/CD pipelines, and AI coding agents.\u200b\u200b\u200b\u200b\u200b\u200b \u200b\u200b\u200b\u200b\u200b\u200b\u200b\u200b\u200b\u200bAmazon EC2 M6 Mac instances are powered by the Apple M6 chip with a 12-core CPU, 12-core GPU, and 32GB of unified memory, offering up to 34% better application build performance compared to Amazon EC2 M4 Mac instances. Amazon EC2 M5 Pro Mac instances are powered by the Apple M5 Pro chip with an 18-core CPU, 2",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Amazon S3, Identity and Access Management, CloudWatch",
+   "kind": "announcement",
+   "key": "feed:aws:ea64114e1c2a",
+   "title": "Amazon Bedrock Gateway and smart routing are now available in gated preview",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-bedrock-gateway-smart-routing-gated-preview/",
+   "detail": "Amazon Bedrock Gateway is a fully managed capability that helps organizations control model access, enforce spending limits, and monitor inference across Amazon Bedrock and supported external model providers. Smart routing in Amazon Bedrock sends each request to the best-fit model, so you pay for the intelligence each task needs. With Amazon Bedrock Gateway, you connect your identity provider, such as Okta or Microsoft Entra ID, or use AWS Identity and Access Management (IAM), and point your applications and coding tools at a gateway. The gateway routes each request to Amazon Bedrock models or",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Amazon EC2",
+   "kind": "announcement",
+   "key": "feed:aws:0f1e032a9d13",
+   "title": "\u200bIntroducing AWS Continuum for threats (Gated Preview)",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-continuum-for-threats-gated-preview/",
+   "detail": "\u200bToday, AWS announces the gated preview of Continuum for threats, a capability of AWS Continuum that autonomously detects, investigates, and responds to threats in your AWS environment. It combines security findings with your infrastructure context to deliver high-fidelity detections, investigate them, and recommend or take response actions within the guardrails you define. Security teams can confirm which threats are real and respond with confidence. \u200bContinuum for threats integrates with Amazon GuardDuty, AWS CloudTrail, AWS Config, and customer-provided enrichments to deliver threat detecti",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Amazon EC2",
+   "kind": "announcement",
+   "key": "feed:aws:7f447e0a2942",
+   "title": "Amazon EC2 C9gn instances powered by AWS Graviton5 now in preview",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/ec2-c9gn-instances-preview/",
+   "detail": "\u200b\u200bStarting today, new network-optimized Amazon Elastic Compute Cloud (Amazon EC2) C9gn instances, powered by AWS Graviton5 processors, are available in preview. AWS Graviton5 processors are custom designed by AWS to provide the best price performance for workloads in Amazon EC2. C9gn instances are the first EC2 compute instances to feature AWS Nitro v7 Cards, the next generation of AWS networking technology. They offer up to 600 Gbps of network bandwidth, the highest among network-optimized EC2 instances, along with up to 50% higher packet performance, and up to 25% better compute performance ",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "AWS IAM, Identity and Access Management",
+   "kind": "announcement",
+   "key": "feed:aws:8614c5351b01",
+   "title": "AWS Identity and Access Management (IAM) announces support for agent and workload identity (preview)",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-iam-agent-workload-identity/",
+   "detail": "Today, AWS Identity and Access Management (IAM) announces support for verifiable AI agent and workload identities, now in preview. Each agent or workload (a non-human caller, such as an application, service, or automated workflow) gets its own identity that builds on your existing IAM roles. The role defines what it can do. The identity shows exactly which agent made each request. You can reference the identity in IAM policies and audit it in AWS CloudTrail. With this, you can define identities in the context of your own business, using names you choose. Identities are Secure Production Identi",
+   "actionable": false
+  }
+ ],
  "errors": []
 }
