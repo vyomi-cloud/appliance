@@ -1,27 +1,6 @@
 {
- "at": "2026-12-01T21:37:07+00:00",
+ "at": "2026-12-01T22:37:21+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "gcp",
-   "service": "Virtual Private Cloud",
-   "kind": "announcement",
-   "key": "feed:gcp:eb0f4adec1d6",
-   "title": "Virtual Private Cloud: Feature (December 01, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_01_2026",
-   "detail": "General Availability : Service producers can reserve static internal IPv4 or IPv6 addresses from a network attachment's subnet for Private Service Connect interfaces. Reserved addresses persist when producers delete or replace a VM or interface, keeping the IP address available for reuse.",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:6c0db664f111",
-   "title": "Google Kubernetes Engine: Feature (November 30, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#November_30_2026",
-   "detail": "The c4n-standard-*-lssd and c4n-highmem-*-lssd machine types from the C4N machine series are generally available on GKE for network-intensive and I/O-intensive workloads such as distributed databases, caches, and analytics. You can create manually scaled or autoscaled node pools with these machine types in Standard clusters. In version 1.37.2-gke.1606000 or later, you can also use them with node auto-provisioning and custom ComputeClasses in Standard and Autopilot clusters, and with the Performance ComputeClass in Autopilot clusters. For more information, see About Local SSD-backed storage and",
-   "actionable": false
-  }
- ],
+ "changes": [],
  "errors": []
 }
