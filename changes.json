@@ -1,95 +1,818 @@
 {
- "at": "2026-12-01T16:37:13+00:00",
+ "at": "2026-12-01T17:37:14+00:00",
  "baseline": false,
  "changes": [
   {
    "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:CreateWorkloadIdentityProvider:added",
+   "title": "AWS iam: new operation CreateWorkloadIdentityProvider",
+   "detail": {
+    "in": [
+     "Description",
+     "ProviderName",
+     "ResourceScope",
+     "Scheme",
+     "Tags",
+     "WorkloadIdentityDomain"
+    ],
+    "required": [
+     "ProviderName",
+     "Scheme"
+    ],
+    "out": [
+     "Arn",
+     "CreateDate",
+     "Description",
+     "OutboundSigners",
+     "ProviderId",
+     "ProviderName",
+     "ResourceScope",
+     "Scheme",
+     "Tags",
+     "WorkloadIdentityDomain"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:CreateWorkloadIdentityProviderOutboundSigner:added",
+   "title": "AWS iam: new operation CreateWorkloadIdentityProviderOutboundSigner",
+   "detail": {
+    "in": [
+     "OutboundSigner",
+     "SigningDelayInHours",
+     "WorkloadIdentityProviderArn"
+    ],
+    "required": [
+     "OutboundSigner",
+     "WorkloadIdentityProviderArn"
+    ],
+    "out": [],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:CreateWorkloadIdentityTemplate:added",
+   "title": "AWS iam: new operation CreateWorkloadIdentityTemplate",
+   "detail": {
+    "in": [
+     "AttestationPolicy",
+     "Description",
+     "Name",
+     "PathPattern",
+     "PathPrefix",
+     "ResourceScope",
+     "Tags",
+     "TemplateDefinition",
+     "WorkloadIdentityProviderArn"
+    ],
+    "required": [],
+    "out": [
+     "Arn",
+     "AttestationPolicy",
+     "CreateDate",
+     "Description",
+     "Name",
+     "PathPattern",
+     "PathPrefix",
+     "ResourceScope",
+     "Tags",
+     "TemplateId",
+     "WorkloadIdentityProviderArn"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:DeleteWorkloadIdentityProvider:added",
+   "title": "AWS iam: new operation DeleteWorkloadIdentityProvider",
+   "detail": {
+    "in": [
+     "WorkloadIdentityProviderArn"
+    ],
+    "required": [
+     "WorkloadIdentityProviderArn"
+    ],
+    "out": [
+     "DeletionTaskId"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:DeleteWorkloadIdentityProviderOutboundSigner:added",
+   "title": "AWS iam: new operation DeleteWorkloadIdentityProviderOutboundSigner",
+   "detail": {
+    "in": [
+     "OutboundSigner",
+     "WorkloadIdentityProviderArn"
+    ],
+    "required": [
+     "OutboundSigner",
+     "WorkloadIdentityProviderArn"
+    ],
+    "out": [
+     "OutboundSigner",
+     "Status",
+     "WorkloadIdentityProviderArn"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:DeleteWorkloadIdentityProviderResourcePolicy:added",
+   "title": "AWS iam: new operation DeleteWorkloadIdentityProviderResourcePolicy",
+   "detail": {
+    "in": [
+     "WorkloadIdentityProviderArn"
+    ],
+    "required": [
+     "WorkloadIdentityProviderArn"
+    ],
+    "out": [],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:DeleteWorkloadIdentityTemplate:added",
+   "title": "AWS iam: new operation DeleteWorkloadIdentityTemplate",
+   "detail": {
+    "in": [
+     "WorkloadIdentityTemplateArn"
+    ],
+    "required": [
+     "WorkloadIdentityTemplateArn"
+    ],
+    "out": [
+     "Status",
+     "WorkloadIdentityTemplateArn"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:DeleteWorkloadIdentityTemplateAttestationPolicy:added",
+   "title": "AWS iam: new operation DeleteWorkloadIdentityTemplateAttestationPolicy",
+   "detail": {
+    "in": [
+     "WorkloadIdentityTemplateArn"
+    ],
+    "required": [
+     "WorkloadIdentityTemplateArn"
+    ],
+    "out": [],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:DisableOrganizationLevelResources:added",
+   "title": "AWS iam: new operation DisableOrganizationLevelResources",
+   "detail": {
+    "in": [],
+    "required": [],
+    "out": [
+     "EnabledFeatures",
+     "OrganizationId"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:DisableWorkloadIdentityProviderOutboundSigner:added",
+   "title": "AWS iam: new operation DisableWorkloadIdentityProviderOutboundSigner",
+   "detail": {
+    "in": [
+     "SignerType",
+     "WorkloadIdentityProviderArn"
+    ],
+    "required": [
+     "SignerType",
+     "WorkloadIdentityProviderArn"
+    ],
+    "out": [],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:EnableOrganizationLevelResources:added",
+   "title": "AWS iam: new operation EnableOrganizationLevelResources",
+   "detail": {
+    "in": [],
+    "required": [],
+    "out": [
+     "EnabledFeatures",
+     "OrganizationId"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:EnableWorkloadIdentityProviderOutboundSigner:added",
+   "title": "AWS iam: new operation EnableWorkloadIdentityProviderOutboundSigner",
+   "detail": {
+    "in": [
+     "SignerType",
+     "SigningDelayInHours",
+     "WorkloadIdentityProviderArn"
+    ],
+    "required": [
+     "SignerType",
+     "WorkloadIdentityProviderArn"
+    ],
+    "out": [],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:GetWorkloadIdentityProvider:added",
+   "title": "AWS iam: new operation GetWorkloadIdentityProvider",
+   "detail": {
+    "in": [
+     "WorkloadIdentityProviderArn"
+    ],
+    "required": [
+     "WorkloadIdentityProviderArn"
+    ],
+    "out": [
+     "Arn",
+     "CreateDate",
+     "Description",
+     "OutboundSigners",
+     "ProviderId",
+     "ProviderName",
+     "ResourceScope",
+     "Scheme",
+     "Tags",
+     "WorkloadIdentityDomain"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:GetWorkloadIdentityProviderDeletionStatus:added",
+   "title": "AWS iam: new operation GetWorkloadIdentityProviderDeletionStatus",
+   "detail": {
+    "in": [
+     "DeletionTaskId"
+    ],
+    "required": [
+     "DeletionTaskId"
+    ],
+    "out": [
+     "Status",
+     "WorkloadIdentityProviderArn"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:GetWorkloadIdentityProviderResourcePolicy:added",
+   "title": "AWS iam: new operation GetWorkloadIdentityProviderResourcePolicy",
+   "detail": {
+    "in": [
+     "WorkloadIdentityProviderArn"
+    ],
+    "required": [
+     "WorkloadIdentityProviderArn"
+    ],
+    "out": [
+     "Arn",
+     "PolicyDocument"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:GetWorkloadIdentityTemplate:added",
+   "title": "AWS iam: new operation GetWorkloadIdentityTemplate",
+   "detail": {
+    "in": [
+     "WorkloadIdentityTemplateArn"
+    ],
+    "required": [
+     "WorkloadIdentityTemplateArn"
+    ],
+    "out": [
+     "Arn",
+     "CreateDate",
+     "Description",
+     "Name",
+     "PathPattern",
+     "PathPrefix",
+     "ResourceScope",
+     "Tags",
+     "TemplateId",
+     "WorkloadIdentityProviderArn"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:GetWorkloadIdentityTemplateAttestationPolicy:added",
+   "title": "AWS iam: new operation GetWorkloadIdentityTemplateAttestationPolicy",
+   "detail": {
+    "in": [
+     "WorkloadIdentityTemplateArn"
+    ],
+    "required": [
+     "WorkloadIdentityTemplateArn"
+    ],
+    "out": [
+     "AttestationPolicy",
+     "WorkloadIdentityTemplateArn"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:ListWorkloadIdentityProviderOutboundSigners:added",
+   "title": "AWS iam: new operation ListWorkloadIdentityProviderOutboundSigners",
+   "detail": {
+    "in": [
+     "Marker",
+     "MaxItems",
+     "WorkloadIdentityProviderArn"
+    ],
+    "required": [
+     "WorkloadIdentityProviderArn"
+    ],
+    "out": [
+     "IsTruncated",
+     "Marker",
+     "OutboundSigners"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:ListWorkloadIdentityProviderTags:added",
+   "title": "AWS iam: new operation ListWorkloadIdentityProviderTags",
+   "detail": {
+    "in": [
+     "Marker",
+     "MaxItems",
+     "WorkloadIdentityProviderArn"
+    ],
+    "required": [
+     "WorkloadIdentityProviderArn"
+    ],
+    "out": [
+     "IsTruncated",
+     "Marker",
+     "Tags"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:ListWorkloadIdentityProviders:added",
+   "title": "AWS iam: new operation ListWorkloadIdentityProviders",
+   "detail": {
+    "in": [
+     "Marker",
+     "MaxItems",
+     "ResourceScope"
+    ],
+    "required": [],
+    "out": [
+     "IsTruncated",
+     "Marker",
+     "WorkloadIdentityProviders"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:ListWorkloadIdentityTemplateTags:added",
+   "title": "AWS iam: new operation ListWorkloadIdentityTemplateTags",
+   "detail": {
+    "in": [
+     "Marker",
+     "MaxItems",
+     "WorkloadIdentityTemplateArn"
+    ],
+    "required": [
+     "WorkloadIdentityTemplateArn"
+    ],
+    "out": [
+     "IsTruncated",
+     "Marker",
+     "Tags"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:ListWorkloadIdentityTemplates:added",
+   "title": "AWS iam: new operation ListWorkloadIdentityTemplates",
+   "detail": {
+    "in": [
+     "Filter",
+     "Marker",
+     "MaxItems",
+     "ResourceScope",
+     "WorkloadIdentityProviderArn"
+    ],
+    "required": [
+     "WorkloadIdentityProviderArn"
+    ],
+    "out": [
+     "IsTruncated",
+     "Marker",
+     "WorkloadIdentityTemplates"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:PutWorkloadIdentityProviderResourcePolicy:added",
+   "title": "AWS iam: new operation PutWorkloadIdentityProviderResourcePolicy",
+   "detail": {
+    "in": [
+     "PolicyDocument",
+     "WorkloadIdentityProviderArn"
+    ],
+    "required": [
+     "PolicyDocument",
+     "WorkloadIdentityProviderArn"
+    ],
+    "out": [],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:PutWorkloadIdentityTemplateAttestationPolicy:added",
+   "title": "AWS iam: new operation PutWorkloadIdentityTemplateAttestationPolicy",
+   "detail": {
+    "in": [
+     "AttestationPolicy",
+     "WorkloadIdentityTemplateArn"
+    ],
+    "required": [
+     "AttestationPolicy",
+     "WorkloadIdentityTemplateArn"
+    ],
+    "out": [],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:TagWorkloadIdentityProvider:added",
+   "title": "AWS iam: new operation TagWorkloadIdentityProvider",
+   "detail": {
+    "in": [
+     "Tags",
+     "WorkloadIdentityProviderArn"
+    ],
+    "required": [
+     "Tags",
+     "WorkloadIdentityProviderArn"
+    ],
+    "out": [],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:TagWorkloadIdentityTemplate:added",
+   "title": "AWS iam: new operation TagWorkloadIdentityTemplate",
+   "detail": {
+    "in": [
+     "Tags",
+     "WorkloadIdentityTemplateArn"
+    ],
+    "required": [
+     "Tags",
+     "WorkloadIdentityTemplateArn"
+    ],
+    "out": [],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:UntagWorkloadIdentityProvider:added",
+   "title": "AWS iam: new operation UntagWorkloadIdentityProvider",
+   "detail": {
+    "in": [
+     "TagKeys",
+     "WorkloadIdentityProviderArn"
+    ],
+    "required": [
+     "TagKeys",
+     "WorkloadIdentityProviderArn"
+    ],
+    "out": [],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:UntagWorkloadIdentityTemplate:added",
+   "title": "AWS iam: new operation UntagWorkloadIdentityTemplate",
+   "detail": {
+    "in": [
+     "TagKeys",
+     "WorkloadIdentityTemplateArn"
+    ],
+    "required": [
+     "TagKeys",
+     "WorkloadIdentityTemplateArn"
+    ],
+    "out": [],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "iam",
+   "kind": "operation-added",
+   "key": "aws:iam:UpdateWorkloadIdentityProviderOutboundSigner:added",
+   "title": "AWS iam: new operation UpdateWorkloadIdentityProviderOutboundSigner",
+   "detail": {
+    "in": [
+     "OutboundSigner",
+     "SigningDelayInHours",
+     "WorkloadIdentityProviderArn"
+    ],
+    "required": [
+     "OutboundSigner",
+     "WorkloadIdentityProviderArn"
+    ],
+    "out": [],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "sdk",
+   "service": "pypi:boto3",
+   "kind": "release",
+   "key": "ver:pypi:boto3:1.44.17",
+   "title": "pypi:boto3: 1.44.16 \u2192 1.44.17",
+   "actionable": false
+  },
+  {
+   "cloud": "sdk",
+   "service": "pypi:botocore",
+   "kind": "release",
+   "key": "ver:pypi:botocore:1.44.17",
+   "title": "pypi:botocore: 1.44.16 \u2192 1.44.17",
+   "actionable": false
+  },
+  {
+   "cloud": "sdk",
+   "service": "cli:aws",
+   "kind": "release",
+   "key": "ver:cli:aws:2.43.1",
+   "title": "cli:aws: 2.43.0 \u2192 2.43.1",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Identity and Access Management, CloudWatch",
+   "kind": "announcement",
+   "key": "feed:aws:3286b7530ef9",
+   "title": "Claude Managed Agents for Amazon Bedrock is now available in preview  ",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/claude-managed-agents-amazon-bedrock-preview/",
+   "detail": "Claude Managed Agents for Amazon Bedrock as a fully managed service that AWS operates, so you run Claude agents inside the AWS environment you already trust. Anthropic built Claude Managed Agents and tunes it for Claude, so tool calls, context handling, and retries match how the model behaves. You can build long-running autonomous Claude agents that plan, write and run code, call tools, and work through long, multi-step tasks, with your agentic input and output data kept within AWS and access governed by the AWS identities and permissions you already use. With Claude Managed Agents, you can au",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
    "service": "AWS IAM",
    "kind": "announcement",
-   "key": "feed:aws:b7bee3d49233",
-   "title": "Service-affiliated operating mode is now generally available for AWS Private CA",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/private-ca-service-affiliated-mode/",
-   "detail": "AWS Private Certificate Authority (AWS Private CA) announces the general availability of a service-affiliated operating mode for certificate authorities (CAs). A service-affiliated CA is a private CA in your account that only a single AWS service can request certificates from, and only for the resources that the CA is associated with. At launch, you can use a service-affiliated CA with AWS IAM for agents, now in preview, to issue short-lived X.509 credentials to your workloads from a CA that you own. Previously, to let an AWS service issue certificates from a CA you own, you granted the servic",
+   "key": "feed:aws:3741f06fab08",
+   "title": "AWS Agent Registry now includes fleet view for centralized agent governance",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-agent-registry-fleet-view-governance/",
+   "detail": "AWS Agent Registry now includes new capabilities for fleet view, which gives platform administrators one view of every agent running across their AWS organization, with risk signals, one-click quarantine and discovery policies. Registry already finds agents automatically on AgentCore runtime, as well as AgentCore gateway. Fleet view adds agents on Amazon Quick, Amazon EKS and AWS DevOps Agent. To declare an EKS agent, teams add a reserved label to its deployment. Through an integration with AWS Continuum, Registry can also show shadow agents on Amazon EKS, which are workloads that act like age",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "CloudWatch Logs, CloudWatch",
+   "kind": "announcement",
+   "key": "feed:aws:06ea96e8b03f",
+   "title": "Amazon Bedrock AgentCore runtime now supports Strands Box ",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-runtime-strands-box/",
+   "detail": "Today, Amazon Bedrock AgentCore runtime announces support for Strands Box, the open source sandbox that confines AI agents and governs their actions with policies written in Dogwood, an open source policy language for agents. Until now, running Strands Box in the cloud meant packaging it yourself and setting up the AWS resources by hand. With the AgentCore CLI, you can create an agent project that runs in a Box from the start, test it locally under the same policy it will use in production, and deploy it to AgentCore runtime in a few commands. Agents get layered isolation. Each session runs in",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Amazon S3, AWS KMS",
+   "kind": "announcement",
+   "key": "feed:aws:1f717c5099d2",
+   "title": "Daybreak Red: GPT-6 Cyber and Daybreak Blue: GPT-6 Sol & GPT-6 Luna from OpenAI are now available on Amazon Bedrock",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/openai-daybreak-red-6-cyber-blue-6-sol-luna-on-amazon-bedrock/",
+   "detail": "Starting today, eligible customers can access Daybreak Red: GPT-6 Cyber and Daybreak Blue: GPT-6 Sol and Daybreak Blue: GPT-6 Luna from OpenAI on Amazon Bedrock. All three models are part of Daybreak, the cyber defense initiative from OpenAI that gives defenders governed access to frontier AI for cybersecurity work. Daybreak Blue provides GPT-6 Sol and GPT-6 Luna with safeguards tailored for authorized defensive security work, supporting vulnerability discovery, secure code review, malware analysis, and patch validation. Daybreak Red: GPT-6 Cyber is a specialized variant of GPT-6 Astra, purpos",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "CloudWatch",
+   "kind": "announcement",
+   "key": "feed:aws:fd28f68bb430",
+   "title": "Amazon Bedrock AgentCore now brings third-party guardrails to AgentCore policy",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-policy-3-p-guardrails/",
+   "detail": "Today, AWS announces third-party guardrails for Amazon Bedrock AgentCore, a new capability in AgentCore policy, in general availability. It lets organizations building AI agents apply security checks from providers they already use. AgentCore then makes consistent allow or deny decisions before selected agent actions proceed. Customers can use guardrails from Check Point Lakera Guard, Netskope AI Guardrails, Rubrik Agent Cloud, SentinelOne Prompt Security, and Zscaler AI Guard, with CrowdStrike coming soon. Security and application teams can protect prompts, model responses, and tool interacti",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Amazon S3",
+   "kind": "announcement",
+   "key": "feed:aws:32a2d17c461d",
+   "title": "Amazon Redshift Serverless now lets you run SQL within seconds with no setup",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/redshift-serverless-express-configuration/",
+   "detail": "Amazon Redshift now offers a new Amazon Redshift Serverless express configuration experience that lets you start running SQL on your data in about 2 seconds, with no compute or networking setup required. Through a service-managed regional endpoint, you can query data registered in the AWS Glue Data Catalog , including Redshift Managed Storage registered through Amazon Redshift federated permissions , Amazon S3 Tables , and Amazon S3 data in open formats such as Apache Iceberg , Parquet, CSV, and JSON. You pay only while your queries run and nothing while the endpoint is idle. With this new exp",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Amazon S3",
+   "kind": "announcement",
+   "key": "feed:aws:52cdc3450678",
+   "title": "Amazon Redshift extension for DuckDB brings warehouse scale to local SQL",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-redshift-duckdb-extension/",
+   "detail": "Amazon Redshift now offers the Redshift extension for DuckDB , an open source extension that lets you run Amazon Redshift SQL from a local DuckDB session. Query results come back as DuckDB relations, so you can join them with local Parquet and CSV files in the same statement. The extension works with Amazon Redshift provisioned clusters and Amazon Redshift Serverless. AI agents, applications, and analysts that use DuckDB can now run a query on Amazon Redshift when it outgrows a single machine, without moving data or leaving the DuckDB session. Amazon Redshift queries data where it already live",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Identity and Access Management",
+   "kind": "announcement",
+   "key": "feed:aws:7d80527137df",
+   "title": "Amazon EKS announces support for agent and workload identity (Preview)",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/eks-supports-iam-for-agents-preview/",
+   "detail": "Today, Amazon Elastic Kubernetes Service (Amazon EKS) announces support for agent and workload identity from AWS Identity and Access Management (IAM) , in preview. An IAM role controls what a pod can access in AWS. Now Amazon EKS Pod Identity also gives each agent or workload its own verifiable identity. That identity stays with the workload regardless of which role it uses. So you can grant access to a specific workload and audit its activity against a single identity, both inside and outside AWS. With agent and workload identity, you define identities in the context of your own business, usi",
    "actionable": false
   },
   {
    "cloud": "aws",
    "service": "Amazon EC2",
    "kind": "announcement",
-   "key": "feed:aws:31289d285ca0",
-   "title": "Introducing High-Frequency Graviton5-based Amazon EC2 X9gdz instances",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/high-frequency-graviton5-ec2-x9gdz/",
-   "detail": "AWS is announcing the preview of Amazon EC2 X9gdz instances, the fastest instances in AWS for electronic design automation (EDA) workloads and the highest-frequency Graviton-based instances available. X9gdz instances are powered by a high-frequency variant of AWS Graviton5 processors and are purpose-built for workloads that demand high per-core performance, including EDA, relational databases, real-time analytics, and simulation modeling. X9gdz instances offer a 1:16 vCPU to memory ratio with up to 96 vCPUs, 1.5TiB of memory, and 11.4TB of local NVMe SSD storage. This lets customers keep large",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "Identity and Access Management, Amazon VPC",
-   "kind": "announcement",
-   "key": "feed:aws:247bf47c039f",
-   "title": "AWS Greenlight (Preview) ",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-greenlight-preview",
-   "detail": "Today, AWS announced the preview of AWS Greenlight, a new automated reasoning service that keeps your agent within bounds and on task, so you can trust it with complex work. It's for builders who want their agents to do more without a person approving every step. The rules an agent needs are spread across regulations, procedures, and your experts' knowledge. Greenlight drafts them for you to review, infers the ones no one wrote down from your agent's traces, and starts each agent from a safe default setup with only the tools and network access you approve. AWS has used automated reasoning for ",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "Amazon S3, DynamoDB, Amazon RDS, Aurora",
-   "kind": "announcement",
-   "key": "feed:aws:c984f2bdd367",
-   "title": "AWS Context is now generally available",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-context-is-now-generally-available/",
-   "detail": "Today, AWS announces the general availability of AWS Context, a new service that gives your agents a shared understanding of how your business works, so they provide answers and actions you can validate and rely on. AWS Context connects to your data and knowledge where they already live, including AWS Glue Data Catalog, Amazon S3, Amazon Redshift, Amazon Aurora, Amazon RDS, Amazon DynamoDB, SharePoint, Google Drive, Confluence, Salesforce and more. It builds a context graph that maps your business: what your terms mean, how your numbers are calculated, and which rules apply. Any agent can conn",
+   "key": "feed:aws:8a2f3cef4521",
+   "title": "Introducing storage-optimized Amazon EC2 I9g and I9ge instances",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-ec2-i9g-and-i9ge-instances/",
+   "detail": "Announcing the general availability of Amazon EC2 I9g and I9ge, the next generation of storage optimized instances powered by AWS Graviton5 processors and 3rd generation AWS Nitro SSDs. Both I9g and I9ge instances offer up to 25% better compute performance over prior generation storage optimized instances. I9g instances deliver up to 45TB of NVMe storage, the highest compute and storage performance per TB among storage optimized instances (up to 100% higher real-time storage performance over prior generation), and the best real-time storage price-performance among major cloud providers. They a",
    "actionable": false
   },
   {
    "cloud": "aws",
    "service": "Amazon EC2",
    "kind": "announcement",
-   "key": "feed:aws:7c8e2c552a55",
-   "title": "\u200b\u200b\u200b\u200bAmazon EC2 M6 and Amazon EC2 M5 Pro Mac instances now in preview\u200b\u200b\u200b ",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/ec2-m6-m5-pro-mac-preview/",
-   "detail": "\u200b\u200b\u200b\u200b\u200b\u200b\u200bAmazon EC2 M6 and Amazon EC2 M5 Pro Mac instances are now available in preview for iOS and macOS developers. These instances, built on Apple M6 and M5 Pro chips, deliver performance improvements for application builds, testing, CI/CD pipelines, and AI coding agents.\u200b\u200b\u200b\u200b\u200b\u200b \u200b\u200b\u200b\u200b\u200b\u200b\u200b\u200b\u200b\u200bAmazon EC2 M6 Mac instances are powered by the Apple M6 chip with a 12-core CPU, 12-core GPU, and 32GB of unified memory, offering up to 34% better application build performance compared to Amazon EC2 M4 Mac instances. Amazon EC2 M5 Pro Mac instances are powered by the Apple M5 Pro chip with an 18-core CPU, 2",
+   "key": "feed:aws:42b4863fbc54",
+   "title": "Introducing memory-optimized Amazon EC2 X9g and X9gd instances",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/memory-optimized-ec2-x9g-x9gd-instances/",
+   "detail": "AWS is announcing the general availability of new memory-optimized Amazon EC2 X9g and X9gd instances. X9g and X9gd instances are powered by AWS Graviton5 processors that deliver up to 25% better compute performance than prior generation Graviton4-based X8g instances. They are ideal for memory-intensive workloads including real-time data analytics, in-memory databases, vector databases, high-performance relational databases, and electronic design automation (EDA) workloads. X9g and X9gd instances offer a 1:16 vCPU to memory ratio with up to 3TiB of memory, a 5x larger L3 cache, and DDR5 8800 MT",
    "actionable": false
   },
   {
    "cloud": "aws",
-   "service": "Amazon S3, Identity and Access Management, CloudWatch",
+   "service": "CloudWatch",
    "kind": "announcement",
-   "key": "feed:aws:ea64114e1c2a",
-   "title": "Amazon Bedrock Gateway and smart routing are now available in gated preview",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-bedrock-gateway-smart-routing-gated-preview/",
-   "detail": "Amazon Bedrock Gateway is a fully managed capability that helps organizations control model access, enforce spending limits, and monitor inference across Amazon Bedrock and supported external model providers. Smart routing in Amazon Bedrock sends each request to the best-fit model, so you pay for the intelligence each task needs. With Amazon Bedrock Gateway, you connect your identity provider, such as Okta or Microsoft Entra ID, or use AWS Identity and Access Management (IAM), and point your applications and coding tools at a gateway. The gateway routes each request to Amazon Bedrock models or",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "Amazon EC2",
-   "kind": "announcement",
-   "key": "feed:aws:0f1e032a9d13",
-   "title": "\u200bIntroducing AWS Continuum for threats (Gated Preview)",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-continuum-for-threats-gated-preview/",
-   "detail": "\u200bToday, AWS announces the gated preview of Continuum for threats, a capability of AWS Continuum that autonomously detects, investigates, and responds to threats in your AWS environment. It combines security findings with your infrastructure context to deliver high-fidelity detections, investigate them, and recommend or take response actions within the guardrails you define. Security teams can confirm which threats are real and respond with confidence. \u200bContinuum for threats integrates with Amazon GuardDuty, AWS CloudTrail, AWS Config, and customer-provided enrichments to deliver threat detecti",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "Amazon EC2",
-   "kind": "announcement",
-   "key": "feed:aws:7f447e0a2942",
-   "title": "Amazon EC2 C9gn instances powered by AWS Graviton5 now in preview",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/ec2-c9gn-instances-preview/",
-   "detail": "\u200b\u200bStarting today, new network-optimized Amazon Elastic Compute Cloud (Amazon EC2) C9gn instances, powered by AWS Graviton5 processors, are available in preview. AWS Graviton5 processors are custom designed by AWS to provide the best price performance for workloads in Amazon EC2. C9gn instances are the first EC2 compute instances to feature AWS Nitro v7 Cards, the next generation of AWS networking technology. They offer up to 600 Gbps of network bandwidth, the highest among network-optimized EC2 instances, along with up to 50% higher packet performance, and up to 25% better compute performance ",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "AWS IAM, Identity and Access Management",
-   "kind": "announcement",
-   "key": "feed:aws:8614c5351b01",
-   "title": "AWS Identity and Access Management (IAM) announces support for agent and workload identity (preview)",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-iam-agent-workload-identity/",
-   "detail": "Today, AWS Identity and Access Management (IAM) announces support for verifiable AI agent and workload identities, now in preview. Each agent or workload (a non-human caller, such as an application, service, or automated workflow) gets its own identity that builds on your existing IAM roles. The role defines what it can do. The identity shows exactly which agent made each request. You can reference the identity in IAM policies and audit it in AWS CloudTrail. With this, you can define identities in the context of your own business, using names you choose. Identities are Secure Production Identi",
+   "key": "feed:aws:fdbe19c670bf",
+   "title": "Amazon CloudWatch Omni now includes agent experiments, agent cost, and SLOs",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/cloudwatch-omni-agent-observability-v2/",
+   "detail": "Amazon CloudWatch Omni now includes agent experiments, agent cost visibility (in preview), Service Level Objectives (SLOs). With these features, teams can catch agent quality regressions before release, understand agent costs, measure their applications' reliability goals over time, and auto-trigger investigations. With agent experiments, you test a new agent version against your datasets, score each test case with your evaluators, and get a pass or fail verdict before release. A rule can also fail the run when a case that passed on the last passing run now fails. Add one command to your CI pi",
    "actionable": false
   }
  ],
