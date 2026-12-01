@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-01T21:37:07+00:00
+
+Tracking 4363 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**2 change(s), 0 actionable.**
+- · `announcement` Google Kubernetes Engine: Feature (November 30, 2026) ([link](https://docs.cloud.google.com/release-notes#November_30_2026))
+- · `announcement` Virtual Private Cloud: Feature (December 01, 2026) ([link](https://docs.cloud.google.com/release-notes#December_01_2026))
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-01T20:37:13+00:00
 
 Tracking 4363 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3008,3 @@ Tracking 4298 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 Sources that failed this run (1): maven/com.azure:azure-cosmos: The read operation timed out
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-19T17:15:54+00:00
-
-Tracking 4298 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**2 change(s), 0 actionable.**
-- · `announcement` AWS Deadline Cloud now supports Amazon EC2 G7 instances in service-managed fleets ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/deadline-cloud-supports-ec2-g7/))
-- · `announcement` API Gateway: Feature (November 18, 2026) ([link](https://docs.cloud.google.com/release-notes#November_18_2026))
