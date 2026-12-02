@@ -1,6 +1,17 @@
 {
- "at": "2026-12-02T13:37:31+00:00",
+ "at": "2026-12-02T14:37:34+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "gcp",
+   "service": "Compute Engine",
+   "kind": "announcement",
+   "key": "feed:gcp:2c40fc458ab5",
+   "title": "Compute Engine: Feature (December 02, 2026)",
+   "link": "https://docs.cloud.google.com/release-notes#December_02_2026",
+   "detail": "Preview : To protect a stateful workload that runs on a single VM against zonal disruptions, you can create a high availability controller. When a disruption occurs or when you trigger a failover, the controller moves your VM to a secondary zone. The controller force-attaches your regional disks in the secondary zone, starts the VM with the same configuration, and redirects network traffic to it. For more information, see About high availability controllers .",
+   "actionable": false
+  }
+ ],
  "errors": []
 }
