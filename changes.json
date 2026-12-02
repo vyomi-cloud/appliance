@@ -1,10 +1,27 @@
 {
- "at": "2026-12-02T19:37:52+00:00",
+ "at": "2026-12-02T20:37:45+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "gcp",
+   "service": "Google Kubernetes Engine",
+   "kind": "announcement",
+   "key": "feed:gcp:10104931779d",
+   "title": "Google Kubernetes Engine: Feature (December 02, 2026)",
+   "link": "https://docs.cloud.google.com/release-notes#December_02_2026",
+   "detail": "In GKE version 1.37.2-gke.1803000 and later, you can configure GKE to provision Hyperdisk Balanced node boot disks directly from Hyperdisk Storage Pools and Exapools by using the bootDiskStoragePools field in a custom ComputeClass. You can also configure the provisioned IOPS and throughput of Hyperdisk Balanced node boot disks in a custom ComputeClass. These features are available in GKE Standard clusters and in GKE Autopilot clusters for workloads that use node-based billing . For more information, see Provision node boot disks using Storage Pools .",
+   "actionable": false
+  }
+ ],
  "errors": [
+  "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
+  "maven/software.amazon.awssdk:sqs: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
   "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
-  "maven/com.azure:azure-storage-blob: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out"
+  "maven/com.azure:azure-cosmos: The read operation timed out",
+  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
+  "maven/com.azure:azure-data-appconfiguration: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
  ]
 }
