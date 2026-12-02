@@ -1,3 +1,11 @@
+### Upstream watch — 2026-12-02T05:37:18+00:00
+
+Tracking 4363 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-02T04:37:22+00:00
 
 Tracking 4363 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3006,3 @@ Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `announcement` Amazon Aurora DSQL now supports PL/pgSQL functions and procedures ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aurora-dsql-plpgsql-support/))
 - · `announcement` Amazon Aurora now supports moving clusters to a different VPC ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aurora-move-clusters-to-different-vpc/))
 - · `announcement` Amazon Cognito now supports AWS Secrets Manager for app client secrets ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/cognito-secrets-manager-integration/))
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-19T21:16:50+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**17 change(s), 8 actionable.**
