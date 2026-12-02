@@ -1,3 +1,11 @@
+### Upstream watch — 2026-12-02T08:37:22+00:00
+
+Tracking 4363 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-02T07:37:27+00:00
 
 Tracking 4363 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3006,3 @@ Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
-### Upstream watch — 2026-11-19T23:16:01+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**5 change(s), 0 actionable.**
-- · `announcement` Amazon Inspector Code Security adds GitHub Enterprise Server and private connectivity ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/inspector-code-ghes-private-network/))
-- · `announcement` Amazon S3 Tables now support promoting replicas to writable tables ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-tables-replication-writable-tables/))
-- · `spec-commit` Azure app: [ContainerApps] Fix no-resource-duplicates by removing redundant legacy interface templates (#48355) ([link](https://github.com/Azure/azure-rest-api-specs/commit/9be92ebb1e648caa5a2560c026404a48602bdd61))
