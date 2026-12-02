@@ -1,3 +1,12 @@
+### Upstream watch — 2026-12-02T12:37:26+00:00
+
+Tracking 4363 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**1 change(s), 0 actionable.**
+- · `announcement` API Gateway: Feature (December 02, 2026) ([link](https://docs.cloud.google.com/release-notes#December_02_2026))
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-02T11:37:31+00:00
 
 Tracking 4363 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3007,3 @@ Sources that failed this run (2): maven/com.azure:azure-cosmos: The read operati
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 ### Upstream watch — 2026-11-20T02:16:11+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**2 change(s), 2 actionable.**
-- 🔧 `spec-commit` Azure cognitiveservices: ContentSafety: provenance text support and Metadata result for 2026-07-01-preview (#48351) ([link](https://github.com/Azure/azure-rest-api-specs/commit/02d474d2d33a6c97edae203b4e7ad197e7361e51))
-- 🔧 `spec-commit` Azure cognitiveservices: ContentSafety: provenance text support and Metadata result for 2026-09-01-preview (#48350) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6dd38035785c61286e8202113090d6847729b09c))
-
-Sources that failed this run (1): maven/com.azure:azure-cosmos: The read operation timed out
