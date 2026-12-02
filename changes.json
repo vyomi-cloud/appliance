@@ -1,17 +1,6 @@
 {
- "at": "2026-12-02T12:37:26+00:00",
+ "at": "2026-12-02T13:37:31+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "gcp",
-   "service": "API Gateway",
-   "kind": "announcement",
-   "key": "feed:gcp:1b4ee0452041",
-   "title": "API Gateway: Feature (December 02, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_02_2026",
-   "detail": "API Gateway agent skills API Gateway agent skills are available in the public google/skills repository: api-gateway-openapi-spec-authoring , api-gateway-backend-security-and-rate-limiting , api-gateway-mcp-server , and api-gateway-troubleshooting . AI coding agents that use these skills can help you write OpenAPI documents for API Gateway, require API keys or JSON Web Tokens (JWTs), set quotas, expose your REST APIs as Model Context Protocol (MCP) tools (Preview), and troubleshoot failed requests. For more information, see API Gateway agent skills .",
-   "actionable": false
-  }
- ],
+ "changes": [],
  "errors": []
 }
