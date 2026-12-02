@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-02T23:37:50+00:00
+
+Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**2 change(s), 0 actionable.**
+- · `spec-commit` Azure cognitiveservices: [Content Safety] Publish Agent Hooks-native Unified Moderate data-plane preview (#48236) ([link](https://github.com/Azure/azure-rest-api-specs/commit/eb224a9da764caf1967491a352a9624419ca1557))
+- · `spec-commit` Azure storage: [Storage] Java Queue Typespec Migration (#48204) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6effbf8a7346cd777b33b8023c33f15a93a01822))
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-02T22:37:48+00:00
 
 Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3008,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
-**1 change(s), 1 actionable.**
-- 🔧 `spec-commit` Azure compute: [Compute] Add Bulk Actions GA API version 2026-10-16 (#47653) ([link](https://github.com/Azure/azure-rest-api-specs/commit/e4bf8ab03beb9a46c28a6f6a0e92e51ffec0c97d))
-
-Filed 1 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-20T16:16:24+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.

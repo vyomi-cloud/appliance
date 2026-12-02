@@ -1,6 +1,25 @@
 {
- "at": "2026-12-02T22:37:48+00:00",
+ "at": "2026-12-02T23:37:50+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "azure",
+   "service": "storage",
+   "kind": "spec-commit",
+   "key": "azure:storage:6effbf8a73",
+   "title": "Azure storage: [Storage] Java Queue Typespec Migration (#48204)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/6effbf8a7346cd777b33b8023c33f15a93a01822",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "cognitiveservices",
+   "kind": "spec-commit",
+   "key": "azure:cognitiveservices:eb224a9da7",
+   "title": "Azure cognitiveservices: [Content Safety] Publish Agent Hooks-native Unified Moderate data-plane preview (#48236)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/eb224a9da764caf1967491a352a9624419ca1557",
+   "actionable": false
+  }
+ ],
  "errors": []
 }
