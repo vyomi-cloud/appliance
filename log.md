@@ -1,3 +1,11 @@
+### Upstream watch — 2026-12-02T02:37:18+00:00
+
+Tracking 4363 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-02T01:37:35+00:00
 
 Tracking 4363 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3006,3 @@ Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `announcement` Aurora PostgreSQL with express configuration now supports Amazon VPC ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aurora-postgresql-express-vpc/))
 - · `release` cli:aws: 2.41.1 → 2.41.2
 - · `release` pypi:boto3: 1.44.6 → 1.44.7
-- · `release` pypi:botocore: 1.44.6 → 1.44.7
-
-Sources that failed this run (1): maven/com.google.cloud:google-cloud-firestore: The read operation timed out
-
-Filed 8 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-19T20:15:57+00:00
-
