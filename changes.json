@@ -1,83 +1,1441 @@
 {
- "at": "2026-12-02T17:37:38+00:00",
+ "at": "2026-12-02T18:37:47+00:00",
  "baseline": false,
  "changes": [
   {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:AddDBClusterToDBClusterGroup:added",
+   "title": "AWS rds: new operation AddDBClusterToDBClusterGroup",
+   "detail": {
+    "in": [
+     "DBClusterGroupIdentifier",
+     "DBClusterGroupUpgradeWave",
+     "DBClusterIdentifier"
+    ],
+    "required": [
+     "DBClusterGroupIdentifier",
+     "DBClusterIdentifier"
+    ],
+    "out": [],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:CreateBranch:added",
+   "title": "AWS rds: new operation CreateBranch",
+   "detail": {
+    "in": [
+     "BranchName",
+     "ScalingConfiguration",
+     "SourceBranchName",
+     "SourceDBClusterIdentifier",
+     "Tags",
+     "TtlSeconds"
+    ],
+    "required": [
+     "BranchName",
+     "SourceDBClusterIdentifier"
+    ],
+    "out": [
+     "Branch"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:CreateDBClusterGroup:added",
+   "title": "AWS rds: new operation CreateDBClusterGroup",
+   "detail": {
+    "in": [
+     "AdminUserPassword",
+     "AdminUsername",
+     "BackupRetentionPeriod",
+     "CopyTagsToSnapshot",
+     "DBClusterGroupIdentifier",
+     "DeletionProtection",
+     "EnableRouting",
+     "Engine",
+     "PreferredBackupWindow",
+     "PreferredMaintenanceWindow",
+     "RoutingEndpointConfiguration",
+     "TagSpecifications",
+     "Tags"
+    ],
+    "required": [
+     "DBClusterGroupIdentifier",
+     "Engine"
+    ],
+    "out": [
+     "DBClusterGroup"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:CreateDBClusterGroupSnapshot:added",
+   "title": "AWS rds: new operation CreateDBClusterGroupSnapshot",
+   "detail": {
+    "in": [
+     "DBClusterGroupIdentifier",
+     "DBClusterGroupSnapshotIdentifier",
+     "Tags"
+    ],
+    "required": [
+     "DBClusterGroupIdentifier",
+     "DBClusterGroupSnapshotIdentifier"
+    ],
+    "out": [
+     "DBClusterGroupSnapshot"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:CreateDataGroup:added",
+   "title": "AWS rds: new operation CreateDataGroup",
+   "detail": {
+    "in": [
+     "AdditionalEncryptionContext",
+     "DBClusterIdentifier",
+     "DataGroupEndpointName",
+     "DataGroupName",
+     "EnableEndpoint",
+     "KmsKeyId",
+     "Tags"
+    ],
+    "required": [
+     "DBClusterIdentifier",
+     "DataGroupName"
+    ],
+    "out": [
+     "DataGroup"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:DeleteBranch:added",
+   "title": "AWS rds: new operation DeleteBranch",
+   "detail": {
+    "in": [
+     "BranchName",
+     "DBClusterIdentifier"
+    ],
+    "required": [
+     "BranchName",
+     "DBClusterIdentifier"
+    ],
+    "out": [
+     "Branch"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:DeleteDBClusterGroup:added",
+   "title": "AWS rds: new operation DeleteDBClusterGroup",
+   "detail": {
+    "in": [
+     "DBClusterGroupIdentifier",
+     "DeleteAutomatedBackups"
+    ],
+    "required": [
+     "DBClusterGroupIdentifier"
+    ],
+    "out": [
+     "DBClusterGroup"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:DeleteDBClusterGroupAutomatedBackup:added",
+   "title": "AWS rds: new operation DeleteDBClusterGroupAutomatedBackup",
+   "detail": {
+    "in": [
+     "DBClusterGroupResourceId"
+    ],
+    "required": [
+     "DBClusterGroupResourceId"
+    ],
+    "out": [
+     "DBClusterGroupAutomatedBackup"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:DeleteDBClusterGroupSnapshot:added",
+   "title": "AWS rds: new operation DeleteDBClusterGroupSnapshot",
+   "detail": {
+    "in": [
+     "DBClusterGroupSnapshotIdentifier"
+    ],
+    "required": [
+     "DBClusterGroupSnapshotIdentifier"
+    ],
+    "out": [
+     "DBClusterGroupSnapshot"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:DeleteDataGroup:added",
+   "title": "AWS rds: new operation DeleteDataGroup",
+   "detail": {
+    "in": [
+     "DataGroupIdentifier"
+    ],
+    "required": [
+     "DataGroupIdentifier"
+    ],
+    "out": [
+     "DataGroup"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:DescribeBranches:added",
+   "title": "AWS rds: new operation DescribeBranches",
+   "detail": {
+    "in": [
+     "BranchName",
+     "DBClusterIdentifier",
+     "Filters",
+     "Marker",
+     "MaxRecords"
+    ],
+    "required": [],
+    "out": [
+     "Branches",
+     "Marker"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:DescribeDBClusterGroupAutomatedBackupMembers:added",
+   "title": "AWS rds: new operation DescribeDBClusterGroupAutomatedBackupMembers",
+   "detail": {
+    "in": [
+     "DBClusterGroupIdentifier",
+     "DBClusterGroupResourceId",
+     "DBClusterResourceId",
+     "Marker",
+     "MaxRecords",
+     "RestoreToTime"
+    ],
+    "required": [],
+    "out": [
+     "DBClusterGroupAutomatedBackupMembers",
+     "Marker"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:DescribeDBClusterGroupAutomatedBackups:added",
+   "title": "AWS rds: new operation DescribeDBClusterGroupAutomatedBackups",
+   "detail": {
+    "in": [
+     "DBClusterGroupIdentifier",
+     "DBClusterGroupResourceId",
+     "Filters",
+     "Marker",
+     "MaxRecords"
+    ],
+    "required": [],
+    "out": [
+     "DBClusterGroupAutomatedBackups",
+     "Marker"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:DescribeDBClusterGroupSnapshots:added",
+   "title": "AWS rds: new operation DescribeDBClusterGroupSnapshots",
+   "detail": {
+    "in": [
+     "DBClusterGroupIdentifier",
+     "DBClusterGroupSnapshotIdentifier",
+     "Filters",
+     "Marker",
+     "MaxRecords",
+     "SnapshotType"
+    ],
+    "required": [],
+    "out": [
+     "DBClusterGroupSnapshots",
+     "Marker"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:DescribeDBClusterGroups:added",
+   "title": "AWS rds: new operation DescribeDBClusterGroups",
+   "detail": {
+    "in": [
+     "DBClusterGroupIdentifier",
+     "Filters",
+     "Marker",
+     "MaxRecords"
+    ],
+    "required": [],
+    "out": [
+     "DBClusterGroups",
+     "Marker"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:DescribeDBClusterSnapshotDataGroups:added",
+   "title": "AWS rds: new operation DescribeDBClusterSnapshotDataGroups",
+   "detail": {
+    "in": [
+     "DBClusterSnapshotIdentifier",
+     "DataGroupIdentifier",
+     "Marker",
+     "MaxRecords"
+    ],
+    "required": [],
+    "out": [
+     "DBClusterSnapshotDataGroups",
+     "Marker"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:DescribeDataGroupRestoreWindows:added",
+   "title": "AWS rds: new operation DescribeDataGroupRestoreWindows",
+   "detail": {
+    "in": [
+     "DBClusterAutomatedBackupsArn",
+     "DataGroupIdentifier",
+     "Marker",
+     "MaxRecords",
+     "RestoreToTime"
+    ],
+    "required": [],
+    "out": [
+     "DataGroupRestoreWindows",
+     "Marker"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:DescribeDataGroups:added",
+   "title": "AWS rds: new operation DescribeDataGroups",
+   "detail": {
+    "in": [
+     "DBClusterIdentifier",
+     "DataGroupIdentifier",
+     "Filters",
+     "Marker",
+     "MaxRecords"
+    ],
+    "required": [],
+    "out": [
+     "DataGroups",
+     "Marker"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:ModifyDBClusterGroup:added",
+   "title": "AWS rds: new operation ModifyDBClusterGroup",
+   "detail": {
+    "in": [
+     "AdminUserPassword",
+     "AdminUsername",
+     "ApplyImmediately",
+     "BackupRetentionPeriod",
+     "CopyTagsToSnapshot",
+     "DBClusterGroupIdentifier",
+     "DeletionProtection",
+     "EnableRouting",
+     "EngineVersion",
+     "PreferredBackupWindow",
+     "PreferredMaintenanceWindow",
+     "RoutingEndpointConfiguration"
+    ],
+    "required": [
+     "DBClusterGroupIdentifier"
+    ],
+    "out": [
+     "DBClusterGroup"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:ModifyDataGroup:added",
+   "title": "AWS rds: new operation ModifyDataGroup",
+   "detail": {
+    "in": [
+     "DataGroupEndpointName",
+     "DataGroupIdentifier",
+     "EnableEndpoint"
+    ],
+    "required": [
+     "DataGroupIdentifier"
+    ],
+    "out": [
+     "DataGroup"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:MoveDataGroup:added",
+   "title": "AWS rds: new operation MoveDataGroup",
+   "detail": {
+    "in": [
+     "DataGroupIdentifier",
+     "MoveOperation",
+     "TargetDBClusterIdentifier"
+    ],
+    "required": [
+     "DataGroupIdentifier",
+     "MoveOperation"
+    ],
+    "out": [
+     "DataGroup"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:RemoveDBClusterFromDBClusterGroup:added",
+   "title": "AWS rds: new operation RemoveDBClusterFromDBClusterGroup",
+   "detail": {
+    "in": [
+     "DBClusterGroupIdentifier",
+     "DBClusterIdentifier"
+    ],
+    "required": [
+     "DBClusterGroupIdentifier",
+     "DBClusterIdentifier"
+    ],
+    "out": [],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:RestoreDBClusterGroupFromSnapshot:added",
+   "title": "AWS rds: new operation RestoreDBClusterGroupFromSnapshot",
+   "detail": {
+    "in": [
+     "AdminUserPassword",
+     "AdminUsername",
+     "BackupRetentionPeriod",
+     "CopyTagsToSnapshot",
+     "DBClusterGroupIdentifier",
+     "DBClusterGroupSnapshotIdentifier",
+     "DeletionProtection",
+     "EnableRouting",
+     "MemberClusterOverrides",
+     "MemberClusterProvisioningConfiguration",
+     "PreferredBackupWindow",
+     "PreferredMaintenanceWindow",
+     "RoutingEndpointConfiguration",
+     "TagSpecifications",
+     "Tags"
+    ],
+    "required": [
+     "DBClusterGroupIdentifier",
+     "DBClusterGroupSnapshotIdentifier"
+    ],
+    "out": [
+     "DBClusterGroup"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:RestoreDBClusterGroupToPointInTime:added",
+   "title": "AWS rds: new operation RestoreDBClusterGroupToPointInTime",
+   "detail": {
+    "in": [
+     "AdminUserPassword",
+     "AdminUsername",
+     "BackupRetentionPeriod",
+     "CopyTagsToSnapshot",
+     "DBClusterGroupIdentifier",
+     "DeletionProtection",
+     "EnableRouting",
+     "MemberClusterOverrides",
+     "MemberClusterProvisioningConfiguration",
+     "PreferredBackupWindow",
+     "PreferredMaintenanceWindow",
+     "RestoreToTime",
+     "RoutingEndpointConfiguration",
+     "SourceDBClusterGroupIdentifier",
+     "SourceDBClusterGroupResourceId",
+     "TagSpecifications",
+     "Tags",
+     "UseLatestRestorableTime"
+    ],
+    "required": [
+     "DBClusterGroupIdentifier"
+    ],
+    "out": [
+     "DBClusterGroup"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-added",
+   "key": "aws:rds:ResyncIntegration:added",
+   "title": "AWS rds: new operation ResyncIntegration",
+   "detail": {
+    "in": [
+     "FullResync",
+     "IntegrationIdentifier",
+     "Tables"
+    ],
+    "required": [
+     "IntegrationIdentifier"
+    ],
+    "out": [
+     "AdditionalEncryptionContext",
+     "CreateTime",
+     "DataFilter",
+     "DataRules",
+     "Description",
+     "ErrorMessage",
+     "Errors",
+     "IntegrationArn",
+     "IntegrationCreateTime",
+     "IntegrationName",
+     "KMSKeyId",
+     "SourceArn",
+     "Statistics",
+     "Status",
+     "Tags",
+     "TargetArn"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-changed",
+   "key": "aws:rds:CreateCustomDBEngineVersion:b8e54509b6cb",
+   "title": "AWS rds: operation CreateCustomDBEngineVersion changed",
+   "detail": {
+    "out": {
+     "was": [
+      "CreateTime",
+      "CustomDBEngineVersionManifest",
+      "DBEngineDescription",
+      "DBEngineMediaType",
+      "DBEngineVersionArn",
+      "DBEngineVersionDescription",
+      "DBParameterGroupFamily",
+      "DatabaseInstallationFiles",
+      "DatabaseInstallationFilesS3BucketName",
+      "DatabaseInstallationFilesS3Prefix",
+      "DefaultCharacterSet",
+      "Engine",
+      "EngineVersion",
+      "ExportableLogTypes",
+      "FailureReason",
+      "Image",
+      "KMSKeyId",
+      "MajorEngineVersion",
+      "ServerlessV2FeaturesSupport",
+      "Status",
+      "SupportedCACertificateIdentifiers",
+      "SupportedCharacterSets",
+      "SupportedEngineModes",
+      "SupportedFeatureNames",
+      "SupportedNcharCharacterSets",
+      "SupportedTimezones",
+      "SupportsBabelfish",
+      "SupportsCertificateRotationWithoutRestart",
+      "SupportsGlobalDatabases",
+      "SupportsIntegrations",
+      "SupportsLimitlessDatabase",
+      "SupportsLocalWriteForwarding",
+      "SupportsLogExportsToCloudwatchLogs",
+      "SupportsParallelQuery",
+      "SupportsReadReplica",
+      "TagList",
+      "ValidUpgradeTarget"
+     ],
+     "now": [
+      "CreateTime",
+      "CustomDBEngineVersionManifest",
+      "DBEngineDescription",
+      "DBEngineMediaType",
+      "DBEngineVersionArn",
+      "DBEngineVersionDescription",
+      "DBParameterGroupFamily",
+      "DatabaseInstallationFiles",
+      "DatabaseInstallationFilesS3BucketName",
+      "DatabaseInstallationFilesS3Prefix",
+      "DefaultCharacterSet",
+      "Engine",
+      "EngineVersion",
+      "ExportableLogTypes",
+      "FailureReason",
+      "Image",
+      "KMSKeyId",
+      "MajorEngineVersion",
+      "ServerlessV2FeaturesSupport",
+      "Status",
+      "SupportedCACertificateIdentifiers",
+      "SupportedCharacterSets",
+      "SupportedEngineModes",
+      "SupportedFeatureNames",
+      "SupportedNcharCharacterSets",
+      "SupportedTimezones",
+      "SupportsBabelfish",
+      "SupportsCertificateRotationWithoutRestart",
+      "SupportsDBClusterGroup",
+      "SupportsDataGroups",
+      "SupportsGlobalDatabases",
+      "SupportsIntegrations",
+      "SupportsLimitlessDatabase",
+      "SupportsLocalWriteForwarding",
+      "SupportsLogExportsToCloudwatchLogs",
+      "SupportsParallelQuery",
+      "SupportsReadReplica",
+      "TagList",
+      "ValidUpgradeTarget"
+     ]
+    }
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-changed",
+   "key": "aws:rds:CreateIntegration:b427a3b15648",
+   "title": "AWS rds: operation CreateIntegration changed",
+   "detail": {
+    "in": {
+     "was": [
+      "AdditionalEncryptionContext",
+      "DataFilter",
+      "Description",
+      "IntegrationName",
+      "KMSKeyId",
+      "SourceArn",
+      "Tags",
+      "TargetArn"
+     ],
+     "now": [
+      "AdditionalEncryptionContext",
+      "DataFilter",
+      "DataRules",
+      "Description",
+      "IntegrationName",
+      "KMSKeyId",
+      "SourceArn",
+      "Tags",
+      "TargetArn"
+     ]
+    },
+    "out": {
+     "was": [
+      "AdditionalEncryptionContext",
+      "CreateTime",
+      "DataFilter",
+      "Description",
+      "Errors",
+      "IntegrationArn",
+      "IntegrationName",
+      "KMSKeyId",
+      "SourceArn",
+      "Status",
+      "Tags",
+      "TargetArn"
+     ],
+     "now": [
+      "AdditionalEncryptionContext",
+      "CreateTime",
+      "DataFilter",
+      "DataRules",
+      "Description",
+      "ErrorMessage",
+      "Errors",
+      "IntegrationArn",
+      "IntegrationCreateTime",
+      "IntegrationName",
+      "KMSKeyId",
+      "SourceArn",
+      "Statistics",
+      "Status",
+      "Tags",
+      "TargetArn"
+     ]
+    }
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-changed",
+   "key": "aws:rds:DeleteCustomDBEngineVersion:25cce5be99e9",
+   "title": "AWS rds: operation DeleteCustomDBEngineVersion changed",
+   "detail": {
+    "out": {
+     "was": [
+      "CreateTime",
+      "CustomDBEngineVersionManifest",
+      "DBEngineDescription",
+      "DBEngineMediaType",
+      "DBEngineVersionArn",
+      "DBEngineVersionDescription",
+      "DBParameterGroupFamily",
+      "DatabaseInstallationFiles",
+      "DatabaseInstallationFilesS3BucketName",
+      "DatabaseInstallationFilesS3Prefix",
+      "DefaultCharacterSet",
+      "Engine",
+      "EngineVersion",
+      "ExportableLogTypes",
+      "FailureReason",
+      "Image",
+      "KMSKeyId",
+      "MajorEngineVersion",
+      "ServerlessV2FeaturesSupport",
+      "Status",
+      "SupportedCACertificateIdentifiers",
+      "SupportedCharacterSets",
+      "SupportedEngineModes",
+      "SupportedFeatureNames",
+      "SupportedNcharCharacterSets",
+      "SupportedTimezones",
+      "SupportsBabelfish",
+      "SupportsCertificateRotationWithoutRestart",
+      "SupportsGlobalDatabases",
+      "SupportsIntegrations",
+      "SupportsLimitlessDatabase",
+      "SupportsLocalWriteForwarding",
+      "SupportsLogExportsToCloudwatchLogs",
+      "SupportsParallelQuery",
+      "SupportsReadReplica",
+      "TagList",
+      "ValidUpgradeTarget"
+     ],
+     "now": [
+      "CreateTime",
+      "CustomDBEngineVersionManifest",
+      "DBEngineDescription",
+      "DBEngineMediaType",
+      "DBEngineVersionArn",
+      "DBEngineVersionDescription",
+      "DBParameterGroupFamily",
+      "DatabaseInstallationFiles",
+      "DatabaseInstallationFilesS3BucketName",
+      "DatabaseInstallationFilesS3Prefix",
+      "DefaultCharacterSet",
+      "Engine",
+      "EngineVersion",
+      "ExportableLogTypes",
+      "FailureReason",
+      "Image",
+      "KMSKeyId",
+      "MajorEngineVersion",
+      "ServerlessV2FeaturesSupport",
+      "Status",
+      "SupportedCACertificateIdentifiers",
+      "SupportedCharacterSets",
+      "SupportedEngineModes",
+      "SupportedFeatureNames",
+      "SupportedNcharCharacterSets",
+      "SupportedTimezones",
+      "SupportsBabelfish",
+      "SupportsCertificateRotationWithoutRestart",
+      "SupportsDBClusterGroup",
+      "SupportsDataGroups",
+      "SupportsGlobalDatabases",
+      "SupportsIntegrations",
+      "SupportsLimitlessDatabase",
+      "SupportsLocalWriteForwarding",
+      "SupportsLogExportsToCloudwatchLogs",
+      "SupportsParallelQuery",
+      "SupportsReadReplica",
+      "TagList",
+      "ValidUpgradeTarget"
+     ]
+    }
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-changed",
+   "key": "aws:rds:DeleteIntegration:459dd0f033d3",
+   "title": "AWS rds: operation DeleteIntegration changed",
+   "detail": {
+    "out": {
+     "was": [
+      "AdditionalEncryptionContext",
+      "CreateTime",
+      "DataFilter",
+      "Description",
+      "Errors",
+      "IntegrationArn",
+      "IntegrationName",
+      "KMSKeyId",
+      "SourceArn",
+      "Status",
+      "Tags",
+      "TargetArn"
+     ],
+     "now": [
+      "AdditionalEncryptionContext",
+      "CreateTime",
+      "DataFilter",
+      "DataRules",
+      "Description",
+      "ErrorMessage",
+      "Errors",
+      "IntegrationArn",
+      "IntegrationCreateTime",
+      "IntegrationName",
+      "KMSKeyId",
+      "SourceArn",
+      "Statistics",
+      "Status",
+      "Tags",
+      "TargetArn"
+     ]
+    }
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-changed",
+   "key": "aws:rds:ModifyCustomDBEngineVersion:c5ef0b4efd99",
+   "title": "AWS rds: operation ModifyCustomDBEngineVersion changed",
+   "detail": {
+    "out": {
+     "was": [
+      "CreateTime",
+      "CustomDBEngineVersionManifest",
+      "DBEngineDescription",
+      "DBEngineMediaType",
+      "DBEngineVersionArn",
+      "DBEngineVersionDescription",
+      "DBParameterGroupFamily",
+      "DatabaseInstallationFiles",
+      "DatabaseInstallationFilesS3BucketName",
+      "DatabaseInstallationFilesS3Prefix",
+      "DefaultCharacterSet",
+      "Engine",
+      "EngineVersion",
+      "ExportableLogTypes",
+      "FailureReason",
+      "Image",
+      "KMSKeyId",
+      "MajorEngineVersion",
+      "ServerlessV2FeaturesSupport",
+      "Status",
+      "SupportedCACertificateIdentifiers",
+      "SupportedCharacterSets",
+      "SupportedEngineModes",
+      "SupportedFeatureNames",
+      "SupportedNcharCharacterSets",
+      "SupportedTimezones",
+      "SupportsBabelfish",
+      "SupportsCertificateRotationWithoutRestart",
+      "SupportsGlobalDatabases",
+      "SupportsIntegrations",
+      "SupportsLimitlessDatabase",
+      "SupportsLocalWriteForwarding",
+      "SupportsLogExportsToCloudwatchLogs",
+      "SupportsParallelQuery",
+      "SupportsReadReplica",
+      "TagList",
+      "ValidUpgradeTarget"
+     ],
+     "now": [
+      "CreateTime",
+      "CustomDBEngineVersionManifest",
+      "DBEngineDescription",
+      "DBEngineMediaType",
+      "DBEngineVersionArn",
+      "DBEngineVersionDescription",
+      "DBParameterGroupFamily",
+      "DatabaseInstallationFiles",
+      "DatabaseInstallationFilesS3BucketName",
+      "DatabaseInstallationFilesS3Prefix",
+      "DefaultCharacterSet",
+      "Engine",
+      "EngineVersion",
+      "ExportableLogTypes",
+      "FailureReason",
+      "Image",
+      "KMSKeyId",
+      "MajorEngineVersion",
+      "ServerlessV2FeaturesSupport",
+      "Status",
+      "SupportedCACertificateIdentifiers",
+      "SupportedCharacterSets",
+      "SupportedEngineModes",
+      "SupportedFeatureNames",
+      "SupportedNcharCharacterSets",
+      "SupportedTimezones",
+      "SupportsBabelfish",
+      "SupportsCertificateRotationWithoutRestart",
+      "SupportsDBClusterGroup",
+      "SupportsDataGroups",
+      "SupportsGlobalDatabases",
+      "SupportsIntegrations",
+      "SupportsLimitlessDatabase",
+      "SupportsLocalWriteForwarding",
+      "SupportsLogExportsToCloudwatchLogs",
+      "SupportsParallelQuery",
+      "SupportsReadReplica",
+      "TagList",
+      "ValidUpgradeTarget"
+     ]
+    }
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-changed",
+   "key": "aws:rds:ModifyDBCluster:e8ab58373e5d",
+   "title": "AWS rds: operation ModifyDBCluster changed",
+   "detail": {
+    "in": {
+     "was": [
+      "AllocatedStorage",
+      "AllowEngineModeChange",
+      "AllowMajorVersionUpgrade",
+      "ApplyImmediately",
+      "AutoMinorVersionUpgrade",
+      "AwsBackupRecoveryPointArn",
+      "BacktrackWindow",
+      "BackupRetentionPeriod",
+      "CACertificateIdentifier",
+      "CloudwatchLogsExportConfiguration",
+      "CopyTagsToSnapshot",
+      "DBClusterIdentifier",
+      "DBClusterInstanceClass",
+      "DBClusterParameterGroupName",
+      "DBInstanceParameterGroupName",
+      "DBSubnetGroupName",
+      "DatabaseInsightsMode",
+      "DeletionProtection",
+      "Domain",
+      "DomainIAMRoleName",
+      "EnableGlobalWriteForwarding",
+      "EnableHttpEndpoint",
+      "EnableIAMDatabaseAuthentication",
+      "EnableInternetAccessGateway",
+      "EnableLimitlessDatabase",
+      "EnableLocalWriteForwarding",
+      "EnablePerformanceInsights",
+      "EnableVPCNetworking",
+      "EngineLifecycleSupport",
+      "EngineMode",
+      "EngineVersion",
+      "Iops",
+      "ManageMasterUserPassword",
+      "MasterUserAuthenticationType",
+      "MasterUserPassword",
+      "MasterUserSecretKmsKeyId",
+      "MonitoringInterval",
+      "MonitoringRoleArn",
+      "NetworkType",
+      "NewDBClusterIdentifier",
+      "OptionGroupName",
+      "PerformanceInsightsKMSKeyId",
+      "PerformanceInsightsRetentionPeriod",
+      "Port",
+      "PreferredBackupWindow",
+      "PreferredMaintenanceWindow",
+      "RotateMasterUserPassword",
+      "ScalingConfiguration",
+      "ServerlessV2ScalingConfiguration",
+      "StorageType",
+      "VpcSecurityGroupIds"
+     ],
+     "now": [
+      "AllocatedStorage",
+      "AllowEngineModeChange",
+      "AllowMajorVersionUpgrade",
+      "ApplyImmediately",
+      "AutoMinorVersionUpgrade",
+      "AwsBackupRecoveryPointArn",
+      "BacktrackWindow",
+      "BackupRetentionPeriod",
+      "CACertificateIdentifier",
+      "CloudwatchLogsExportConfiguration",
+      "CopyTagsToSnapshot",
+      "DBClusterGroupUpgradeWave",
+      "DBClusterIdentifier",
+      "DBClusterInstanceClass",
+      "DBClusterParameterGroupName",
+      "DBInstanceParameterGroupName",
+      "DBSubnetGroupName",
+      "DatabaseInsightsMode",
+      "DeletionProtection",
+      "Domain",
+      "DomainIAMRoleName",
+      "EnableGlobalWriteForwarding",
+      "EnableHttpEndpoint",
+      "EnableIAMDatabaseAuthentication",
+      "EnableInternetAccessGateway",
+      "EnableLimitlessDatabase",
+      "EnableLocalWriteForwarding",
+      "EnablePerformanceInsights",
+      "EnableVPCNetworking",
+      "EngineLifecycleSupport",
+      "EngineMode",
+      "EngineVersion",
+      "Iops",
+      "ManageMasterUserPassword",
+      "MasterUserAuthenticationType",
+      "MasterUserPassword",
+      "MasterUserSecretKmsKeyId",
+      "MonitoringInterval",
+      "MonitoringRoleArn",
+      "NetworkType",
+      "NewDBClusterIdentifier",
+      "OptionGroupName",
+      "PerformanceInsightsKMSKeyId",
+      "PerformanceInsightsRetentionPeriod",
+      "Port",
+      "PreferredBackupWindow",
+      "PreferredMaintenanceWindow",
+      "RotateMasterUserPassword",
+      "ScalingConfiguration",
+      "ServerlessV2ScalingConfiguration",
+      "StorageType",
+      "VpcSecurityGroupIds"
+     ]
+    }
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-changed",
+   "key": "aws:rds:ModifyIntegration:de7b15f28564",
+   "title": "AWS rds: operation ModifyIntegration changed",
+   "detail": {
+    "in": {
+     "was": [
+      "DataFilter",
+      "Description",
+      "IntegrationIdentifier",
+      "IntegrationName"
+     ],
+     "now": [
+      "DataFilter",
+      "DataRules",
+      "Description",
+      "IntegrationIdentifier",
+      "IntegrationName"
+     ]
+    },
+    "out": {
+     "was": [
+      "AdditionalEncryptionContext",
+      "CreateTime",
+      "DataFilter",
+      "Description",
+      "Errors",
+      "IntegrationArn",
+      "IntegrationName",
+      "KMSKeyId",
+      "SourceArn",
+      "Status",
+      "Tags",
+      "TargetArn"
+     ],
+     "now": [
+      "AdditionalEncryptionContext",
+      "CreateTime",
+      "DataFilter",
+      "DataRules",
+      "Description",
+      "ErrorMessage",
+      "Errors",
+      "IntegrationArn",
+      "IntegrationCreateTime",
+      "IntegrationName",
+      "KMSKeyId",
+      "SourceArn",
+      "Statistics",
+      "Status",
+      "Tags",
+      "TargetArn"
+     ]
+    }
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-changed",
+   "key": "aws:rds:RestoreDBClusterFromSnapshot:84f5c47c6575",
+   "title": "AWS rds: operation RestoreDBClusterFromSnapshot changed",
+   "detail": {
+    "in": {
+     "was": [
+      "AssociatedRoles",
+      "AvailabilityZones",
+      "BacktrackWindow",
+      "BackupRetentionPeriod",
+      "CopyTagsToSnapshot",
+      "DBClusterIdentifier",
+      "DBClusterInstanceClass",
+      "DBClusterParameterGroupName",
+      "DBSubnetGroupName",
+      "DatabaseName",
+      "DeletionProtection",
+      "Domain",
+      "DomainIAMRoleName",
+      "EnableCloudwatchLogsExports",
+      "EnableIAMDatabaseAuthentication",
+      "EnableInternetAccessGateway",
+      "EnablePerformanceInsights",
+      "EnableVPCNetworking",
+      "Engine",
+      "EngineLifecycleSupport",
+      "EngineMode",
+      "EngineVersion",
+      "Iops",
+      "KmsKeyId",
+      "MonitoringInterval",
+      "MonitoringRoleArn",
+      "NetworkType",
+      "OptionGroupName",
+      "PerformanceInsightsKMSKeyId",
+      "PerformanceInsightsRetentionPeriod",
+      "Port",
+      "PreferredBackupWindow",
+      "PubliclyAccessible",
+      "RdsCustomClusterConfiguration",
+      "ScalingConfiguration",
+      "ServerlessV2ScalingConfiguration",
+      "SnapshotIdentifier",
+      "StorageType",
+      "TagSpecifications",
+      "Tags",
+      "VpcSecurityGroupIds"
+     ],
+     "now": [
+      "AssociatedRoles",
+      "AvailabilityZones",
+      "BacktrackWindow",
+      "BackupRetentionPeriod",
+      "CopyTagsToSnapshot",
+      "DBClusterIdentifier",
+      "DBClusterInstanceClass",
+      "DBClusterParameterGroupName",
+      "DBSubnetGroupName",
+      "DataGroupRestoreConfigurations",
+      "DatabaseName",
+      "DeletionProtection",
+      "Domain",
+      "DomainIAMRoleName",
+      "EnableCloudwatchLogsExports",
+      "EnableIAMDatabaseAuthentication",
+      "EnableInternetAccessGateway",
+      "EnablePerformanceInsights",
+      "EnableVPCNetworking",
+      "Engine",
+      "EngineLifecycleSupport",
+      "EngineMode",
+      "EngineVersion",
+      "Iops",
+      "KmsKeyId",
+      "MonitoringInterval",
+      "MonitoringRoleArn",
+      "NetworkType",
+      "OptionGroupName",
+      "PerformanceInsightsKMSKeyId",
+      "PerformanceInsightsRetentionPeriod",
+      "Port",
+      "PreferredBackupWindow",
+      "PubliclyAccessible",
+      "RdsCustomClusterConfiguration",
+      "ScalingConfiguration",
+      "ServerlessV2ScalingConfiguration",
+      "SnapshotIdentifier",
+      "StorageType",
+      "TagSpecifications",
+      "Tags",
+      "VpcSecurityGroupIds"
+     ]
+    }
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "rds",
+   "kind": "operation-changed",
+   "key": "aws:rds:RestoreDBClusterToPointInTime:99e02541ef13",
+   "title": "AWS rds: operation RestoreDBClusterToPointInTime changed",
+   "detail": {
+    "in": {
+     "was": [
+      "AssociatedRoles",
+      "BacktrackWindow",
+      "BackupRetentionPeriod",
+      "CopyTagsToSnapshot",
+      "DBClusterIdentifier",
+      "DBClusterInstanceClass",
+      "DBClusterParameterGroupName",
+      "DBSubnetGroupName",
+      "DeletionProtection",
+      "Domain",
+      "DomainIAMRoleName",
+      "EnableCloudwatchLogsExports",
+      "EnableIAMDatabaseAuthentication",
+      "EnableInternetAccessGateway",
+      "EnablePerformanceInsights",
+      "EnableVPCNetworking",
+      "EngineLifecycleSupport",
+      "EngineMode",
+      "Iops",
+      "KmsKeyId",
+      "MonitoringInterval",
+      "MonitoringRoleArn",
+      "NetworkType",
+      "OptionGroupName",
+      "PerformanceInsightsKMSKeyId",
+      "PerformanceInsightsRetentionPeriod",
+      "Port",
+      "PreferredBackupWindow",
+      "PubliclyAccessible",
+      "RdsCustomClusterConfiguration",
+      "RestoreToTime",
+      "RestoreType",
+      "ScalingConfiguration",
+      "ServerlessV2ScalingConfiguration",
+      "SourceDBClusterIdentifier",
+      "SourceDbClusterResourceId",
+      "StorageType",
+      "TagSpecifications",
+      "Tags",
+      "UseLatestRestorableTime",
+      "VpcSecurityGroupIds"
+     ],
+     "now": [
+      "AssociatedRoles",
+      "BacktrackWindow",
+      "BackupRetentionPeriod",
+      "CopyTagsToSnapshot",
+      "DBClusterIdentifier",
+      "DBClusterInstanceClass",
+      "DBClusterParameterGroupName",
+      "DBSubnetGroupName",
+      "DataGroupRestoreConfigurations",
+      "DeletionProtection",
+      "Domain",
+      "DomainIAMRoleName",
+      "EnableCloudwatchLogsExports",
+      "EnableIAMDatabaseAuthentication",
+      "EnableInternetAccessGateway",
+      "EnablePerformanceInsights",
+      "EnableVPCNetworking",
+      "EngineLifecycleSupport",
+      "EngineMode",
+      "Iops",
+      "KmsKeyId",
+      "MonitoringInterval",
+      "MonitoringRoleArn",
+      "NetworkType",
+      "OptionGroupName",
+      "PerformanceInsightsKMSKeyId",
+      "PerformanceInsightsRetentionPeriod",
+      "Port",
+      "PreferredBackupWindow",
+      "PubliclyAccessible",
+      "RdsCustomClusterConfiguration",
+      "RestoreToTime",
+      "RestoreType",
+      "ScalingConfiguration",
+      "ServerlessV2ScalingConfiguration",
+      "SourceDBClusterIdentifier",
+      "SourceDbClusterResourceId",
+      "StorageType",
+      "TagSpecifications",
+      "Tags",
+      "UseLatestRestorableTime",
+      "VpcSecurityGroupIds"
+     ]
+    }
+   },
+   "actionable": true
+  },
+  {
    "cloud": "sdk",
-   "service": "cli:aws",
+   "service": "pypi:boto3",
    "kind": "release",
-   "key": "ver:cli:aws:2.43.2",
-   "title": "cli:aws: 2.43.1 \u2192 2.43.2",
+   "key": "ver:pypi:boto3:1.44.18",
+   "title": "pypi:boto3: 1.44.17 \u2192 1.44.18",
    "actionable": false
   },
   {
-   "cloud": "aws",
-   "service": "Identity and Access Management, AWS KMS, Key Management Service",
-   "kind": "announcement",
-   "key": "feed:aws:0d77f34f8d88",
-   "title": "AWS Ops Agent code change risk analysis is now generally available",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/ops-agent-code-change-analysis/",
-   "detail": "AWS Ops Agent (formerly DevOps Agent) code change risk analysis is now generally available. It reviews code changes for production risks before they are deployed, using the code dependencies and application topology that AWS Ops Agent learns from your connected repositories and environments. You can request an analysis through custom agents, chat, or webhooks, or turn on automatic pull request analysis for your developers' code repositories. Code change risk analysis uses production intelligence to check whether a code change will break your observability metrics and alarms. It also checks whe",
+   "cloud": "sdk",
+   "service": "pypi:botocore",
+   "kind": "release",
+   "key": "ver:pypi:botocore:1.44.18",
+   "title": "pypi:botocore: 1.44.17 \u2192 1.44.18",
    "actionable": false
   },
   {
-   "cloud": "aws",
-   "service": "Aurora",
+   "cloud": "azure",
+   "service": "Virtual Network",
    "kind": "announcement",
-   "key": "feed:aws:b5c49817647a",
-   "title": "Announcing database branching for Amazon Aurora PostgreSQL (Preview)",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-branching-preview/",
-   "detail": "Today, AWS announces the preview of database branching for Amazon Aurora PostgreSQL, letting developers and AI coding agents safely test database changes against production data before shipping them. With branching, every developer, agent, and pull request can get its own isolated branch of the production database to run and validate migrations in parallel, without coordinating access to a shared staging environment or queuing behind one another. As AI agents increase the pace of application and database schema changes, branching helps you keep database testing moving at the pace of applicatio",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "Amazon VPC",
-   "kind": "announcement",
-   "key": "feed:aws:f2beada2d109",
-   "title": "Simplify your network operations with AWS Ops Agent for networking, now available in preview",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/announcing-AWS-ops-agent-for-networking-preview/",
-   "detail": "Today, AWS announces the preview of AWS Ops Agent for networking, an AWS networking specialist in AWS Ops Agent that helps you troubleshoot connectivity, strengthen network security, and improve network resiliency across all your accounts and Regions. It quickly gives you accurate, verified answers to networking questions, at the scale of your entire network, so they can resolve issues faster and prevent future ones. Until now, AWS Ops Agent answered networking questions by gathering resource configuration by making individual AWS API calls, and correlating with AWS CloudTrail changes, metrics",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "CloudWatch",
-   "kind": "announcement",
-   "key": "feed:aws:c4301dd1de82",
-   "title": "AWS Ops Agent for FinOps (Preview. Formerly known as AWS FinOps Agent) now works across your AWS Organization ",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-ops-agent-finops/",
-   "detail": "AWS Ops Agent for FinOps (preview) investigates cost anomalies, answers cost questions and runs recurring cost reports for FinOps and finance teams. You can now set up one agent for your whole AWS Organization from your management account or a delegated administrator account. It gets read-only access to cost and usage data across your member accounts, plus Amazon CloudWatch metrics and AWS CloudTrail activity for investigations. The agent can also answer questions in natural language from your AWS Cost and Usage Report data, at line-item detail such as cost by resource or by tag; turn it on wh",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "Amazon RDS, Aurora",
-   "kind": "announcement",
-   "key": "feed:aws:b77d1158ea34",
-   "title": "Announcing database cluster groups for Amazon Aurora MySQL (Preview)",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/announcing-database-cluster-groups-amazon-aurora-mysql-preview/",
-   "detail": "Today, AWS announces the preview of database cluster groups for Amazon Aurora MySQL, a new capability to manage multiple database clusters as a group, simplifying operations and scaling while preserving the flexibility and control of independent database clusters. With database cluster group, you can coordinate operations across related database clusters, including rolling minor version upgrades, maintenance, monitoring, and backups that restore them to a consistent point in time, making it easier to keep your database clusters up to date. As demand changes, you can add database clusters to in",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "AWS KMS, Amazon RDS, Aurora",
-   "kind": "announcement",
-   "key": "feed:aws:17d3f17bf6f7",
-   "title": "Announcing data groups to simplify multi-tenancy in Amazon Aurora (Preview)",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-aurora-data-groups/",
-   "detail": "Today, AWS announces the preview of data groups for Amazon Aurora PostgreSQL, giving multi-tenant application developers control over individual tenants' data within a shared Aurora cluster. Data groups make multi-tenant architectures easier to manage and more cost-efficient to run on shared clusters. Each tenant, represented as a data group, can now be encrypted with its own AWS KMS key, restored from a backup independently, and moved between clusters within seconds, with no application changes. Traditionally, developers building multi-tenant applications had to choose between a dedicated dat",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "Amazon S3, Amazon RDS, Aurora",
-   "kind": "announcement",
-   "key": "feed:aws:baf2a5f78d05",
-   "title": "Aurora PostgreSQL now supports integration with Amazon S3 Tables (Preview)",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-s3-tables-preview/",
-   "detail": "Amazon Aurora PostgreSQL integration with Amazon S3 Tables is now available in preview. The integration is fully managed and continuously replicates operational data from Aurora PostgreSQL into S3 Tables as Apache Iceberg tables within minutes. You simply select an Aurora PostgreSQL cluster, a target S3 Tables bucket, and the tables to replicate, and Aurora handles the rest, with no pipelines to build or maintain. With this integration, you and your AI agents can analyze operational data within minutes of a change, alongside the rest of the data in your data lake. For example, you can run dash",
+   "key": "feed:azure:2ac18af18af1",
+   "title": "[In preview] Public Preview: Shared capacity in Azure Virtual Network routing appliance ",
+   "link": "https://azure.microsoft.com/updates?id=582395",
+   "detail": "Shared capacity for Azure Virtual Network routing appliance is now available in public preview, enabling customers to share provisioned network bandwidth across multiple routing appliances within the same Azure region. Instead of reserving dedicated bandw",
    "actionable": false
   }
  ],
