@@ -1,3 +1,11 @@
+### Upstream watch — 2026-12-02T06:37:37+00:00
+
+Tracking 4363 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-02T05:37:18+00:00
 
 Tracking 4363 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3006,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 ### Upstream watch — 2026-11-19T22:16:00+00:00
 
 Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**6 change(s), 0 actionable.**
-- · `announcement` AWS Lambda durable functions now supports OpenTelemetry tracing ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/lambda-durable-otel/))
-- · `announcement` AWS WAF launches new Security Analytics Dashboard for real-time investigations ([link](https://aws.amazon.com/about-aws/whats-new/2026/02/aws-waf-security-analytics-dashboard/))
-- · `announcement` Amazon Aurora DSQL now delivers up to 50% higher write throughput  ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aurora-dsql-higher-write-throughput/))
-- · `announcement` Amazon Aurora DSQL now supports PL/pgSQL functions and procedures ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aurora-dsql-plpgsql-support/))
-- · `announcement` Amazon Aurora now supports moving clusters to a different VPC ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aurora-move-clusters-to-different-vpc/))
-- · `announcement` Amazon Cognito now supports AWS Secrets Manager for app client secrets ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/cognito-secrets-manager-integration/))
