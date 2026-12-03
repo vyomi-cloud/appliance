@@ -158,13 +158,13 @@ export default function Home() {
       </div>
 
       <h2>Cost Management</h2>
-      <div className="vy-tool-card">
+      <div className="vy-tools"><div className="vy-tool-card">
         <div style={{ fontSize: 12, opacity: 0.7 }}>Estimated cost, month to date</div>
         <div style={{ fontSize: 28, fontWeight: 600, margin: "4px 0 8px" }}>{cost.loading ? "…" : `$${(cost.data?.total || 0).toFixed(2)}`}</div>
         {(cost.data?.top || []).map((x) => <div key={x.n} style={{ fontSize: 13, display: "flex", justifyContent: "space-between" }}><span>{x.n}</span><span>${x.c.toFixed(2)}</span></div>)}
         <div style={{ fontSize: 12, opacity: 0.7, margin: "8px 0" }}>What your resources would cost on Azure list prices. Vyomi bills $0.</div>
         <Link href="#/cost">Go to Cost Management</Link>
-      </div>
+      </div></div>
 
       <h2>Tools</h2>
       <div className="vy-tools">
