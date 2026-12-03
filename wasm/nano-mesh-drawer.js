@@ -32,7 +32,8 @@
     "#vy-md{background:var(--md-strip,#f2f3f3)}#vy-md .md-panel{background:transparent}" +
     "#vy-md .md-card{box-sizing:border-box;border:1px solid var(--md-line);border-radius:0;padding:16px 16px 8px;background:var(--md-bg)}" +
     "#vy-md:not(.open) .md-card{border-color:transparent;background:transparent;padding:0}#vy-md:not(.open) .md-outer{padding-top:0;padding-bottom:0}" +
-    "#vy-md.c-aws{--md-strip:#f2f3f3}#vy-md.c-gcp{--md-strip:#f0f4f9}#vy-md.c-azure{--md-strip:#f5f5f5}" +
+    /* the strip is each console's own page colour (aws/kit/theme.js PAGE, gcp/theme.js background.default, azure .vy-app background) */
+    "#vy-md.c-aws{--md-strip:#f9f9f9}#vy-md.c-gcp{--md-strip:#f1f5fd}#vy-md.c-azure{--md-strip:var(--colorNeutralBackground1,#fff)}" +
     "#vy-md .md-welcome{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;padding:12px 16px;background:var(--md-al-bg);border:var(--md-al-bw) solid var(--md-al-bd);border-radius:var(--md-al-r)}" +
     "#vy-md .md-welcome svg{flex:none;margin-top:2px;color:var(--md-accent)}" +
     "#vy-md .md-welcome b{display:block;font-size:15px;line-height:1.3;margin-bottom:2px}" +
