@@ -425,7 +425,10 @@
     function logo() {
       var l = document.querySelector('a.vy-co img'); if (l) return l;
       var im = document.querySelectorAll('img[src^="data:image/svg+xml"]');
-      for (var i = 0; i < im.length; i++) { var r = im[i].getBoundingClientRect(); if (r.width > 30 && r.top < 70 && r.left < 260 && r.bottom > 0) return im[i]; }
+      for (var i = 0; i < im.length; i++) {
+        if (!im[i].closest('#vyomi-top, header')) continue;   // only the header's own logo: page icons scrolling through the top of the viewport must never capture the pill
+        var r = im[i].getBoundingClientRect(); if (r.width > 30 && r.top < 70 && r.left < 260 && r.bottom > 0) return im[i];
+      }
       return null;
     }
     var raf = 0;
