@@ -1,3 +1,11 @@
+### Upstream watch — 2026-12-03T06:38:01+00:00
+
+Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-03T05:37:57+00:00
 
 Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3006,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
-**13 change(s), 2 actionable.**
-- 🔧 `operation-changed` AWS ssm: operation CreateDocument changed
-- 🔧 `operation-changed` AWS ssm: operation UpdateDocument changed
-- · `announcement` AWS Lambda MicroVMs is now available in 7 additional AWS regions ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-lambda-microvms-7-regions))
-- · `announcement` AgentCore runtime instances now support Amazon EC2 G7 instances ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/agentcore-ec2-g7/))
-- · `announcement` Amazon CloudWatch Observability EKS add-on now supports custom OpenTelemetry and Prometheus telemetry ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/cloudwatch-eks-addon-custom-telemetry/))
-- · `announcement` Amazon DynamoDB vector search now supports new inline filter operators  ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/dynamodb-vector-filters/))
-- · `announcement` Amazon S3 Vectors raises the filterable metadata limit to 40 KB per vector ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-vectors-raises-filterable-metadata-40kb-per-vector/))
