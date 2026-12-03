@@ -1,3 +1,11 @@
+### Upstream watch — 2026-12-03T11:38:07+00:00
+
+Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-03T10:38:11+00:00
 
 Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3006,3 @@ Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 Sources that failed this run (1): maven/com.google.cloud:google-cloud-storage: The read operation timed out
 
 Filed 1 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-20T23:16:41+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**5 change(s), 1 actionable.**
-- 🔧 `spec-commit` Azure compute: Document planned deprecation of VM agent platform updates (#48364) ([link](https://github.com/Azure/azure-rest-api-specs/commit/dc95922996b3528c75a471eaa5e37b3e753dbed4))
-- · `announcement` AWS Lambda MicroVMs now supports customer managed keys in AWS KMS ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/lambda-microvms-customer-managed-keys/))
