@@ -2,6 +2,7 @@
  * left; per category a title + blurb and a table (☆ · Name · Description · docs · ▾ sub-pages).
  * Favourites are shared with the navigation menu. Sub-page lists come from the reviewed
  * ui-spec navs (services/subpages.json, generated). */
+import { pillForService, TierPill } from "../../common/tierPills.jsx";
 import { Fragment, useState } from "react";
 import { Box, Collapse, IconButton, Link, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Tooltip, Typography } from "@mui/material";
 import StarIcon from "@mui/icons-material/esm/Star.js";
@@ -89,7 +90,7 @@ export default function AllProducts() {
                             {favs.includes(p.id) ? <StarIcon fontSize="small" sx={{ color: "primary.main" }} /> : <StarBorderIcon fontSize="small" />}
                           </IconButton>
                         </TableCell>
-                        <TableCell><Link href={openHref(p)} underline="always" variant="body2">{p.title}</Link>{p.id === "kubernetes" && k8s.ready && k8s.locked && <LockBadge />}</TableCell>
+                        <TableCell><Link href={openHref(p)} underline="always" variant="body2">{p.title}</Link><TierPill pill={pillForService("gcp", p.id)} />{p.id === "kubernetes" && k8s.ready && k8s.locked && <LockBadge />}</TableCell>
                         <TableCell><Typography variant="body2">{p.description}{p.load ? "" : " · classic console"}</Typography></TableCell>
                         <TableCell>
                           <Tooltip title="Documentation"><IconButton size="small" component="a" href="https://vyomi.cloud" target="_blank" rel="noopener noreferrer" aria-label={`${p.title} documentation`}><ArticleIcon fontSize="small" /></IconButton></Tooltip>

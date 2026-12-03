@@ -27,6 +27,14 @@ export function pillForHref(cloud, href) {
   return null;
 }
 
+/** "Pro" | "Mesh" | null for a whole service (its id, or a "#/<id>/..." href) in the services menus / All services lists. */
+export function pillForService(cloud, idOrHref) {
+  const m = MAP.services && MAP.services[cloud];
+  if (!m || !idOrHref) return null;
+  const id = String(idOrHref).replace(/^#\//, "").split("/")[0];
+  return m[id] || null;
+}
+
 /** The pill itself: superscript, small, at the right edge of its row. */
 export function TierPill({ pill, style }) {
   if (!pill) return null;

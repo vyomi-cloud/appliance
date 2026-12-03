@@ -1,5 +1,5 @@
 {
- "_doc": "Side-nav tier pills. cloud -> route -> 'Pro' | 'Mesh'. Pro = a Pro feature (Pro on one cloud, all of it on Max); Mesh = needs a Mesh (Pro on one cloud, Max on all clouds). AWS/GCP key = hash route, exact or 'prefix/*'. Azure key = '<service>/<panel>' (first and last segment of the blade href) or '<service>/*'. Source of truth for WHICH features are gated: core/capabilities/_tiers.json (wasm/tier-pills.json); this file only says where each shows up in a nav.",
+ "_doc": "Side-nav tier pills. cloud -> route -> 'Pro' | 'Mesh'. Pro = a Pro feature (Pro on one cloud, all of it on Max); Mesh = needs a Mesh (Pro on one cloud, Max on all clouds). AWS/GCP key = hash route, exact or 'prefix/*'. Azure key = '<service>/<panel>' (first and last segment of the blade href) or '<service>/*'. Source of truth for WHICH features are gated: core/capabilities/_tiers.json (wasm/tier-pills.json); this file only says where each shows up in a nav. 'services' = whole services that are paid-only (NoSQL, event-bus and managed Kubernetes are locked for Free: core/tier_policy.py FREE_LOCKED_CATEGORIES), shown in the services menus and All services lists.",
  "aws": {
   "#/ec2/snapshots": "Pro",
   "#/ec2/capacity-reservations": "Pro",
@@ -74,5 +74,22 @@
   "cognitiveservices/quotas": "Pro",
   "containerapps/jobs": "Mesh",
   "containerapps/scale": "Mesh"
+ },
+ "services": {
+  "aws": {
+   "dynamodb": "Pro",
+   "eventbridge": "Pro",
+   "eks": "Mesh"
+  },
+  "gcp": {
+   "firestore": "Pro",
+   "eventarc": "Pro",
+   "kubernetes": "Mesh"
+  },
+  "azure": {
+   "cosmos": "Pro",
+   "eventgrid": "Pro",
+   "aks": "Mesh"
+  }
  }
 }
