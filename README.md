@@ -1,6 +1,6 @@
 # Vyomi service pipeline
 
-_Updated 2026-12-03 16:39 UTC · refreshes after every pipeline run_
+_Updated 2026-12-03 17:40 UTC · refreshes after every pipeline run_
 
 ## At a glance
 
@@ -10,7 +10,7 @@ _Updated 2026-12-03 16:39 UTC · refreshes after every pipeline run_
 - **Queued:** 62 services (P1 first, then P2)
 - **Consoles really implemented:** offline not measured yet · Nano not measured yet
 - **Hourly tests:** 0 of 0 suites passing
-- **Upstream watch:** 231 open changes from the real clouds to adopt
+- **Upstream watch:** 232 open changes from the real clouds to adopt
 
 ## By cloud
 
@@ -83,7 +83,7 @@ _Updated 2026-12-03 16:39 UTC · refreshes after every pipeline run_
 |---|---|---|---|---|---|---|
 | Virtual Machines | — | not audited | — | – · – | ⚠️ 2 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+compute) | before gate |
 | Storage accounts | — | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+storage) | before gate |
-| SQL servers | — | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+sql) | before gate |
+| SQL servers | — | not audited | — | – · – | ⚠️ 2 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+sql) | before gate |
 | Service Bus | messaging-core · in-process · + nats agent · + amqp protocol | 🟡 REST management + messaging only; native SDKs need AMQP (in PRs #35-#45, not merged) | — | – · – | ✅ watched | before gate |
 | Cosmos DB | — | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+cosmos-db) | before gate |
 | Function apps | — | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+web) | before gate |
