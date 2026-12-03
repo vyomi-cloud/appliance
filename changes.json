@@ -1,13 +1,31 @@
 {
- "at": "2026-12-03T22:38:20+00:00",
+ "at": "2026-12-03T23:38:29+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "sdk",
+   "service": "pypi:google-cloud-firestore",
+   "kind": "release",
+   "key": "ver:pypi:google-cloud-firestore:2.34.2",
+   "title": "pypi:google-cloud-firestore: 2.34.1 \u2192 2.34.2",
+   "actionable": false
+  },
+  {
+   "cloud": "gcp",
+   "service": "Secret Manager",
+   "kind": "announcement",
+   "key": "feed:gcp:6e2b0c79141c",
+   "title": "Secret Manager: Feature (December 02, 2026)",
+   "link": "https://docs.cloud.google.com/release-notes#December_02_2026",
+   "detail": "Secret backup and restore in Secret Manager is available in Preview . This feature lets you create point-in-time snapshots of global and regional secrets and restore them to help protect against deletion, data corruption, or outages. For more information, see Secret backup and restore overview and Regional secret backup and restore overview .",
+   "actionable": false
+  }
+ ],
  "errors": [
-  "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
-  "maven/com.azure:azure-storage-blob: The read operation timed out",
-  "maven/com.azure:azure-cosmos: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
-  "maven/com.azure:azure-data-appconfiguration: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
+  "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
  ]
 }
