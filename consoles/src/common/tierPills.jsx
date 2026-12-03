@@ -1,10 +1,10 @@
-/* Side-nav pills: a small superscript "Pro/Max" pill at the right of a nav item that needs a Mesh. Free (in the browser) has every other
- * feature; a Mesh needs a Pro licence (one cloud) or Max (all clouds). Which routes carry it: nav-tiers.json (the Mesh features themselves:
+/* Side-nav pills: a small superscript "Pro/Max" pill at the right of a nav item that needs Pro/Max. Free (in the browser) has every other
+ * feature; it needs a Pro licence (one cloud) or Max (all clouds). Which routes carry it: nav-tiers.json (the Mesh features themselves:
  * core/capabilities/_tiers.json, mesh:true). */
 import MAP from "./nav-tiers.json";
 
 const LABEL = { Mesh: "Pro/Max" };   // the pill says which licences unlock it
-const TITLE = { Mesh: "Needs a Mesh: available on Pro (one cloud) and Max (all clouds). Everything else is free in the browser." };
+const TITLE = { Mesh: "Included with Pro (one cloud) and Max (all clouds). Everything else is free in the browser." };
 const STYLE = { Mesh: { background: "#e0f2fe", color: "#075985", borderColor: "#93c5fd" } };
 
 /** "Mesh" | null for a nav href. AWS / GCP: the hash route (exact or "prefix/*"). Azure: "<service>/<panel>" or "<service>/*". */
