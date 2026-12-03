@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-03T00:37:51+00:00
+
+Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**2 change(s), 0 actionable.**
+- · `announcement` Google Kubernetes Engine: Feature (December 02, 2026) ([link](https://docs.cloud.google.com/release-notes#December_02_2026))
+- · `release` pypi:azure-storage-queue: 12.18.1 → 12.18.2
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-02T23:37:50+00:00
 
 Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 **3 change(s), 0 actionable.**
 - · `announcement` AWS CloudFormation Service-Managed StackSets adds custom execution roles with nested stacks support ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/stacksets-custom-execution-roles/))
 - · `announcement` Amazon Aurora MySQL 8.4.12 is now generally available ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-aurora-mysql-8412-available/))
-- · `announcement` Introducing Amazon EC2 T9g instances based on Graviton5  ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/ec2-t9g-instances-ga/))
-
-Sources that failed this run (1): maven/com.google.cloud:google-cloud-firestore: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-20T17:17:15+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
