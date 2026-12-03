@@ -49,7 +49,7 @@ function Card({ name, favs, k8s }) {
           ? <a className="vy-as-create" href={e.createHref}>Create{e.dropdown && <ChevronDown16Regular />}</a>
           : <a className="vy-as-create" href={e.href}>Create{e.dropdown && <ChevronDown16Regular />}</a>)}
         <a className="vy-as-view" href={e.href}>View</a>
-        {e.reg?.id === "aks" && k8s.ready && k8s.locked && <LockBadge />}
+        
         {!e.simulated && <span className="vy-as-ns">Not simulated</span>}
         <Tag tag={e.tag} />
       </div>
@@ -67,7 +67,7 @@ function Row({ name, q, active, k8s }) {
         <span className="vy-as-row-name">
           {i < 0 ? name : <>{name.slice(0, i)}<b>{name.slice(i, i + q.length)}</b>{name.slice(i + q.length)}</>}
         </span>
-        {e.reg?.id === "aks" && k8s.ready && k8s.locked && <LockBadge />}
+        <TierPill pill={pillForService("azure", e.href)} />
         {!e.simulated && <span className="vy-as-ns">Not simulated</span>}
         <Tag tag={e.tag} />
       </a>

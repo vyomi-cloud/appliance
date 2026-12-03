@@ -90,7 +90,7 @@ export default function AllProducts() {
                             {favs.includes(p.id) ? <StarIcon fontSize="small" sx={{ color: "primary.main" }} /> : <StarBorderIcon fontSize="small" />}
                           </IconButton>
                         </TableCell>
-                        <TableCell><Link href={openHref(p)} underline="always" variant="body2">{p.title}</Link><TierPill pill={pillForService("gcp", p.id)} />{p.id === "kubernetes" && k8s.ready && k8s.locked && <LockBadge />}</TableCell>
+                        <TableCell><Link href={openHref(p)} underline="always" variant="body2">{p.title}</Link><TierPill pill={pillForService("gcp", p.id)} /></TableCell>
                         <TableCell><Typography variant="body2">{p.description}{p.load ? "" : " · classic console"}</Typography></TableCell>
                         <TableCell>
                           <Tooltip title="Documentation"><IconButton size="small" component="a" href="https://vyomi.cloud" target="_blank" rel="noopener noreferrer" aria-label={`${p.title} documentation`}><ArticleIcon fontSize="small" /></IconButton></Tooltip>

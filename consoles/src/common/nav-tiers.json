@@ -21,7 +21,9 @@
   "aws": {
    "eks": "Mesh"
   },
-  "gcp": {},
+  "gcp": {
+   "kubernetes": "Mesh"
+  },
   "azure": {
    "aks": "Mesh"
   }
