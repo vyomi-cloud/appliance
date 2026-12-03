@@ -34,7 +34,7 @@
     "#vy-md:not(.open) .md-card{border-color:transparent;background:transparent;padding:0}#vy-md:not(.open) .md-outer{padding-top:0;padding-bottom:0}" +
     /* the strip is each console's own page colour (aws/kit/theme.js PAGE, gcp/theme.js background.default, azure .vy-app background) */
     "#vy-md.c-gcp .md-outer{max-width:none;padding-left:var(--md-pl,16px);padding-right:var(--md-pr,16px)}" +
-    "#vy-md.c-aws{--md-strip:#f9f9f9}#vy-md.c-gcp{--md-strip:#f1f5fd;--md-card-r:8px}#vy-md.c-azure{--md-strip:var(--colorNeutralBackground1,#fff)}" +
+    "#vy-md.c-aws{--md-strip:#f9f9f9}#vy-md.c-gcp{--md-strip:#f1f5fd;--md-card-r:16px}#vy-md.c-gcp .md-card{border:0}#vy-md.c-azure{--md-strip:var(--colorNeutralBackground1,#fff)}" +
     "#vy-md .md-welcome{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;padding:12px 16px;background:var(--md-al-bg);border:var(--md-al-bw) solid var(--md-al-bd);border-radius:var(--md-al-r)}" +
     "#vy-md .md-welcome svg{flex:none;margin-top:2px;color:var(--md-accent)}" +
     "#vy-md .md-welcome b{display:block;font-size:15px;line-height:1.3;margin-bottom:2px}" +
@@ -161,12 +161,12 @@
       var gn = document.querySelector("nav.MuiBox-root");
       var gon = !!(gn && gn.getBoundingClientRect().width > 40);
       if (box.classList.contains("nav") !== gon) box.classList.toggle("nav", gon);
-      // the dashboard / page cards fill the <main> content box: take its exact left and right edges (inside its padding) so the card is as wide
+      // the white <main> sheet below: take its exact left and right edges so the card is as wide
       var gm = document.querySelector("main"), gl = 16, gr = 16;
       if (gm) {
-        var gb = gm.getBoundingClientRect(), gs = getComputedStyle(gm);
-        gl = Math.max(0, Math.round(gb.left + (parseFloat(gs.paddingLeft) || 0)));
-        gr = Math.max(0, Math.round(document.documentElement.clientWidth - gb.right + (parseFloat(gs.paddingRight) || 0)));
+        var gb = gm.getBoundingClientRect();   // the white content sheet's OUTER edges: the Mesh card is exactly as wide as the sheet below it
+        gl = Math.max(0, Math.round(gb.left));
+        gr = Math.max(0, Math.round(document.documentElement.clientWidth - gb.right));
       }
       if (box.style.getPropertyValue("--md-pl") !== gl + "px") box.style.setProperty("--md-pl", gl + "px");
       if (box.style.getPropertyValue("--md-pr") !== gr + "px") box.style.setProperty("--md-pr", gr + "px");
