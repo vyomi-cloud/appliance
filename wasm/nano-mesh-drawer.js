@@ -27,6 +27,10 @@
     "#vy-md .md-clip{overflow:hidden;min-height:0}" +
     "#vy-md .md-body{box-sizing:border-box;max-width:calc(var(--md-cw,1272px) + 2 * var(--md-px,24px));margin:0 auto;padding:16px var(--md-px,24px) 18px;max-height:min(56vh,calc(100vh - 220px));overflow:auto}" +
     "#vy-md:not(.open) .md-body{visibility:hidden}" +
+    /* the whole expanded drawer is ONE card: same 1px outline + corner radius as the other cards of each console; its left/right margins are the
+       .md-body padding, which place() already aligns with the page's content column, so they match the cards below on every cloud */
+    "#vy-md .md-card{box-sizing:border-box;border:1px solid var(--md-line);border-radius:var(--md-card-r,8px);padding:16px;background:var(--md-bg)}" +
+    "#vy-md.c-aws{--md-card-r:8px}#vy-md.c-gcp{--md-card-r:12px}#vy-md.c-azure{--md-card-r:4px}" +
     "#vy-md .md-welcome{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;padding:12px 16px;background:var(--md-al-bg);border:var(--md-al-bw) solid var(--md-al-bd);border-radius:var(--md-al-r)}" +
     "#vy-md .md-welcome svg{flex:none;margin-top:2px;color:var(--md-accent)}" +
     "#vy-md .md-welcome b{display:block;font-size:15px;line-height:1.3;margin-bottom:2px}" +
@@ -87,11 +91,11 @@
     var w = WELCOME[CLOUD] || WELCOME.aws;
     box = document.createElement("div"); box.id = "vy-md"; box.className = "c-" + CLOUD + (open ? " open" : "") + (ready ? "" : " wait");
     box.innerHTML =
-      '<div class="md-panel" role="region" aria-label="Vyomi Mesh"><div class="md-clip"><div class="md-body">' +
+      '<div class="md-panel" role="region" aria-label="Vyomi Mesh"><div class="md-clip"><div class="md-body"><div class="md-card">' +
         '<div class="md-welcome"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 7.2v4M8 4.7v.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>' +
           '<div><b>' + w[0] + '</b><span>' + w[1] + '</span></div></div>' +
         '<div class="vy-nano-video"></div>' +
-      '</div></div></div>' +
+      '</div></div></div></div>' +
       '<div class="md-tabrow">' +
         '<button type="button" class="md-tab" aria-expanded="' + open + '" title="Vyomi Mesh: welcome, how it works, Global Mesh">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg>' +
