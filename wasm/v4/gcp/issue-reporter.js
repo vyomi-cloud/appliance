@@ -196,6 +196,9 @@
     }).catch(function () {});
   }
   function boot() {
+    var st = document.createElement("style");   // the Nano footer bar (#nano-foot, 34px, fixed) has its Start/Stop tunnel button at the right edge: sit above it, never on it
+    st.textContent = "body:has(#nano-foot) #vyomi-ir-link{bottom:42px !important}";
+    document.head.appendChild(st);
     var link = el("a", { id: "vyomi-ir-link", href: "#issue-reporting", style: "position:fixed;right:10px;bottom:6px;z-index:2147482000;font:11px system-ui,sans-serif;color:#6b7280;opacity:.7;text-decoration:underline;cursor:pointer", text: "Issue reporting" });
     link.onclick = function (e) { e.preventDefault(); openSettings(); };
     document.body.appendChild(link);
