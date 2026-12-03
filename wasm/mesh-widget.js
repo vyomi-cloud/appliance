@@ -387,7 +387,9 @@
     return null;
   }
   function place() {
-    if (tc && tcView && tcView.kind !== "hide" && wrap && tc.parentElement !== wrap) wrap.appendChild(tc);   // the strip lives in the wrapper, under the Mesh card
+    // the strip lives in the wrapper, under the Mesh card; while the Vyomi Mesh drawer is collapsed it is parked in the drawer's ribbon (.md-tchost) instead
+    // so the tunnel can still be checked and re-configured without expanding anything
+    if (tc && tcView && tcView.kind !== "hide" && wrap) { var tw = document.querySelector("#vy-md:not(.open) .md-tchost") || wrap; if (tc.parentElement !== tw) tw.appendChild(tc); }
     var vid = document.querySelector(".vy-nano-video"), h = vid ? null : findHeading();
     if (!vid && !h) { if (wrap.isConnected) wrap.remove(); return; }
     // The banner wrapper is a React-owned empty div whose children are script-injected: the card joins it, side by side with the video banner.
@@ -537,6 +539,7 @@
     var pending = false;
     new MutationObserver(function () { if (pending) return; pending = true; requestAnimationFrame(function () { pending = false; place(); }); })
       .observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("vyomi-mesh-drawer", place);
     tcBoot(); place(); paint();
     window.addEventListener("vyomi-mesh-session", paint); window.addEventListener("vyomi-mesh-account", paint); window.addEventListener("vyomi-tunnel", function () { paint(); paintModal(); }); window.addEventListener("vyomi-mesh-checks", paint);
     window.VyomiMeshWidget = { tcDecide: tcDecide, agreed: agreed, accept: function () { try { localStorage.setItem(termsKey(), "1"); } catch (_) {} }, show: function (v) { view = v; paint(); place(); if (card.scrollIntoView) card.scrollIntoView({ block: "center", behavior: "smooth" }); } };
