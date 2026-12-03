@@ -1,3 +1,11 @@
+### Upstream watch — 2026-12-03T09:38:10+00:00
+
+Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-03T08:38:03+00:00
 
 Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3006,3 @@ Sources that failed this run (1): maven/com.azure:azure-security-keyvault-secret
 
 Filed 1 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
-### Upstream watch — 2026-11-20T22:16:37+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**10 change(s), 0 actionable.**
-- · `announcement` AWS Lambda adds support for Python 3.15 ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-lambda-python-315/))
-- · `announcement` AWS Quick introduces enterprise guardrails (preview) ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-quick-enterprise-guardrails-preview/))
-- · `announcement` Amazon CloudWatch EKS Container Insights now offers built-in monitoring for open source Kubernetes tools ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/cloudwatch-eks-kubernetes-tools/))
