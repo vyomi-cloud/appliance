@@ -50,9 +50,9 @@
     "#vy-md .md-rib-r{cursor:pointer;font-weight:600}#vy-md .md-rib-r:hover{background:#f2f3f3}" +
     "" +
     /* collapsed ribbon, one row: [Watch video]  [Vyomi Mesh]  [tunnel banner at its natural size, right] */
-    "#vy-md:not(.open) .md-tabrow{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;height:auto!important;min-height:calc(var(--md-bh,32px) + 8px);padding:4px 0}" +
+    "#vy-md:not(.open) .md-tabrow{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:12px;height:auto!important;min-height:calc(var(--md-bh,32px) + 8px);padding:4px 0}" +
     "#vy-md:not(.open) .md-tab{position:relative!important;left:auto!important;top:auto!important;transform:none!important;justify-self:center}" +
-    "#vy-md:not(.open) .md-rib-r{justify-self:start}#vy-md:not(.open) .md-tchost{display:block;justify-self:end;min-width:0;max-width:62vw}#vy-md .md-tchost>#vy-tc{width:max-content;max-width:100%}" +
+    "#vy-md:not(.open) .md-rib-r{justify-self:start}#vy-md:not(.open) .md-tchost{display:block;justify-self:end;min-width:0;max-width:100%}#vy-md .md-tchost>#vy-tc{width:max-content;max-width:100%}" +
     "#vy-md .md-tab span{display:inline-flex;align-items:center;gap:8px}" +
     "#vy-md .md-tab i{display:inline-block;width:7px;height:7px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}" +
     "#vy-md.open .md-tab i{transform:translateY(1px) rotate(225deg)}" +
