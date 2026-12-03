@@ -38,7 +38,7 @@ export default function ProductMenu({ open, onClose, active }) {
   const Row = ({ p }) => (
     <ListItemButton selected={active === p.id} onClick={() => go(p)} sx={{ borderRadius: "0 20px 20px 0", mr: 1, py: 0.6 }}>
       <ListItemIcon sx={{ minWidth: 40 }}><p.icon fontSize="small" /></ListItemIcon>
-      <ListItemText primary={<>{p.title}{p.id === "kubernetes" && k8s.ready && k8s.locked && <LockBadge />}</>} primaryTypographyProps={{ variant: "body2" }} />
+      <ListItemText primary={<>{p.title}</>} primaryTypographyProps={{ variant: "body2" }} />
       <TierPill pill={pillForService("gcp", p.id)} style={{ marginRight: 4 }} />
       <Tooltip title={favs.includes(p.id) ? "Remove from favorites" : "Add to favorites"}>
         <IconButton size="small" edge="end" onClick={(e) => { e.stopPropagation(); toggle(p.id); }} aria-label={`${favs.includes(p.id) ? "Unpin" : "Pin"} ${p.title}`}>

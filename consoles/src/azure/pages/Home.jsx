@@ -90,7 +90,8 @@ function ConnectTool() {
   );
 }
 
-import { useK8sLock, LockBadge } from "../../common/k8sTier.jsx";
+import { useK8sLock } from "../../common/k8sTier.jsx";
+import { pillForService, TierPill } from "../../common/tierPills.jsx";
 export default function Home() {
   const k8s = useK8sLock("azure");
   const [tab, setTab] = useState("recent");
@@ -114,7 +115,7 @@ export default function Home() {
       <div className="vy-tiles">
         <a className="vy-tile vy-link" href="#/allservices"><Add24Regular style={{ width: 32, height: 32 }} />Create a resource</a>
         {HOME_TILES.map((id) => byId[id]).map((s) => (
-          <a key={s.id} className="vy-tile" href={`#/${s.id}`}><Glyph id={s.icon} />{s.title}{s.id === "aks" && k8s.ready && k8s.locked && <LockBadge />}</a>
+          <a key={s.id} className="vy-tile" href={`#/${s.id}`}><Glyph id={s.icon} />{s.title}<TierPill pill={pillForService("azure", s.id)} /></a>
         ))}
         <a className="vy-tile vy-link" href="#/allservices"><ArrowRight24Regular style={{ width: 32, height: 32 }} />More services</a>
       </div>
