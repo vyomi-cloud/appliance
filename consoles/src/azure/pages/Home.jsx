@@ -104,8 +104,10 @@ export default function Home() {
     }).catch(() => {});
   }, []);
   const rows = recent();
-  const cost = useAsync(() => costQuery({ type: "ActualCost", timeframe: "MonthToDate", dataset: { aggregation: { totalCost: { name: "Cost", function: "Sum" } } } })
-    .then((r) => Number(r.properties.rows[0]?.[0] || 0)).catch(() => 0), []);
+  // Cost Management query over the real inventory (core/azure_cost_core.py): month-to-date estimate, grouped by service. Vyomi bills $0.
+  const cost = useAsync(() => costQuery({ type: "ActualCost", timeframe: "MonthToDate", dataset: { grouping: [{ type: "Dimension", name: "ServiceName" }] } })
+    .then((r) => { const rs = (r.properties.rows || []).map(([c, n]) => ({ n, c: Number(c || 0) })).sort((a, b) => b.c - a.c); return { total: rs.reduce((a, x) => a + x.c, 0), top: rs.slice(0, 4) }; })
+    .catch(() => ({ total: 0, top: [] })), []);
   return (
     <div className="vy-home">
       <h2>Azure services</h2>
@@ -155,12 +157,21 @@ export default function Home() {
         ))}
       </div>
 
+      <h2>Cost Management</h2>
+      <div className="vy-tools"><div className="vy-tool-card">
+        <div style={{ fontSize: 12, opacity: 0.7 }}>Estimated cost, month to date</div>
+        <div style={{ fontSize: 28, fontWeight: 600, margin: "4px 0 8px" }}>{cost.loading ? "…" : `$${(cost.data?.total || 0).toFixed(2)}`}</div>
+        {(cost.data?.top || []).map((x) => <div key={x.n} style={{ fontSize: 13, display: "flex", justifyContent: "space-between" }}><span>{x.n}</span><span>${x.c.toFixed(2)}</span></div>)}
+        <div style={{ fontSize: 12, opacity: 0.7, margin: "8px 0" }}>What your resources would cost on Azure list prices. Vyomi bills $0.</div>
+        <Link href="#/cost">Go to Cost Management</Link>
+      </div></div>
+
       <h2>Tools</h2>
       <div className="vy-tools">
         <ConnectTool />
         <div className="vy-tool-col">
           <ToolLink icon={Pulse24Regular} title="Azure Monitor" text="Monitor your apps and infrastructure" href="#/monitor" />
-          <ToolLink icon={Money24Regular} title="Cost Management" text={cost.loading ? "Loading estimated cost…" : `Estimated month to date: $${cost.data.toFixed(2)} (Vyomi bills $0)`} href="#/cost" />
+          <ToolLink icon={Money24Regular} title="Cost Management" text="Cost analysis, budgets and alerts" href="#/cost" />
           <ToolLink icon={Book24Regular} title="Vyomi documentation" text="Guides for every simulated Azure service" href="https://vyomi.cloud" external />
         </div>
       </div>
