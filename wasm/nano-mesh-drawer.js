@@ -28,12 +28,11 @@
     "#vy-md .md-outer{box-sizing:border-box;max-width:calc(var(--md-cw,1272px) + 2 * var(--md-px,24px));margin:0 auto;padding:16px var(--md-px,24px) 18px}" +
     "#vy-md .md-body{box-sizing:border-box;max-height:min(56vh,calc(100vh - 220px));overflow:auto}" +
     "#vy-md:not(.open) .md-body{visibility:hidden}" +
-    /* the white area (welcome, video, Mesh card AND the Vyomi Mesh button) is ONE card floating on the page background: each cloud's card border and
-       radius, margin on all four sides. Left/right margins are the .md-outer padding, which place() aligns with the page content column. */
-    "#vy-md,#vy-md .md-panel{background:transparent}" +
-    "#vy-md .md-card{box-sizing:border-box;border:1px solid var(--md-line);border-radius:var(--md-card-r,8px);padding:16px 16px 8px;background:var(--md-bg)}" +
+    /* the white area (welcome, video, Mesh card AND the Vyomi Mesh button) is ONE card floating on the page background: a 1px border, square corners, margin on all four sides, on a grey end-to-end strip. Left/right margins are the .md-outer padding, which place() aligns with the page content column. */
+    "#vy-md{background:var(--md-strip,#f2f3f3)}#vy-md .md-panel{background:transparent}" +
+    "#vy-md .md-card{box-sizing:border-box;border:1px solid var(--md-line);border-radius:0;padding:16px 16px 8px;background:var(--md-bg)}" +
     "#vy-md:not(.open) .md-card{border-color:transparent;background:transparent;padding:0}#vy-md:not(.open) .md-outer{padding-top:0;padding-bottom:0}" +
-    "#vy-md.c-aws{--md-card-r:8px}#vy-md.c-gcp{--md-card-r:12px}#vy-md.c-azure{--md-card-r:4px}" +
+    "#vy-md.c-aws{--md-strip:#f2f3f3}#vy-md.c-gcp{--md-strip:#f0f4f9}#vy-md.c-azure{--md-strip:#f5f5f5}" +
     "#vy-md .md-welcome{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;padding:12px 16px;background:var(--md-al-bg);border:var(--md-al-bw) solid var(--md-al-bd);border-radius:var(--md-al-r)}" +
     "#vy-md .md-welcome svg{flex:none;margin-top:2px;color:var(--md-accent)}" +
     "#vy-md .md-welcome b{display:block;font-size:15px;line-height:1.3;margin-bottom:2px}" +
