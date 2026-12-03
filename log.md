@@ -1,3 +1,11 @@
+### Upstream watch — 2026-12-03T14:38:07+00:00
+
+Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-03T13:38:12+00:00
 
 Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3006,3 @@ Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 
 **5 change(s), 0 actionable.**
 - · `announcement` AWS Network Firewall introduces automated Internet firewall in public preview ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/network-firewall-automated-internet/))
-- · `announcement` Amazon RDS for Oracle now supports Replica First Patching for reduced downtime ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/rds-oracle-replica-first-patching/))
-- · `announcement` Cloud Scheduler: Feature (November 20, 2026) ([link](https://docs.cloud.google.com/release-notes#November_20_2026))
-- · `announcement` Cloud Storage: Feature (November 20, 2026) ([link](https://docs.cloud.google.com/release-notes#November_20_2026))
-- · `release` cli:aws: 2.42.0 → 2.42.1
-
-Sources that failed this run (3): maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
