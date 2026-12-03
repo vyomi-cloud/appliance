@@ -4,6 +4,7 @@
  * Names, descriptions and ordering come from the captured real catalog (services/allServicesCatalog.js);
  * Only services Vyomi simulates are listed; the rest of the real portal's catalog is out of scope and hidden.
  * (A deep link to an unsimulated service still opens an honest "not simulated" page.) */
+import { pillForService, TierPill } from "../../common/tierPills.jsx";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown16Regular, ChevronUp16Regular, Info16Regular, Star20Filled, Star20Regular } from "@fluentui/react-icons";
 import { Menu, MenuItemRadio, MenuList, MenuPopover, MenuTrigger } from "@fluentui/react-components";
@@ -39,7 +40,7 @@ function Card({ name, favs, k8s }) {
     <li className="vy-as-card" data-service={name}>
       <div className="vy-as-card-head">
         <Glyph id={e.icon} size={32} />
-        <a className="vy-as-card-name" href={e.href} title={name}>{name}</a>
+        <a className="vy-as-card-name" href={e.href} title={name}>{name}</a><TierPill pill={pillForService("azure", e.href)} />
         <Star name={name} on={favs.includes(name)} />
       </div>
       <div className="vy-as-card-body" title={e.desc}>{e.desc}</div>

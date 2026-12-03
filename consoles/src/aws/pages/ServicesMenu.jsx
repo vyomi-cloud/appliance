@@ -1,6 +1,7 @@
 /* The services drawer (top bar ▦), laid out like the native console: a dark panel from the
  * left — section list (Recently visited, Favorites, All services, categories A–Z) and the
  * services of the selected section (bold name, one-line description, favourite star). */
+import { pillForService, TierPill } from "../../common/tierPills.jsx";
 import { useEffect, useState } from "react";
 import Icon from "@cloudscape-design/components/icon";
 import { CATEGORIES, SERVICES, byId } from "../services/registry.js";
@@ -54,6 +55,7 @@ export default function ServicesMenu({ onClose }) {
                 <div style={{ fontWeight: 700, fontSize: 14 }}>{s.title}</div>
                 <div style={{ fontSize: 12, color: "#b6bec9", marginTop: 3, lineHeight: 1.35 }}>{s.description}{!s.load ? " · classic console" : ""}</div>
               </button>
+              <TierPill pill={pillForService("aws", s.id)} style={{ alignSelf: "center", marginLeft: 0 }} />
               <button onClick={() => toggleFav(s.id)} aria-label={favs.includes(s.id) ? `Remove ${s.title} from favorites` : `Add ${s.title} to favorites`}
                 style={{ background: "none", border: 0, cursor: "pointer", padding: 2 }}>
                 <Icon name={favs.includes(s.id) ? "star-filled" : "star"} variant="inverted" />

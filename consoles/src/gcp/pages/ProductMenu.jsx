@@ -1,6 +1,7 @@
 /* Navigation menu (☰), laid out like the native console: Cloud overview + Recently visited,
  * Favorite products (☆ pins, saved per browser), Products (icon · name · ☆ · ›), and a
  * "View all products" button. Products without a v4 page open in the classic console. */
+import { pillForService, TierPill } from "../../common/tierPills.jsx";
 import { useState } from "react";
 import { Box, Button, Divider, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText, Stack, Tooltip, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/esm/Close.js";
@@ -38,6 +39,7 @@ export default function ProductMenu({ open, onClose, active }) {
     <ListItemButton selected={active === p.id} onClick={() => go(p)} sx={{ borderRadius: "0 20px 20px 0", mr: 1, py: 0.6 }}>
       <ListItemIcon sx={{ minWidth: 40 }}><p.icon fontSize="small" /></ListItemIcon>
       <ListItemText primary={<>{p.title}{p.id === "kubernetes" && k8s.ready && k8s.locked && <LockBadge />}</>} primaryTypographyProps={{ variant: "body2" }} />
+      <TierPill pill={pillForService("gcp", p.id)} style={{ marginRight: 4 }} />
       <Tooltip title={favs.includes(p.id) ? "Remove from favorites" : "Add to favorites"}>
         <IconButton size="small" edge="end" onClick={(e) => { e.stopPropagation(); toggle(p.id); }} aria-label={`${favs.includes(p.id) ? "Unpin" : "Pin"} ${p.title}`}>
           {favs.includes(p.id) ? <StarIcon fontSize="small" sx={{ color: "primary.main" }} /> : <StarBorderIcon fontSize="small" />}
