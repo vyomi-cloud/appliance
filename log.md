@@ -1,3 +1,11 @@
+### Upstream watch — 2026-12-03T02:37:53+00:00
+
+Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-03T01:37:56+00:00
 
 Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3006,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 ### Upstream watch — 2026-11-20T19:16:26+00:00
 
 Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**4 change(s), 0 actionable.**
-- · `announcement` Amazon EventBridge Custom event bus now supports Amazon MSK as a target ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-eventbridge-msk-target/))
-- · `announcement` Amazon EventBridge Custom event bus now supports Webhook Events ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-eventbridge-webhook-events))
-- · `announcement` Amazon EventBridge Scheduler adds 589 new API actions and event bus targets ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/eventbridge-scheduler-new-api-actions/))
-- · `announcement` Amazon VPC Lattice now supports CloudWatch metrics for VPC resources ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/vpc-lattice-cloudwatch-metrics/))
-
-Sources that failed this run (1): maven/software.amazon.awssdk:sqs: The read operation timed out
