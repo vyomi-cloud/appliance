@@ -1,5 +1,6 @@
 /* GCP lens shell: tinted top bar (navigation menu, product name, project picker, search,
  * mode/help/account icons), collapsible product navigation, white content card, toasts. */
+import { pillForHref, TierPill } from "../common/tierPills.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert, Autocomplete, Avatar, Box, Button, CircularProgress, CssBaseline, IconButton, InputAdornment, List,
@@ -237,6 +238,7 @@ function ProductNav({ prod, nav, route, collapsed, onToggle }) {
         sx={{ borderRadius: "0 20px 20px 0", mr: 1, minHeight: 36, py: 0.25, "&.Mui-selected": { bgcolor: "chrome.active", fontWeight: 500 } }}>
         {it.icon && <ListItemIcon sx={{ minWidth: collapsed ? 0 : 36 }}><it.icon fontSize="small" /></ListItemIcon>}
         {!collapsed && <ListItemText primary={it.text} primaryTypographyProps={{ fontSize: 14, noWrap: true }} />}
+        {!collapsed && <TierPill pill={pillForHref("gcp", it.href)} />}
         {!collapsed && it.chevron && <ChevronRightIcon fontSize="small" sx={{ color: "text.secondary" }} />}
       </ListItemButton>
     </Tooltip>

@@ -15,6 +15,7 @@ import Spinner from "@cloudscape-design/components/spinner";
 import Box from "@cloudscape-design/components/box";
 import { applyDensity, applyMode, Density, Mode } from "@cloudscape-design/global-styles";
 import { follow, match, useRoute } from "../common/router.js";
+import { pillForHref, TierPill } from "../common/tierPills.jsx";
 import { useNotify } from "../common/notify.jsx";
 import { setRegion } from "../common/wire.js";
 import { SERVICES, byId } from "./services/registry.js";
@@ -39,6 +40,15 @@ const readHelpW = () => { const n = parseInt(pref("helpW", ""), 10); return Numb
 
 /** Help panel docked to the right edge as an OVERLAY: it floats above the page (the content never reflows),
  * can be dragged wider from its left edge, and toggled between normal and expanded width. */
+/** Side-nav items with a superscript Pro / Mesh pill (`info` slot, right of the label) on the pages that need a paid plan. */
+function withTierPills(items) {
+  return items.map((it) => {
+    const p = it.href && (it.type === "link" || it.type === "expandable-link-group" || it.type === "link-group") ? pillForHref("aws", it.href) : null;
+    const kids = Array.isArray(it.items) ? withTierPills(it.items) : it.items;
+    return p || kids !== it.items ? { ...it, ...(kids !== it.items ? { items: kids } : {}), ...(p ? { info: <TierPill pill={p} style={{ float: "right" }} /> } : {}) } : it;
+  });
+}
+
 function HelpOverlay({ open, onOpen, onClose, children }) {
   const [width, setWidth] = useState(readHelpW);
   const [expanded, setExpanded] = useState(false);
@@ -173,7 +183,7 @@ export default function App() {
           <SideNavigation
             header={{ text: svc.title, href: `#/${svc.id}`, logo: { src: iconDataUri("aws", svc.icon || svc.id, svc.category), alt: "" } }}
             activeHref={"#" + route.path}
-            items={nav}
+            items={withTierPills(nav)}
             onFollow={follow}
           />
         )}
