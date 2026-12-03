@@ -1,13 +1,15 @@
 /* Side-nav pills: a small superscript "Pro/Max" pill at the right of a nav item that needs Pro/Max. Free (in the browser) has every other
- * feature; it needs a Pro licence (one cloud) or Max (all clouds). Which routes carry it: nav-tiers.json (the Mesh features themselves:
- * core/capabilities/_tiers.json, mesh:true). */
+ * feature; it needs a Pro licence (one cloud) or Max (all clouds). Which routes carry it: nav-tiers.json (the gated features themselves:
+ * core/capabilities/_tiers.json, tier:pro and mesh:true). */
 import MAP from "./nav-tiers.json";
 
-const LABEL = { Mesh: "Pro/Max" };   // the pill says which licences unlock it
-const TITLE = { Mesh: "Included with Pro (one cloud) and Max (all clouds). Everything else is free in the browser." };
-const STYLE = { Mesh: { background: "#e0f2fe", color: "#075985", borderColor: "#93c5fd" } };
+const LABEL = { Pro: "Pro/Max", Mesh: "Pro/Max" };   // one pill: both are unlocked by a Pro or Max licence
+const _T = "Included with Pro (one cloud) and Max (all clouds). Everything else is free in the browser.";
+const TITLE = { Pro: _T, Mesh: _T };
+const _S = { background: "#e0f2fe", color: "#075985", borderColor: "#93c5fd" };
+const STYLE = { Pro: _S, Mesh: _S };
 
-/** "Mesh" | null for a nav href. AWS / GCP: the hash route (exact or "prefix/*"). Azure: "<service>/<panel>" or "<service>/*". */
+/** "Pro" | "Mesh" | null for a nav href. AWS / GCP: the hash route (exact or "prefix/*"). Azure: "<service>/<panel>" or "<service>/*". */
 export function pillForHref(cloud, href) {
   const m = MAP[cloud];
   if (!m || !href) return null;
@@ -21,7 +23,7 @@ export function pillForHref(cloud, href) {
   return null;
 }
 
-/** "Mesh" | null for a whole service (its id, or a "#/<id>/..." href) in the services menus / All services lists. */
+/** "Pro" | "Mesh" | null for a whole service (its id, or a "#/<id>/..." href) in the services menus / All services lists. */
 export function pillForService(cloud, idOrHref) {
   const m = MAP.services && MAP.services[cloud];
   if (!m || !idOrHref) return null;
