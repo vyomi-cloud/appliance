@@ -28,7 +28,8 @@ export function pillForService(cloud, idOrHref) {
   const m = MAP.services && MAP.services[cloud];
   if (!m || !idOrHref) return null;
   const id = String(idOrHref).replace(/^#\//, "").split("/")[0];
-  return m[id] || null;
+  // A whole product that is itself a gated page (e.g. GCP Backup and DR, Cloud Scheduler, AWS Cost Explorer, Azure Defender).
+  return m[id] || pillForHref(cloud, "#/" + id) || null;
 }
 
 /** The pill itself: superscript, small, at the right edge of its row. */
