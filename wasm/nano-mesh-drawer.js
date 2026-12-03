@@ -52,6 +52,11 @@
     /* collapsed: the real tunnel banner (#vy-tc, owned by mesh-widget.js: key check, Auto-reset, reset, download) is parked here so it can still be configured */
     "#vy-md .md-tchost{display:none}#vy-md .md-tchost>#vy-tc{margin:0!important}" +
     "#vy-md .md-rib-r{cursor:pointer;font-weight:600}#vy-md .md-rib-r:hover{background:#f2f3f3}" +
+    /* Watch = the cloud's own secondary (outlined) button, same height / padding / radius as the Vyomi Mesh button next to it */
+    "#vy-md .md-rib-r{height:var(--md-bh);padding:0 var(--md-bp);border-radius:var(--md-br);font-size:14px;letter-spacing:var(--md-bls);max-width:none}" +
+    "#vy-md.c-aws .md-rib-r{border:2px solid #0972d3;background:#fff;color:#0972d3;font-weight:700}#vy-md.c-aws .md-rib-r:hover{background:#f2f8fd}" +
+    "#vy-md.c-gcp .md-rib-r{border:1px solid #747775;background:transparent;color:#0b57d0;font-weight:500}#vy-md.c-gcp .md-rib-r:hover{background:rgba(11,87,208,.08)}" +
+    "#vy-md.c-azure .md-rib-r{border:1px solid #d1d1d1;background:#fff;color:#242424;font-weight:600}#vy-md.c-azure .md-rib-r:hover{background:#f5f5f5;border-color:#c7c7c7}" +
     "" +
     /* collapsed ribbon, one row: [Watch video]  [Vyomi Mesh]  [tunnel banner at its natural size, right] */
     "#vy-md:not(.open) .md-tabrow{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:12px;height:auto!important;min-height:calc(var(--md-bh,32px) + 8px);padding:4px 0}" +
