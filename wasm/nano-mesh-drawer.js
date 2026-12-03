@@ -120,8 +120,11 @@
   // takes real height, so the console below is pushed down (AWS: the page grows; GCP / Azure: the flex-1 content area shrinks).
   function place() {
     if (!box) return;
-    var h = header();
-    if (h && h.parentNode) { if (h.nextElementSibling !== box) h.parentNode.insertBefore(box, h.nextSibling); }
+    var h = header(), sc = CLOUD === "azure" && document.querySelector("main.vy-main");
+    // Azure scrolls INSIDE main.vy-main (the page itself is a fixed-height flex column), so a drawer between the header and it would freeze while
+    // the content scrolled behind it: put it first inside the scroller so it scrolls away with the page like AWS / GCP.
+    if (sc) { if (sc.firstElementChild !== box) sc.insertBefore(box, sc.firstChild); }
+    else if (h && h.parentNode) { if (h.nextElementSibling !== box) h.parentNode.insertBefore(box, h.nextSibling); }
     else if (box.parentNode !== document.body) document.body.insertBefore(box, document.body.firstChild);
     if (CLOUD === "aws") {   // side navigation open -> the drawer spans the whole section (nav + content), like the page below it
       var nv = document.querySelector('[class*="awsui_navigation-container"]');
