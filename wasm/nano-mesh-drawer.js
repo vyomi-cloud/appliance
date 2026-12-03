@@ -43,13 +43,16 @@
     "#vy-md .md-tab{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;height:var(--md-bh);padding:0 var(--md-bp);border:1px solid var(--md-bbd);border-radius:var(--md-br);background:var(--md-bbg);color:var(--md-bfg);cursor:pointer;font:var(--md-bfw) 14px/1 var(--md-font);letter-spacing:var(--md-bls);box-shadow:none;transition:background .15s}" +
     "#vy-md .md-tab svg{flex:none;width:16px;height:16px}" +
     /* collapsed ribbon: tunnel status left, the Vyomi Mesh tab centre, "Watch" right; hidden while the drawer is open (the full content is shown then) */
-    "#vy-md .md-rib{display:none;position:absolute;top:4px;height:var(--md-bh,32px);align-items:center;gap:8px;box-sizing:border-box;padding:0 12px;border:1px solid var(--md-line);border-radius:999px;background:#fff;color:var(--md-fg);font:12.5px/1 var(--md-font);text-decoration:none;white-space:nowrap;max-width:34vw;overflow:hidden;text-overflow:ellipsis;z-index:4}" +
+    "#vy-md .md-rib{display:none;position:static;height:var(--md-bh,32px);align-items:center;gap:8px;box-sizing:border-box;padding:0 12px;border:1px solid var(--md-line);border-radius:999px;background:#fff;color:var(--md-fg);font:12.5px/1 var(--md-font);text-decoration:none;white-space:nowrap;max-width:34vw;overflow:hidden;text-overflow:ellipsis;z-index:4}" +
     "#vy-md:not(.open) .md-rib{display:inline-flex}#vy-md.novid .md-rib-r{display:none!important}" +
     /* collapsed: the real tunnel banner (#vy-tc, owned by mesh-widget.js: key check, Auto-reset, reset, download) is parked here so it can still be configured */
-    "#vy-md .md-tchost{display:none}#vy-md:not(.open) .md-tchost:not(:empty){display:block;margin:0 0 8px}#vy-md .md-tchost>#vy-tc{margin:0!important}" +
-    "#vy-md .md-rib-r{right:0;cursor:pointer;font-weight:600}#vy-md .md-rib-r:hover{background:#f2f3f3}" +
+    "#vy-md .md-tchost{display:none}#vy-md .md-tchost>#vy-tc{margin:0!important}" +
+    "#vy-md .md-rib-r{cursor:pointer;font-weight:600}#vy-md .md-rib-r:hover{background:#f2f3f3}" +
     "" +
-    "#vy-md.nav:not(.open) .md-rib{top:0}" +
+    /* collapsed ribbon, one row: [Watch video]  [Vyomi Mesh]  [tunnel banner at its natural size, right] */
+    "#vy-md:not(.open) .md-tabrow{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;height:auto!important;min-height:calc(var(--md-bh,32px) + 8px);padding:4px 0}" +
+    "#vy-md:not(.open) .md-tab{position:relative!important;left:auto!important;top:auto!important;transform:none!important;justify-self:center}" +
+    "#vy-md:not(.open) .md-rib-r{justify-self:start}#vy-md:not(.open) .md-tchost{display:block;justify-self:end;min-width:0;max-width:62vw}#vy-md .md-tchost>#vy-tc{width:max-content;max-width:100%}" +
     "#vy-md .md-tab span{display:inline-flex;align-items:center;gap:8px}" +
     "#vy-md .md-tab i{display:inline-block;width:7px;height:7px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}" +
     "#vy-md.open .md-tab i{transform:translateY(1px) rotate(225deg)}" +
@@ -102,7 +105,7 @@
     var w = WELCOME[CLOUD] || WELCOME.aws;
     box = document.createElement("div"); box.id = "vy-md"; box.className = "c-" + CLOUD + (open ? " open" : "") + (ready ? "" : " wait");
     box.innerHTML =
-      '<div class="md-outer"><div class="md-card"><div class="md-tchost"></div><div class="md-panel" role="region" aria-label="Vyomi Mesh"><div class="md-clip"><div class="md-body">' +
+      '<div class="md-outer"><div class="md-card"><div class="md-panel" role="region" aria-label="Vyomi Mesh"><div class="md-clip"><div class="md-body">' +
         '<div class="md-welcome"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 7.2v4M8 4.7v.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>' +
           '<div><b>' + w[0] + '</b><span>' + w[1] + '</span></div></div>' +
         '<div class="vy-nano-video"></div>' +
@@ -111,7 +114,7 @@
         '<a class="md-rib md-rib-r" href="#" title="Watch the 2-minute video"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span class="rv">Watch &middot; 2 min</span></a>' +
         '<button type="button" class="md-tab" aria-expanded="' + open + '" title="Vyomi Mesh: welcome, how it works, Global Mesh">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg>' +
-          '<span>Vyomi Mesh<i></i></span></button></div></div></div>';
+          '<span>Vyomi Mesh<i></i></span></button><div class="md-tchost"></div></div></div></div>';
     place();
     try { dispatchEvent(new Event("vyomi-mesh-drawer")); } catch (_) {}   // mesh-widget parks the tunnel banner in the collapsed ribbon
     var row = box.querySelector(".vy-nano-video");
