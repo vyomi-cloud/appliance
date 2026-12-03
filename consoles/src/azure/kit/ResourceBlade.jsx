@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button, SearchBox } from "@fluentui/react-components";
 import { ChevronDown16Regular, ChevronRight16Regular, Dismiss24Regular } from "@fluentui/react-icons";
 import { Glyph } from "./common.jsx";
+import { pillForHref, TierPill } from "../../common/tierPills.jsx";
 
 export function TitleRow({ title, subtitle, glyph, closeHref, actions }) {
   return (
@@ -27,7 +28,7 @@ export default function ResourceBlade({ title, subtitle, glyph, closeHref, menu,
   const f = q.trim().toLowerCase();
   const hit = (it) => !f || it.label.toLowerCase().includes(f);
   const link = (it) => (
-    <a key={it.id} href={hrefFor(it.id)} className={active === it.id ? "active" : undefined} aria-current={active === it.id ? "page" : undefined}>{it.label}</a>
+    <a key={it.id} href={hrefFor(it.id)} className={active === it.id ? "active" : undefined} aria-current={active === it.id ? "page" : undefined}>{it.label}<TierPill pill={pillForHref("azure", hrefFor(it.id))} style={{ float: "right", marginLeft: 6 }} /></a>
   );
   return (
     <>
