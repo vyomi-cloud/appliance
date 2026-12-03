@@ -1,28 +1,6 @@
 {
- "at": "2026-12-03T17:38:11+00:00",
+ "at": "2026-12-03T18:38:19+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "azure",
-   "service": "sql",
-   "kind": "spec-commit",
-   "key": "azure:sql:0bf834b10f",
-   "title": "Azure sql: Release Microsoft.Sql 2026-11-01-preview (#48199)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/0bf834b10fbd0116366cdaf9a98f6a1c0a13a05d",
-   "actionable": true
-  },
-  {
-   "cloud": "azure",
-   "service": "Azure Monitor",
-   "kind": "announcement",
-   "key": "feed:azure:11b7fec79bc2",
-   "title": "[In preview] Public Preview: Managed At-Scale OpenTelemetry Data Collection using Azure Monitor pipeline",
-   "link": "https://azure.microsoft.com/updates?id=582683",
-   "detail": "Managed collection of OpenTelemetry (OTel) data at scale is now available in public preview in Azure Monitor pipeline. OpenTelemetry gives teams a common standard for instrumentation, but collecting that telemetry at scale has typically meant running and",
-   "actionable": false
-  }
- ],
- "errors": [
-  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
- ]
+ "changes": [],
+ "errors": []
 }
