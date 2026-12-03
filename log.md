@@ -1,3 +1,11 @@
+### Upstream watch — 2026-12-03T07:38:15+00:00
+
+Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-03T06:38:01+00:00
 
 Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2997,12 +3005,4 @@ Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `announcement` Amazon S3 increases the read request rate for general purpose buckets by up to 2x ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-increases-read-request-rate/))
 - · `announcement` Amazon Textract Insights is now generally available ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/textract-insights-ga/))
 - · `announcement` ​​​Amazon RDS for Db2 now supports renaming databases​  ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-rds-db2-supports-rename-databases))
-
-Sources that failed this run (1): maven/com.google.cloud:google-cloud-firestore: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-20T21:16:27+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
