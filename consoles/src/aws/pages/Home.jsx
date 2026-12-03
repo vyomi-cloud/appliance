@@ -338,12 +338,25 @@ const RecentBody = RecentWidget, WelcomeBody = WelcomeWidget, ResourcesBody = Re
   ActivityBody = ActivityWidget, ConnectBody = ConnectWidget;
 
 function Cost() {
-  // Vyomi never bills, so the true figure is $0.00; projected AWS pricing is not simulated.
+  // Live from Cost Explorer (core/ce_core.py): what the simulator's EC2 / EBS / RDS inventory would cost on AWS list prices. Vyomi bills $0.
+  const usd = (n) => `$${Number(n || 0).toFixed(2)}`;
+  const q = useAsync(async () => {
+    const iso = (d) => d.toISOString().slice(0, 10);
+    const s = new Date(); s.setUTCDate(1);
+    const e = new Date(); e.setUTCDate(e.getUTCDate() + 1);
+    const fe = new Date(e); fe.setUTCMonth(fe.getUTCMonth() + 1, 1);
+    const [u, fc] = await Promise.all([
+      awsJson("ce", "AWSInsightsIndexService.GetCostAndUsage", { TimePeriod: { Start: iso(s), End: iso(e) }, Granularity: "MONTHLY", Metrics: ["UnblendedCost"] }, { version: "1.1" }),
+      awsJson("ce", "AWSInsightsIndexService.GetCostForecast", { TimePeriod: { Start: iso(e), End: iso(fe) }, Metric: "UNBLENDED_COST", Granularity: "MONTHLY" }, { version: "1.1" }).catch(() => null),
+    ]);
+    const cur = (u.ResultsByTime || []).reduce((a, r) => a + Number(r.Total?.UnblendedCost?.Amount || 0), 0);
+    return { cur, fc: cur + Number(fc?.Total?.Amount || 0) };
+  }, []);
   return (
     <SpaceBetween size="s">
-      <div><Box variant="awsui-key-label">Current month</Box><Box fontSize="heading-xl" color="text-status-info">$0.00</Box></div>
-      <div><Box variant="awsui-key-label">Forecasted month end</Box><Box fontSize="heading-xl" color="text-status-info">$0.00</Box></div>
-      <Box variant="small" color="text-body-secondary">Resources in Vyomi are free. Estimating what they would cost on AWS is not simulated.</Box>
+      <div><Box variant="awsui-key-label">Current month (estimated)</Box><Box fontSize="heading-xl" color="text-status-info">{q.loading ? "…" : usd(q.data?.cur)}</Box></div>
+      <div><Box variant="awsui-key-label">Forecasted month end</Box><Box fontSize="heading-xl" color="text-status-info">{q.loading ? "…" : usd(q.data?.fc)}</Box></div>
+      <Box variant="small" color="text-body-secondary">What your EC2, EBS and RDS resources would cost on AWS. Vyomi bills $0. <Link href="#/cost-explorer" onFollow={follow}>Open Cost Explorer</Link></Box>
     </SpaceBetween>
   );
 }
@@ -423,7 +436,7 @@ export default function Home() {
   const footers = {
     recent: null,
     health: <Box textAlign="center"><Link href="#/" onFollow={(e) => { e.preventDefault(); probes.reload(); }}>Refresh health</Link></Box>,
-    cost: <Box textAlign="center" color="text-body-secondary" variant="small">Billing and Cost Management is not simulated</Box>,
+    cost: <Box textAlign="center" color="text-body-secondary" variant="small">Cost Explorer is unavailable</Box>,
   };
   const actions = { recent: <Button href="#/services" onFollow={follow}>All services</Button>, connect: sdkEndpoint().nano ? <TunnelDot /> : undefined };
   const renderItem = (item, a) => {

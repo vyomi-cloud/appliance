@@ -15,6 +15,8 @@ import HexagonIcon from "@mui/icons-material/esm/HexagonOutlined.js";
 import ApiIcon from "@mui/icons-material/esm/Api.js";
 import CheckCircleIcon from "@mui/icons-material/esm/CheckCircleOutline.js";
 import ErrorIcon from "@mui/icons-material/esm/ErrorOutline.js";
+import PaymentsIcon from "@mui/icons-material/esm/PaymentsOutlined.js";
+import { listTimeSeries } from "../services/monitoring/api.js";
 import InsightsIcon from "@mui/icons-material/esm/Insights.js";
 import CategoryIcon from "@mui/icons-material/esm/CategoryOutlined.js";
 import TerminalIcon from "@mui/icons-material/esm/Terminal.js";
@@ -175,6 +177,11 @@ export default function Home() {
   const [customize, setCustomize] = useState(null);
   const probes = useProbes(project);
   const events = useEvents();
+  const cost = useAsync(async () => {
+    const series = await listTimeSeries({ filter: 'metric.type = "billing.googleapis.com/billing/total_cost"', endTime: new Date().toISOString() }).catch(() => []);
+    const rows = series.map((s) => ({ service: s.metric?.labels?.service || "Other", cost: s.points?.[0]?.value?.doubleValue || 0 })).filter((r) => r.service !== "none").sort((a, b) => b.cost - a.cost);
+    return { total: rows.reduce((a, r) => a + r.cost, 0), top: rows.slice(0, 3) };
+  }, [project]);
   const hide = (id) => { const h = [...hidden, id]; setHidden(h); store.set("home.hidden", h); };
   const rows = probes.data || [];
   const down = rows.filter((r) => !r.ok);
@@ -232,13 +239,24 @@ export default function Home() {
         </Stack>
       </Card>
     ),
+    cost: (
+      <Card icon={PaymentsIcon} title="Cost (estimated)" onHide={() => hide("cost")} footer={{ label: "Go to Cost Explorer", href: "#/monitoring/cost-explorer" }}>
+        {cost.loading ? <Typography variant="body2" color="text.secondary">Loading…</Typography> : (
+          <Stack spacing={0.75}>
+            <Typography variant="h5">${(cost.data?.total || 0).toFixed(2)}</Typography>
+            <Typography variant="body2" color="text.secondary">What this project's resources would cost on GCP list prices. Vyomi bills $0.</Typography>
+            {(cost.data?.top || []).map((r) => <Typography key={r.service} variant="body2">{r.service}: ${r.cost.toFixed(2)}</Typography>)}
+          </Stack>
+        )}
+      </Card>
+    ),
     "getting-started": (
       <Card icon={TerminalIcon} title="Connect gcloud or an SDK" onHide={() => hide("getting-started")}>
         <ConnectTabs project={project} />
       </Card>
     ),
   };
-  const cols = [["project", "resources"], ["apis", "getting-started"], ["status", "monitoring"]];
+  const cols = [["project", "resources"], ["apis", "getting-started"], ["status", "cost", "monitoring"]];
 
   return (
     <Box>

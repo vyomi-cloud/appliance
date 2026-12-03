@@ -9,6 +9,7 @@ import { useAsync } from "../../common/useAsync.js";
 import { sdkEndpoint } from "../../common/connect.js";
 import { listStorageAccounts, listKeys } from "../services/storage/api.js";
 import { Glyph, NotSimulated } from "../kit/common.jsx";
+import { costQuery } from "../services/cost/api.js";
 import { recent, setInactive } from "../kit/recent.js";
 import { listAccounts as listAiAccounts } from "../services/cognitiveservices/api.js";
 import { HOME_TILES, byId } from "../services/registry.js";
@@ -103,6 +104,8 @@ export default function Home() {
     }).catch(() => {});
   }, []);
   const rows = recent();
+  const cost = useAsync(() => costQuery({ type: "ActualCost", timeframe: "MonthToDate", dataset: { aggregation: { totalCost: { name: "Cost", function: "Sum" } } } })
+    .then((r) => Number(r.properties.rows[0]?.[0] || 0)).catch(() => 0), []);
   return (
     <div className="vy-home">
       <h2>Azure services</h2>
@@ -157,7 +160,7 @@ export default function Home() {
         <ConnectTool />
         <div className="vy-tool-col">
           <ToolLink icon={Pulse24Regular} title="Azure Monitor" text="Monitor your apps and infrastructure" href="#/monitor" />
-          <ToolLink icon={Money24Regular} title="Cost Management" text="Resources in Vyomi are free — cost analysis is not simulated" href="#/cost" />
+          <ToolLink icon={Money24Regular} title="Cost Management" text={cost.loading ? "Loading estimated cost…" : `Estimated month to date: $${cost.data.toFixed(2)} (Vyomi bills $0)`} href="#/cost" />
           <ToolLink icon={Book24Regular} title="Vyomi documentation" text="Guides for every simulated Azure service" href="https://vyomi.cloud" external />
         </div>
       </div>
