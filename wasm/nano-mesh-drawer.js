@@ -42,6 +42,12 @@
     "#vy-md .md-tabrow{position:relative;display:flex;justify-content:center;align-items:center;height:calc(var(--md-bh,32px) + 8px)}" +
     "#vy-md .md-tab{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;height:var(--md-bh);padding:0 var(--md-bp);border:1px solid var(--md-bbd);border-radius:var(--md-br);background:var(--md-bbg);color:var(--md-bfg);cursor:pointer;font:var(--md-bfw) 14px/1 var(--md-font);letter-spacing:var(--md-bls);box-shadow:none;transition:background .15s}" +
     "#vy-md .md-tab svg{flex:none;width:16px;height:16px}" +
+    /* collapsed ribbon: tunnel status left, the Vyomi Mesh tab centre, "Watch" right; hidden while the drawer is open (the full content is shown then) */
+    "#vy-md .md-rib{display:none;position:absolute;top:4px;height:var(--md-bh,32px);align-items:center;gap:8px;box-sizing:border-box;padding:0 12px;border:1px solid var(--md-line);border-radius:999px;background:#fff;color:var(--md-fg);font:12.5px/1 var(--md-font);text-decoration:none;white-space:nowrap;max-width:34vw;overflow:hidden;text-overflow:ellipsis;z-index:4}" +
+    "#vy-md:not(.open) .md-rib{display:inline-flex}#vy-md.nofoot .md-rib-l{display:none!important}#vy-md.novid .md-rib-r{display:none!important}" +
+    "#vy-md .md-rib-l{left:0}#vy-md .md-rib-r{right:0;cursor:pointer;font-weight:600}#vy-md .md-rib-r:hover{background:#f2f3f3}" +
+    "#vy-md .md-rib .rd{flex:none;width:8px;height:8px;border-radius:50%;background:#8b8ba7}#vy-md .md-rib.up .rd{background:#1d8102}#vy-md .md-rib.cn .rd{background:#f59e0b}" +
+    "#vy-md.nav:not(.open) .md-rib{top:0}" +
     "#vy-md .md-tab span{display:inline-flex;align-items:center;gap:8px}" +
     "#vy-md .md-tab i{display:inline-block;width:7px;height:7px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}" +
     "#vy-md.open .md-tab i{transform:translateY(1px) rotate(225deg)}" +
@@ -100,6 +106,8 @@
         '<div class="vy-nano-video"></div>' +
       '</div></div></div>' +
       '<div class="md-tabrow">' +
+        '<span class="md-rib md-rib-l" title="Relay tunnel status"><i class="rd"></i><span class="rt">Tunnel: off</span></span>' +
+        '<a class="md-rib md-rib-r" href="#" title="Watch the 2-minute video"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span class="rv">Watch &middot; 2 min</span></a>' +
         '<button type="button" class="md-tab" aria-expanded="' + open + '" title="Vyomi Mesh: welcome, how it works, Global Mesh">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg>' +
           '<span>Vyomi Mesh<i></i></span></button></div></div></div>';
@@ -110,6 +118,20 @@
       if (!ready) return;
       open = !open; box.classList.toggle("open", open); this.setAttribute("aria-expanded", open); LS("s", open ? "1" : "0");
     };
+    var rl = box.querySelector(".md-rib-l"), rr = box.querySelector(".md-rib-r");
+    rr.onclick = function (e) { e.preventDefault(); if (typeof window.vyPlayVideo === "function") window.vyPlayVideo(CLOUD); };
+    function ribbon() {   // mirror the footer's relay-tunnel state (#nano-foot: .up / .connecting + its label) and the video availability
+      var f = document.getElementById("nano-foot"), nofoot = !f;
+      if (box.classList.contains("nofoot") !== nofoot) box.classList.toggle("nofoot", nofoot);
+      if (f) {
+        var lb = f.querySelector(".lbl"), tx = lb ? lb.textContent.replace(/^Relay tunnel:\s*/i, "") : "";
+        rl.classList.toggle("up", f.classList.contains("up")); rl.classList.toggle("cn", f.classList.contains("connecting"));
+        var s = "Tunnel: " + (tx || "off"); if (rl.lastChild.textContent !== s) { rl.lastChild.textContent = s; rl.title = "Relay tunnel: " + (tx || "off"); }
+      }
+      var nv = typeof window.vyPlayVideo !== "function"; if (box.classList.contains("novid") !== nv) box.classList.toggle("novid", nv);
+      if (!nv && window.vyVideoTitle) { var vt = window.vyVideoTitle(CLOUD); if (vt && rr.title !== vt + " · 2 min") { rr.title = vt + " · 2 min"; rr.lastChild.textContent = "Watch · 2 min"; } }
+    }
+    ribbon(); setInterval(ribbon, 1000);
     addEventListener("resize", place);
     addEventListener("hashchange", function () { setTimeout(place, 150); setTimeout(place, 900); });
     if (window.ResizeObserver) { var ro = new ResizeObserver(publish); ro.observe(box); }

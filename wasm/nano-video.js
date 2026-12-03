@@ -28,6 +28,8 @@
     document.body.appendChild(m);
   }
 
+  window.vyPlayVideo = function (cloud) { if (COPY[cloud]) play(cloud); };   // the collapsed Vyomi Mesh ribbon opens the same player
+  window.vyVideoTitle = function (cloud) { return COPY[cloud] ? COPY[cloud].title : ""; };
   window.vyVideoBanner = function (cloud) {
     var c = COPY[cloud], w = document.createElement("div");
     w.className = "vy-video-banner";
