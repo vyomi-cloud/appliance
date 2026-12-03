@@ -30,10 +30,11 @@
     "#vy-md:not(.open) .md-body{visibility:hidden}" +
     /* the white area (welcome, video, Mesh card AND the Vyomi Mesh button) is ONE card floating on the page background: a 1px border, square corners, margin on all four sides, on a grey end-to-end strip. Left/right margins are the .md-outer padding, which place() aligns with the page content column. */
     "#vy-md{background:var(--md-strip,#f2f3f3)}#vy-md .md-panel{background:transparent}" +
-    "#vy-md .md-card{box-sizing:border-box;border:1px solid var(--md-line);border-radius:0;padding:16px 16px 8px;background:var(--md-bg)}" +
+    "#vy-md .md-card{box-sizing:border-box;border:1px solid var(--md-line);border-radius:var(--md-card-r,0);padding:16px 16px 8px;background:var(--md-bg)}" +
     "#vy-md:not(.open) .md-card{border-color:transparent;background:transparent;padding:0}#vy-md:not(.open) .md-outer{padding-top:0;padding-bottom:0}" +
     /* the strip is each console's own page colour (aws/kit/theme.js PAGE, gcp/theme.js background.default, azure .vy-app background) */
-    "#vy-md.c-aws{--md-strip:#f9f9f9}#vy-md.c-gcp{--md-strip:#f1f5fd}#vy-md.c-azure{--md-strip:var(--colorNeutralBackground1,#fff)}" +
+    "#vy-md.c-gcp .md-outer{max-width:none;padding-left:var(--md-pl,16px);padding-right:var(--md-pr,16px)}" +
+    "#vy-md.c-aws{--md-strip:#f9f9f9}#vy-md.c-gcp{--md-strip:#f1f5fd;--md-card-r:8px}#vy-md.c-azure{--md-strip:var(--colorNeutralBackground1,#fff)}" +
     "#vy-md .md-welcome{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;padding:12px 16px;background:var(--md-al-bg);border:var(--md-al-bw) solid var(--md-al-bd);border-radius:var(--md-al-r)}" +
     "#vy-md .md-welcome svg{flex:none;margin-top:2px;color:var(--md-accent)}" +
     "#vy-md .md-welcome b{display:block;font-size:15px;line-height:1.3;margin-bottom:2px}" +
@@ -71,7 +72,6 @@
     "#vy-md.c-aws.nav:not(.open) .md-tab{position:absolute;top:0;left:50%;transform:translateX(-50%);height:var(--md-bh);z-index:5}" +
     /* GCP service page (left nav present): the drawer spans nav + content like the section below it (16px gutters), and a collapsed drawer
        hangs from the header instead of reserving a 44px row above the nav (which cut the nav's top). */
-    "#vy-md.c-gcp.nav .md-outer{max-width:none;padding-left:16px;padding-right:16px}" +
     /* Azure: every page except the home dashboard is a service page: the drawer runs edge to edge with the page's own 20px gutters */
     "#vy-md.c-azure.nav .md-outer{max-width:none;padding-left:20px;padding-right:20px}" +
     "#vy-md.c-gcp.nav:not(.open) .md-tabrow{height:0}" +
@@ -161,6 +161,15 @@
       var gn = document.querySelector("nav.MuiBox-root");
       var gon = !!(gn && gn.getBoundingClientRect().width > 40);
       if (box.classList.contains("nav") !== gon) box.classList.toggle("nav", gon);
+      // the dashboard / page cards fill the <main> content box: take its exact left and right edges (inside its padding) so the card is as wide
+      var gm = document.querySelector("main"), gl = 16, gr = 16;
+      if (gm) {
+        var gb = gm.getBoundingClientRect(), gs = getComputedStyle(gm);
+        gl = Math.max(0, Math.round(gb.left + (parseFloat(gs.paddingLeft) || 0)));
+        gr = Math.max(0, Math.round(document.documentElement.clientWidth - gb.right + (parseFloat(gs.paddingRight) || 0)));
+      }
+      if (box.style.getPropertyValue("--md-pl") !== gl + "px") box.style.setProperty("--md-pl", gl + "px");
+      if (box.style.getPropertyValue("--md-pr") !== gr + "px") box.style.setProperty("--md-pr", gr + "px");
     }
     publish();
   }
