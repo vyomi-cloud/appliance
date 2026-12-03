@@ -25,13 +25,15 @@
     "#vy-md.open .md-tabrow{align-items:flex-end}" +
     "#vy-md.open .md-tab{margin-bottom:0;z-index:2}" +
     "#vy-md .md-clip{overflow:hidden;min-height:0}" +
-    "#vy-md .md-body{box-sizing:border-box;max-width:calc(var(--md-cw,1272px) + 2 * var(--md-px,24px));margin:0 auto;padding:16px var(--md-px,24px) 18px;max-height:min(56vh,calc(100vh - 220px));overflow:auto}" +
+    "#vy-md .md-outer{box-sizing:border-box;max-width:calc(var(--md-cw,1272px) + 2 * var(--md-px,24px));margin:0 auto;padding:16px var(--md-px,24px) 18px}" +
+    "#vy-md .md-body{box-sizing:border-box;max-height:min(56vh,calc(100vh - 220px));overflow:auto}" +
     "#vy-md:not(.open) .md-body{visibility:hidden}" +
-    /* the whole expanded drawer is ONE card: same 1px outline + corner radius as the other cards of each console; its left/right margins are the
-       .md-body padding, which place() already aligns with the page's content column, so they match the cards below on every cloud */
+    /* the white area (welcome, video, Mesh card AND the Vyomi Mesh button) is ONE card floating on the page background: each cloud's card border and
+       radius, margin on all four sides. Left/right margins are the .md-outer padding, which place() aligns with the page content column. */
     "#vy-md,#vy-md .md-panel{background:transparent}" +
-    "#vy-md .md-card{box-sizing:border-box;border:1px solid var(--md-cb,#e9ebed);border-radius:var(--md-card-r,8px);padding:16px;background:var(--md-bg)}" +
-    "#vy-md.c-aws{--md-card-r:8px;--md-cb:#e9ebed}#vy-md.c-gcp{--md-card-r:12px;--md-cb:#dadce0}#vy-md.c-azure{--md-card-r:4px;--md-cb:#e0e0e0}" +
+    "#vy-md .md-card{box-sizing:border-box;border:1px solid var(--md-line);border-radius:var(--md-card-r,8px);padding:16px 16px 8px;background:var(--md-bg)}" +
+    "#vy-md:not(.open) .md-card{border-color:transparent;background:transparent;padding:0}#vy-md:not(.open) .md-outer{padding-top:0;padding-bottom:0}" +
+    "#vy-md.c-aws{--md-card-r:8px}#vy-md.c-gcp{--md-card-r:12px}#vy-md.c-azure{--md-card-r:4px}" +
     "#vy-md .md-welcome{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;padding:12px 16px;background:var(--md-al-bg);border:var(--md-al-bw) solid var(--md-al-bd);border-radius:var(--md-al-r)}" +
     "#vy-md .md-welcome svg{flex:none;margin-top:2px;color:var(--md-accent)}" +
     "#vy-md .md-welcome b{display:block;font-size:15px;line-height:1.3;margin-bottom:2px}" +
@@ -62,16 +64,16 @@
     "#vy-md.c-gcp{--md-cw:996px;--md-px:72px}" +
     /* AWS service pages (S3, DynamoDB, ...) put a side navigation beside the content: the section is the nav + content frame, edge to
        edge with the console's 24px gutters, not the 1280px centred column of Home. The class is toggled by place(). */
-    "#vy-md.c-aws.nav .md-body{max-width:none;padding-left:var(--md-pl,24px);padding-right:var(--md-pr,24px)}" +
+    "#vy-md.c-aws.nav .md-outer{max-width:none;padding-left:var(--md-pl,24px);padding-right:var(--md-pr,24px)}" +
     /* AWS service page with the side navigation open and the drawer collapsed: the tab row must not take height, or the nav's vertical
        divider starts 40px below the header. The tab hangs from the top edge of the page instead (the row is 0px tall). */
     "#vy-md.c-aws.nav:not(.open) .md-tabrow{height:0}" +
     "#vy-md.c-aws.nav:not(.open) .md-tab{position:absolute;top:0;left:50%;transform:translateX(-50%);height:var(--md-bh);z-index:5}" +
     /* GCP service page (left nav present): the drawer spans nav + content like the section below it (16px gutters), and a collapsed drawer
        hangs from the header instead of reserving a 44px row above the nav (which cut the nav's top). */
-    "#vy-md.c-gcp.nav .md-body{max-width:none;padding-left:16px;padding-right:16px}" +
+    "#vy-md.c-gcp.nav .md-outer{max-width:none;padding-left:16px;padding-right:16px}" +
     /* Azure: every page except the home dashboard is a service page: the drawer runs edge to edge with the page's own 20px gutters */
-    "#vy-md.c-azure.nav .md-body{max-width:none;padding-left:20px;padding-right:20px}" +
+    "#vy-md.c-azure.nav .md-outer{max-width:none;padding-left:20px;padding-right:20px}" +
     "#vy-md.c-gcp.nav:not(.open) .md-tabrow{height:0}" +
     "#vy-md.c-gcp.nav:not(.open) .md-tab{position:absolute;top:0;left:50%;transform:translateX(-50%);height:var(--md-bh);z-index:5}" +
     "@media(max-width:687px){#vy-md.c-aws{--md-px:20px}}" +
@@ -92,15 +94,15 @@
     var w = WELCOME[CLOUD] || WELCOME.aws;
     box = document.createElement("div"); box.id = "vy-md"; box.className = "c-" + CLOUD + (open ? " open" : "") + (ready ? "" : " wait");
     box.innerHTML =
-      '<div class="md-panel" role="region" aria-label="Vyomi Mesh"><div class="md-clip"><div class="md-body"><div class="md-card">' +
+      '<div class="md-outer"><div class="md-card"><div class="md-panel" role="region" aria-label="Vyomi Mesh"><div class="md-clip"><div class="md-body">' +
         '<div class="md-welcome"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 7.2v4M8 4.7v.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>' +
           '<div><b>' + w[0] + '</b><span>' + w[1] + '</span></div></div>' +
         '<div class="vy-nano-video"></div>' +
-      '</div></div></div></div>' +
+      '</div></div></div>' +
       '<div class="md-tabrow">' +
         '<button type="button" class="md-tab" aria-expanded="' + open + '" title="Vyomi Mesh: welcome, how it works, Global Mesh">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg>' +
-          '<span>Vyomi Mesh<i></i></span></button></div>';
+          '<span>Vyomi Mesh<i></i></span></button></div></div></div>';
     place();
     var row = box.querySelector(".vy-nano-video");
     if (typeof window.vyVideoBanner === "function") row.appendChild(window.vyVideoBanner(CLOUD));
