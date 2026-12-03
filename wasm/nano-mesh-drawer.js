@@ -34,6 +34,8 @@
     "#vy-md:not(.open) .md-card{border-color:transparent;background:transparent;padding:0}#vy-md:not(.open) .md-outer{padding-top:0;padding-bottom:0}" +
     /* the strip is each console's own page colour (aws/kit/theme.js PAGE, gcp/theme.js background.default, azure .vy-app background) */
     "#vy-md.c-gcp .md-outer{max-width:none;padding-left:var(--md-pl,16px);padding-right:var(--md-pr,16px)}" +
+    /* GCP keeps its white rounded sheet when collapsed too (same edges as the white main sheet below) */
+    "#vy-md.c-gcp:not(.open) .md-card{background:var(--md-bg);padding:4px 16px}#vy-md.c-gcp:not(.open) .md-outer{padding-top:8px;padding-bottom:8px}" +
     "#vy-md.c-aws{--md-strip:#f9f9f9}#vy-md.c-gcp{--md-strip:#f1f5fd;--md-card-r:16px}#vy-md.c-gcp .md-card{border:0}#vy-md.c-azure{--md-strip:var(--colorNeutralBackground1,#fff)}" +
     "#vy-md .md-welcome{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;padding:12px 16px;background:var(--md-al-bg);border:var(--md-al-bw) solid var(--md-al-bd);border-radius:var(--md-al-r)}" +
     "#vy-md .md-welcome svg{flex:none;margin-top:2px;color:var(--md-accent)}" +
