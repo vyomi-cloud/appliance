@@ -29,8 +29,9 @@
     "#vy-md:not(.open) .md-body{visibility:hidden}" +
     /* the whole expanded drawer is ONE card: same 1px outline + corner radius as the other cards of each console; its left/right margins are the
        .md-body padding, which place() already aligns with the page's content column, so they match the cards below on every cloud */
-    "#vy-md .md-card{box-sizing:border-box;border:1px solid var(--md-line);border-radius:var(--md-card-r,8px);padding:16px;background:var(--md-bg)}" +
-    "#vy-md.c-aws{--md-card-r:8px}#vy-md.c-gcp{--md-card-r:12px}#vy-md.c-azure{--md-card-r:4px}" +
+    "#vy-md,#vy-md .md-panel{background:transparent}" +
+    "#vy-md .md-card{box-sizing:border-box;border:1px solid var(--md-cb,#e9ebed);border-radius:var(--md-card-r,8px);padding:16px;background:var(--md-bg)}" +
+    "#vy-md.c-aws{--md-card-r:8px;--md-cb:#e9ebed}#vy-md.c-gcp{--md-card-r:12px;--md-cb:#dadce0}#vy-md.c-azure{--md-card-r:4px;--md-cb:#e0e0e0}" +
     "#vy-md .md-welcome{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;padding:12px 16px;background:var(--md-al-bg);border:var(--md-al-bw) solid var(--md-al-bd);border-radius:var(--md-al-r)}" +
     "#vy-md .md-welcome svg{flex:none;margin-top:2px;color:var(--md-accent)}" +
     "#vy-md .md-welcome b{display:block;font-size:15px;line-height:1.3;margin-bottom:2px}" +
