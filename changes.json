@@ -1,25 +1,6 @@
 {
- "at": "2026-12-03T00:37:51+00:00",
+ "at": "2026-12-03T01:37:56+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "sdk",
-   "service": "pypi:azure-storage-queue",
-   "kind": "release",
-   "key": "ver:pypi:azure-storage-queue:12.18.2",
-   "title": "pypi:azure-storage-queue: 12.18.1 \u2192 12.18.2",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:57e3fee1c3b4",
-   "title": "Google Kubernetes Engine: Feature (December 02, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_02_2026",
-   "detail": "In GKE version 1.36.6-gke.1146000 or later, and 1.37.2-gke.1325000 or later, nodes use an optimized defaulting algorithm for resource reservations that accounts for Pod density. After you upgrade your nodes to one of these versions, 10%\u201315% more memory can be available for your workloads. For more information, see resource reservations .",
-   "actionable": false
-  }
- ],
+ "changes": [],
  "errors": []
 }

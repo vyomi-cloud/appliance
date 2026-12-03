@@ -1,3 +1,11 @@
+### Upstream watch — 2026-12-03T01:37:56+00:00
+
+Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-03T00:37:51+00:00
 
 Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3006,3 @@ Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `announcement` Amazon VPC Lattice now supports CloudWatch metrics for VPC resources ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/vpc-lattice-cloudwatch-metrics/))
 
 Sources that failed this run (1): maven/software.amazon.awssdk:sqs: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-20T18:16:26+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**3 change(s), 0 actionable.**
-- · `announcement` AWS CloudFormation Service-Managed StackSets adds custom execution roles with nested stacks support ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/stacksets-custom-execution-roles/))
-- · `announcement` Amazon Aurora MySQL 8.4.12 is now generally available ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-aurora-mysql-8412-available/))
