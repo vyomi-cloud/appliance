@@ -432,15 +432,17 @@
     function place() {
       raf = 0; var l = logo();
       if (!l) { el.style.display = 'none'; return; }
-      var r = l.getBoundingClientRect(); el.style.display = 'block';
+      var r = l.getBoundingClientRect();
+      if (r.bottom <= 0 || r.top >= innerHeight) { el.style.display = 'none'; return; }   // logo scrolled out of view: the pill goes with it
+      el.style.display = 'block';
       // v4 headers draw the wordmark and the cloud label ("| AWS") as one image: pin the pill to the wordmark's top-right corner.
       var legacy = !!l.closest('a.vy-co'), cl = (document.querySelector('script[data-cloud][src*="vyomi-appbar"]') || {}).dataset || {};
       var wm = legacy ? r.width : ({ aws: 88, gcp: 104, azure: 90 }[cl.cloud] || r.width);
-      el.style.color = cl.cloud === 'gcp' ? '#5f6368' : 'rgba(255,255,255,.85)';
+      el.style.color = cl.cloud === 'gcp' ? '#5f6368' : cl.cloud === 'aws' ? '#5f6b7a' : 'rgba(255,255,255,.85)';   // the AWS bar is light (#fafafa): white text vanished
       el.style.left = Math.round(r.left + wm) + 'px'; el.style.top = Math.round(r.bottom - (legacy ? 3 : 5)) + 'px';
     }
     function sched() { if (!raf) raf = requestAnimationFrame(place); }
-    addEventListener('resize', sched); new MutationObserver(sched).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'class', 'style'] });
+    addEventListener('resize', sched); addEventListener('scroll', sched, true);   // any scroller (the page or an inner one) moves the logo: follow it new MutationObserver(sched).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'class', 'style'] });
     place(); setTimeout(place, 1500);
   }
   function startBeta() { if (!document.getElementById('vy-beta')) betaPill(); }
