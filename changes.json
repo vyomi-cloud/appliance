@@ -1,15 +1,20 @@
 {
- "at": "2026-12-04T01:38:27+00:00",
+ "at": "2026-12-04T02:38:30+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "sdk",
+   "service": "pypi:google-cloud-storage",
+   "kind": "release",
+   "key": "ver:pypi:google-cloud-storage:3.17.3",
+   "title": "pypi:google-cloud-storage: 3.17.2 \u2192 3.17.3",
+   "actionable": false
+  }
+ ],
  "errors": [
   "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
-  "maven/software.amazon.awssdk:sqs: The read operation timed out",
-  "maven/com.azure:azure-storage-blob: The read operation timed out",
-  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
+  "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out"
  ]
 }
