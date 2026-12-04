@@ -1,12 +1,22 @@
 {
- "at": "2026-12-04T16:38:54+00:00",
+ "at": "2026-12-04T17:38:53+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "aws",
+   "service": "Amazon VPC",
+   "kind": "announcement",
+   "key": "feed:aws:098cf5874867",
+   "title": "Simplify your network operations with AWS Ops Agent for networking, now available in preview",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/announcing-aws-ops-agent-for-networking-preview/",
+   "detail": "Today, AWS announces the preview of AWS Ops Agent for networking, an AWS networking specialist in AWS Ops Agent that helps you troubleshoot connectivity, strengthen network security, and improve network resiliency across all your accounts and Regions. It gives you accurate, verified answers to networking questions in minutes, at the scale of your entire network, so they can resolve issues faster and prevent future ones. Until now, AWS Ops Agent answered networking questions by gathering resource configuration by making individual AWS API calls, and correlating with AWS CloudTrail changes, metr",
+   "actionable": false
+  }
+ ],
  "errors": [
-  "maven/software.amazon.awssdk:s3: The read operation timed out",
-  "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
   "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
-  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
+  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
+  "maven/com.azure:azure-cosmos: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out"
  ]
 }
