@@ -1,3 +1,22 @@
+### Upstream watch — 2026-12-05T19:39:33+00:00
+
+Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**9 change(s), 9 actionable.**
+- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.backups.create removed
+- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.backups.delete removed
+- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.backups.get removed
+- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.backups.list removed
+- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.backups.patch removed
+- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.backups.restore removed
+- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.operations.cancel removed
+- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.operations.get removed
+- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.operations.list removed
+
+Sources that failed this run (4): maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-05T18:39:36+00:00
 
 Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2997,23 +3016,4 @@ Sources that failed this run (2): pypi/boto3: <urlopen error [Errno 104] Connect
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 ### Upstream watch — 2026-11-23T17:18:08+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**1 change(s), 0 actionable.**
-- · `announcement` Announcing metal size for Amazon EC2 G7 instances ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-g7-metal-size/))
-
-Sources that failed this run (1): maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-23T16:18:07+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**2 change(s), 0 actionable.**
-- · `announcement` AWS Parallel Computing Service now supports managed instance health checks ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-pcs-instance-health-checks/))
-- · `announcement` AWS Parallel Computing Service now supports network topology-aware scheduling ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-pcs-network-topology-scheduling/))
-
-Sources that failed this run (1): maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out
 
