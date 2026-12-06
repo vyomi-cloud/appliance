@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-06T13:40:05+00:00
+
+Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (6): maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-06T12:39:50+00:00
 
 Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `announcement` Google Kubernetes Engine: Change (November 23, 2026) ([link](https://docs.cloud.google.com/release-notes#November_23_2026))
 - · `announcement` Google Kubernetes Engine: Change (November 23, 2026) ([link](https://docs.cloud.google.com/release-notes#November_23_2026))
 - · `announcement` Google Kubernetes Engine: Change (November 23, 2026) ([link](https://docs.cloud.google.com/release-notes#November_23_2026))
-- · `announcement` Google Kubernetes Engine: Extended channel (November 23, 2026) ([link](https://docs.cloud.google.com/release-notes#November_23_2026))
-- · `announcement` Google Kubernetes Engine: Rapid channel (November 23, 2026) ([link](https://docs.cloud.google.com/release-notes#November_23_2026))
-- · `announcement` Google Kubernetes Engine: Regular channel (November 23, 2026) ([link](https://docs.cloud.google.com/release-notes#November_23_2026))
-- · `announcement` Google Kubernetes Engine: Security (November 23, 2026) ([link](https://docs.cloud.google.com/release-notes#November_23_2026))
-- · `announcement` Google Kubernetes Engine: Stable channel (November 23, 2026) ([link](https://docs.cloud.google.com/release-notes#November_23_2026))
-
-Filed 1 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-24T10:18:27+00:00
-
