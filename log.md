@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-06T14:40:08+00:00
+
+Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (2): maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-06T13:40:05+00:00
 
 Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 ### Upstream watch — 2026-11-24T11:18:36+00:00
 
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**12 change(s), 1 actionable.**
-- 🔧 `lifecycle` Google Kubernetes Engine: No channel (deprecated) (November 23, 2026) ([link](https://docs.cloud.google.com/release-notes#November_23_2026))
-- · `announcement` Google Kubernetes Engine: Change (November 23, 2026) ([link](https://docs.cloud.google.com/release-notes#November_23_2026))
-- · `announcement` Google Kubernetes Engine: Change (November 23, 2026) ([link](https://docs.cloud.google.com/release-notes#November_23_2026))
-- · `announcement` Google Kubernetes Engine: Change (November 23, 2026) ([link](https://docs.cloud.google.com/release-notes#November_23_2026))
-- · `announcement` Google Kubernetes Engine: Change (November 23, 2026) ([link](https://docs.cloud.google.com/release-notes#November_23_2026))
-- · `announcement` Google Kubernetes Engine: Change (November 23, 2026) ([link](https://docs.cloud.google.com/release-notes#November_23_2026))
-- · `announcement` Google Kubernetes Engine: Change (November 23, 2026) ([link](https://docs.cloud.google.com/release-notes#November_23_2026))
