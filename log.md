@@ -1,3 +1,22 @@
+### Upstream watch — 2026-12-06T18:39:56+00:00
+
+Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**9 change(s), 9 actionable.**
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.create
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.delete
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.get
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.list
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.patch
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.restore
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.cancel
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.get
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.list
+
+Sources that failed this run (4): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-06T17:40:03+00:00
 
 Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2997,14 +3016,4 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 ### Upstream watch — 2026-11-24T16:19:46+00:00
 
 Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-24T15:18:43+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
 

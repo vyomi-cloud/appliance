@@ -1,11 +1,176 @@
 {
- "at": "2026-12-06T17:40:03+00:00",
+ "at": "2026-12-06T18:39:56+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "gcp",
+   "service": "secretmanager/v1",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.create:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.create",
+   "detail": {
+    "params": [
+     "backupId",
+     "parent"
+    ],
+    "request": "Backup",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "secretmanager/v1",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.delete:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.delete",
+   "detail": {
+    "params": [
+     "etag",
+     "name"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "DELETE",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "secretmanager/v1",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.get:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.get",
+   "detail": {
+    "params": [
+     "name"
+    ],
+    "request": "",
+    "response": "Backup",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "secretmanager/v1",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.list:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.list",
+   "detail": {
+    "params": [
+     "filter",
+     "orderBy",
+     "pageSize",
+     "pageToken",
+     "parent"
+    ],
+    "request": "",
+    "response": "ListBackupsResponse",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "secretmanager/v1",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.patch:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.patch",
+   "detail": {
+    "params": [
+     "name",
+     "updateMask"
+    ],
+    "request": "Backup",
+    "response": "Operation",
+    "http": "PATCH",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "secretmanager/v1",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.restore:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.restore",
+   "detail": {
+    "params": [
+     "name"
+    ],
+    "request": "RestoreBackupRequest",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "secretmanager/v1",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.cancel:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.cancel",
+   "detail": {
+    "params": [
+     "name"
+    ],
+    "request": "",
+    "response": "Empty",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "secretmanager/v1",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.get:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.get",
+   "detail": {
+    "params": [
+     "name"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "secretmanager/v1",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.list:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.list",
+   "detail": {
+    "params": [
+     "filter",
+     "name",
+     "pageSize",
+     "pageToken",
+     "returnPartialSuccess"
+    ],
+    "request": "",
+    "response": "ListOperationsResponse",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": true
+  }
+ ],
  "errors": [
-  "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
+  "maven/software.amazon.awssdk:s3: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
   "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
+  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
  ]
 }
