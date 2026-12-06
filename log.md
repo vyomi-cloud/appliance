@@ -1,3 +1,22 @@
+### Upstream watch — 2026-12-06T20:39:57+00:00
+
+Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**9 change(s), 9 actionable.**
+- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.backups.create removed
+- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.backups.delete removed
+- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.backups.get removed
+- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.backups.list removed
+- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.backups.patch removed
+- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.backups.restore removed
+- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.operations.cancel removed
+- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.operations.get removed
+- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.operations.list removed
+
+Sources that failed this run (3): maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-06T19:40:02+00:00
 
 Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3017,3 @@ Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 **0 change(s), 0 actionable.**
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-24T18:18:50+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**6 change(s), 0 actionable.**
-- · `announcement` Amazon API Gateway announces API Portal ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-api-gateway-announces-api-portal/))
-- · `announcement` RDS PostgreSQL now supports PostgreSQL 19.0 in the Amazon RDS Database Preview Environment ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/postgresql-19-amazon-rds-database-preview-environment/))
-- · `announcement` [In preview] Public Preview: Cost controls for model and agent spending in Microsoft Foundry ([link](https://azure.microsoft.com/updates?id=581323))
-- · `announcement` [In preview] Public Preview: Govern MCP tools with your own gateway in Microsoft Foundry Agent Service ([link](https://azure.microsoft.com/updates?id=581498))
