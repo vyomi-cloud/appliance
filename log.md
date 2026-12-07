@@ -1,3 +1,23 @@
+### Upstream watch — 2026-12-07T16:40:31+00:00
+
+Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**10 change(s), 9 actionable.**
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.create
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.delete
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.get
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.list
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.patch
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.restore
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.cancel
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.get
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.list
+- · `spec-commit` Azure compute: Preserve BulkActions deadline kind naming for C# (#48774) ([link](https://github.com/Azure/azure-rest-api-specs/commit/83cbb3c6beee995328fdec47705aba4802e2c734))
+
+Sources that failed this run (5): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-07T15:40:38+00:00
 
 Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,23 +3018,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 ### Upstream watch — 2026-11-26T03:33:54+00:00
 
 Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
-
-Sources that failed this run (2): maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-26T02:33:51+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**1 change(s), 0 actionable.**
-- · `announcement` Amazon SageMaker HyperPod now supports NCCL profiling for training jobs ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-sagemaker-hyperpod-nccl-profiler/))
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-26T01:33:55+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
