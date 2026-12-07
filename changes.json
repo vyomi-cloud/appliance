@@ -1,9 +1,183 @@
 {
- "at": "2026-12-07T06:40:14+00:00",
+ "at": "2026-12-07T07:40:12+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "gcp",
+   "service": "secretmanager/v1",
+   "kind": "operation-removed",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.create:removed",
+   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.create removed",
+   "detail": {
+    "params": [
+     "backupId",
+     "parent"
+    ],
+    "request": "Backup",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "secretmanager/v1",
+   "kind": "operation-removed",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.delete:removed",
+   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.delete removed",
+   "detail": {
+    "params": [
+     "etag",
+     "name"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "DELETE",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "secretmanager/v1",
+   "kind": "operation-removed",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.get:removed",
+   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.get removed",
+   "detail": {
+    "params": [
+     "name"
+    ],
+    "request": "",
+    "response": "Backup",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "secretmanager/v1",
+   "kind": "operation-removed",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.list:removed",
+   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.list removed",
+   "detail": {
+    "params": [
+     "filter",
+     "orderBy",
+     "pageSize",
+     "pageToken",
+     "parent"
+    ],
+    "request": "",
+    "response": "ListBackupsResponse",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "secretmanager/v1",
+   "kind": "operation-removed",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.patch:removed",
+   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.patch removed",
+   "detail": {
+    "params": [
+     "name",
+     "updateMask"
+    ],
+    "request": "Backup",
+    "response": "Operation",
+    "http": "PATCH",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "secretmanager/v1",
+   "kind": "operation-removed",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.restore:removed",
+   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.restore removed",
+   "detail": {
+    "params": [
+     "name"
+    ],
+    "request": "RestoreBackupRequest",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "secretmanager/v1",
+   "kind": "operation-removed",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.cancel:removed",
+   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.operations.cancel removed",
+   "detail": {
+    "params": [
+     "name"
+    ],
+    "request": "",
+    "response": "Empty",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "secretmanager/v1",
+   "kind": "operation-removed",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.get:removed",
+   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.operations.get removed",
+   "detail": {
+    "params": [
+     "name"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "secretmanager/v1",
+   "kind": "operation-removed",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.list:removed",
+   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.operations.list removed",
+   "detail": {
+    "params": [
+     "filter",
+     "name",
+     "pageSize",
+     "pageToken",
+     "returnPartialSuccess"
+    ],
+    "request": "",
+    "response": "ListOperationsResponse",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "azure",
+   "service": "cosmos-db",
+   "kind": "spec-commit",
+   "key": "azure:cosmos-db:fdcafe9a79",
+   "title": "Azure cosmos-db: Ensure one tag per Cosmos DB operation (#48657)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/fdcafe9a796d2871351c4fa09c63771860f28832",
+   "actionable": false
+  }
+ ],
  "errors": [
-  "maven/software.amazon.awssdk:sqs: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out"
+  "maven/com.azure:azure-cosmos: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out"
  ]
 }
