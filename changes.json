@@ -1,13 +1,13 @@
 {
- "at": "2026-12-07T20:40:33+00:00",
+ "at": "2026-12-07T21:41:20+00:00",
  "baseline": false,
  "changes": [
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.create:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.create removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.create:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.create",
    "detail": {
     "params": [
      "backupId",
@@ -23,9 +23,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.delete:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.delete removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.delete:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.delete",
    "detail": {
     "params": [
      "etag",
@@ -41,9 +41,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.get:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.get removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.get:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.get",
    "detail": {
     "params": [
      "name"
@@ -58,9 +58,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.list:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.list removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.list:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.list",
    "detail": {
     "params": [
      "filter",
@@ -79,9 +79,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.patch:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.patch removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.patch:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.patch",
    "detail": {
     "params": [
      "name",
@@ -97,9 +97,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.restore:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.restore removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.restore:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.restore",
    "detail": {
     "params": [
      "name"
@@ -114,9 +114,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.cancel:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.operations.cancel removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.cancel:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.cancel",
    "detail": {
     "params": [
      "name"
@@ -131,9 +131,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.get:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.operations.get removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.get:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.get",
    "detail": {
     "params": [
      "name"
@@ -148,9 +148,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.list:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.operations.list removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.list:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.list",
    "detail": {
     "params": [
      "filter",
@@ -167,160 +167,28 @@
    "actionable": true
   },
   {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.create:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.create removed",
-   "detail": {
-    "params": [
-     "parent",
-     "workforcePoolInstalledAppId"
-    ],
-    "request": "WorkforcePoolInstalledApp",
-    "response": "WorkforcePoolInstalledApp",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.delete:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.delete removed",
-   "detail": {
-    "params": [
-     "name"
-    ],
-    "request": "",
-    "response": "WorkforcePoolInstalledApp",
-    "http": "DELETE",
-    "deprecated": false
-   },
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.get:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.get removed",
-   "detail": {
-    "params": [
-     "name"
-    ],
-    "request": "",
-    "response": "WorkforcePoolInstalledApp",
-    "http": "GET",
-    "deprecated": false
-   },
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.list:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.list removed",
-   "detail": {
-    "params": [
-     "pageSize",
-     "pageToken",
-     "parent",
-     "showDeleted"
-    ],
-    "request": "",
-    "response": "ListWorkforcePoolInstalledAppsResponse",
-    "http": "GET",
-    "deprecated": false
-   },
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.patch:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.patch removed",
-   "detail": {
-    "params": [
-     "name",
-     "updateMask"
-    ],
-    "request": "WorkforcePoolInstalledApp",
-    "response": "WorkforcePoolInstalledApp",
-    "http": "PATCH",
-    "deprecated": false
-   },
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.undelete:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.undelete removed",
-   "detail": {
-    "params": [
-     "name"
-    ],
-    "request": "UndeleteWorkforcePoolInstalledAppRequest",
-    "response": "WorkforcePoolInstalledApp",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": false
-  },
-  {
-   "cloud": "sdk",
-   "service": "pypi:boto3",
-   "kind": "release",
-   "key": "ver:pypi:boto3:1.44.20",
-   "title": "pypi:boto3: 1.44.19 \u2192 1.44.20",
-   "actionable": false
-  },
-  {
-   "cloud": "sdk",
-   "service": "pypi:botocore",
-   "kind": "release",
-   "key": "ver:pypi:botocore:1.44.20",
-   "title": "pypi:botocore: 1.44.19 \u2192 1.44.20",
-   "actionable": false
-  },
-  {
-   "cloud": "sdk",
-   "service": "pypi:google-cloud-secret-manager",
-   "kind": "release",
-   "key": "ver:pypi:google-cloud-secret-manager:2.34.0",
-   "title": "pypi:google-cloud-secret-manager: 2.33.0 \u2192 2.34.0",
+   "cloud": "aws",
+   "service": "Amazon S3",
+   "kind": "announcement",
+   "key": "feed:aws:ad6a5fba8b60",
+   "title": "AWS HealthOmics now supports up to 60K run parameters",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-healthomics-run-parameters-by-reference/",
+   "detail": "AWS HealthOmics now supports specifying run parameters by reference using a JSON file stored in Amazon S3, enabling you to start runs with up to 60,000 Amazon S3 URIs and 100 MiB in total. This lets you process large cohorts and population-scale studies in a single run, without splitting inputs across multiple runs or restructuring your workflow. AWS HealthOmics is a HIPAA-eligible service that helps healthcare and life sciences customers accelerate scientific breakthroughs at scale with fully managed bioinformatics workflows. Inline run parameters are limited to 256 KB, which constrains runs ",
    "actionable": false
   },
   {
    "cloud": "aws",
-   "service": "Amazon S3, AWS IAM, CloudWatch Logs, CloudWatch",
+   "service": "Amazon S3",
    "kind": "announcement",
-   "key": "feed:aws:95200185431d",
-   "title": "AWS Quick introduces usage datasets for organization-wide observability",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-quick-introduces-usage-datasets-organization-wide-observability/",
-   "detail": "AWS Quick now provides usage datasets that help administrators monitor adoption and resource consumption across their organization. With usage datasets, administrators can understand who uses Quick, how usage compares across desktop and web, how agent hours are consumed by service, and how users rate responses. This gives organizations the visibility they need for usage reporting, resource planning, and internal cost allocation. A guided, open source setup script delivers Quick usage logs to an Amazon S3 bucket in the customer's AWS account. The script creates four Quick datasets for chat acti",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Cloud Monitoring",
-   "kind": "announcement",
-   "key": "feed:gcp:ad3667fcfc93",
-   "title": "Cloud Monitoring: Feature (December 07, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_07_2026",
-   "detail": "Google Cloud Observability documentation includes guidance for centralizing storage, access governance, and cross-project queries for your log, metric, and trace data. For more information, see the following guides: Centralized observability best practices Centralize log data Centralize metric data Centralize trace data",
+   "key": "feed:aws:680f13707652",
+   "title": "AWS HealthOmics introduces custom S3 prefixes for run outputs",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-healthomics-custom-output-prefixes/",
+   "detail": "Today, AWS HealthOmics adds custom output prefixes, giving you control over where run outputs land in Amazon S3. This simplifies integration of run outputs into downstream systems, eliminating the need to move files after a run completes. AWS HealthOmics is a HIPAA-eligible service that helps healthcare and life sciences customers accelerate scientific breakthroughs at scale with fully managed bioinformatics workflows. By default, HealthOmics organizes run outputs under additional prefixes, including a run identifier, within the Amazon S3 output URI you specify when you start a run. This preve",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/com.azure:azure-storage-blob: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
+  "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
+  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out"
  ]
 }
