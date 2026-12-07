@@ -1,6 +1,6 @@
 # Vyomi service pipeline
 
-_Updated 2026-12-07 18:47 UTC · refreshes after every pipeline run_
+_Updated 2026-12-07 19:45 UTC · refreshes after every pipeline run_
 
 ## At a glance
 
@@ -10,7 +10,7 @@ _Updated 2026-12-07 18:47 UTC · refreshes after every pipeline run_
 - **Queued:** 62 services (P1 first, then P2)
 - **Consoles really implemented:** offline not measured yet · Nano not measured yet
 - **Hourly tests:** 0 of 0 suites passing
-- **Upstream watch:** 242 open changes from the real clouds to adopt
+- **Upstream watch:** 248 open changes from the real clouds to adopt
 
 ## By cloud
 
@@ -66,7 +66,7 @@ _Updated 2026-12-07 18:47 UTC · refreshes after every pipeline run_
 | Cloud Functions | — | not audited | — | – · – | ✅ watched | before gate |
 | API Gateway | caddy · Lite | not audited | — | – · – | ⚠️ 2 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+apigateway/v1) | before gate |
 | VPC Network | — | not audited | — | – · – | ✅ watched | before gate |
-| IAM & Admin | — | not audited | — | – · – | ⚠️ 39 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+iam/v1) | before gate |
+| IAM & Admin | — | not audited | — | – · – | ⚠️ 45 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+iam/v1) | before gate |
 | Eventarc | — | not audited | — | – · – | ✅ watched | before gate |
 | Secret Manager | — | not audited | — | – · – | ⚠️ 9 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+secretmanager/v1) | before gate |
 | Cloud KMS | — | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+cloudkms/v1) | before gate |
