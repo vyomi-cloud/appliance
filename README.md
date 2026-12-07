@@ -2,21 +2,22 @@
 
 Hourly diff of the real clouds for the services Vyomi simulates. Actionable changes are filed as [`upstream-drift` issues](https://github.com/vyomi-cloud/appliance/issues?q=label%3Aupstream-drift) and worked by the conformance agent. Every run: [log.md](log.md).
 
-### Upstream watch — 2026-12-07T14:40:30+00:00
+### Upstream watch — 2026-12-07T15:40:38+00:00
 
 Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
-**9 change(s), 9 actionable.**
-- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.backups.create removed
-- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.backups.delete removed
-- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.backups.get removed
-- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.backups.list removed
-- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.backups.patch removed
-- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.backups.restore removed
-- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.operations.cancel removed
-- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.operations.get removed
-- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.operations.list removed
+**10 change(s), 0 actionable.**
+- · `spec-commit` Azure apimanagement: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
+- · `spec-commit` Azure appconfiguration: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
+- · `spec-commit` Azure cognitiveservices: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
+- · `spec-commit` Azure cosmos-db: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
+- · `spec-commit` Azure dns: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
+- · `spec-commit` Azure eventgrid: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
+- · `spec-commit` Azure keyvault: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
+- · `spec-commit` Azure operationalinsights: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
+- · `spec-commit` Azure servicebus: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
+- · `spec-commit` Azure web: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
 
-Sources that failed this run (6): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+Sources that failed this run (3): maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.

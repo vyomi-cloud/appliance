@@ -1,178 +1,101 @@
 {
- "at": "2026-12-07T14:40:30+00:00",
+ "at": "2026-12-07T15:40:38+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "gcp",
-   "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.create:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.create removed",
-   "detail": {
-    "params": [
-     "backupId",
-     "parent"
-    ],
-    "request": "Backup",
-    "response": "Operation",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
+   "cloud": "azure",
+   "service": "web",
+   "kind": "spec-commit",
+   "key": "azure:web:bfe1b51adb",
+   "title": "Azure web: Remove API versions from provisioning configurations (#48769)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6",
+   "actionable": false
   },
   {
-   "cloud": "gcp",
-   "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.delete:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.delete removed",
-   "detail": {
-    "params": [
-     "etag",
-     "name"
-    ],
-    "request": "",
-    "response": "Operation",
-    "http": "DELETE",
-    "deprecated": false
-   },
-   "actionable": true
+   "cloud": "azure",
+   "service": "apimanagement",
+   "kind": "spec-commit",
+   "key": "azure:apimanagement:bfe1b51adb",
+   "title": "Azure apimanagement: Remove API versions from provisioning configurations (#48769)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6",
+   "actionable": false
   },
   {
-   "cloud": "gcp",
-   "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.get:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.get removed",
-   "detail": {
-    "params": [
-     "name"
-    ],
-    "request": "",
-    "response": "Backup",
-    "http": "GET",
-    "deprecated": false
-   },
-   "actionable": true
+   "cloud": "azure",
+   "service": "keyvault",
+   "kind": "spec-commit",
+   "key": "azure:keyvault:bfe1b51adb",
+   "title": "Azure keyvault: Remove API versions from provisioning configurations (#48769)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6",
+   "actionable": false
   },
   {
-   "cloud": "gcp",
-   "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.list:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.list removed",
-   "detail": {
-    "params": [
-     "filter",
-     "orderBy",
-     "pageSize",
-     "pageToken",
-     "parent"
-    ],
-    "request": "",
-    "response": "ListBackupsResponse",
-    "http": "GET",
-    "deprecated": false
-   },
-   "actionable": true
+   "cloud": "azure",
+   "service": "eventgrid",
+   "kind": "spec-commit",
+   "key": "azure:eventgrid:bfe1b51adb",
+   "title": "Azure eventgrid: Remove API versions from provisioning configurations (#48769)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6",
+   "actionable": false
   },
   {
-   "cloud": "gcp",
-   "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.patch:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.patch removed",
-   "detail": {
-    "params": [
-     "name",
-     "updateMask"
-    ],
-    "request": "Backup",
-    "response": "Operation",
-    "http": "PATCH",
-    "deprecated": false
-   },
-   "actionable": true
+   "cloud": "azure",
+   "service": "servicebus",
+   "kind": "spec-commit",
+   "key": "azure:servicebus:bfe1b51adb",
+   "title": "Azure servicebus: Remove API versions from provisioning configurations (#48769)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6",
+   "actionable": false
   },
   {
-   "cloud": "gcp",
-   "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.restore:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.restore removed",
-   "detail": {
-    "params": [
-     "name"
-    ],
-    "request": "RestoreBackupRequest",
-    "response": "Operation",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
+   "cloud": "azure",
+   "service": "cosmos-db",
+   "kind": "spec-commit",
+   "key": "azure:cosmos-db:bfe1b51adb",
+   "title": "Azure cosmos-db: Remove API versions from provisioning configurations (#48769)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6",
+   "actionable": false
   },
   {
-   "cloud": "gcp",
-   "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.cancel:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.operations.cancel removed",
-   "detail": {
-    "params": [
-     "name"
-    ],
-    "request": "",
-    "response": "Empty",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
+   "cloud": "azure",
+   "service": "appconfiguration",
+   "kind": "spec-commit",
+   "key": "azure:appconfiguration:bfe1b51adb",
+   "title": "Azure appconfiguration: Remove API versions from provisioning configurations (#48769)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6",
+   "actionable": false
   },
   {
-   "cloud": "gcp",
-   "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.get:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.operations.get removed",
-   "detail": {
-    "params": [
-     "name"
-    ],
-    "request": "",
-    "response": "Operation",
-    "http": "GET",
-    "deprecated": false
-   },
-   "actionable": true
+   "cloud": "azure",
+   "service": "cognitiveservices",
+   "kind": "spec-commit",
+   "key": "azure:cognitiveservices:bfe1b51adb",
+   "title": "Azure cognitiveservices: Remove API versions from provisioning configurations (#48769)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6",
+   "actionable": false
   },
   {
-   "cloud": "gcp",
-   "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.list:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.operations.list removed",
-   "detail": {
-    "params": [
-     "filter",
-     "name",
-     "pageSize",
-     "pageToken",
-     "returnPartialSuccess"
-    ],
-    "request": "",
-    "response": "ListOperationsResponse",
-    "http": "GET",
-    "deprecated": false
-   },
-   "actionable": true
+   "cloud": "azure",
+   "service": "dns",
+   "kind": "spec-commit",
+   "key": "azure:dns:bfe1b51adb",
+   "title": "Azure dns: Remove API versions from provisioning configurations (#48769)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "operationalinsights",
+   "kind": "spec-commit",
+   "key": "azure:operationalinsights:bfe1b51adb",
+   "title": "Azure operationalinsights: Remove API versions from provisioning configurations (#48769)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6",
+   "actionable": false
   }
  ],
  "errors": [
-  "maven/software.amazon.awssdk:s3: The read operation timed out",
-  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
-  "maven/com.azure:azure-cosmos: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
+  "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out"
  ]
 }

@@ -1,3 +1,23 @@
+### Upstream watch — 2026-12-07T15:40:38+00:00
+
+Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**10 change(s), 0 actionable.**
+- · `spec-commit` Azure apimanagement: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
+- · `spec-commit` Azure appconfiguration: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
+- · `spec-commit` Azure cognitiveservices: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
+- · `spec-commit` Azure cosmos-db: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
+- · `spec-commit` Azure dns: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
+- · `spec-commit` Azure eventgrid: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
+- · `spec-commit` Azure keyvault: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
+- · `spec-commit` Azure operationalinsights: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
+- · `spec-commit` Azure servicebus: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
+- · `spec-commit` Azure web: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
+
+Sources that failed this run (3): maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-07T14:40:30+00:00
 
 Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2997,23 +3017,4 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 ### Upstream watch — 2026-11-26T01:33:55+00:00
 
 Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**1 change(s), 0 actionable.**
-- · `spec-commit` Azure authorization: Preserve C# resource names for Billing, Authorization, and Marketplace (#48433) ([link](https://github.com/Azure/azure-rest-api-specs/commit/d27dd8393238a2bdf4c71a7b824aa3dcd4e97295))
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-26T00:34:02+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**4 change(s), 0 actionable.**
-- · `announcement` [In preview] Public Preview: ECMP Nexthop  ([link](https://azure.microsoft.com/updates?id=582326))
-- · `release` go:github.com/aws/aws-sdk-go-v2/service/dynamodb: v1.74.1 → v1.74.2
-- · `release` go:github.com/aws/aws-sdk-go-v2/service/s3: v1.116.0 → v1.116.1
-- · `release` go:github.com/aws/aws-sdk-go-v2/service/sqs: v1.53.0 → v1.53.1
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-25T23:33:46+00:00
 
