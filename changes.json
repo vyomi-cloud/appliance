@@ -1,20 +1,20 @@
 {
- "at": "2026-12-07T18:40:48+00:00",
+ "at": "2026-12-07T19:40:39+00:00",
  "baseline": false,
  "changes": [
   {
    "cloud": "gcp",
-   "service": "secretmanager/v1",
+   "service": "iam/v1",
    "kind": "operation-added",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.create:added",
-   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.create",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.create:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.create",
    "detail": {
     "params": [
-     "backupId",
-     "parent"
+     "parent",
+     "workforcePoolInstalledAppId"
     ],
-    "request": "Backup",
-    "response": "Operation",
+    "request": "WorkforcePoolInstalledApp",
+    "response": "WorkforcePoolInstalledApp",
     "http": "POST",
     "deprecated": false
    },
@@ -22,17 +22,16 @@
   },
   {
    "cloud": "gcp",
-   "service": "secretmanager/v1",
+   "service": "iam/v1",
    "kind": "operation-added",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.delete:added",
-   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.delete",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.delete:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.delete",
    "detail": {
     "params": [
-     "etag",
      "name"
     ],
     "request": "",
-    "response": "Operation",
+    "response": "WorkforcePoolInstalledApp",
     "http": "DELETE",
     "deprecated": false
    },
@@ -40,16 +39,16 @@
   },
   {
    "cloud": "gcp",
-   "service": "secretmanager/v1",
+   "service": "iam/v1",
    "kind": "operation-added",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.get:added",
-   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.get",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.get:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.get",
    "detail": {
     "params": [
      "name"
     ],
     "request": "",
-    "response": "Backup",
+    "response": "WorkforcePoolInstalledApp",
     "http": "GET",
     "deprecated": false
    },
@@ -57,20 +56,19 @@
   },
   {
    "cloud": "gcp",
-   "service": "secretmanager/v1",
+   "service": "iam/v1",
    "kind": "operation-added",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.list:added",
-   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.list",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.list:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.list",
    "detail": {
     "params": [
-     "filter",
-     "orderBy",
      "pageSize",
      "pageToken",
-     "parent"
+     "parent",
+     "showDeleted"
     ],
     "request": "",
-    "response": "ListBackupsResponse",
+    "response": "ListWorkforcePoolInstalledAppsResponse",
     "http": "GET",
     "deprecated": false
    },
@@ -78,17 +76,17 @@
   },
   {
    "cloud": "gcp",
-   "service": "secretmanager/v1",
+   "service": "iam/v1",
    "kind": "operation-added",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.patch:added",
-   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.patch",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.patch:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.patch",
    "detail": {
     "params": [
      "name",
      "updateMask"
     ],
-    "request": "Backup",
-    "response": "Operation",
+    "request": "WorkforcePoolInstalledApp",
+    "response": "WorkforcePoolInstalledApp",
     "http": "PATCH",
     "deprecated": false
    },
@@ -96,90 +94,32 @@
   },
   {
    "cloud": "gcp",
-   "service": "secretmanager/v1",
+   "service": "iam/v1",
    "kind": "operation-added",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.restore:added",
-   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.restore",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.undelete:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.undelete",
    "detail": {
     "params": [
      "name"
     ],
-    "request": "RestoreBackupRequest",
-    "response": "Operation",
+    "request": "UndeleteWorkforcePoolInstalledAppRequest",
+    "response": "WorkforcePoolInstalledApp",
     "http": "POST",
     "deprecated": false
    },
    "actionable": true
   },
   {
-   "cloud": "gcp",
-   "service": "secretmanager/v1",
-   "kind": "operation-added",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.cancel:added",
-   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.cancel",
-   "detail": {
-    "params": [
-     "name"
-    ],
-    "request": "",
-    "response": "Empty",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "secretmanager/v1",
-   "kind": "operation-added",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.get:added",
-   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.get",
-   "detail": {
-    "params": [
-     "name"
-    ],
-    "request": "",
-    "response": "Operation",
-    "http": "GET",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "secretmanager/v1",
-   "kind": "operation-added",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.list:added",
-   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.list",
-   "detail": {
-    "params": [
-     "filter",
-     "name",
-     "pageSize",
-     "pageToken",
-     "returnPartialSuccess"
-    ],
-    "request": "",
-    "response": "ListOperationsResponse",
-    "http": "GET",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "azure",
-   "service": "Azure Functions",
-   "kind": "announcement",
-   "key": "feed:azure:2812d2b1d3bd",
-   "title": "[Launched] Generally Available: Post-quantum TLS key exchange for Azure App Service and Azure Functions",
-   "link": "https://azure.microsoft.com/updates?id=582748",
-   "detail": "Azure App Service and Azure Functions are rolling out post-quantum TLS protection in public Azure. Compatible TLS 1.3 clients automatically negotiate the hybrid X25519MLKEM768 key exchange, combining classical X25519 with post-quantum ML-KEM-768.The rollo",
+   "cloud": "sdk",
+   "service": "cli:aws",
+   "kind": "release",
+   "key": "ver:cli:aws:2.43.4",
+   "title": "cli:aws: 2.43.3 \u2192 2.43.4",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/com.azure:azure-storage-blob: The read operation timed out",
-  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
-  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
+  "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
+  "maven/com.azure:azure-cosmos: The read operation timed out"
  ]
 }
