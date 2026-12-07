@@ -1,9 +1,8 @@
 {
- "at": "2026-12-06T23:40:08+00:00",
+ "at": "2026-12-07T00:40:06+00:00",
  "baseline": false,
  "changes": [],
  "errors": [
-  "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
-  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out"
+  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out"
  ]
 }
