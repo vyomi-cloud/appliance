@@ -2,20 +2,16 @@
 
 Hourly diff of the real clouds for the services Vyomi simulates. Actionable changes are filed as [`upstream-drift` issues](https://github.com/vyomi-cloud/appliance/issues?q=label%3Aupstream-drift) and worked by the conformance agent. Every run: [log.md](log.md).
 
-### Upstream watch — 2026-12-08T08:40:57+00:00
+### Upstream watch — 2026-12-08T08:42:12+00:00
 
-Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+Tracking 4403 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
-**10 change(s), 9 actionable.**
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.create
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.delete
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.get
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.list
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.patch
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.restore
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.cancel
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.get
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.list
-- · `release` pypi:google-cloud-storage: 3.17.3 → 3.18.0
+**6 change(s), 6 actionable.**
+- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.create
+- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.delete
+- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.get
+- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.list
+- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.patch
+- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.undelete
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
