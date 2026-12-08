@@ -1,13 +1,13 @@
 {
- "at": "2026-12-08T09:40:53+00:00",
+ "at": "2026-12-08T10:40:58+00:00",
  "baseline": false,
  "changes": [
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.create:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.create removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.create:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.create",
    "detail": {
     "params": [
      "backupId",
@@ -23,9 +23,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.delete:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.delete removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.delete:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.delete",
    "detail": {
     "params": [
      "etag",
@@ -41,9 +41,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.get:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.get removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.get:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.get",
    "detail": {
     "params": [
      "name"
@@ -58,9 +58,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.list:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.list removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.list:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.list",
    "detail": {
     "params": [
      "filter",
@@ -79,9 +79,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.patch:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.patch removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.patch:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.patch",
    "detail": {
     "params": [
      "name",
@@ -97,9 +97,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.restore:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.restore removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.restore:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.restore",
    "detail": {
     "params": [
      "name"
@@ -114,9 +114,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.cancel:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.operations.cancel removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.cancel:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.cancel",
    "detail": {
     "params": [
      "name"
@@ -131,9 +131,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.get:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.operations.get removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.get:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.get",
    "detail": {
     "params": [
      "name"
@@ -148,9 +148,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.list:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.operations.list removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.list:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.list",
    "detail": {
     "params": [
      "filter",
@@ -165,113 +165,6 @@
     "deprecated": false
    },
    "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.create:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.create removed",
-   "detail": {
-    "params": [
-     "parent",
-     "workforcePoolInstalledAppId"
-    ],
-    "request": "WorkforcePoolInstalledApp",
-    "response": "WorkforcePoolInstalledApp",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.delete:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.delete removed",
-   "detail": {
-    "params": [
-     "name"
-    ],
-    "request": "",
-    "response": "WorkforcePoolInstalledApp",
-    "http": "DELETE",
-    "deprecated": false
-   },
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.get:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.get removed",
-   "detail": {
-    "params": [
-     "name"
-    ],
-    "request": "",
-    "response": "WorkforcePoolInstalledApp",
-    "http": "GET",
-    "deprecated": false
-   },
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.list:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.list removed",
-   "detail": {
-    "params": [
-     "pageSize",
-     "pageToken",
-     "parent",
-     "showDeleted"
-    ],
-    "request": "",
-    "response": "ListWorkforcePoolInstalledAppsResponse",
-    "http": "GET",
-    "deprecated": false
-   },
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.patch:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.patch removed",
-   "detail": {
-    "params": [
-     "name",
-     "updateMask"
-    ],
-    "request": "WorkforcePoolInstalledApp",
-    "response": "WorkforcePoolInstalledApp",
-    "http": "PATCH",
-    "deprecated": false
-   },
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.undelete:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.undelete removed",
-   "detail": {
-    "params": [
-     "name"
-    ],
-    "request": "UndeleteWorkforcePoolInstalledAppRequest",
-    "response": "WorkforcePoolInstalledApp",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": false
   }
  ],
  "errors": []
