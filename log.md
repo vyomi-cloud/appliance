@@ -1,3 +1,17 @@
+### Upstream watch — 2026-12-08T16:41:14+00:00
+
+Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**6 change(s), 0 actionable.**
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.create removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.delete removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.get removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.list removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.patch removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.undelete removed
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-08T15:41:05+00:00
 
 Tracking 4403 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,17 +3012,3 @@ Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 **7 change(s), 4 actionable.**
 - 🔧 `operation-changed` AWS cloudwatch: operation GetOTelEnrichment changed
 - 🔧 `operation-changed` AWS cloudwatch: operation StartOTelEnrichment changed
-- 🔧 `operation-changed` AWS cloudwatch: operation UpdateOTelEnrichment changed
-- 🔧 `operation-changed` AWS rds: operation DeleteDBCluster changed
-- · `release` cli:aws: 2.42.4 → 2.42.5
-- · `release` pypi:boto3: 1.44.12 → 1.44.13
-- · `release` pypi:botocore: 1.44.12 → 1.44.13
-
-Sources that failed this run (1): maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out
-
-Filed 4 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-27T19:35:01+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
