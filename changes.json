@@ -1,13 +1,13 @@
 {
- "at": "2026-12-08T07:40:51+00:00",
+ "at": "2026-12-08T08:40:57+00:00",
  "baseline": false,
  "changes": [
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.create:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.create removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.create:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.create",
    "detail": {
     "params": [
      "backupId",
@@ -23,9 +23,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.delete:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.delete removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.delete:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.delete",
    "detail": {
     "params": [
      "etag",
@@ -41,9 +41,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.get:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.get removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.get:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.get",
    "detail": {
     "params": [
      "name"
@@ -58,9 +58,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.list:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.list removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.list:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.list",
    "detail": {
     "params": [
      "filter",
@@ -79,9 +79,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.patch:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.patch removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.patch:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.patch",
    "detail": {
     "params": [
      "name",
@@ -97,9 +97,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.restore:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.backups.restore removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.backups.restore:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.restore",
    "detail": {
     "params": [
      "name"
@@ -114,9 +114,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.cancel:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.operations.cancel removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.cancel:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.cancel",
    "detail": {
     "params": [
      "name"
@@ -131,9 +131,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.get:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.operations.get removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.get:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.get",
    "detail": {
     "params": [
      "name"
@@ -148,9 +148,9 @@
   {
    "cloud": "gcp",
    "service": "secretmanager/v1",
-   "kind": "operation-removed",
-   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.list:removed",
-   "title": "GCP secretmanager/v1: operation secretmanager.projects.locations.operations.list removed",
+   "kind": "operation-added",
+   "key": "gcp:secretmanager/v1:secretmanager.projects.locations.operations.list:added",
+   "title": "GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.list",
    "detail": {
     "params": [
      "filter",
@@ -165,6 +165,14 @@
     "deprecated": false
    },
    "actionable": true
+  },
+  {
+   "cloud": "sdk",
+   "service": "pypi:google-cloud-storage",
+   "kind": "release",
+   "key": "ver:pypi:google-cloud-storage:3.18.0",
+   "title": "pypi:google-cloud-storage: 3.17.3 \u2192 3.18.0",
+   "actionable": false
   }
  ],
  "errors": []
