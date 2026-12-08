@@ -1,3 +1,17 @@
+### Upstream watch — 2026-12-08T12:40:59+00:00
+
+Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**6 change(s), 0 actionable.**
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.create removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.delete removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.get removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.list removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.patch removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.undelete removed
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-08T11:40:59+00:00
 
 Tracking 4403 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,17 +3012,3 @@ Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 Sources that failed this run (1): maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-27T15:34:54+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
-
-Sources that failed this run (1): maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-27T14:34:49+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
