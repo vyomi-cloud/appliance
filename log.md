@@ -1,3 +1,11 @@
+### Upstream watch — 2026-12-08T17:41:25+00:00
+
+Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-08T16:41:14+00:00
 
 Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,17 +3006,3 @@ Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 
 **3 change(s), 0 actionable.**
 - · `release` go:github.com/aws/aws-sdk-go-v2/service/dynamodb: v1.74.2 → v1.74.3
-- · `release` go:github.com/aws/aws-sdk-go-v2/service/s3: v1.116.1 → v1.116.2
-- · `release` go:github.com/aws/aws-sdk-go-v2/service/sqs: v1.53.1 → v1.53.2
-
-Sources that failed this run (1): maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-27T20:34:53+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**7 change(s), 4 actionable.**
-- 🔧 `operation-changed` AWS cloudwatch: operation GetOTelEnrichment changed
-- 🔧 `operation-changed` AWS cloudwatch: operation StartOTelEnrichment changed
