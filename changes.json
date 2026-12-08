@@ -1,27 +1,6 @@
 {
- "at": "2026-12-08T22:41:18+00:00",
+ "at": "2026-12-08T23:41:14+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:6c1f12db8f49",
-   "title": "Google Kubernetes Engine: Feature (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "In GKE version 1.37.2-gke.1325000 or later, support for Kubernetes Pod-level resource requests in the Horizontal Pod Autoscaler (HPA) is generally available. You can configure CPU and memory requests at the Pod level instead of on every container when scaling workloads with Resource metrics. For more information, including how HPA evaluates workloads that set both Pod-level and container-level requests, see Per-Pod resources .",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Identity and Access Management",
-   "kind": "announcement",
-   "key": "feed:gcp:045d93b3cb9f",
-   "title": "Identity and Access Management: Feature (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "Regional and multi-regional endpoints for Agent Identity and its auth manager ( agentidentity. LOCATION .rep.googleapis.com and agentidentitycredentials. LOCATION .rep.googleapis.com ) are generally available in supported US regions and in the us and eu multi-regions. You can meet data residency and data sovereignty requirements by using regional and multi-regional endpoints. These endpoints let you route traffic, such as auth provider management, credential retrieval, and 3-legged OAuth callbacks, directly to resources in a specific location. For more information, see Configure regional and m",
-   "actionable": false
-  }
- ],
+ "changes": [],
  "errors": []
 }
