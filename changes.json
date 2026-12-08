@@ -1,10 +1,118 @@
 {
- "at": "2026-12-08T02:40:47+00:00",
+ "at": "2026-12-08T03:40:46+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "gcp",
+   "service": "iam/v1",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.create:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.create",
+   "detail": {
+    "params": [
+     "parent",
+     "workforcePoolInstalledAppId"
+    ],
+    "request": "WorkforcePoolInstalledApp",
+    "response": "WorkforcePoolInstalledApp",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "iam/v1",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.delete:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.delete",
+   "detail": {
+    "params": [
+     "name"
+    ],
+    "request": "",
+    "response": "WorkforcePoolInstalledApp",
+    "http": "DELETE",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "iam/v1",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.get:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.get",
+   "detail": {
+    "params": [
+     "name"
+    ],
+    "request": "",
+    "response": "WorkforcePoolInstalledApp",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "iam/v1",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.list:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.list",
+   "detail": {
+    "params": [
+     "pageSize",
+     "pageToken",
+     "parent",
+     "showDeleted"
+    ],
+    "request": "",
+    "response": "ListWorkforcePoolInstalledAppsResponse",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "iam/v1",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.patch:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.patch",
+   "detail": {
+    "params": [
+     "name",
+     "updateMask"
+    ],
+    "request": "WorkforcePoolInstalledApp",
+    "response": "WorkforcePoolInstalledApp",
+    "http": "PATCH",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "iam/v1",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.undelete:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.undelete",
+   "detail": {
+    "params": [
+     "name"
+    ],
+    "request": "UndeleteWorkforcePoolInstalledAppRequest",
+    "response": "WorkforcePoolInstalledApp",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  }
+ ],
  "errors": [
-  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
+  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
  ]
 }
