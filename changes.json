@@ -1,15 +1,120 @@
 {
- "at": "2026-12-08T18:41:19+00:00",
+ "at": "2026-12-08T19:41:18+00:00",
  "baseline": false,
  "changes": [
   {
    "cloud": "gcp",
-   "service": "Identity and Access Management",
-   "kind": "announcement",
-   "key": "feed:gcp:7af73719cebe",
-   "title": "Identity and Access Management: Change (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "The following Privileged Access Manager features ( Preview ) no longer require the Security Command Center Premium or Enterprise tier: Multi-level and multi-party approvals Scope customization For more information, see Privileged Access Manager overview .",
+   "service": "iam/v1",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.create:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.create",
+   "detail": {
+    "params": [
+     "parent",
+     "workforcePoolInstalledAppId"
+    ],
+    "request": "WorkforcePoolInstalledApp",
+    "response": "WorkforcePoolInstalledApp",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "iam/v1",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.delete:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.delete",
+   "detail": {
+    "params": [
+     "name"
+    ],
+    "request": "",
+    "response": "WorkforcePoolInstalledApp",
+    "http": "DELETE",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "iam/v1",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.get:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.get",
+   "detail": {
+    "params": [
+     "name"
+    ],
+    "request": "",
+    "response": "WorkforcePoolInstalledApp",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "iam/v1",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.list:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.list",
+   "detail": {
+    "params": [
+     "pageSize",
+     "pageToken",
+     "parent",
+     "showDeleted"
+    ],
+    "request": "",
+    "response": "ListWorkforcePoolInstalledAppsResponse",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "iam/v1",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.patch:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.patch",
+   "detail": {
+    "params": [
+     "name",
+     "updateMask"
+    ],
+    "request": "WorkforcePoolInstalledApp",
+    "response": "WorkforcePoolInstalledApp",
+    "http": "PATCH",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "iam/v1",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.undelete:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.undelete",
+   "detail": {
+    "params": [
+     "name"
+    ],
+    "request": "UndeleteWorkforcePoolInstalledAppRequest",
+    "response": "WorkforcePoolInstalledApp",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "sdk",
+   "service": "cli:aws",
+   "kind": "release",
+   "key": "ver:cli:aws:2.43.5",
+   "title": "cli:aws: 2.43.4 \u2192 2.43.5",
    "actionable": false
   }
  ],

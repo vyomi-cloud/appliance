@@ -1,3 +1,18 @@
+### Upstream watch — 2026-12-08T19:41:18+00:00
+
+Tracking 4403 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**7 change(s), 6 actionable.**
+- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.create
+- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.delete
+- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.get
+- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.list
+- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.patch
+- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.undelete
+- · `release` cli:aws: 2.43.4 → 2.43.5
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-08T18:41:19+00:00
 
 Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2997,13 +3012,4 @@ Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 **0 change(s), 0 actionable.**
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-27T22:35:18+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**1 change(s), 0 actionable.**
-- · `announcement` Amazon CloudWatch announces basic OpenTelemetry enrichment at no additional cost ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-cloudwatch-opentelemetry-enrichment/))
-
-Sources that failed this run (2): maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
 
