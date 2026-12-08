@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-08T06:40:50+00:00
+
+Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (1): maven/software.amazon.awssdk:sqs: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-08T05:40:56+00:00
 
 Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 
 Sources that failed this run (1): maven/software.amazon.awssdk:s3: The read operation timed out
 
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-27T03:34:26+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**1 change(s), 0 actionable.**
-- · `spec-commit` Azure cognitiveservices: Align Cognitive Services C# SDK names and resource IDs (#48529) ([link](https://github.com/Azure/azure-rest-api-specs/commit/5180038a181bfc8f94374b2623b05f431a0f7a04))
-
-Sources that failed this run (2): maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out
