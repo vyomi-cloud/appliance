@@ -1,3 +1,12 @@
+### Upstream watch — 2026-12-08T18:41:19+00:00
+
+Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**1 change(s), 0 actionable.**
+- · `announcement` Identity and Access Management: Change (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-08T17:41:25+00:00
 
 Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3007,3 @@ Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 
 Sources that failed this run (2): maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
 
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-27T21:34:58+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**3 change(s), 0 actionable.**
-- · `release` go:github.com/aws/aws-sdk-go-v2/service/dynamodb: v1.74.2 → v1.74.3

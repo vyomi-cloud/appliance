@@ -1,6 +1,17 @@
 {
- "at": "2026-12-08T17:41:25+00:00",
+ "at": "2026-12-08T18:41:19+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "gcp",
+   "service": "Identity and Access Management",
+   "kind": "announcement",
+   "key": "feed:gcp:7af73719cebe",
+   "title": "Identity and Access Management: Change (December 08, 2026)",
+   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
+   "detail": "The following Privileged Access Manager features ( Preview ) no longer require the Security Command Center Premium or Enterprise tier: Multi-level and multi-party approvals Scope customization For more information, see Privileged Access Manager overview .",
+   "actionable": false
+  }
+ ],
  "errors": []
 }
