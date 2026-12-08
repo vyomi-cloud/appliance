@@ -2,13 +2,21 @@
 
 Hourly diff of the real clouds for the services Vyomi simulates. Actionable changes are filed as [`upstream-drift` issues](https://github.com/vyomi-cloud/appliance/issues?q=label%3Aupstream-drift) and worked by the conformance agent. Every run: [log.md](log.md).
 
-### Upstream watch — 2026-12-08T00:40:44+00:00
+### Upstream watch — 2026-12-08T01:40:55+00:00
 
-Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
-**1 change(s), 0 actionable.**
-- · `announcement` Amazon EC2 High Memory U7i instances now available in AWS Asia Pacific (New Zealand) region ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/ec2-u7i-instances-new-zealand/))
+**9 change(s), 9 actionable.**
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.create
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.delete
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.get
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.list
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.patch
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.restore
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.cancel
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.get
+- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.list
 
-Sources that failed this run (3): maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
+Sources that failed this run (1): maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
