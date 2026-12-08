@@ -1,3 +1,22 @@
+### Upstream watch — 2026-12-08T20:41:17+00:00
+
+Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**11 change(s), 0 actionable.**
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.create removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.delete removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.get removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.list removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.patch removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.undelete removed
+- · `release` go:github.com/aws/aws-sdk-go-v2/service/dynamodb: v1.74.4 → v1.74.5
+- · `release` go:github.com/aws/aws-sdk-go-v2/service/s3: v1.117.1 → v1.117.2
+- · `release` go:github.com/aws/aws-sdk-go-v2/service/sqs: v1.53.3 → v1.53.4
+- · `release` pypi:boto3: 1.44.20 → 1.44.21
+- · `release` pypi:botocore: 1.44.20 → 1.44.21
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-08T19:41:18+00:00
 
 Tracking 4403 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2997,19 +3016,4 @@ Sources that failed this run (1): maven/com.google.cloud:google-cloud-firestore:
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 ### Upstream watch — 2026-11-28T00:35:04+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**1 change(s), 0 actionable.**
-- · `announcement` Amazon OpenSearch Service optimised engine now publishes data to Amazon S3 Tables ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-opensearch-service-publish-s3-tables))
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-27T23:34:58+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
