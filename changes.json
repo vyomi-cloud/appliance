@@ -1,6 +1,15 @@
 {
- "at": "2026-12-08T13:41:01+00:00",
+ "at": "2026-12-08T14:41:05+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "sdk",
+   "service": "cli:gcloud",
+   "kind": "release",
+   "key": "ver:cli:gcloud:595.0.0",
+   "title": "cli:gcloud: 594.0.1 \u2192 595.0.0",
+   "actionable": false
+  }
+ ],
  "errors": []
 }
