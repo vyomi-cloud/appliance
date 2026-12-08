@@ -1,3 +1,20 @@
+### Upstream watch — 2026-12-08T04:40:48+00:00
+
+Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**7 change(s), 0 actionable.**
+- · `announcement` AWS Free Tier adds new ways to earn credits with AWS Amplify and Amazon DynamoDB ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/free-tier-credits-amplify-dynamodb/))
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.create removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.delete removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.get removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.list removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.patch removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.undelete removed
+
+Sources that failed this run (2): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-08T03:40:46+00:00
 
 Tracking 4403 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2993,22 +3010,6 @@ Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 ### Upstream watch — 2026-11-27T01:34:21+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-27T00:34:28+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-26T23:34:25+00:00
 
 Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
