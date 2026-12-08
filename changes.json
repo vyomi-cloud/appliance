@@ -1,35 +1,25 @@
 {
- "at": "2026-12-08T21:41:15+00:00",
+ "at": "2026-12-08T22:41:18+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "aws",
-   "service": "Amazon RDS",
+   "cloud": "gcp",
+   "service": "Google Kubernetes Engine",
    "kind": "announcement",
-   "key": "feed:aws:8ad9538f30ce",
-   "title": "Amazon RDS for MySQL announces Amazon RDS Extended Support minor versions 5.7.44-rds.20261202 and 8.0.46-rds.20261202",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-mysql-extended-support-minor-5744-8046-rds/",
-   "detail": "Amazon Relational Database Service (RDS) for MySQL announces Amazon RDS Extended Support minor versions 5.7.44-rds.20261202 and 8.0.46-rds.20261202. For more details, refer to the Amazon RDS for MySQL release notes . Amazon RDS Extended Support provides up to three additional years of fixes for critical Common Vulnerabilities and Exposures (CVE) and bugs beyond a major version's end of standard support date, giving you more time to upgrade to a new major version. You can upgrade your database using Amazon RDS Blue/Green Deployments , in-place upgrade, or restore from a snapshot. Learn more abo",
+   "key": "feed:gcp:6c1f12db8f49",
+   "title": "Google Kubernetes Engine: Feature (December 08, 2026)",
+   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
+   "detail": "In GKE version 1.37.2-gke.1325000 or later, support for Kubernetes Pod-level resource requests in the Horizontal Pod Autoscaler (HPA) is generally available. You can configure CPU and memory requests at the Pod level instead of on every container when scaling workloads with Resource metrics. For more information, including how HPA evaluates workloads that set both Pod-level and container-level requests, see Per-Pod resources .",
    "actionable": false
   },
   {
-   "cloud": "aws",
-   "service": "AWS KMS, Amazon RDS, Aurora",
+   "cloud": "gcp",
+   "service": "Identity and Access Management",
    "kind": "announcement",
-   "key": "feed:aws:9821ddd13343",
-   "title": "Amazon Aurora now supports PostgreSQL 19.0 in the Amazon RDS Database Preview Environment",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-aurora-postgresql-19-rds-database-preview/",
-   "detail": "Starting today, Amazon Aurora PostgreSQL-Compatible Edition 19.0 is available in the Amazon RDS Database Preview Environment , allowing you to evaluate PostgreSQL 19.0 on Amazon Aurora PostgreSQL-Compatible Edition. This preview supports the open-source pg_textsearch extension and data groups . The pg_textsearch extension brings BM25 full-text ranking to Aurora PostgreSQL, so you can combine BM25 keyword relevance with pgvector semantic similarity in SQL to build hybrid search for applications such as retrieval-augmented generation (RAG), where queries often contain exact terms like product co",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "Amazon S3, CloudWatch",
-   "kind": "announcement",
-   "key": "feed:aws:b3b70320248c",
-   "title": "Amazon S3 Tables now support CloudWatch metrics for table replication",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/s3-tables-cloudwatch-metrics/",
-   "detail": "Amazon S3 Tables now support Amazon CloudWatch metrics for table replication, so you can track how up to date each replica table is, with metrics updated every minute. With Amazon S3 Tables replication metrics, you can now track replication latency, table updates pending replication, and whether table updates replicated successfully. You can view replication metrics for a single table, or aggregated across a namespace or table bucket. You can also set CloudWatch alarms to notify you when a metric crosses a threshold you choose. Replication metrics are available in all AWS Regions where S3 Tabl",
+   "key": "feed:gcp:045d93b3cb9f",
+   "title": "Identity and Access Management: Feature (December 08, 2026)",
+   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
+   "detail": "Regional and multi-regional endpoints for Agent Identity and its auth manager ( agentidentity. LOCATION .rep.googleapis.com and agentidentitycredentials. LOCATION .rep.googleapis.com ) are generally available in supported US regions and in the us and eu multi-regions. You can meet data residency and data sovereignty requirements by using regional and multi-regional endpoints. These endpoints let you route traffic, such as auth provider management, credential retrieval, and 3-legged OAuth callbacks, directly to resources in a specific location. For more information, see Configure regional and m",
    "actionable": false
   }
  ],
