@@ -1,13 +1,13 @@
 {
- "at": "2026-12-09T10:41:25+00:00",
+ "at": "2026-12-09T11:41:32+00:00",
  "baseline": false,
  "changes": [
   {
    "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-added",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.create:added",
-   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.create",
+   "kind": "operation-removed",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.create:removed",
+   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.create removed",
    "detail": {
     "params": [
      "parent",
@@ -18,14 +18,14 @@
     "http": "POST",
     "deprecated": false
    },
-   "actionable": true
+   "actionable": false
   },
   {
    "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-added",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.delete:added",
-   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.delete",
+   "kind": "operation-removed",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.delete:removed",
+   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.delete removed",
    "detail": {
     "params": [
      "name"
@@ -35,14 +35,14 @@
     "http": "DELETE",
     "deprecated": false
    },
-   "actionable": true
+   "actionable": false
   },
   {
    "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-added",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.get:added",
-   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.get",
+   "kind": "operation-removed",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.get:removed",
+   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.get removed",
    "detail": {
     "params": [
      "name"
@@ -52,14 +52,14 @@
     "http": "GET",
     "deprecated": false
    },
-   "actionable": true
+   "actionable": false
   },
   {
    "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-added",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.list:added",
-   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.list",
+   "kind": "operation-removed",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.list:removed",
+   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.list removed",
    "detail": {
     "params": [
      "pageSize",
@@ -72,14 +72,14 @@
     "http": "GET",
     "deprecated": false
    },
-   "actionable": true
+   "actionable": false
   },
   {
    "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-added",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.patch:added",
-   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.patch",
+   "kind": "operation-removed",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.patch:removed",
+   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.patch removed",
    "detail": {
     "params": [
      "name",
@@ -90,14 +90,14 @@
     "http": "PATCH",
     "deprecated": false
    },
-   "actionable": true
+   "actionable": false
   },
   {
    "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-added",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.undelete:added",
-   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.undelete",
+   "kind": "operation-removed",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.undelete:removed",
+   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.undelete removed",
    "detail": {
     "params": [
      "name"
@@ -107,14 +107,15 @@
     "http": "POST",
     "deprecated": false
    },
-   "actionable": true
+   "actionable": false
   }
  ],
  "errors": [
   "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
-  "maven/software.amazon.awssdk:sqs: The read operation timed out",
   "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
   "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
+  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
  ]
 }
