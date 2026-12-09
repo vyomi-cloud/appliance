@@ -1,3 +1,19 @@
+### Upstream watch — 2026-12-09T17:41:46+00:00
+
+Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**6 change(s), 0 actionable.**
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.create removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.delete removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.get removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.list removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.patch removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.undelete removed
+
+Sources that failed this run (5): maven/software.amazon.awssdk:s3: The read operation timed out; maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-09T16:41:45+00:00
 
 Tracking 4403 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,14 +3014,3 @@ Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 **0 change(s), 0 actionable.**
 
 Sources that failed this run (1): maven/software.amazon.awssdk:dynamodb: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-29T01:35:29+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
-
-Sources that failed this run (1): maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
-
