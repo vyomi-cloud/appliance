@@ -2,27 +2,34 @@
 
 Hourly diff of the real clouds for the services Vyomi simulates. Actionable changes are filed as [`upstream-drift` issues](https://github.com/vyomi-cloud/appliance/issues?q=label%3Aupstream-drift) and worked by the conformance agent. Every run: [log.md](log.md).
 
-### Upstream watch — 2026-12-09T19:41:53+00:00
+### Upstream watch — 2026-12-09T20:41:52+00:00
 
-Tracking 4410 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+Tracking 4412 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
-**15 change(s), 13 actionable.**
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.create
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.delete
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.get
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.list
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.patch
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.undelete
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.delete
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.list
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.update
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.executeSqlReadOnly
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.start
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.stop
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.projects.instances.reconcileNetworking
-- · `spec-commit` Azure compute: Update AttachDetachDataDisks API documentation (#47853) ([link](https://github.com/Azure/azure-rest-api-specs/commit/523ccfc5c303269b17564cf87f71711418aa2d11))
-- · `release` cli:aws: 2.43.5 → 2.43.6
+**22 change(s), 14 actionable.**
+- 🔧 `operation-added` AWS ec2: new operation DisableAwsOrganizationsFeature
+- 🔧 `operation-added` AWS ec2: new operation DisableAwsOrganizationsManagement
+- 🔧 `operation-added` AWS ec2: new operation EnableAwsOrganizationsFeature
+- 🔧 `operation-added` AWS ec2: new operation EnableAwsOrganizationsManagement
+- 🔧 `operation-added` AWS ec2: new operation GetAwsOrganizationsFeatureState
+- 🔧 `operation-added` AWS lambda: new operation CreateLayer
+- 🔧 `operation-added` AWS lambda: new operation DeleteLayer
+- 🔧 `operation-added` AWS lambda: new operation GetLayer
+- 🔧 `operation-added` AWS lambda: new operation UpdateLayer
+- 🔧 `operation-changed` AWS lambda: operation ListLayers changed
+- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed
+- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.start removed
+- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.stop removed
+- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed
+- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed
+- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.list removed
+- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.update removed
+- · `release` go:github.com/aws/aws-sdk-go-v2/service/dynamodb: v1.74.5 → v1.75.0
+- · `release` go:github.com/aws/aws-sdk-go-v2/service/s3: v1.117.2 → v1.118.0
+- · `release` go:github.com/aws/aws-sdk-go-v2/service/sqs: v1.53.4 → v1.54.0
+- · `release` pypi:boto3: 1.44.21 → 1.44.22
+- · `release` pypi:botocore: 1.44.21 → 1.44.22
 
-Sources that failed this run (6): maven/software.amazon.awssdk:s3: The read operation timed out; maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
+Sources that failed this run (3): maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out
 
-Filed 6 backlog issue(s) labelled `upstream-drift`; 0 pending.
+Filed 10 backlog issue(s) labelled `upstream-drift`; 0 pending.
