@@ -1,6 +1,6 @@
 # Vyomi service pipeline
 
-_Updated 2026-12-09 18:48 UTC · refreshes after every pipeline run_
+_Updated 2026-12-09 19:48 UTC · refreshes after every pipeline run_
 
 ## At a glance
 
@@ -10,7 +10,7 @@ _Updated 2026-12-09 18:48 UTC · refreshes after every pipeline run_
 - **Queued:** 62 services (P1 first, then P2)
 - **Consoles really implemented:** offline not measured yet · Nano not measured yet
 - **Hourly tests:** 0 of 0 suites passing
-- **Upstream watch:** 248 open changes from the real clouds to adopt
+- **Upstream watch:** 254 open changes from the real clouds to adopt
 
 ## By cloud
 
@@ -60,7 +60,7 @@ _Updated 2026-12-09 18:48 UTC · refreshes after every pipeline run_
 |---|---|---|---|---|---|---|
 | Compute Engine | — | not audited | — | – · – | ⚠️ 2 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+compute/v1) | before gate |
 | Cloud Storage | — | not audited | — | – · – | ⚠️ 2 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+storage/v1) | before gate |
-| Cloud SQL | — | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+sqladmin/v1beta4) | before gate |
+| Cloud SQL | — | not audited | — | – · – | ⚠️ 7 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+sqladmin/v1beta4) | before gate |
 | Pub/Sub | — | not audited | — | – · – | ✅ watched | before gate |
 | Firestore | — | not audited | — | – · – | ✅ watched | before gate |
 | Cloud Functions | — | not audited | — | – · – | ✅ watched | before gate |
