@@ -1,13 +1,13 @@
 {
- "at": "2026-12-09T21:42:07+00:00",
+ "at": "2026-12-09T22:41:56+00:00",
  "baseline": false,
  "changes": [
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.delete:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.delete",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.delete:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed",
    "detail": {
     "params": [
      "certificateBundle",
@@ -19,14 +19,14 @@
     "http": "DELETE",
     "deprecated": false
    },
-   "actionable": true
+   "actionable": false
   },
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.list:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.list",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.list:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.list removed",
    "detail": {
     "params": [
      "instance",
@@ -37,14 +37,14 @@
     "http": "GET",
     "deprecated": false
    },
-   "actionable": true
+   "actionable": false
   },
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.update:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.update",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.update:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.update removed",
    "detail": {
     "params": [
      "certificateBundle",
@@ -56,14 +56,14 @@
     "http": "PATCH",
     "deprecated": false
    },
-   "actionable": true
+   "actionable": false
   },
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.executeSqlReadOnly:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.instances.executeSqlReadOnly",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.executeSqlReadOnly:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed",
    "detail": {
     "params": [
      "instance",
@@ -80,9 +80,9 @@
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.start:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.instances.start",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.start:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.instances.start removed",
    "detail": {
     "params": [
      "instance",
@@ -99,9 +99,9 @@
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.stop:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.instances.stop",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.stop:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.instances.stop removed",
    "detail": {
     "params": [
      "instance",
@@ -118,9 +118,9 @@
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.projects.instances.reconcileNetworking:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.projects.instances.reconcileNetworking",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.projects.instances.reconcileNetworking:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed",
    "detail": {
     "params": [
      "instance",
@@ -134,307 +134,20 @@
    "actionable": true
   },
   {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.create:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.create removed",
-   "detail": {
-    "params": [
-     "parent",
-     "workforcePoolInstalledAppId"
-    ],
-    "request": "WorkforcePoolInstalledApp",
-    "response": "WorkforcePoolInstalledApp",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.delete:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.delete removed",
-   "detail": {
-    "params": [
-     "name"
-    ],
-    "request": "",
-    "response": "WorkforcePoolInstalledApp",
-    "http": "DELETE",
-    "deprecated": false
-   },
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.get:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.get removed",
-   "detail": {
-    "params": [
-     "name"
-    ],
-    "request": "",
-    "response": "WorkforcePoolInstalledApp",
-    "http": "GET",
-    "deprecated": false
-   },
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.list:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.list removed",
-   "detail": {
-    "params": [
-     "pageSize",
-     "pageToken",
-     "parent",
-     "showDeleted"
-    ],
-    "request": "",
-    "response": "ListWorkforcePoolInstalledAppsResponse",
-    "http": "GET",
-    "deprecated": false
-   },
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.patch:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.patch removed",
-   "detail": {
-    "params": [
-     "name",
-     "updateMask"
-    ],
-    "request": "WorkforcePoolInstalledApp",
-    "response": "WorkforcePoolInstalledApp",
-    "http": "PATCH",
-    "deprecated": false
-   },
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.undelete:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.undelete removed",
-   "detail": {
-    "params": [
-     "name"
-    ],
-    "request": "UndeleteWorkforcePoolInstalledAppRequest",
-    "response": "WorkforcePoolInstalledApp",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:91333c5f08d0",
-   "title": "Google Kubernetes Engine: Change (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "(2026-R51) Version updates There are no version updates for 2026-R51.",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:91333c5f08d0",
-   "title": "Google Kubernetes Engine: Change (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "(2026-R51) Version updates There are no version updates for 2026-R51.",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:91333c5f08d0",
-   "title": "Google Kubernetes Engine: Change (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "(2026-R51) Version updates There are no version updates for 2026-R51.",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:91333c5f08d0",
-   "title": "Google Kubernetes Engine: Change (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "(2026-R51) Version updates There are no version updates for 2026-R51.",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:91333c5f08d0",
-   "title": "Google Kubernetes Engine: Change (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "(2026-R51) Version updates There are no version updates for 2026-R51.",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:91333c5f08d0",
-   "title": "Google Kubernetes Engine: Change (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "(2026-R51) Version updates There are no version updates for 2026-R51.",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "lifecycle",
-   "key": "feed:gcp:b83383f37875",
-   "title": "Google Kubernetes Engine: Security (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "To address a vulnerability CVE-2026-124275 , unpatched GKE control plane versions earlier than the patched versions introduced in 2026-R52 have been removed and are no longer available for new cluster creation. This removal might affect new clusters if you explicitly pin a removed patch version. For more information, see the GCP-2026-094 security bulletin .",
+   "cloud": "azure",
+   "service": "compute",
+   "kind": "spec-commit",
+   "key": "azure:compute:cdd63e29d7",
+   "title": "Azure compute: .net customizations for ga-version 2026-10-16 (#48865)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/cdd63e29d74ae5f887e0fa430dcd7cd6481bd9f5",
    "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:85716fc8dc95",
-   "title": "Google Kubernetes Engine: Change (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "(2026-R52) Version updates GKE cluster versions have been updated. New versions available for upgrades and new clusters. The following versions are now available for new GKE clusters, and for manual control plane upgrades and node upgrades for existing clusters. For more information about versioning and upgrades, see GKE versioning and support and About GKE cluster upgrades .",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:57af5258df5a",
-   "title": "Google Kubernetes Engine: Rapid channel (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. Version 1.37.1-gke.2097002 is now the default version for cluster creation in the Rapid channel. The following versions are now available in the Rapid channel: 1.34.13-gke.1250000 1.34.13-gke.1260000 1.35.11-gke.1059000 1.36.6-gke.1391000 1.36.6-gke.1403000 1.37.3-gke.1040000 1.37.3-gke.1094000 Alpha version 1.38.0-gke.5901000+preview is now available for GKE alpha clusters in the Rapid channel. T",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:f6191dac2716",
-   "title": "Google Kubernetes Engine: Regular channel (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. Version 1.36.4-gke.2377003 is now the default version for cluster creation in the Regular channel. The following versions are now available in the Regular channel: 1.34.12-gke.1209001 1.34.12-gke.1776001 1.34.13-gke.1051000 1.35.8-gke.1796003 1.35.9-gke.1673001 1.35.10-gke.1122000 1.36.4-gke.2377003 1.36.5-gke.2370002 1.36.6-gke.1146000 1.37.1-gke.1552001 The following versions are no longer avail",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:e74bc6fb71cf",
-   "title": "Google Kubernetes Engine: Stable channel (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. Version 1.35.8-gke.1796003 is now the default version for cluster creation in the Stable channel. The following versions are now available in the Stable channel: 1.34.12-gke.1011001 1.34.12-gke.1539001 1.34.12-gke.1698001 1.35.8-gke.1796003 1.35.9-gke.1673001 1.36.4-gke.2046004 1.36.5-gke.1982002 1.36.5-gke.2262002 The following versions are no longer available in the Stable channel: 1.34.12-gke.1",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:261d404a46fa",
-   "title": "Google Kubernetes Engine: Extended channel (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. Version 1.36.4-gke.2377003 is now the default version for cluster creation in the Extended channel. The following versions are now available in the Extended channel: 1.32.13-gke.3362000 1.33.13-gke.2658000 1.34.12-gke.1209001 1.34.12-gke.1776001 1.34.13-gke.1051000 1.35.8-gke.1796003 1.35.9-gke.1673001 1.35.10-gke.1122000 1.36.4-gke.2377003 1.36.5-gke.2370002 1.36.6-gke.1146000 1.37.1-gke.1552001 ",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "lifecycle",
-   "key": "feed:gcp:6f9710f5f13c",
-   "title": "Google Kubernetes Engine: No channel (deprecated) (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. Version 1.36.4-gke.2377003 is now the default version for cluster creation. The following versions are now available: 1.34.12-gke.1011001 1.34.12-gke.1209001 1.34.13-gke.1250000 1.34.13-gke.1260000 1.35.8-gke.1796003 1.35.11-gke.1059000 1.36.4-gke.2046004 1.36.4-gke.2377003 1.36.6-gke.1391000 1.36.6-gke.1403000 1.37.1-gke.1552001 1.37.3-gke.1040000 1.37.3-gke.1094000 The following node versions ar",
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:6df646df49fb",
-   "title": "Google Kubernetes Engine: Security (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "(2026-R52) Security updates This release includes new GKE versions that use updated Container-Optimized OS images. These updated images are cumulative, incorporating security fixes from all Container-Optimized OS versions released since the previous GKE release. To identify the specific vulnerabilities that were resolved in each updated Container-Optimized OS image, see the Security release notes for that image. The following table includes links to the release notes for each updated Container-Optimized OS image: GKE version Container-Optimized OS version Details 1.32.13-gke.3362000 cos-121-18",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:7e2cee1990b1",
-   "title": "Google Kubernetes Engine: Change (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "(2026-R52) Version updates Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. Version 1.35.8-gke.1796003 is now the default version for cluster creation in the Stable channel. The following versions are now available in the Stable channel: 1.34.12-gke.1011001 1.34.12-gke.1539001 1.34.12-gke.1698001 1.35.8-gke.1796003 1.35.9-gke.1673001 1.36.4-gke.2046004 1.36.5-gke.1982002 1.36.5-gke.2262002 The following versions are no longer available in the St",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:f258c4650d39",
-   "title": "Google Kubernetes Engine: Change (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "(2026-R52) Version updates Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. Version 1.36.4-gke.2377003 is now the default version for cluster creation in the Regular channel. The following versions are now available in the Regular channel: 1.34.12-gke.1209001 1.34.12-gke.1776001 1.34.13-gke.1051000 1.35.8-gke.1796003 1.35.9-gke.1673001 1.35.10-gke.1122000 1.36.4-gke.2377003 1.36.5-gke.2370002 1.36.6-gke.1146000 1.37.1-gke.1552001 The following v",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:c5c289d94eb5",
-   "title": "Google Kubernetes Engine: Change (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "(2026-R52) Version updates Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. Version 1.37.1-gke.2097002 is now the default version for cluster creation in the Rapid channel. The following versions are now available in the Rapid channel: 1.34.13-gke.1250000 1.34.13-gke.1260000 1.35.11-gke.1059000 1.36.6-gke.1391000 1.36.6-gke.1403000 1.37.3-gke.1040000 1.37.3-gke.1094000 Alpha version 1.38.0-gke.5901000+preview is now available for GKE alpha clust",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:b6c109392828",
-   "title": "Google Kubernetes Engine: Change (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "(2026-R52) Version updates Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. Version 1.36.4-gke.2377003 is now the default version for cluster creation. The following versions are now available: 1.34.12-gke.1011001 1.34.12-gke.1209001 1.34.13-gke.1250000 1.34.13-gke.1260000 1.35.8-gke.1796003 1.35.11-gke.1059000 1.36.4-gke.2046004 1.36.4-gke.2377003 1.36.6-gke.1391000 1.36.6-gke.1403000 1.37.1-gke.1552001 1.37.3-gke.1040000 1.37.3-gke.1094000 The",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:03317d36beb1",
-   "title": "Google Kubernetes Engine: Change (December 08, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_08_2026",
-   "detail": "(2026-R52) Version updates Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. Version 1.36.4-gke.2377003 is now the default version for cluster creation in the Extended channel. The following versions are now available in the Extended channel: 1.32.13-gke.3362000 1.33.13-gke.2658000 1.34.12-gke.1209001 1.34.12-gke.1776001 1.34.13-gke.1051000 1.35.8-gke.1796003 1.35.9-gke.1673001 1.35.10-gke.1122000 1.36.4-gke.2377003 1.36.5-gke.2370002 1.36.6-gke.",
-   "actionable": false
   }
  ],
  "errors": [
-  "pypi/boto3: <urlopen error _ssl.c:994: The handshake operation timed out>",
   "maven/software.amazon.awssdk:sqs: The read operation timed out",
   "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out"
+  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
+  "maven/com.azure:azure-storage-blob: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out"
  ]
 }
