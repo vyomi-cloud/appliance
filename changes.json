@@ -1,6 +1,37 @@
 {
- "at": "2026-12-08T23:41:14+00:00",
+ "at": "2026-12-09T00:41:51+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "aws",
+   "service": "Amazon RDS",
+   "kind": "announcement",
+   "key": "feed:aws:16e0a6fd0d1c",
+   "title": "Amazon RDS for Oracle now supports October 2026 Release Update and Supplemental Patch Bundle",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/rds-oracle-oct-2026-ru-spb/",
+   "detail": "Amazon Relational Database Service (Amazon RDS) for Oracle now supports the Oracle October 2026 Release Update (RU) for Oracle Database versions 19c, 21c, and 26ai, and the corresponding Supplemental Patch Bundle (SPB) for Oracle Database versions 19c and 26ai. We recommend upgrading to the October 2026 RU as it includes 14 new security patches for Oracle database products. The SPB includes additional database patches recommended by Oracle for specific use cases, such as Oracle Spatial, Oracle Data Pump, and Oracle GoldenGate. This release also includes the updated Oracle time zone file (DST v",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Amazon S3",
+   "kind": "announcement",
+   "key": "feed:aws:b4152d68e630",
+   "title": "Amazon S3 Tables now support up to 100,000 tables per table bucket",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/s3-tables-100k-per-bucket/",
+   "detail": "Amazon S3 Tables now support up to 100,000 tables per table bucket, an increase from 10,000. Combined with the quota of 100 table buckets per AWS Region, you can now create up to 10 million tables per Region in an AWS account. The higher quota applies by default to all accounts at no additional cost. The higher quota helps you scale data lakes that use many tables, such as platforms that create a table for each tenant, application, or data source, or workloads that create tables dynamically. You can keep related tables in a single table bucket and apply bucket-level settings, such as encryptio",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Aurora",
+   "kind": "announcement",
+   "key": "feed:aws:d212b947fa94",
+   "title": "Amazon Aurora DSQL previews always-online upgrade to MVR 2026.1",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-major-version-upgrades-preview/",
+   "detail": "Amazon Aurora DSQL now offers a preview of Major Version Release 2026.1 (MVR.2026.1), a new Aurora DSQL major version that features PostgreSQL 18. This preview also introduces always-online major version upgrades, which move a cluster to a new major version release while it remains online and accessible. Aurora DSQL is a serverless, distributed SQL database with PostgreSQL compatibility and active-active multi-Region availability. During an upgrade, your cluster runs both versions over the same data, and reads and writes continue throughout. You connect to the new version by naming it in your ",
+   "actionable": false
+  }
+ ],
  "errors": []
 }
