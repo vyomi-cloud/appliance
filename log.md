@@ -1,3 +1,45 @@
+### Upstream watch — 2026-12-09T21:42:07+00:00
+
+Tracking 4413 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**32 change(s), 9 actionable.**
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.delete
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.list
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.update
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.executeSqlReadOnly
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.start
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.stop
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.projects.instances.reconcileNetworking
+- 🔧 `lifecycle` Google Kubernetes Engine: No channel (deprecated) (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
+- 🔧 `lifecycle` Google Kubernetes Engine: Security (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.create removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.delete removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.get removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.list removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.patch removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.undelete removed
+- · `announcement` Google Kubernetes Engine: Change (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
+- · `announcement` Google Kubernetes Engine: Extended channel (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
+- · `announcement` Google Kubernetes Engine: Rapid channel (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
+- · `announcement` Google Kubernetes Engine: Regular channel (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
+- · `announcement` Google Kubernetes Engine: Security (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
+- · `announcement` Google Kubernetes Engine: Stable channel (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
+
+Sources that failed this run (4): pypi/boto3: <urlopen error _ssl.c:994: The handshake operation timed out>; maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out
+
+Filed 2 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-09T20:41:52+00:00
 
 Tracking 4412 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2997,36 +3039,4 @@ Sources that failed this run (6): maven/software.amazon.awssdk:sqs: The read ope
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 ### Upstream watch — 2026-11-29T10:35:47+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
-
-Sources that failed this run (4): maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-29T09:35:53+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
-
-Sources that failed this run (6): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-29T08:35:45+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
-
-Sources that failed this run (5): maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-29T07:35:39+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
