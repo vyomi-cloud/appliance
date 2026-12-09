@@ -1,116 +1,20 @@
 {
- "at": "2026-12-09T15:41:44+00:00",
+ "at": "2026-12-09T16:41:45+00:00",
  "baseline": false,
  "changes": [
   {
    "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-added",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.create:added",
-   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.create",
-   "detail": {
-    "params": [
-     "parent",
-     "workforcePoolInstalledAppId"
-    ],
-    "request": "WorkforcePoolInstalledApp",
-    "response": "WorkforcePoolInstalledApp",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-added",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.delete:added",
-   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.delete",
-   "detail": {
-    "params": [
-     "name"
-    ],
-    "request": "",
-    "response": "WorkforcePoolInstalledApp",
-    "http": "DELETE",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-added",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.get:added",
-   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.get",
-   "detail": {
-    "params": [
-     "name"
-    ],
-    "request": "",
-    "response": "WorkforcePoolInstalledApp",
-    "http": "GET",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-added",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.list:added",
-   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.list",
-   "detail": {
-    "params": [
-     "pageSize",
-     "pageToken",
-     "parent",
-     "showDeleted"
-    ],
-    "request": "",
-    "response": "ListWorkforcePoolInstalledAppsResponse",
-    "http": "GET",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-added",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.patch:added",
-   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.patch",
-   "detail": {
-    "params": [
-     "name",
-     "updateMask"
-    ],
-    "request": "WorkforcePoolInstalledApp",
-    "response": "WorkforcePoolInstalledApp",
-    "http": "PATCH",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "iam/v1",
-   "kind": "operation-added",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.undelete:added",
-   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.undelete",
-   "detail": {
-    "params": [
-     "name"
-    ],
-    "request": "UndeleteWorkforcePoolInstalledAppRequest",
-    "response": "WorkforcePoolInstalledApp",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
+   "service": "Google Kubernetes Engine",
+   "kind": "announcement",
+   "key": "feed:gcp:3fce6c69b02f",
+   "title": "Google Kubernetes Engine: Feature (December 09, 2026)",
+   "link": "https://docs.cloud.google.com/release-notes#December_09_2026",
+   "detail": "Network endpoint group (NEG) pre-provisioning is generally available in GKE version 1.36.2-gke.3104000 or later. You can create empty zonal GCE_VM_IP_PORT NEGs in specific zones, or in all zones in a region, when you create a Service, regardless of whether the cluster has nodes in those zones. To pre-provision NEGs, add the zones parameter to the cloud.google.com/neg Service annotation. Pre-provisioning lets you automate infrastructure deployments, such as attaching NEGs to backend services, without waiting for workloads to deploy. For more information, see Pre-provisioning empty NEGs .",
+   "actionable": false
   }
  ],
  "errors": [
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
   "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out"
  ]
 }
