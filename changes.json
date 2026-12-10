@@ -1,186 +1,262 @@
 {
- "at": "2026-12-10T09:42:08+00:00",
+ "at": "2026-12-10T10:42:14+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "azure",
-   "service": "storage",
-   "kind": "spec-commit",
-   "key": "azure:storage:a260d3c14e",
-   "title": "Azure storage: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0",
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.delete:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.delete",
+   "detail": {
+    "params": [
+     "certificateBundle",
+     "instance",
+     "project"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "DELETE",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.list:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.list",
+   "detail": {
+    "params": [
+     "instance",
+     "project"
+    ],
+    "request": "",
+    "response": "ListCustomerManagedCertificatesResponse",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.update:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.update",
+   "detail": {
+    "params": [
+     "certificateBundle",
+     "instance",
+     "project"
+    ],
+    "request": "UpdateCustomerManagedCertificateRequest",
+    "response": "Operation",
+    "http": "PATCH",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.executeSqlReadOnly:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.instances.executeSqlReadOnly",
+   "detail": {
+    "params": [
+     "instance",
+     "location",
+     "project"
+    ],
+    "request": "ExecuteSqlReadOnlyPayload",
+    "response": "SqlInstancesExecuteSqlReadOnlyResponse",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.start:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.instances.start",
+   "detail": {
+    "params": [
+     "instance",
+     "location",
+     "project"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.stop:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.instances.stop",
+   "detail": {
+    "params": [
+     "instance",
+     "location",
+     "project"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.projects.instances.reconcileNetworking:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.projects.instances.reconcileNetworking",
+   "detail": {
+    "params": [
+     "instance",
+     "project"
+    ],
+    "request": "SqlInstancesReconcileNetworkingRequest",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "iam/v1",
+   "kind": "operation-removed",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.create:removed",
+   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.create removed",
+   "detail": {
+    "params": [
+     "parent",
+     "workforcePoolInstalledAppId"
+    ],
+    "request": "WorkforcePoolInstalledApp",
+    "response": "WorkforcePoolInstalledApp",
+    "http": "POST",
+    "deprecated": false
+   },
    "actionable": false
   },
   {
-   "cloud": "azure",
-   "service": "storage",
-   "kind": "spec-commit",
-   "key": "azure:storage:53d67c29f2",
-   "title": "Azure storage: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778",
+   "cloud": "gcp",
+   "service": "iam/v1",
+   "kind": "operation-removed",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.delete:removed",
+   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.delete removed",
+   "detail": {
+    "params": [
+     "name"
+    ],
+    "request": "",
+    "response": "WorkforcePoolInstalledApp",
+    "http": "DELETE",
+    "deprecated": false
+   },
+   "actionable": false
+  },
+  {
+   "cloud": "gcp",
+   "service": "iam/v1",
+   "kind": "operation-removed",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.get:removed",
+   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.get removed",
+   "detail": {
+    "params": [
+     "name"
+    ],
+    "request": "",
+    "response": "WorkforcePoolInstalledApp",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": false
+  },
+  {
+   "cloud": "gcp",
+   "service": "iam/v1",
+   "kind": "operation-removed",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.list:removed",
+   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.list removed",
+   "detail": {
+    "params": [
+     "pageSize",
+     "pageToken",
+     "parent",
+     "showDeleted"
+    ],
+    "request": "",
+    "response": "ListWorkforcePoolInstalledAppsResponse",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": false
+  },
+  {
+   "cloud": "gcp",
+   "service": "iam/v1",
+   "kind": "operation-removed",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.patch:removed",
+   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.patch removed",
+   "detail": {
+    "params": [
+     "name",
+     "updateMask"
+    ],
+    "request": "WorkforcePoolInstalledApp",
+    "response": "WorkforcePoolInstalledApp",
+    "http": "PATCH",
+    "deprecated": false
+   },
+   "actionable": false
+  },
+  {
+   "cloud": "gcp",
+   "service": "iam/v1",
+   "kind": "operation-removed",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.undelete:removed",
+   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.undelete removed",
+   "detail": {
+    "params": [
+     "name"
+    ],
+    "request": "UndeleteWorkforcePoolInstalledAppRequest",
+    "response": "WorkforcePoolInstalledApp",
+    "http": "POST",
+    "deprecated": false
+   },
    "actionable": false
   },
   {
    "cloud": "azure",
    "service": "compute",
    "kind": "spec-commit",
-   "key": "azure:compute:a260d3c14e",
-   "title": "Azure compute: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "sql",
-   "kind": "spec-commit",
-   "key": "azure:sql:a260d3c14e",
-   "title": "Azure sql: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "sql",
-   "kind": "spec-commit",
-   "key": "azure:sql:53d67c29f2",
-   "title": "Azure sql: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "web",
-   "kind": "spec-commit",
-   "key": "azure:web:a260d3c14e",
-   "title": "Azure web: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "web",
-   "kind": "spec-commit",
-   "key": "azure:web:53d67c29f2",
-   "title": "Azure web: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "apimanagement",
-   "kind": "spec-commit",
-   "key": "azure:apimanagement:a260d3c14e",
-   "title": "Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "apimanagement",
-   "kind": "spec-commit",
-   "key": "azure:apimanagement:53d67c29f2",
-   "title": "Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "servicebus",
-   "kind": "spec-commit",
-   "key": "azure:servicebus:a260d3c14e",
-   "title": "Azure servicebus: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "cosmos-db",
-   "kind": "spec-commit",
-   "key": "azure:cosmos-db:53d67c29f2",
-   "title": "Azure cosmos-db: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "network",
-   "kind": "spec-commit",
-   "key": "azure:network:422cffa14d",
-   "title": "Azure network: Enable `@azure-tools/typespec-azure-resource-manager/use-scope-path-standard-name`  linter rule (#48637)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/422cffa14d5b461ffc3c16ff978ca6150211b79a",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "authorization",
-   "kind": "spec-commit",
-   "key": "azure:authorization:a260d3c14e",
-   "title": "Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "authorization",
-   "kind": "spec-commit",
-   "key": "azure:authorization:53d67c29f2",
-   "title": "Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "resources",
-   "kind": "spec-commit",
-   "key": "azure:resources:53d67c29f2",
-   "title": "Azure resources: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "app",
-   "kind": "spec-commit",
-   "key": "azure:app:a260d3c14e",
-   "title": "Azure app: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "cognitiveservices",
-   "kind": "spec-commit",
-   "key": "azure:cognitiveservices:a260d3c14e",
-   "title": "Azure cognitiveservices: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "operationalinsights",
-   "kind": "spec-commit",
-   "key": "azure:operationalinsights:53d67c29f2",
-   "title": "Azure operationalinsights: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "monitor",
-   "kind": "spec-commit",
-   "key": "azure:monitor:a260d3c14e",
-   "title": "Azure monitor: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0",
+   "key": "azure:compute:1277069560",
+   "title": "Azure compute: Add C# client.tsp customizations for WorkloadManager (#48841)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/1277069560eb2e14852a899f67a97e8edeb77407",
    "actionable": false
   }
  ],
  "errors": [
   "maven/software.amazon.awssdk:s3: The read operation timed out",
-  "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
-  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
-  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
-  "maven/com.azure:azure-storage-blob: The read operation timed out",
   "maven/com.azure:azure-cosmos: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out"
+  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
+  "maven/com.azure:azure-data-appconfiguration: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
  ]
 }

@@ -2,31 +2,26 @@
 
 Hourly diff of the real clouds for the services Vyomi simulates. Actionable changes are filed as [`upstream-drift` issues](https://github.com/vyomi-cloud/appliance/issues?q=label%3Aupstream-drift) and worked by the conformance agent. Every run: [log.md](log.md).
 
-### Upstream watch — 2026-12-10T09:42:08+00:00
+### Upstream watch — 2026-12-10T10:42:14+00:00
 
-Tracking 4412 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+Tracking 4413 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
-**19 change(s), 0 actionable.**
-- · `spec-commit` Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627) ([link](https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0))
-- · `spec-commit` Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639) ([link](https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778))
-- · `spec-commit` Azure app: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627) ([link](https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0))
-- · `spec-commit` Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627) ([link](https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0))
-- · `spec-commit` Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639) ([link](https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778))
-- · `spec-commit` Azure cognitiveservices: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627) ([link](https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0))
-- · `spec-commit` Azure compute: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627) ([link](https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0))
-- · `spec-commit` Azure cosmos-db: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639) ([link](https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778))
-- · `spec-commit` Azure monitor: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627) ([link](https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0))
-- · `spec-commit` Azure network: Enable `@azure-tools/typespec-azure-resource-manager/use-scope-path-standard-name`  linter rule (#48637) ([link](https://github.com/Azure/azure-rest-api-specs/commit/422cffa14d5b461ffc3c16ff978ca6150211b79a))
-- · `spec-commit` Azure operationalinsights: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639) ([link](https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778))
-- · `spec-commit` Azure resources: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639) ([link](https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778))
-- · `spec-commit` Azure servicebus: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627) ([link](https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0))
-- · `spec-commit` Azure sql: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627) ([link](https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0))
-- · `spec-commit` Azure sql: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639) ([link](https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778))
-- · `spec-commit` Azure storage: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627) ([link](https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0))
-- · `spec-commit` Azure storage: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639) ([link](https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778))
-- · `spec-commit` Azure web: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627) ([link](https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0))
-- · `spec-commit` Azure web: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639) ([link](https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778))
+**14 change(s), 7 actionable.**
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.delete
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.list
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.update
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.executeSqlReadOnly
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.start
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.stop
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.projects.instances.reconcileNetworking
+- · `spec-commit` Azure compute: Add C# client.tsp customizations for WorkloadManager (#48841) ([link](https://github.com/Azure/azure-rest-api-specs/commit/1277069560eb2e14852a899f67a97e8edeb77407))
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.create removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.delete removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.get removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.list removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.patch removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.undelete removed
 
-Sources that failed this run (7): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out
+Sources that failed this run (7): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
