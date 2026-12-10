@@ -1,13 +1,13 @@
 {
- "at": "2026-12-10T21:43:34+00:00",
+ "at": "2026-12-10T22:43:51+00:00",
  "baseline": false,
  "changes": [
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.delete:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.delete",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.delete:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed",
    "detail": {
     "params": [
      "certificateBundle",
@@ -19,14 +19,14 @@
     "http": "DELETE",
     "deprecated": false
    },
-   "actionable": true
+   "actionable": false
   },
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.list:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.list",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.list:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.list removed",
    "detail": {
     "params": [
      "instance",
@@ -37,14 +37,14 @@
     "http": "GET",
     "deprecated": false
    },
-   "actionable": true
+   "actionable": false
   },
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.update:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.update",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.update:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.update removed",
    "detail": {
     "params": [
      "certificateBundle",
@@ -56,14 +56,14 @@
     "http": "PATCH",
     "deprecated": false
    },
-   "actionable": true
+   "actionable": false
   },
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.executeSqlReadOnly:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.instances.executeSqlReadOnly",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.executeSqlReadOnly:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed",
    "detail": {
     "params": [
      "instance",
@@ -80,9 +80,9 @@
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.start:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.instances.start",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.start:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.instances.start removed",
    "detail": {
     "params": [
      "instance",
@@ -99,9 +99,9 @@
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.stop:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.instances.stop",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.stop:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.instances.stop removed",
    "detail": {
     "params": [
      "instance",
@@ -118,9 +118,9 @@
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.projects.instances.reconcileNetworking:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.projects.instances.reconcileNetworking",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.projects.instances.reconcileNetworking:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed",
    "detail": {
     "params": [
      "instance",
@@ -136,9 +136,9 @@
   {
    "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.create:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.create removed",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.create:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.create",
    "detail": {
     "params": [
      "parent",
@@ -149,14 +149,14 @@
     "http": "POST",
     "deprecated": false
    },
-   "actionable": false
+   "actionable": true
   },
   {
    "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.delete:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.delete removed",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.delete:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.delete",
    "detail": {
     "params": [
      "name"
@@ -166,14 +166,14 @@
     "http": "DELETE",
     "deprecated": false
    },
-   "actionable": false
+   "actionable": true
   },
   {
    "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.get:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.get removed",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.get:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.get",
    "detail": {
     "params": [
      "name"
@@ -183,14 +183,14 @@
     "http": "GET",
     "deprecated": false
    },
-   "actionable": false
+   "actionable": true
   },
   {
    "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.list:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.list removed",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.list:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.list",
    "detail": {
     "params": [
      "pageSize",
@@ -203,14 +203,14 @@
     "http": "GET",
     "deprecated": false
    },
-   "actionable": false
+   "actionable": true
   },
   {
    "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.patch:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.patch removed",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.patch:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.patch",
    "detail": {
     "params": [
      "name",
@@ -221,14 +221,14 @@
     "http": "PATCH",
     "deprecated": false
    },
-   "actionable": false
+   "actionable": true
   },
   {
    "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.undelete:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.undelete removed",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.undelete:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.undelete",
    "detail": {
     "params": [
      "name"
@@ -238,14 +238,14 @@
     "http": "POST",
     "deprecated": false
    },
-   "actionable": false
+   "actionable": true
   },
   {
    "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.organizations.locations.workloadIdentityPools.get:removed",
-   "title": "GCP iam/v1: operation iam.organizations.locations.workloadIdentityPools.get removed",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.organizations.locations.workloadIdentityPools.get:added",
+   "title": "GCP iam/v1: new operation iam.organizations.locations.workloadIdentityPools.get",
    "detail": {
     "params": [
      "name"
@@ -260,9 +260,9 @@
   {
    "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.organizations.locations.workloadIdentityPools.list:removed",
-   "title": "GCP iam/v1: operation iam.organizations.locations.workloadIdentityPools.list removed",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.organizations.locations.workloadIdentityPools.list:added",
+   "title": "GCP iam/v1: new operation iam.organizations.locations.workloadIdentityPools.list",
    "detail": {
     "params": [
      "pageSize",
@@ -280,9 +280,9 @@
   {
    "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.organizations.locations.workloadIdentityPools.patch:removed",
-   "title": "GCP iam/v1: operation iam.organizations.locations.workloadIdentityPools.patch removed",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.organizations.locations.workloadIdentityPools.patch:added",
+   "title": "GCP iam/v1: new operation iam.organizations.locations.workloadIdentityPools.patch",
    "detail": {
     "params": [
      "name",
@@ -296,31 +296,36 @@
    "actionable": true
   },
   {
-   "cloud": "sdk",
-   "service": "pypi:google-cloud-storage",
-   "kind": "release",
-   "key": "ver:pypi:google-cloud-storage:3.18.1",
-   "title": "pypi:google-cloud-storage: 3.18.0 \u2192 3.18.1",
+   "cloud": "aws",
+   "service": "Identity and Access Management, Secrets Manager, Amazon RDS, Aurora",
+   "kind": "announcement",
+   "key": "feed:aws:9806a52c5e0c",
+   "title": "AWS Advanced Rust Driver Wrapper is generally available",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-rust-driver-wrapper-ga/",
+   "detail": "The Amazon Web Services (AWS) Advanced Rust Driver Wrapper is now generally available for use with Amazon RDS and Amazon Aurora PostgreSQL and MySQL-compatible databases. This advanced database driver reduces RDS Blue/Green switchover, Aurora Global database switchover and database failover times, improving application availability. Additionally, it supports multiple authentication mechanisms for your database, including AWS Secrets Manager authentication, and token-based authentication with AWS Identity and Access Management (IAM). The AWS Advanced Rust Driver Wrapper builds on top of the com",
    "actionable": false
   },
   {
-   "cloud": "sdk",
-   "service": "pypi:google-cloud-firestore",
-   "kind": "release",
-   "key": "ver:pypi:google-cloud-firestore:2.34.3",
-   "title": "pypi:google-cloud-firestore: 2.34.2 \u2192 2.34.3",
+   "cloud": "aws",
+   "service": "AWS Lambda",
+   "kind": "announcement",
+   "key": "feed:aws:aaa56e2e5081",
+   "title": "Amazon SES introduces Autonomous Replies to enable AI-powered email conversations",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-ses-autonomous-replies/",
+   "detail": "Amazon Simple Email Service (Amazon SES) today announces Autonomous Replies, a new capability that enables businesses to transform email communications into intelligent, two-way conversations powered by their AI agents. Businesses can turn order confirmations, appointment reminders, newsletters, and other communications into interactive experiences where recipients can ask questions, make requests, and complete tasks without leaving their email inbox. Autonomous Replies also supports customer-initiated conversations through dedicated email addresses, such as support or booking addresses. With ",
    "actionable": false
   }
  ],
  "errors": [
+  "maven/software.amazon.awssdk:sqs: The read operation timed out",
   "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
   "maven/com.azure:azure-storage-blob: The read operation timed out",
   "maven/com.azure:azure-cosmos: The read operation timed out",
   "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
   "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
   "maven/com.azure:azure-data-appconfiguration: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
+  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
  ]
 }
