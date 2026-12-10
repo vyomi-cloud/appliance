@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-10T06:42:43+00:00
+
+Tracking 4406 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (10): maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-10T05:42:15+00:00
 
 Tracking 4406 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,29 +3008,3 @@ Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - 🔧 `operation-added` AWS ec2: new operation DescribeVirtualEdgeNetworkGatewayRouteTables
 - 🔧 `operation-added` AWS ec2: new operation DescribeVirtualEdgeNetworkGatewayRoutes
 - 🔧 `operation-added` AWS ec2: new operation DescribeVirtualEdgeNetworkGateways
-- 🔧 `operation-added` AWS ec2: new operation DescribeVirtualEdgeNetworkRouteServerPeers
-- 🔧 `operation-added` AWS ec2: new operation RejectTransitGatewaySseConnectAttachment
-- 🔧 `operation-changed` AWS ec2: operation CreateSecondaryNetwork changed
-- 🔧 `operation-changed` AWS ec2: operation CreateSecondarySubnet changed
-- 🔧 `operation-added` AWS s3: new operation GetBucketDefaultStorageClass
-- 🔧 `operation-added` AWS s3: new operation GetPart
-- 🔧 `operation-added` AWS s3: new operation PutBucketDefaultStorageClass
-- · `announcement` AWS Backup now protects on-premises and self-managed workloads ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-backup-on-premises-self-managed-workloads/))
-- · `announcement` AWS Glue 6.1 delivers up to 40% lower costs with built-in lineage, system tables, and improved Iceberg materialized views ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-glue-61-lower-costs-lineage-iceberg/))
-- · `announcement` AWS Glue Data Catalog now supports automatic metadata ingestion, annotation, and semantic search for your datasets ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-glue-data-catalog-semantic-search/))
-- · `announcement` AWS Systems Manager Cloud Extensions is now generally available ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/systems-manager-cloud-extensions-ga/))
-- · `announcement` AWS Transform for mainframe introduces a modernization build agent (preview) ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-transform-mainframe-build-agent/))
-- · `announcement` AWS announces gated preview of Amazon EC2 at the edge ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/announces-amazon-ec2-at-the-edge-preview/))
-- · `announcement` AWS announces the public preview of AWS IAM Credential Broker ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-iam-credential-broker-preview/))
-- · `announcement` AWS simplifies trusted identity propagation (TIP) and extends it to IAM federation across analytics and storage  ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-simplifies-tip-iam-for-analytics-and-storage))
-- · `announcement` AWS simplifies trusted identity propagation (TIP) and extends it to IAM federation across analytics and storage  ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-simplifies-tip-iam-analytics-and-storage/))
-- · `announcement` Amazon EMR introduces system tables for observability, auditing, and usage analytics ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-emr-system-tables/))
-- · `announcement` Amazon S3 Metadata removes the monthly fee for live inventory tables ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-metadata-removes-monthly-fee-live-inventory-tables/))
-- · `announcement` Amazon S3 Storage Lens now supports metrics for S3 Tables ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-storage-lens-supports-s3-tables-metrics/))
-- · `announcement` Amazon S3 Tables now support writing rows directly into Apache Iceberg tables at up to 80% lower cost ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-tables-direct-streaming-ingestion/))
-- · `announcement` Amazon S3 now supports reading parts of multipart uploads in progress ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-supports-reading-parts-multipart-uploads/))
-- · `announcement` Amazon S3 now supports setting S3 Intelligent-Tiering as the default storage class ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-intelligent-tiering-default-storage-class/))
-- · `announcement` Amazon Virtual Private Cloud (Amazon VPC) SSE connect helps secure network access ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-vpc-sse-connect-ga/))
-- · `announcement` Amazon WorkSpaces now lets people and AI agents collaborate side by side, securely, from first login (Preview) ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-workspaces-agentic-preview/))
-- · `announcement` Observations in Amazon CloudWatch for proactive incident detection (Preview) ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-cloudwatch-observations-preview/))
-- · `release` go:github.com/aws/aws-sdk-go-v2/service/s3: v1.116.2 → v1.117.0
