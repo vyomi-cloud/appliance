@@ -1,8 +1,19 @@
 {
- "at": "2026-12-10T00:41:57+00:00",
+ "at": "2026-12-10T01:41:52+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "gcp",
+   "service": "Google Kubernetes Engine",
+   "kind": "announcement",
+   "key": "feed:gcp:af32bd72e784",
+   "title": "Google Kubernetes Engine: Feature (December 09, 2026)",
+   "link": "https://docs.cloud.google.com/release-notes#December_09_2026",
+   "detail": "You can enable nested virtualization declaratively using custom ComputeClass resources in GKE Autopilot and Standard clusters that run version 1.37.0-gke.4713000 or later. To provision nodes with nested virtualization enabled and define machine-series fallbacks, set the value of the enableNestedVirtualization field to true under the spec.priorities or spec.priorityDefaults field. In GKE version 1.37.2-gke.1803000 or later, you can also enable nested virtualization with Pod-based billing by setting the value of the enableNestedVirtualization field to true and the value of the podFamily field to",
+   "actionable": false
+  }
+ ],
  "errors": [
-  "maven/com.azure:azure-cosmos: The read operation timed out"
+  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
  ]
 }
