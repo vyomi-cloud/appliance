@@ -1,3 +1,29 @@
+### Upstream watch — 2026-12-10T05:42:15+00:00
+
+Tracking 4406 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**16 change(s), 0 actionable.**
+- · `spec-commit` Azure cognitiveservices: Remove pinned JavaScript provisioning emitter configurations (#48888) ([link](https://github.com/Azure/azure-rest-api-specs/commit/b44c2d0eb0e588e5e663a2f445557c6186e3810c))
+- · `spec-commit` Azure cosmos-db: Remove pinned JavaScript provisioning emitter configurations (#48888) ([link](https://github.com/Azure/azure-rest-api-specs/commit/b44c2d0eb0e588e5e663a2f445557c6186e3810c))
+- · `spec-commit` Azure keyvault: Enable `@azure-tools/typespec-azure-resource-manager/lro-missing-polling-metadata` linter rule (#48638) ([link](https://github.com/Azure/azure-rest-api-specs/commit/33a6a4ce82b40952c925ab88524e5d48235ebb7d))
+- · `spec-commit` Azure keyvault: Remove pinned JavaScript provisioning emitter configurations (#48888) ([link](https://github.com/Azure/azure-rest-api-specs/commit/b44c2d0eb0e588e5e663a2f445557c6186e3810c))
+- · `spec-commit` Azure operationalinsights: Remove pinned JavaScript provisioning emitter configurations (#48888) ([link](https://github.com/Azure/azure-rest-api-specs/commit/b44c2d0eb0e588e5e663a2f445557c6186e3810c))
+- · `spec-commit` Azure servicebus: Enable `@azure-tools/typespec-azure-resource-manager/lro-missing-polling-metadata` linter rule (#48638) ([link](https://github.com/Azure/azure-rest-api-specs/commit/33a6a4ce82b40952c925ab88524e5d48235ebb7d))
+- · `spec-commit` Azure servicebus: Remove pinned JavaScript provisioning emitter configurations (#48888) ([link](https://github.com/Azure/azure-rest-api-specs/commit/b44c2d0eb0e588e5e663a2f445557c6186e3810c))
+- · `spec-commit` Azure sql: Remove pinned JavaScript provisioning emitter configurations (#48888) ([link](https://github.com/Azure/azure-rest-api-specs/commit/b44c2d0eb0e588e5e663a2f445557c6186e3810c))
+- · `spec-commit` Azure storage: Remove pinned JavaScript provisioning emitter configurations (#48888) ([link](https://github.com/Azure/azure-rest-api-specs/commit/b44c2d0eb0e588e5e663a2f445557c6186e3810c))
+- · `spec-commit` Azure web: Enable `@azure-tools/typespec-azure-resource-manager/lro-missing-polling-metadata` linter rule (#48638) ([link](https://github.com/Azure/azure-rest-api-specs/commit/33a6a4ce82b40952c925ab88524e5d48235ebb7d))
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.create removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.delete removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.get removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.list removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.patch removed
+- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.undelete removed
+
+Sources that failed this run (4): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-10T04:42:03+00:00
 
 Tracking 4412 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3024,3 @@ Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `announcement` Amazon WorkSpaces now lets people and AI agents collaborate side by side, securely, from first login (Preview) ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-workspaces-agentic-preview/))
 - · `announcement` Observations in Amazon CloudWatch for proactive incident detection (Preview) ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-cloudwatch-observations-preview/))
 - · `release` go:github.com/aws/aws-sdk-go-v2/service/s3: v1.116.2 → v1.117.0
-- · `release` pypi:boto3: 1.44.13 → 1.44.14
-- · `release` pypi:botocore: 1.44.13 → 1.44.14
-
-Sources that failed this run (1): maven/com.google.cloud:google-cloud-storage: The read operation timed out
-
-Filed 36 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-11-29T22:35:59+00:00
-
-Tracking 4299 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
