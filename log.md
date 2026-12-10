@@ -1,3 +1,15 @@
+### Upstream watch — 2026-12-10T23:43:38+00:00
+
+Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**2 change(s), 0 actionable.**
+- · `announcement` Amazon CloudFront VPC origins now support NLBs with TLS listeners ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-cloudfront-vpc-origins-nlb-tls/))
+- · `announcement` Google Kubernetes Engine: Feature (December 10, 2026) ([link](https://docs.cloud.google.com/release-notes#December_10_2026))
+
+Sources that failed this run (9): maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-10T22:43:51+00:00
 
 Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,31 +3010,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 Tracking 4334 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
-**3 change(s), 0 actionable.**
-- · `announcement` Amazon EBS adds TRIM support for all volume types to reduce snapshot storage costs  ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/ebs-trim-command-all-volume-types/))
-- · `announcement` Amazon EBS announces Adaptive Volumes that charge for the storage you use, not the volume size you provision ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/ebs-adaptive-volumes))
-- · `announcement` Reintroducing AWS Amplify for web apps that go live in under a minute ([link](https://aws.amazon.com/about-aws/whats-new/2026/11/reintroducing-aws-amplify-for-web-apps/))
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-01T03:36:46+00:00
-
-Tracking 4334 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**8 change(s), 5 actionable.**
-- 🔧 `operation-added` AWS ec2: new operation FailoverVolumes
-- 🔧 `operation-changed` AWS ec2: operation AttachVolume changed
-- 🔧 `operation-changed` AWS ec2: operation CreateVolume changed
-- 🔧 `operation-changed` AWS ec2: operation DetachVolume changed
-- 🔧 `operation-changed` AWS ec2: operation ModifyVolume changed
-- · `release` cli:aws: 2.43.0-credsd-preview → 2.43.0
-- · `release` pypi:boto3: 1.44.15 → 1.44.16
-- · `release` pypi:botocore: 1.44.15 → 1.44.16
-
-Sources that failed this run (4): maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: HTTP Error 403: Forbidden
-
-Filed 5 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-01T02:36:43+00:00
-
-Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
