@@ -1,13 +1,144 @@
 {
- "at": "2026-12-10T13:43:21+00:00",
+ "at": "2026-12-10T14:43:25+00:00",
  "baseline": false,
  "changes": [
   {
    "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.delete:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.delete",
+   "detail": {
+    "params": [
+     "certificateBundle",
+     "instance",
+     "project"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "DELETE",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.list:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.list",
+   "detail": {
+    "params": [
+     "instance",
+     "project"
+    ],
+    "request": "",
+    "response": "ListCustomerManagedCertificatesResponse",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.update:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.update",
+   "detail": {
+    "params": [
+     "certificateBundle",
+     "instance",
+     "project"
+    ],
+    "request": "UpdateCustomerManagedCertificateRequest",
+    "response": "Operation",
+    "http": "PATCH",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.executeSqlReadOnly:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.instances.executeSqlReadOnly",
+   "detail": {
+    "params": [
+     "instance",
+     "location",
+     "project"
+    ],
+    "request": "ExecuteSqlReadOnlyPayload",
+    "response": "SqlInstancesExecuteSqlReadOnlyResponse",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.start:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.instances.start",
+   "detail": {
+    "params": [
+     "instance",
+     "location",
+     "project"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.stop:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.instances.stop",
+   "detail": {
+    "params": [
+     "instance",
+     "location",
+     "project"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.projects.instances.reconcileNetworking:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.projects.instances.reconcileNetworking",
+   "detail": {
+    "params": [
+     "instance",
+     "project"
+    ],
+    "request": "SqlInstancesReconcileNetworkingRequest",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.create:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.create removed",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.create:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.create",
    "detail": {
     "params": [
      "parent",
@@ -18,14 +149,14 @@
     "http": "POST",
     "deprecated": false
    },
-   "actionable": false
+   "actionable": true
   },
   {
    "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.delete:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.delete removed",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.delete:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.delete",
    "detail": {
     "params": [
      "name"
@@ -35,14 +166,14 @@
     "http": "DELETE",
     "deprecated": false
    },
-   "actionable": false
+   "actionable": true
   },
   {
    "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.get:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.get removed",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.get:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.get",
    "detail": {
     "params": [
      "name"
@@ -52,14 +183,14 @@
     "http": "GET",
     "deprecated": false
    },
-   "actionable": false
+   "actionable": true
   },
   {
    "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.list:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.list removed",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.list:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.list",
    "detail": {
     "params": [
      "pageSize",
@@ -72,14 +203,14 @@
     "http": "GET",
     "deprecated": false
    },
-   "actionable": false
+   "actionable": true
   },
   {
    "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.patch:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.patch removed",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.patch:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.patch",
    "detail": {
     "params": [
      "name",
@@ -90,14 +221,14 @@
     "http": "PATCH",
     "deprecated": false
    },
-   "actionable": false
+   "actionable": true
   },
   {
    "cloud": "gcp",
    "service": "iam/v1",
-   "kind": "operation-removed",
-   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.undelete:removed",
-   "title": "GCP iam/v1: operation iam.locations.workforcePools.installedApps.undelete removed",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.locations.workforcePools.installedApps.undelete:added",
+   "title": "GCP iam/v1: new operation iam.locations.workforcePools.installedApps.undelete",
    "detail": {
     "params": [
      "name"
@@ -107,30 +238,72 @@
     "http": "POST",
     "deprecated": false
    },
-   "actionable": false
+   "actionable": true
   },
   {
    "cloud": "gcp",
-   "service": "Compute Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:1cccfd3a9908",
-   "title": "Compute Engine: Feature (December 10, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_10_2026",
-   "detail": "Generally available : The A4 machine series supports Hyperdisk Throughput, offering up to 10,000 MiB/s of throughput and 40,000 IOPS. For more information, see About Hyperdisk Throughput and A4 machine series .",
-   "actionable": false
+   "service": "iam/v1",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.organizations.locations.workloadIdentityPools.get:added",
+   "title": "GCP iam/v1: new operation iam.organizations.locations.workloadIdentityPools.get",
+   "detail": {
+    "params": [
+     "name"
+    ],
+    "request": "",
+    "response": "WorkloadIdentityPool",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "iam/v1",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.organizations.locations.workloadIdentityPools.list:added",
+   "title": "GCP iam/v1: new operation iam.organizations.locations.workloadIdentityPools.list",
+   "detail": {
+    "params": [
+     "pageSize",
+     "pageToken",
+     "parent",
+     "showDeleted"
+    ],
+    "request": "",
+    "response": "ListWorkloadIdentityPoolsResponse",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "iam/v1",
+   "kind": "operation-added",
+   "key": "gcp:iam/v1:iam.organizations.locations.workloadIdentityPools.patch:added",
+   "title": "GCP iam/v1: new operation iam.organizations.locations.workloadIdentityPools.patch",
+   "detail": {
+    "params": [
+     "name",
+     "updateMask"
+    ],
+    "request": "WorkloadIdentityPool",
+    "response": "Operation",
+    "http": "PATCH",
+    "deprecated": false
+   },
+   "actionable": true
   }
  ],
  "errors": [
-  "maven/software.amazon.awssdk:s3: The read operation timed out",
   "maven/software.amazon.awssdk:sqs: The read operation timed out",
-  "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
   "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
   "maven/com.azure:azure-storage-blob: The read operation timed out",
-  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
+  "maven/com.azure:azure-cosmos: The read operation timed out",
   "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
   "maven/com.azure:azure-data-appconfiguration: The read operation timed out",
   "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
+  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
  ]
 }
