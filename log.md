@@ -1,3 +1,14 @@
+### Upstream watch — 2026-12-10T08:42:05+00:00
+
+Tracking 4412 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**1 change(s), 0 actionable.**
+- · `spec-commit` Azure cosmos-db: Use a verb prefix for Cosmos DB automatic failover in C# (#48843) ([link](https://github.com/Azure/azure-rest-api-specs/commit/03ffdc82264de3177d70a3782019d422ebfcbf29))
+
+Sources that failed this run (7): maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-10T07:42:03+00:00
 
 Tracking 4412 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,19 +3009,3 @@ Tracking 4333 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - 🔧 `operation-added` AWS ec2: new operation AcceptTransitGatewaySseConnectAttachment
 - 🔧 `operation-added` AWS ec2: new operation CreateSecondaryNetworkAcl
 - 🔧 `operation-added` AWS ec2: new operation CreateSecondaryNetworkAclAssociation
-- 🔧 `operation-added` AWS ec2: new operation CreateSecondaryNetworkAclEntries
-- 🔧 `operation-added` AWS ec2: new operation CreateVirtualEdgeNetworkGateway
-- 🔧 `operation-added` AWS ec2: new operation CreateVirtualEdgeNetworkGatewayAllowedAdvertisement
-- 🔧 `operation-added` AWS ec2: new operation CreateVirtualEdgeNetworkGatewayRouteTable
-- 🔧 `operation-added` AWS ec2: new operation CreateVirtualEdgeNetworkGatewayRouteTableAssociation
-- 🔧 `operation-added` AWS ec2: new operation CreateVirtualEdgeNetworkGatewayRoutes
-- 🔧 `operation-added` AWS ec2: new operation CreateVirtualEdgeNetworkRouteServerPeer
-- 🔧 `operation-added` AWS ec2: new operation DeleteSecondaryNetworkAcl
-- 🔧 `operation-added` AWS ec2: new operation DeleteSecondaryNetworkAclAssociation
-- 🔧 `operation-added` AWS ec2: new operation DeleteSecondaryNetworkAclEntries
-- 🔧 `operation-added` AWS ec2: new operation DeleteVirtualEdgeNetworkGateway
-- 🔧 `operation-added` AWS ec2: new operation DeleteVirtualEdgeNetworkGatewayAllowedAdvertisement
-- 🔧 `operation-added` AWS ec2: new operation DeleteVirtualEdgeNetworkGatewayRouteTable
-- 🔧 `operation-added` AWS ec2: new operation DeleteVirtualEdgeNetworkGatewayRouteTableAssociation
-- 🔧 `operation-added` AWS ec2: new operation DeleteVirtualEdgeNetworkGatewayRoutes
-- 🔧 `operation-added` AWS ec2: new operation DeleteVirtualEdgeNetworkRouteServerPeer
