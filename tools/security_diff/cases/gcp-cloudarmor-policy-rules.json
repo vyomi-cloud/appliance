@@ -1,0 +1,70 @@
+{
+  "cloud": "gcp",
+  "real_host": "compute.googleapis.com",
+  "service": "cloud-armor",
+  "id": "gcp-cloudarmor-policy-rules",
+  "detection": true,
+  "description": "Cloud Armor policy CRUD: create, add a deny rule, read it back (default rule at 2147483647 present).",
+  "real": {
+    "mode": "lifecycle"
+  },
+  "steps": [
+    {
+      "name": "create",
+      "op": "InsertSecurityPolicy",
+      "method": "POST",
+      "path": "/compute/v1/projects/{project}/global/securityPolicies",
+      "params": {
+        "name": "vyomi-diff-armor-{run}"
+      },
+      "cleanup": {
+        "op": "DeleteSecurityPolicy",
+        "method": "DELETE",
+        "path": "/compute/v1/projects/{project}/global/securityPolicies/vyomi-diff-armor-{run}"
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "add-rule",
+      "op": "AddRule",
+      "method": "POST",
+      "path": "/compute/v1/projects/{project}/global/securityPolicies/vyomi-diff-armor-{run}/addRule",
+      "params": {
+        "priority": 100,
+        "action": "deny(403)",
+        "match": {
+          "versionedExpr": "SRC_IPS_V1",
+          "config": {
+            "srcIpRanges": [
+              "203.0.113.0/24"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "get",
+      "op": "GetSecurityPolicy",
+      "method": "GET",
+      "path": "/compute/v1/projects/{project}/global/securityPolicies/vyomi-diff-armor-{run}",
+      "observe": [
+        "$.rules[*].priority",
+        "$.rules[*].action"
+      ],
+      "expect": {
+        "status": 200,
+        "fields": {
+          "$.rules[*].priority": [
+            100,
+            2147483647
+          ]
+        }
+      }
+    }
+  ]
+}

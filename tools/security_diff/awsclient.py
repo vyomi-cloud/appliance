@@ -51,7 +51,8 @@ def xml_to_obj(el):
 
 
 class AwsClient:
-    def __init__(self, base_url, access_key, secret_key, region="us-east-1", session_token="", timeout=30.0, opener=None):
+    def __init__(self, base_url, access_key, secret_key, region="us-east-1", session_token="", timeout=30.0, opener=None, ctx=None):
+        self.ctx = dict(ctx or {})
         self.base_url, self.ak, self.sk, self.region, self.token, self.timeout = base_url.rstrip("/"), access_key, secret_key, region, session_token, timeout
         self._open = opener or urllib.request.urlopen
 

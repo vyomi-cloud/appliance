@@ -41,7 +41,7 @@ def compare_case(case: dict, vy: dict, real: dict = None) -> dict:
     if detection:
         out["ceiling"] = "C"
         out["notes"].append("detection capability: Vyomi rules, never better than C regardless of match")
-    absent = any(s["status"] in (404, 501) or s["error"] in ("UnknownOperationException", "UnknownOperation", "InvalidAction", "UnrecognizedClientException")
+    absent = any((s["status"] in (404, 501) and not s.get("expects_error")) or s["error"] in ("UnknownOperationException", "UnknownOperation", "InvalidAction", "UnrecognizedClientException")
                  for s in vy["steps"])
     if real is None:
         out["suggested_grade"] = "D?" if absent else "unverified"
@@ -61,6 +61,9 @@ def compare_case(case: dict, vy: dict, real: dict = None) -> dict:
     sev = 0   # 0 = A, 1 = B, 2 = C
     for i, (v, r) in enumerate(zip(vy["steps"], real["steps"])):
         n = v["name"]
+        if r.get("skipped"):
+            out["notes"].append("step %s ran on Vyomi only (%s)" % (n, r["skipped"]))
+            continue
         if v["status"] != r["status"]:
             out["diffs"].append({"step": n, "kind": "status", "vyomi": v["status"], "real": r["status"]})
             sev = max(sev, 2)

@@ -1,0 +1,107 @@
+{
+  "cloud": "aws",
+  "protocol": "rest-json",
+  "service": "macie2",
+  "signing_name": "macie2",
+  "id": "aws-macie-custom-identifier-test",
+  "description": "Enable Macie, create a custom data identifier, test it against sample text, list managed identifiers. Account-wide (Enable/Disable) so it needs VYOMI_DIFF_ALLOW_ACCOUNT_WIDE=1 on a real account and fails there if Macie is already enabled.",
+  "real": {
+    "mode": "lifecycle"
+  },
+  "steps": [
+    {
+      "name": "enable",
+      "op": "EnableMacie",
+      "method": "POST",
+      "path": "/macie",
+      "params": {
+        "status": "ENABLED"
+      },
+      "cleanup": {
+        "op": "DisableMacie",
+        "method": "DELETE",
+        "path": "/macie"
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "session",
+      "op": "GetMacieSession",
+      "method": "GET",
+      "path": "/macie",
+      "observe": [
+        "$.status",
+        "$.findingPublishingFrequency"
+      ],
+      "expect": {
+        "status": 200,
+        "fields": {
+          "$.status": "ENABLED"
+        }
+      }
+    },
+    {
+      "name": "create-cdi",
+      "op": "CreateCustomDataIdentifier",
+      "method": "POST",
+      "path": "/custom-data-identifiers",
+      "params": {
+        "name": "vyomi-diff-cdi-{run}",
+        "regex": "VYOMI-[0-9]{4}",
+        "keywords": [
+          "badge"
+        ],
+        "description": "vyomi-diff"
+      },
+      "capture": {
+        "cdi_id": "$.customDataIdentifierId"
+      },
+      "cleanup": {
+        "op": "DeleteCustomDataIdentifier",
+        "method": "DELETE",
+        "path": "/custom-data-identifiers/{cdi_id}"
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "test-cdi",
+      "op": "TestCustomDataIdentifier",
+      "method": "POST",
+      "path": "/custom-data-identifiers/test",
+      "params": {
+        "regex": "VYOMI-[0-9]{4}",
+        "sampleText": "employee badge VYOMI-1234 and VYOMI-99",
+        "keywords": [
+          "badge"
+        ],
+        "maximumMatchDistance": 50
+      },
+      "observe": [
+        "$.matchCount"
+      ],
+      "expect": {
+        "status": 200,
+        "fields": {
+          "$.matchCount": 1
+        }
+      }
+    },
+    {
+      "name": "managed",
+      "op": "ListManagedDataIdentifiers",
+      "method": "POST",
+      "path": "/managed-data-identifiers/list",
+      "params": {},
+      "observe": [
+        "$.items[0].id"
+      ],
+      "expect": {
+        "status": 200
+      }
+    }
+  ]
+}

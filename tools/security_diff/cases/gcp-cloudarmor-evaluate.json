@@ -1,0 +1,97 @@
+{
+  "cloud": "gcp",
+  "real_host": "compute.googleapis.com",
+  "service": "cloud-armor",
+  "id": "gcp-cloudarmor-evaluate",
+  "detection": true,
+  "description": "Cloud Armor evaluate (Vyomi extension, no real equivalent): a request from the denied range is DENY 403 at priority 100; another IP falls to the default allow. Needs the Armor behavior engine (branch v4/security-gcp-behavior).",
+  "real": {
+    "mode": "lifecycle"
+  },
+  "steps": [
+    {
+      "name": "create",
+      "op": "InsertSecurityPolicy",
+      "method": "POST",
+      "path": "/compute/v1/projects/{project}/global/securityPolicies",
+      "params": {
+        "name": "vyomi-diff-armor-{run}"
+      },
+      "cleanup": {
+        "op": "DeleteSecurityPolicy",
+        "method": "DELETE",
+        "path": "/compute/v1/projects/{project}/global/securityPolicies/vyomi-diff-armor-{run}"
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "add-rule",
+      "op": "AddRule",
+      "method": "POST",
+      "path": "/compute/v1/projects/{project}/global/securityPolicies/vyomi-diff-armor-{run}/addRule",
+      "params": {
+        "priority": 100,
+        "action": "deny(403)",
+        "match": {
+          "versionedExpr": "SRC_IPS_V1",
+          "config": {
+            "srcIpRanges": [
+              "203.0.113.0/24"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "eval-deny",
+      "op": "Evaluate",
+      "vyomi_only": true,
+      "method": "POST",
+      "path": "/compute/v1/projects/{project}/global/securityPolicies/vyomi-diff-armor-{run}/evaluate",
+      "params": {
+        "request": {
+          "ip": "203.0.113.9",
+          "path": "/"
+        }
+      },
+      "observe": [
+        "$.decision",
+        "$.httpStatus"
+      ],
+      "expect": {
+        "status": 200,
+        "fields": {
+          "$.decision": "DENY",
+          "$.httpStatus": 403
+        }
+      }
+    },
+    {
+      "name": "eval-allow",
+      "op": "Evaluate",
+      "vyomi_only": true,
+      "method": "POST",
+      "path": "/compute/v1/projects/{project}/global/securityPolicies/vyomi-diff-armor-{run}/evaluate",
+      "params": {
+        "request": {
+          "ip": "8.8.8.8",
+          "path": "/"
+        }
+      },
+      "observe": [
+        "$.decision"
+      ],
+      "expect": {
+        "status": 200,
+        "fields": {
+          "$.decision": "ALLOW"
+        }
+      }
+    }
+  ]
+}

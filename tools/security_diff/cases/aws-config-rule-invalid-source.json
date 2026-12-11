@@ -1,0 +1,51 @@
+{
+  "cloud": "aws",
+  "protocol": "json",
+  "json_version": "1.1",
+  "target_prefix": "StarlingDoveService",
+  "service": "config",
+  "signing_name": "config",
+  "id": "aws-config-rule-invalid-source",
+  "description": "Unknown managed-rule identifier is rejected with InvalidParameterValueException; nothing is created.",
+  "real": {
+    "mode": "lifecycle"
+  },
+  "steps": [
+    {
+      "name": "put-bad",
+      "op": "PutConfigRule",
+      "params": {
+        "ConfigRule": {
+          "ConfigRuleName": "vyomi-diff-bad-{run}",
+          "Source": {
+            "Owner": "AWS",
+            "SourceIdentifier": "lower-case"
+          }
+        }
+      },
+      "cleanup": {
+        "op": "DeleteConfigRule",
+        "params": {
+          "ConfigRuleName": "vyomi-diff-bad-{run}"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "error": "InvalidParameterValueException"
+      }
+    },
+    {
+      "name": "describe-missing",
+      "op": "DescribeConfigRules",
+      "params": {
+        "ConfigRuleNames": [
+          "vyomi-diff-bad-{run}"
+        ]
+      },
+      "expect": {
+        "status": 400,
+        "error": "NoSuchConfigRuleException"
+      }
+    }
+  ]
+}

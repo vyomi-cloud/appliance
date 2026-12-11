@@ -1,0 +1,84 @@
+{
+  "cloud": "gcp",
+  "real_host": "cloudkms.googleapis.com",
+  "service": "kms",
+  "id": "gcp-kms-encrypt-decrypt",
+  "description": "Cloud KMS: key ring + key, encrypt/decrypt round trip. Key rings and keys cannot be deleted on real GCP: needs VYOMI_DIFF_ALLOW_PERMANENT=1; the key version is destroyed on cleanup.",
+  "real": {
+    "mode": "lifecycle"
+  },
+  "steps": [
+    {
+      "name": "keyring",
+      "op": "CreateKeyRing",
+      "method": "POST",
+      "path": "/v1/projects/{project}/locations/global/keyRings",
+      "query": {
+        "keyRingId": "vyomi-diff-kr-{run}"
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "key",
+      "op": "CreateCryptoKey",
+      "method": "POST",
+      "path": "/v1/projects/{project}/locations/global/keyRings/vyomi-diff-kr-{run}/cryptoKeys",
+      "query": {
+        "cryptoKeyId": "vyomi-diff-key"
+      },
+      "params": {
+        "purpose": "ENCRYPT_DECRYPT"
+      },
+      "cleanup": {
+        "op": "DestroyCryptoKeyVersion",
+        "method": "POST",
+        "path": "/v1/projects/{project}/locations/global/keyRings/vyomi-diff-kr-{run}/cryptoKeys/vyomi-diff-key/cryptoKeyVersions/1:destroy",
+        "params": {}
+      },
+      "observe": [
+        "$.purpose"
+      ],
+      "expect": {
+        "status": 200,
+        "fields": {
+          "$.purpose": "ENCRYPT_DECRYPT"
+        }
+      }
+    },
+    {
+      "name": "encrypt",
+      "op": "Encrypt",
+      "method": "POST",
+      "path": "/v1/projects/{project}/locations/global/keyRings/vyomi-diff-kr-{run}/cryptoKeys/vyomi-diff-key:encrypt",
+      "params": {
+        "plaintext": "aGk="
+      },
+      "capture": {
+        "ct": "$.ciphertext"
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "decrypt",
+      "op": "Decrypt",
+      "method": "POST",
+      "path": "/v1/projects/{project}/locations/global/keyRings/vyomi-diff-kr-{run}/cryptoKeys/vyomi-diff-key:decrypt",
+      "params": {
+        "ciphertext": "{ct}"
+      },
+      "observe": [
+        "$.plaintext"
+      ],
+      "expect": {
+        "status": 200,
+        "fields": {
+          "$.plaintext": "aGk="
+        }
+      }
+    }
+  ]
+}
