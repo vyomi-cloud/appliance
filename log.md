@@ -1,3 +1,20 @@
+### Upstream watch — 2026-12-11T07:43:48+00:00
+
+Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**7 change(s), 7 actionable.**
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.delete
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.list
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.update
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.executeSqlReadOnly
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.start
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.stop
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.projects.instances.reconcileNetworking
+
+Sources that failed this run (2): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-11T06:43:49+00:00
 
 Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3015,3 @@ Tracking 4363 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - 🔧 `operation-added` AWS iam: new operation GetWorkloadIdentityProviderResourcePolicy
 - 🔧 `operation-added` AWS iam: new operation GetWorkloadIdentityTemplate
 - 🔧 `operation-added` AWS iam: new operation GetWorkloadIdentityTemplateAttestationPolicy
-- 🔧 `operation-added` AWS iam: new operation ListWorkloadIdentityProviderOutboundSigners
-- 🔧 `operation-added` AWS iam: new operation ListWorkloadIdentityProviderTags
-- 🔧 `operation-added` AWS iam: new operation ListWorkloadIdentityProviders
-- 🔧 `operation-added` AWS iam: new operation ListWorkloadIdentityTemplateTags
-- 🔧 `operation-added` AWS iam: new operation ListWorkloadIdentityTemplates
-- 🔧 `operation-added` AWS iam: new operation PutWorkloadIdentityProviderResourcePolicy
-- 🔧 `operation-added` AWS iam: new operation PutWorkloadIdentityTemplateAttestationPolicy
-- 🔧 `operation-added` AWS iam: new operation TagWorkloadIdentityProvider
-- 🔧 `operation-added` AWS iam: new operation TagWorkloadIdentityTemplate
-- 🔧 `operation-added` AWS iam: new operation UntagWorkloadIdentityProvider
