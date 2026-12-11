@@ -1,152 +1,19 @@
 {
- "at": "2026-12-11T20:44:08+00:00",
+ "at": "2026-12-11T21:44:09+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.delete:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed",
-   "detail": {
-    "params": [
-     "certificateBundle",
-     "instance",
-     "project"
-    ],
-    "request": "",
-    "response": "Operation",
-    "http": "DELETE",
-    "deprecated": false
-   },
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.list:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.list removed",
-   "detail": {
-    "params": [
-     "instance",
-     "project"
-    ],
-    "request": "",
-    "response": "ListCustomerManagedCertificatesResponse",
-    "http": "GET",
-    "deprecated": false
-   },
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.update:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.update removed",
-   "detail": {
-    "params": [
-     "certificateBundle",
-     "instance",
-     "project"
-    ],
-    "request": "UpdateCustomerManagedCertificateRequest",
-    "response": "Operation",
-    "http": "PATCH",
-    "deprecated": false
-   },
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.executeSqlReadOnly:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed",
-   "detail": {
-    "params": [
-     "instance",
-     "location",
-     "project"
-    ],
-    "request": "ExecuteSqlReadOnlyPayload",
-    "response": "SqlInstancesExecuteSqlReadOnlyResponse",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.start:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.instances.start removed",
-   "detail": {
-    "params": [
-     "instance",
-     "location",
-     "project"
-    ],
-    "request": "",
-    "response": "Operation",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.stop:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.instances.stop removed",
-   "detail": {
-    "params": [
-     "instance",
-     "location",
-     "project"
-    ],
-    "request": "",
-    "response": "Operation",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.projects.instances.reconcileNetworking:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed",
-   "detail": {
-    "params": [
-     "instance",
-     "project"
-    ],
-    "request": "SqlInstancesReconcileNetworkingRequest",
-    "response": "Operation",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
    "cloud": "aws",
-   "service": "Amazon VPC",
+   "service": "Aurora, Kinesis",
    "kind": "announcement",
-   "key": "feed:aws:e09511b4e30d",
-   "title": "AWS Sign-In now supports interface VPC endpoints in AWS GovCloud (US) Regions",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-sign-in-vpc-govcloud-us/",
-   "detail": "AWS Sign-In now supports interface VPC endpoints in the AWS GovCloud (US-East) and AWS GovCloud (US-West) Regions. You can access AWS Sign-In endpoints from your Amazon VPC or connected on-premises network without sending sign-in traffic over the public internet. You can use VPC endpoint policies to control access through the AWS Sign-In interface VPC endpoints. This helps you meet network isolation and access-control requirements for sign-in and authorization workflows that use AWS Sign-In endpoints. AWS Sign-In interface VPC endpoints are already available in all commercial AWS Regions and a",
+   "key": "feed:aws:4f85cb1592cb",
+   "title": "Amazon Aurora DSQL now supports AWS CloudFormation for CDC streams",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-cloudformation-cdc-streams/",
+   "detail": "Amazon Aurora DSQL now supports AWS CloudFormation for change data capture (CDC) streams. With the new AWS::DSQL::Stream resource, you can manage CDC streams as code, in the same stack as your cluster and its Kinesis target. A CDC stream delivers committed changes to a Kinesis data stream in your account, as one JSON record for each row with a net change. Using a CloudFormation template, you can pass the Aurora DSQL stream ARN and ID to other resources or stack outputs. You can update a stream's tags in place, and on a multi-Region cluster, a single stream in any one Region captures the change",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
-  "maven/software.amazon.awssdk:sqs: The read operation timed out",
   "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out"
  ]
 }
