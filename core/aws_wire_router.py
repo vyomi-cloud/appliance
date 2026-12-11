@@ -511,6 +511,7 @@ _SIGNING = {
     "glue": "glue", "redshift-data": "redshift-data",
     "dms": "dms", "bedrock": "bedrock",   # Bedrock runtime + foundation-model catalogue -> core/ai_models_core over the local-LLM seam (core/llm_core)
     "ecr": "ecr", "inspector2": "inspector2",   # Amazon ECR control plane + Inspector2 findings -> core/ecr_core over the S3 store (images/layers live in the simulator S3)
+    "macie2": "macie2", "detective": "detective", "auditmanager": "auditmanager", "signer": "signer",   # Macie2 / Detective / Audit Manager / Signer (rest-json) -> core/{macie,detective,auditmanager,signer}_core over the S3 account bag (+ the secscan inventory/findings)
     "budgetservice": "budgets", "resource-groups": "resource-groups",   # AWS Budgets (JSON 1.1) + Resource Groups (rest-json) -> core/aws_governance_core over the S3 account bag (endurance F204/F205)
     "backup": "backup",   # AWS Backup subset (region settings + DynamoDB copy jobs) -> core/backup_core over the DynamoDB + S3 stores
     "vyomi-reservations": "vyomi-reservations",   # Vyomi-only: DynamoDB reserved capacity + RDS capacity reservations (rest-json POST /<Operation>) -> core/reservations_core over the DDB + RDS stores
@@ -1932,6 +1933,25 @@ class AwsWireRouter:
         from core import secscan_core as sc
         return sc.detect(cloud, sc._state(self.secscan_bag())["audit"])
 
+    def _data_governance_serve(self, svc, method, path, query, body: bytes) -> dict:
+        """Macie2 / Detective / Audit Manager / Signer over the S3 account bag; policy + evidence rules read the secscan inventory."""
+        def persist():
+            try:
+                self.s3.persist()
+            except Exception:
+                pass
+        if svc == "macie2":
+            from core import macie_core
+            return macie_core.dispatch(self.s3, method, path, body, inventory=self.secscan_inventory, persist=persist)
+        if svc == "detective":
+            from core import detective_core
+            return detective_core.dispatch(self.s3, method, path, body, threats=self.secscan_threats, persist=persist)
+        if svc == "auditmanager":
+            from core import auditmanager_core
+            return auditmanager_core.dispatch(self.s3, method, path, body, query=query, inventory=self.secscan_inventory, persist=persist)
+        from core import signer_core
+        return signer_core.dispatch(self.s3, method, path, body, query=query, persist=persist)
+
     def secscan_serve(self, svc, method, path, body: bytes) -> dict:
         from core import secscan_core as _sc
         bag = self.secscan_bag()
@@ -2336,6 +2356,9 @@ class AwsWireRouter:
             finally:
                 if tok is not None:
                     _ctx.REQUEST_PROVIDER.reset(tok)
+
+        if svc in ("macie2", "detective", "auditmanager", "signer"):
+            return self._data_governance_serve(svc, method, path, query or {}, bytes(body))
 
         if svc == "budgets":
             from core import aws_governance_core as _gov
