@@ -35,6 +35,14 @@ Behaviour engines (substrate-free cores, grade C) for the Azure security surface
 | Firewall threat intel uses Microsoft's documented test FQDN + request/allow-list | Bundling a real feed | No real feed offline; honest labelled limit |
 | DDoS state = configured, never "mitigating" | Simulating attacks | No traffic plane |
 
+## Wave 3 (Policy, Conditional Access, Defender)
+- Policy: initiatives (policySetDefinitions, groups, parameters), exemptions, policyStates/summarize with reasons, effects append/modify/denyAction/manual/AINE/DINE, remediation tasks (DINE template PUT through ARM), nonComplianceMessages, ~50 labelled built-ins + 3 initiatives (`core/azure_policy_builtins.py`, `core/azure_policy_ext_core.py`), Vyomi `vyomiEvaluate`.
+- Conditional Access: all grants (code, device code, refresh, client credentials), caller-supplied `vyomi_*` signals, grant/session controls, report-only, authentication strengths, country locations, What If, sign-in log rows (`core/azure_graph_ext_core.py`, `core/azure_graph_core.py`).
+- Defender: plan-gated recommendations/alerts from resource state, secure score control, regulatory compliance from assigned initiatives, auto-provisioning, contacts, JIT (NSG rules, lazy expiry), adaptive hardening stub (`core/azure_defender_ext_core.py`).
+- Console: PolicyExtras.jsx tabs, Defender Wave3.jsx pages, Entra CA form. Nano core lists updated; MCP regenerated.
+- Tests: `tests/conformance/test_azure_security_wave3.py` (policy, CA, Defender).
+- Unverified: built-in GUIDs marked microsoft-recalled; several AADSTS mappings best-effort; DINE not automatic at create; JIT expiry lazy; consoles not browser-tested; no differential tests vs real Azure; no Docker/Nano-browser run; jwt/azure SDK tests not runnable here.
+
 ## Open issues
 - [ ] Not differential-tested against real Azure (all of it is grade C) (owner: integrator)
 - [ ] IP-Group changes do not refresh `ipGroups.firewalls` back-references; URL filtering (`targetUrls`) still not evaluated; IDPS / web categories use Vyomi's small labelled sets, not Microsoft's databases

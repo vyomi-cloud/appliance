@@ -79,26 +79,28 @@ export function ConditionalAccess() {
   const notify = useNotify();
   const pols = useAsync(() => api.listCaPolicies(), []);
   const users = useAsync(() => api.listUsers(), []);
-  const [p, setP] = useState({ name: "", user: "All", control: "block", state: "enabled", cidr: "" });
+  const [p, setP] = useState({ name: "", user: "All", control: "block", state: "enabled", cidr: "", freq: "" });
   const [w, setW] = useState({ userId: "", ip: "" });
   const [res, setRes] = useState(null);
   const go = async (fn, ok) => { try { await fn(); notify.success(ok, "Conditional Access"); pols.reload(); } catch (e) { notify.error(e, "Request failed"); } };
   const create = () => go(async () => {
     let locs;
     if (p.cidr.trim()) { const l = await api.createNamedLocation({ displayName: `${p.name} location`, isTrusted: true, ipRanges: p.cidr.split(",").map((c) => ({ "@odata.type": "#microsoft.graph.iPv4CidrRange", cidrAddress: c.trim() })) }); locs = { includeLocations: ["All"], excludeLocations: [l.id] }; }
-    await api.createCaPolicy({ displayName: p.name, state: p.state, conditions: { users: { includeUsers: [p.user] }, applications: { includeApplications: ["All"] }, ...(locs ? { locations: locs } : {}) }, grantControls: { operator: "OR", builtInControls: [p.control] } });
+    await api.createCaPolicy({ displayName: p.name, state: p.state, conditions: { users: { includeUsers: [p.user] }, applications: { includeApplications: ["All"] }, ...(locs ? { locations: locs } : {}) }, grantControls: { operator: "OR", builtInControls: [p.control] },
+      ...(Number(p.freq) > 0 ? { sessionControls: { signInFrequency: { isEnabled: true, type: "hours", value: Number(p.freq), frequencyInterval: "timeBased" } } } : {}) });
   }, `Policy ${p.name} created.`);
   const run = async () => { try { setRes(await api.whatIf({ userId: w.userId, ipAddress: w.ip || undefined })); } catch (e) { notify.error(e, "What If failed"); } };
   return (
     <Wrap active="security" title="Security | Conditional Access" state={pols}>
-      <p>Enabled policies are evaluated for real by the sign-in (password grant) endpoint: <b>block</b> returns AADSTS53003; MFA and device controls return an interaction-required error because there is no interactive flow to satisfy them. Report-only policies are evaluated but never enforced.</p>
+      <p>Enabled policies are evaluated by every token grant (password, authorization code, device code, refresh, client credentials for workload identities): <b>block</b> returns AADSTS53003; MFA, device, approved-app, terms-of-use and authentication-strength controls are satisfied only by the signals the caller supplies (vyomi_mfa, vyomi_device_compliant, ...), since Vyomi has no device, browser or risk engine. Report-only policies are evaluated and logged but never enforced. A sign-in frequency session control is enforced on the refresh token.</p>
       <Grid label="Policies" cols={[{ label: "Name", value: (r) => r.displayName }, { label: "State", value: (r) => (<Select value={r.state} onChange={(_, d) => go(() => api.updateCaPolicy(r.id, { state: d.value }), "Policy state updated.")}><option>enabled</option><option>disabled</option><option>enabledForReportingButNotEnforced</option></Select>) }, { label: "Grant", value: (r) => (r.grantControls?.builtInControls || []).join(", ") }, { label: "", value: (r) => <Button size="small" onClick={() => go(() => api.deleteCaPolicy(r.id), "Policy deleted.")}>Delete</Button> }]} rows={pols.data || []} empty="No policies." />
       <h3>New policy</h3>
       <div style={{ display: "flex", gap: 8, alignItems: "end", flexWrap: "wrap" }}>
         <Field label="Name"><Input value={p.name} onChange={(_, v) => setP({ ...p, name: v.value })} /></Field>
         <Field label="Users"><Select value={p.user} onChange={(_, v) => setP({ ...p, user: v.value })}><option value="All">All users</option>{(users.data || []).map((u) => <option key={u.id} value={u.id}>{u.userPrincipalName}</option>)}</Select></Field>
         <Field label="Except from trusted IP ranges (CIDR, comma separated)"><Input value={p.cidr} onChange={(_, v) => setP({ ...p, cidr: v.value })} placeholder="10.0.0.0/8" /></Field>
-        <Field label="Grant"><Select value={p.control} onChange={(_, v) => setP({ ...p, control: v.value })}><option value="block">Block access</option><option value="mfa">Require MFA</option><option value="compliantDevice">Require compliant device</option></Select></Field>
+        <Field label="Grant"><Select value={p.control} onChange={(_, v) => setP({ ...p, control: v.value })}><option value="block">Block access</option><option value="mfa">Require MFA</option><option value="compliantDevice">Require compliant device</option><option value="approvedApplication">Require approved client app</option><option value="termsOfUse">Require terms of use</option></Select></Field>
+        <Field label="Sign-in frequency (hours, optional)"><Input value={p.freq} onChange={(_, v) => setP({ ...p, freq: v.value })} placeholder="8" /></Field>
         <Field label="State"><Select value={p.state} onChange={(_, v) => setP({ ...p, state: v.value })}><option>enabled</option><option>enabledForReportingButNotEnforced</option><option>disabled</option></Select></Field>
         <Button appearance="primary" disabled={!p.name} onClick={create}>Create</Button>
       </div>

@@ -8,7 +8,7 @@
    "offline": "full"
   },
   "limitations": [
-   "The rule set is Vyomi's own, evaluated live over the ARM state on every read: storage public blob access and secure transfer, NSG SSH/RDP open to the internet (priority-ordered, child and inline rules), SQL public network access and TDE, Key Vault soft delete and purge protection, VM encryption at host, App Service and Function app HTTPS-only, Container registry network access, API Management virtual network. Azure's full built-in catalogue (hundreds of Azure Policy-backed recommendations) is not reproduced."
+   "The rule set is Vyomi's own, evaluated live over the ARM state on every read: storage public blob access and secure transfer, NSG SSH/RDP open to the internet (priority-ordered, child and inline rules), SQL public network access and TDE, Key Vault soft delete and purge protection, VM encryption at host, App Service and Function app HTTPS-only, Container registry network access, API Management virtual network. Azure's full built-in catalogue (hundreds of Azure Policy-backed recommendations) is not reproduced. Wave 3 adds subscription-level plan recommendations, security-contact recommendations, Servers (JIT, monitoring agent), SQL (Defender, TLS, AAD admin), App Service (remote debugging, FTPS, TLS) and Key Vault firewall rules; Servers-plan-only recommendations appear only while the plan is Standard."
   ],
   "api": [
    "Assessments_List",
@@ -17,7 +17,8 @@
    "AssessmentsMetadata_ListBySubscription"
   ],
   "tests": [
-   "tests/conformance/test_azure_security_core.py"
+   "tests/conformance/test_azure_security_core.py",
+   "tests/conformance/test_azure_security_wave3.py"
   ]
  },
  "azure.defender.kubernetes": {
@@ -46,14 +47,15 @@
    "offline": "full"
   },
   "limitations": [
-   "Computed with Azure's formula (control score = max x healthy / (healthy + unhealthy) resources; score = sum of control scores / sum of their max) over Vyomi's recommendations, so the number differs from what the full Azure catalogue would give for the same resources."
+   "Computed with Azure's formula (control score = max x healthy / (healthy + unhealthy) resources; score = sum of control scores / sum of their max) over Vyomi's recommendations, so the number differs from what the full Azure catalogue would give for the same resources. New control 'Enable enhanced security features' scores the per-plan 'should be enabled' recommendations."
   ],
   "api": [
    "SecureScores_List",
    "SecureScoreControls_List"
   ],
   "tests": [
-   "tests/conformance/test_azure_security_core.py"
+   "tests/conformance/test_azure_security_core.py",
+   "tests/conformance/test_azure_security_wave3.py"
   ]
  },
  "azure.defender.plans": {
@@ -64,14 +66,15 @@
    "offline": "limited"
   },
   "limitations": [
-   "Every plan can be turned on and off and reads back as set, but only the Containers plan (gates the Kubernetes recommendations) and the Storage plan (DefenderForStorageV2 + OnUploadMalwareScanning: signature-based on-upload malware scanning, see azure.defender.storage_malware) change behaviour. The other plans enable no plan-specific protection \u2014 no agents, threat detection or vulnerability assessment run."
+   "Every plan (the 13 Defender plans plus Dns) can be turned on and off and reads back as set. Behaviour: Containers (Kubernetes recommendations) and Storage (malware scanning) as before; Servers, SQL, App Service and Key Vault now gate labelled Vyomi recommendations (JIT, monitoring agent, SQL Defender) and Vyomi state-based alerts (exposed management port, allow-all SQL firewall, remote debugging, open Key Vault) and every plan has a 'Microsoft Defender for X should be enabled' recommendation that feeds the secure score; Arm / KeyVaults / StorageAccounts also gate the audit-feed alerts. Not behaviour: no agents, threat intelligence or vulnerability assessment run (Defender CSPM only gates attack paths; Dns, CosmosDbs, Api and AI plans produce only the 'should be enabled' recommendation)."
   ],
   "api": [
    "Pricings_List",
    "Pricings_Update"
   ],
   "tests": [
-   "tests/conformance/test_azure_security_core.py"
+   "tests/conformance/test_azure_security_core.py",
+   "tests/conformance/test_azure_security_wave3.py"
   ]
  },
  "azure.defender.inventory": {
@@ -88,16 +91,24 @@
  },
  "azure.defender.compliance": {
   "tier": "pro",
-  "title": "Regulatory compliance (Kubescape framework scores per cluster)",
+  "title": "Regulatory compliance (assigned Policy initiatives) and Kubescape framework scores per cluster",
   "level": {
    "nano": "limited",
    "offline": "limited"
   },
   "limitations": [
-   "Shows the NSA-CISA, MITRE ATT&CK and CIS Kubernetes compliance scores Kubescape computes for each scanned cluster. Azure's regulatory standards (Microsoft cloud security benchmark, PCI DSS, ISO 27001, \u2026) are not simulated."
+   "regulatoryComplianceStandards / Controls / Assessments are derived from the Policy initiatives assigned in the subscription whose metadata.category is Regulatory Compliance (Vyomi subsets of the Microsoft cloud security benchmark and CIS Azure 1.3.0; the MCSB subset counts as assigned by default, like real Defender). Controls are the initiative's policyDefinitionGroups, assessments its policy references; state is Passed / Failed / Skipped from the live policy compliance. Read-only. PCI DSS, ISO 27001 and the other Microsoft standards are not simulated; the subsets map only the policies Vyomi can evaluate.",
+   "Per-cluster Kubescape framework scores (NSA-CISA, MITRE ATT&CK, CIS Kubernetes) are shown as before."
   ],
   "tests": [
-   "tests/conformance/test_kubescape_core.py"
+   "tests/conformance/test_kubescape_core.py",
+   "tests/conformance/test_azure_security_wave3.py"
+  ],
+  "api": [
+   "RegulatoryComplianceStandards_List",
+   "RegulatoryComplianceStandards_Get",
+   "RegulatoryComplianceControls_List",
+   "RegulatoryComplianceAssessments_List"
   ]
  },
  "azure.defender.alerts": {
@@ -108,7 +119,7 @@
    "offline": "limited"
   },
   "limitations": [
-   "Alerts come from Vyomi's own deterministic rule engine over the control-plane calls this simulator served (storage opened to anonymous access, Owner/User Access Administrator assigned, NSG management port exposed to the internet, diagnostic setting deleted, Key Vault purged, repeated authorization failures). They are not Microsoft's machine-learning alerts: no process/network telemetry of running workloads exists, no attacker is simulated, and vendorName is 'Vyomi'. Each alert needs its Defender plan to be Standard (Storage, Resource Manager, Key Vaults), as in Azure. Dismiss / activate / resolve / in-progress are real, with a status history; the alert detail page and a Vyomi 'remediate' action (reverts the change on the resource state: closes public blob access, removes internet-open NSG rules, deletes the privileged role assignment; other alert types have no automated remediation) are Vyomi extensions, not an Azure API. No incidents, workflow automation or email notifications."
+   "Alerts come from Vyomi's own deterministic rule engine over the control-plane calls this simulator served (storage opened to anonymous access, Owner/User Access Administrator assigned, NSG management port exposed to the internet, diagnostic setting deleted, Key Vault purged, repeated authorization failures). They are not Microsoft's machine-learning alerts: no process/network telemetry of running workloads exists, no attacker is simulated, and vendorName is 'Vyomi'. Each alert needs its Defender plan to be Standard (Storage, Resource Manager, Key Vaults), as in Azure. Dismiss / activate / resolve / in-progress are real, with a status history; the alert detail page and a Vyomi 'remediate' action (reverts the change on the resource state: closes public blob access, removes internet-open NSG rules, deletes the privileged role assignment; other alert types have no automated remediation) are Vyomi extensions, not an Azure API. No incidents, workflow automation or email notifications. Wave 3 adds labelled 'Vyomi:' alerts derived from resource state, plan-gated (Servers, SQL, App Service, Key Vault), with Vyomi remediate actions."
   ],
   "api": [
    "Alerts_List",
@@ -119,7 +130,8 @@
    "Alerts_UpdateSubscriptionLevelStateToInProgress"
   ],
   "tests": [
-   "tests/conformance/test_azure_defender_alerts.py"
+   "tests/conformance/test_azure_defender_alerts.py",
+   "tests/conformance/test_azure_security_wave3.py"
   ]
  },
  "azure.defender.other": {
@@ -183,6 +195,28 @@
    "tests/conformance/test_azure_defender_automations.py",
    "tests/conformance/test_azure_sdk_defender_automation_export.py",
    "tests/cli/azure-defender-automation-cli-smoke.sh"
+  ]
+ },
+ "azure.defender.jit": {
+  "tier": "pro",
+  "title": "Just-in-time VM access (jitNetworkAccessPolicies, initiate) and adaptive network hardening (stub)",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "JIT policies (locations/{loc}/jitNetworkAccessPolicies) need the Defender for Servers plan, existing VMs with a network security group, ports 1-65535 and a maxRequestAccessDuration between PT5M and P1D. Enabling a policy adds Deny rules to the VM's NSG, POST .../initiate (source and duration validated against the policy) adds a time-boxed Allow rule and records the request; expiry is applied the next time a Microsoft.Security API is called (no timer). Deleting the policy removes its rules. Adaptive network hardening is a STUB: the recommendation lists the internet-open management ports (Vyomi has no traffic data to learn allowed ranges) and enforce only records the request.",
+   "autoProvisioningSettings/default (On/Off) installs no agent: On only satisfies the Vyomi monitoring-agent recommendation. securityContacts accept emails, alertNotifications {state, minimalSeverity} and notificationsByRole and drive the contact recommendations; no emails are sent."
+  ],
+  "api": [
+   "JitNetworkAccessPolicies_CreateOrUpdate",
+   "JitNetworkAccessPolicies_Initiate",
+   "JitNetworkAccessPolicies_List",
+   "AutoProvisioningSettings_Create",
+   "AdaptiveNetworkHardenings_Enforce"
+  ],
+  "tests": [
+   "tests/conformance/test_azure_security_wave3.py"
   ]
  }
 }
