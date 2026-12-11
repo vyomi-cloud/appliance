@@ -222,7 +222,7 @@ def _gcp_service(path):
     if path.startswith(("/v3/tagKeys", "/v3/tagValues", "/v3/tagBindings", "/v3/folders")):
         return "gcp-resourcemanager"
     # Organization Policy v2 (orgpolicy.googleapis.com) on every hierarchy level: constraints + policies (+ :getEffectivePolicy, :check)
-    if re.match(r"^/v2/(organizations|folders)/[^/]+/(constraints|policies)([/:?]|$)", path) or re.match(r"^/v2/projects/[^/]+/constraints([/:?]|$)", path):
+    if re.match(r"^/v2/(organizations|folders)/[^/]+/(constraints|customConstraints|policies)([/:?]|$)", path) or re.match(r"^/v2/projects/[^/]+/constraints([/:?]|$)", path):
         return "gcp-resourcemanager"
     # Deny policies (IAM Deny API): /v2/policies/{attachmentPoint}/denypolicies[/…]
     if re.match(r"^/v2/policies/.+?/denypolicies(/.*)?$", path):
@@ -301,7 +301,7 @@ def _gcp_service(path):
         if "/serviceAccounts" in path or path.endswith(
                 (":getIamPolicy", ":setIamPolicy", ":testIamPermissions")):
             return "gcp-iam"
-        if re.search(r"^/v2/projects/[^/]+/(policies(:simulate)?|simulations)(/|$)", path):
+        if re.search(r"^/v2/projects/[^/]+/(policies(:simulate|:evaluateRequest)?|simulations)(/|$)", path):
             return "gcp-resourcemanager"
         if re.search(r"^/v1/projects/[^/]+/roles(/|$)", path):
             return "gcp-iam"
@@ -528,6 +528,7 @@ _SIGNING = {
     "acm": "acm", "acm-pca": "acm-pca", "shield": "shield",   # AWS Certificate Manager + AWS Shield (JSON 1.1) -> core/acm_core, core/shield_core over the S3 account bag
     "macie2": "macie2", "detective": "detective", "auditmanager": "auditmanager", "signer": "signer",   # Macie2 / Detective / Audit Manager / Signer (rest-json) -> core/{macie,detective,auditmanager,signer}_core over the S3 account bag (+ the secscan inventory/findings)
     "verifiedpermissions": "verifiedpermissions", "securitylake": "securitylake", "fms": "fms",   # Verified Permissions (JSON 1.0) + Security Lake (rest-json) + Firewall Manager (JSON 1.1 / rpc-v2-cbor) -> core/verifiedpermissions_core, securitylake_core, fms_core over the S3 account bag
+    "security-ir": "security-ir",   # AWS Security Incident Response (rest-json /v1/...) -> core/securityir_core over the S3 account bag
     "budgetservice": "budgets", "resource-groups": "resource-groups",   # AWS Budgets (JSON 1.1) + Resource Groups (rest-json) -> core/aws_governance_core over the S3 account bag (endurance F204/F205)
     "config": "config",   # AWS Config (JSON 1.1, StarlingDoveService.*): recorder/channel, rules, conformance packs -> core/aws_config_core over the S3 account bag + every store it evaluates
     "backup": "backup",   # AWS Backup subset (region settings + DynamoDB copy jobs) -> core/backup_core over the DynamoDB + S3 stores
@@ -852,6 +853,10 @@ class AwsWireRouter:
         self.gcp_run = s.get("gcp_run") or gcp_run.RunStore()   # Cloud Run (backs /functions, which the real console folds into it)
         self.gcp_run.ar_push = self._run_ar_push   # source deploys push the built image into the simulated Artifact Registry
         self.gcp_run.pubsub_store = self.gcp_msg    # Eventarc Pub/Sub-sourced triggers validate/create a real subscription
+        try:
+            gcp_security_enforce.install_binauthz(self)   # Binary Authorization: audit/SCC emit, KMS-backed attestor keys, GKE pod admission, continuous validation
+        except Exception:
+            pass
         self.gcp_run.logging_store = self.gcp_logging   # Observability "Logs" — real Cloud Logging entries per invocation
         self.gcp_mon.gke_store = self.gcp_gke   # Cloud Deploy deploys into GKE data planes
         self.gcp_mon.run_store, self.gcp_mon.vm_store = self.gcp_run, self.gcp_compute_vm   # App Hub discovers Cloud Run services + managed instance groups
@@ -989,6 +994,8 @@ class AwsWireRouter:
         from core import acm_core as _acm_core
         _acm_core.bind(self.s3, lambda entries: events.dispatch(
             self.events, "AWSEvents.PutEvents", {"Entries": entries}, lam_store=self.lam, kinesis_store=self.kinesis, sfn_store=self.sfn))
+        from core import waf_core as _waf_core   # WAFv2 state + S3 log delivery live in the S3 account bag
+        _waf_core.bind(self.s3)
         self.trail_events = []   # CloudTrail LookupEvents ring (never persisted)
         self.sfn = s.get("sfn") or sfn.StepFunctionsStore()   # Step Functions (state machines + executions)
         self.sfn.logs_store = self.logs           # Step Functions loggingConfiguration -> CloudWatch Logs
@@ -2153,6 +2160,13 @@ class AwsWireRouter:
             return []
         return [gcp_posture.occurrence(project, sc, v) for sc in scans for v in sc["scan"]["findings"]]
 
+    def _ca_vuln_occurrences_all(self, _project=None):
+        """Vulnerability occurrences of every project's scanned images (continuous validation vulnerabilityCheck)."""
+        out = []
+        for proj in {k.split("/")[1] for k in getattr(self.gcp_ar, "repos", {}) if k.startswith("projects/")}:
+            out += self._ca_vuln_occurrences(proj)
+        return out
+
     def _trivy_reports(self):
         """Real Trivy reports by image digest (offline appliance, when the Trivy container has scanned the image)."""
         try:
@@ -2315,6 +2329,12 @@ class AwsWireRouter:
             _ia = _iah.pre(method, path, query, lheaders, bytes(body))
             if _ia is not None:
                 return _ia
+        if getattr(self.gcp_rm, "org_policies", None) and (method.upper() in ("POST", "PUT", "PATCH") or path.startswith(("/storage/", "/upload/storage/"))):
+            # Organization Policy request gate (core/gcp_orgpolicy_core.py): catalog hooks, tag conditions, custom constraints, dry-run; audit log + SCC (core/gcp_security_enforce.py)
+            _osvc = self.service_of(method, path, lheaders, body, query)
+            _og = gcp_security_enforce.orgpolicy_gate(self, _osvc if str(_osvc).startswith("gcp-") else "", method, path, query or {}, headers or {}, bytes(body))
+            if _og is not None:      # (Functions v2 / Service Usage are answered by core/gcp_wire_ext and have no service id; the gate matches GCP API paths only)
+                return _og
         _sx = gcp_security.pre(self, method, path, query, lheaders, bytes(body))   # Cloud Armor / VPC-SC / IAP behavior engines
         if _sx is not None:
             return _sx
@@ -2402,7 +2422,15 @@ class AwsWireRouter:
             r = s3files_core.fsx_dispatch(self.s3, self.vpc, lheaders.get("x-amz-target", ""), bytes(body))
             return {"status": r.status, "headers": dict(r.headers or {}), "body": r.body or b""}
 
-        if svc in ("cognito-idp", "cognito-identity", "wafv2"):   # moto cognitoidp/cognitoidentity/wafv2 engines (core/identity_core)
+        if svc == "wafv2":   # AWS WAFv2: one engine for the appliance and Nano (core/waf_core over the S3 account bag)
+            from core import waf_core
+            return waf_core.handle(self.s3, lheaders, bytes(body))
+
+        if svc == "security-ir":   # AWS Security Incident Response (rest-json /v1/...) -> core/securityir_core over the S3 account bag
+            from core import securityir_core
+            return securityir_core.dispatch(self.s3, method, path, query or {}, lheaders, bytes(body))
+
+        if svc in ("cognito-idp", "cognito-identity"):   # moto cognitoidp/cognitoidentity engines, or core/identity_native (core/identity_core)
             from core import identity_core
             return identity_core.dispatch(svc, method, path, query or {}, lheaders, bytes(body))
 
@@ -2901,22 +2929,6 @@ class AwsWireRouter:
                 _vp = gcp_security_enforce.gate(self, svc, method, path, query or {}, headers or {}, bytes(body))
                 if _vp is not None:
                     return _vp
-            if svc in ("gcp-gcs", "gcp-compute-vm", "gcp-cloudsql"):         # Organization Policy request gate (core/gcp_orgpolicy_core.py): constraints with an engine hook
-                try:
-                    from core import gcp_orgpolicy_core as _orgp
-                except Exception:        # a bundle without the module must not break the call (the except clause below names _orgp)
-                    _orgp = None
-                if _orgp is not None:
-                    try:
-                        try:
-                            _jb = json.loads(body) if body[:1] == b"{" else {}
-                        except Exception:
-                            _jb = {}
-                        _orgp.request_gate(self.gcp_rm, method, path, query or {}, _jb)
-                    except _orgp.Violation as _v:
-                        return _orgp.violation_response(_v)
-                    except Exception:
-                        pass
             if svc == "gcp-identityplatform":   # the API key names the project; certs also list the service-account key ids
                 r = mod.dispatch(store, method, path, query or {}, headers or {}, bytes(body), ctx={
                     "default_project": gcp_proj.project_id(), "iamc_store": self.gcp_iamc,
@@ -2962,7 +2974,8 @@ class AwsWireRouter:
             elif svc == "gcp-binauthz":   # tags resolve to digests through the simulated Artifact Registry
                 r = mod.dispatch(store, method, path, query or {}, headers or {}, bytes(body),
                                   resolver=lambda ref: gcp_ar.resolve_image_digest(self.gcp_ar, ref),
-                                  vuln=self._ca_vuln_occurrences)
+                                  vuln=self._ca_vuln_occurrences, clusters=lambda p: gcp_security_enforce.gke_clusters(self, p),
+                                  upload_time=lambda i: gcp_security_enforce.ar_upload_time(self, i))
             elif svc == "gcp-dlp":   # Cloud Storage inspection jobs read the simulator's GCS objects
                 r = mod.dispatch(store, method, path, query or {}, headers or {}, bytes(body), gcs=self.gcs, kms=self._dlp_kms_unwrap)
             elif svc == "gcp-enrich":   # rules are stored on the GCS store; :run reads/patches real objects

@@ -1,6 +1,6 @@
 # v4/security-integration
 
-Owner: security-integration session - Started: 2026-12-12 - Base: origin/v4-on-main (20a76de47) - Status: wave 2 merged (10 branches incl. aws-extras), repeatable
+Owner: security-integration session - Started: 2026-12-12 - Base: origin/v4-on-main (20a76de47) - Status: wave 3 merged (11 branches incl. aws-waf-ir), repeatable
 
 ## Purpose
 Integrates the Vyomi cybersecurity-layer topic branches into one branch that can be reviewed and merged to the trunk. Wave-2 work
@@ -21,6 +21,40 @@ core lists (build_cores.py, nano-boot.js, relay-shared-worker.js, nano-endpoint.
 Regeneration: `wasm/build_cores.py`, `gen_iam_catalog`, `gen_iam_coverage`, `gen_service_inventory`, `gen_tier_pills`,
 `gen_nano_usage_routes`, `gen_mcp_matrix.py`, `cd consoles && node build.mjs` (symlink `consoles/node_modules` from another
 worktree; git-ignored, never commit).
+
+## Wave 3 (2026-12-12): gcp-behavior, azure-behavior and the new aws-waf-ir
+`aws-waf-ir` (WAFv2 single engine + Security Incident Response) is now in the script's branch list (after aws-extras).
+Merged origin tips (all ancestors of HEAD): diff-harness 2f70538fa, aws-config 6adb98ad5, aws-acm-shield c9aa5ad7e, aws-data-governance 2edd984f5,
+aws-extras 1a1a72cce, **aws-waf-ir 51b5ffd13**, **gcp-behavior 20a4c52e4**, **azure-behavior a3a2abacf**, gcp-azure-data b3a78c55b, azure-purview d94351a2a, layer 06e70b166.
+Nothing else moved since wave 2.
+
+Conflicts:
+- aws-waf-ir: registry.js, aws_wire_router.py, backends/aws.json, aws_routes_data.py (JSON union, WAF 69 + Security IR 25 operations), gen_iam_aws_routes.py,
+  gen_iam_catalog.py (AWS_PREFIXES), SESSION-CLAIMS, nano-boot.js, generated files: all auto-resolved by the resolver.
+- gcp-behavior: `core/aws_wire_router.py`, the Binary Authorization dispatch call. Ours added the `gcp-dlp` branch right after it, theirs added
+  `clusters=` / `upload_time=` to the binauthz call. Resolved by hand, keeping both. Rest: generated + core lists.
+- azure-behavior: generated only (mcp_caps, iam_engine manifest, wasm/v4 azure bundle). Auto.
+Integration bugs fixed: `tests/conformance/test_nano_core_lists.py::test_orgpolicy_gate_survives_a_missing_module` asserted the inline `_orgp = None` gate;
+gcp-behavior replaced that gate with `gcp_security_enforce.orgpolicy_gate` (which swallows its own errors and returns None), so the test now accepts either form
+(the branch itself fails this test; not caused by the merge). `gen_iam_coverage` needed a rerun for the two new AWS services (WAF, Security IR; 35/37 enforceable, no floor bump).
+
+Backends registry: the aws-waf-ir branch brought its own `wafv2` and `securityir` entries, so nothing new was needed; `test_backends_registry` aws and gcp pass.
+Azure still fails only for `aisearch`, `foundry`, `waf`: the azure `waf` (Front Door WAF) failure persists and is also on the trunk.
+
+### Wave-3 test numbers
+Python 3.13 scratch venv (cryptography cedarpy pyarrow boto3 moto fastapi uvicorn pytest pyjwt; PYTHONPATH=repo root; a fresh CLOUDLEARN_STATE_FILE for the wire-router tests,
+otherwise a polluted default state makes test_waf_core / test_identity_core fail with duplicate items).
+All green: test_security_diff 30 + rest 19; acm_shield 2, acm_pca_attach_shield_attacks ok; aws_config core 72 / wave2 230 / wire 34; aws_data_governance core + wave2 ok;
+aws_security_extras 3; waf_core 13; securityir_core 3; azure_managedhsm 57 + 56; azure_purview 102 + 95; azure_security_behavior ok, azure_security_core PASS,
+azure_security_wave3 PASS; gcp_dlp 43 + 57; gcp_security core 104 / wave2 96 / wave3 124 (script count, PASS=124).
+Repo suites identical to a git archive of origin/v4-on-main: nano_core_manifest PASS (328 cores vs 301 on the trunk), nano_core_lists 2, relay_cores_parity PASS,
+service_inventory 2, iam_catalog 3, iam_engine aws 130 / azure 62 / gcp 75, iam_gate 31, iam_gate_gaps 13, iam_gcp_catalog_complete 5, iam_gcp_coverage 14, iam_map aws 124 / azure 94 / gcp 67,
+iam_nano_hook 9, iam_state_nano 11, iam_unification PASS, iam_modes 22, identity_core 21, identity_native 7, azure_identity_core PASS.
+`gen_mcp_matrix`, `gen_iam_coverage`, `gen_service_inventory`, `gen_tier_pills`, `gen_nano_usage_routes` all `--check` clean.
+test_capabilities full sweep: 1500/1583 claims hold here vs 1415/1498 on the trunk, 83 FAIL ids on both, identical set (the one-id differences in the raw diff,
+apigateway.rest.api and wafv2.evaluation, came from a missing PyJWT in the venv and pass otherwise; CAP_ONLY=wafv2,securityir -> 8/8).
+Pre-existing on the trunk: test_capabilities 83 ids (s3.*, ec2.*, kms.custom-key-store-keys, rds.exports-to-s3, ...), test_iam_events 1 failure, test_backends_registry azure aisearch/foundry/waf,
+test_iam_aws_gaps / test_iam_azure_gaps (need live services), test_gcp_iam_unified (collection error).
 
 ## Wave 2 (2026-12-12): first real run of the script
 Merged origin tips (all ancestors of HEAD, base trunk 20a76de47):

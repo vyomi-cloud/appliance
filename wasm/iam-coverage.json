@@ -3,10 +3,10 @@
  "enforce_pct": 90.0,
  "totals": {
   "aws": {
-   "services": 35,
-   "enforceable": 33,
+   "services": 37,
+   "enforceable": 35,
    "catalog_none": 1,
-   "permissions": 5229
+   "permissions": 5323
   },
   "gcp": {
    "services": 30,
@@ -429,6 +429,30 @@
     "fms"
    ],
    "permissions": 42,
+   "mapped_pct": 100.0,
+   "floor": 100,
+   "enforceable": true
+  },
+  {
+   "cloud": "aws",
+   "id": "wafv2",
+   "title": "WAF",
+   "catalog": [
+    "wafv2"
+   ],
+   "permissions": 69,
+   "mapped_pct": 100.0,
+   "floor": 100,
+   "enforceable": true
+  },
+  {
+   "cloud": "aws",
+   "id": "securityir",
+   "title": "Security Incident Response",
+   "catalog": [
+    "security-ir"
+   ],
+   "permissions": 25,
    "mapped_pct": 100.0,
    "floor": 100,
    "enforceable": true

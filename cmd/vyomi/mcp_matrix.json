@@ -998,6 +998,24 @@
     },
     {
      "capabilities": 3,
+     "id": "securityir",
+     "level_counts": {
+      "nano": {
+       "limited": 3
+      },
+      "offline": {
+       "limited": 3
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "securityir",
+     "status": "v4"
+    },
+    {
+     "capabilities": 3,
      "id": "securitylake",
      "level_counts": {
       "nano": {
@@ -1066,6 +1084,24 @@
       "offline": "limited"
      },
      "name": "verifiedpermissions",
+     "status": "v4"
+    },
+    {
+     "capabilities": 5,
+     "id": "wafv2",
+     "level_counts": {
+      "nano": {
+       "limited": 5
+      },
+      "offline": {
+       "limited": 5
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "wafv2",
      "status": "v4"
     }
    ],

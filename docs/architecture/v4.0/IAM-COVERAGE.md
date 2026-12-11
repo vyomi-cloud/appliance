@@ -5,7 +5,7 @@ Mapped % = share of the catalog slice the request->permission map reproduces (de
 Enforceable = catalog slice exists AND mapped >= 90%. Floor = recorded minimum mapped % (only goes up).
 GCP (see the script header): Mapped % is measured over the service's request surface (methods of its APIs; a method counts when a synthesized request round-trips to its permission). `Catalog reach %` is the strict measure (share of the slice's permissions emitted by some REST method; low because many catalog permissions are console/gcloud/internal-only) and has its own floor. The enforceable bar stays 90%; what changed is what is measured, not the bar.
 
-## AWS: 33/35 services enforceable, 1 without a catalog slice, 5229 catalog permissions
+## AWS: 35/37 services enforceable, 1 without a catalog slice, 5323 catalog permissions
 
 | Service | Catalog slice | Permissions | Mapped % | Floor | Enforceable |
 |---|---|---:|---:|---:|---|
@@ -43,6 +43,8 @@ GCP (see the script header): Mapped % is measured over the service's request sur
 | Verified Permissions (`verifiedpermissions`) | verifiedpermissions | 31 | 0.0 | 100 | no |
 | Security Lake (`securitylake`) | securitylake | 31 | 100.0 | 100 | yes |
 | Firewall Manager (`fms`) | fms | 42 | 100.0 | 100 | yes |
+| WAF (`wafv2`) | wafv2 | 69 | 100.0 | 100 | yes |
+| Security Incident Response (`securityir`) | security-ir | 25 | 100.0 | 100 | yes |
 | AWS Backup (`backup`) | backup | 123 | 100.0 | 100 | yes |
 
 ## GCP: 22/30 services enforceable, 0 without a catalog slice, 13893 catalog permissions
