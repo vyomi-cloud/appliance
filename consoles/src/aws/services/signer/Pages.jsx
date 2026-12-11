@@ -1,5 +1,5 @@
-/* AWS Signer console: signing profiles, signing jobs over S3 objects, revocation. THE SIGNATURE IS A VYOMI STAND-IN
- * (HMAC-SHA256, scheme vyomi-hmac-sha256-standin); every page says so. */
+/* AWS Signer console: signing profiles, permissions, signing jobs over S3 objects, revocation. Signatures are real ECDSA/RSA when the
+ * runtime has the cryptography library (no certificate chain) and a labelled HMAC stand-in otherwise; every page says so. */
 import { useState } from "react";
 import Alert from "@cloudscape-design/components/alert";
 import Box from "@cloudscape-design/components/box";
@@ -21,7 +21,7 @@ import { useNotify } from "../../../common/notify.jsx";
 import { follow, navigate, useRoute } from "../../../common/router.js";
 import * as api from "./api.js";
 
-const NOTE = "Stand-in signature: HMAC-SHA256 with a per-profile secret (vyomi-hmac-sha256-standin). It is not a certificate-backed signature and verifies only inside the simulator.";
+const NOTE = "Signatures use a per-profile key: real ECDSA/RSA where the runtime has the cryptography library (verifiable with the profile public key, but with no certificate chain), otherwise a labelled HMAC-SHA256 stand-in (vyomi-hmac-sha256-standin) that verifies only inside the simulator. The profile scheme is shown on its page.";
 const pstat = (s) => <StatusIndicator type={s === "Active" ? "success" : s === "Revoked" ? "error" : "stopped"}>{s}</StatusIndicator>;
 const jstat = (j) => (j.isRevoked ? <StatusIndicator type="error">Revoked</StatusIndicator> : <StatusIndicator type={j.status === "Succeeded" ? "success" : j.status === "Failed" ? "error" : "in-progress"}>{j.status}</StatusIndicator>);
 const epoch = (n) => (n ? fmtDate(new Date(n * 1000).toISOString()) : "-");
@@ -72,13 +72,23 @@ export function ProfileDetail() {
   const notify = useNotify();
   const p = useAsync(() => api.getProfile(query.name), [query.name]);
   const x = p.data;
+  const pm = useAsync(() => api.listPermissions(query.name), [query.name]);
+  const cc = useAsync(() => api.codeSigningConfigs(query.name), [query.name]);
+  const [np, setNp] = useState({ principal: "", action: "signer:StartSigningJob" });
   return (
     <ContentLayout header={<Header variant="h1" actions={x && <SpaceBetween direction="horizontal" size="xs">
       <Button disabled={x.status !== "Active"} onClick={async () => { await api.cancelProfile(x.profileName); notify.success("Profile canceled."); p.reload(); }}>Cancel profile</Button>
       <Button disabled={x.status === "Revoked"} onClick={async () => { await api.revokeProfile(x.profileName, "Revoked from the console"); notify.success("Profile revoked."); p.reload(); }}>Revoke profile</Button></SpaceBetween>}>{query.name}</Header>}>
       <SpaceBetween size="l"><ErrorAlert error={p.error} /><Alert type="info">{NOTE}</Alert>
         {x && <KeyValue title="Profile details" items={[["ARN", x.arn], ["Status", pstat(x.status)], ["Platform", x.platformDisplayName], ["Platform ID", x.platformId], ["Version", x.profileVersion],
-          ["Signature validity", `${x.signatureValidityPeriod.value} ${x.signatureValidityPeriod.type.toLowerCase()}`], ["Status reason", x.statusReason]]} />}
+          ["Signature validity", `${x.signatureValidityPeriod.value} ${x.signatureValidityPeriod.type.toLowerCase()}`], ["Signature scheme", x.vyomiSignatureScheme], ["Status reason", x.statusReason]]} />}
+        <ResourceTable resourceName="Profile permissions" items={pm.data?.permissions || []} loading={pm.loading} error={pm.error} onRefresh={pm.reload} trackBy="statementId" empty={{ title: "No permissions" }}
+          columns={[{ id: "s", header: "Statement ID", isRowHeader: true, cell: (r) => r.statementId }, { id: "p", header: "Principal", cell: (r) => r.principal }, { id: "a", header: "Action", cell: (r) => r.action },
+            { id: "x", header: "", cell: (r) => <Button variant="inline-link" onClick={async () => { await api.removePermission(query.name, r.statementId, pm.data.revisionId); notify.success("Permission removed."); pm.reload(); }}>Remove</Button> }]}
+          actions={<SpaceBetween direction="horizontal" size="xs"><Input placeholder="Account ID or *" value={np.principal} onChange={({ detail }) => setNp({ ...np, principal: detail.value })} />
+            <Button onClick={async () => { await api.addPermission(query.name, { ...np, statementId: `s-${Date.now()}`, revisionId: pm.data?.revisionId }); notify.success("Permission added."); pm.reload(); }}>Grant StartSigningJob</Button></SpaceBetween>} />
+        <ResourceTable resourceName="Lambda code signing configurations that trust this profile" items={cc.data?.codeSigningConfigs || []} loading={cc.loading} error={cc.error} trackBy="CodeSigningConfigArn" empty={{ title: "None" }}
+          columns={[{ id: "a", header: "ARN", isRowHeader: true, cell: (r) => r.CodeSigningConfigArn }, { id: "p", header: "Policy", cell: (r) => r.CodeSigningPolicies?.UntrustedArtifactOnDeployment }]} />
         <Link href="#/signer/jobs/start" onFollow={follow}>Start a signing job</Link>
       </SpaceBetween>
     </ContentLayout>

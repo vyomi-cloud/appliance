@@ -7,7 +7,7 @@
    "offline": "limited"
   },
   "limitations": [
-   "No multi-account administration (administrator/member accounts, organization auto-enable) and no automated sensitive-data discovery."
+   "No multi-account administration (administrator/member accounts, organization auto-enable)."
   ],
   "api": [
    "EnableMacie",
@@ -20,21 +20,23 @@
   ]
  },
  "macie.jobs": {
-  "title": "Classification jobs over simulator S3 objects (managed + custom data identifiers, scoping, sampling)",
+  "title": "Asynchronous classification jobs over simulator S3 objects (managed + custom data identifiers, scoping, sampling; CSV, JSON, zip, tar, gzip)",
   "level": {
    "nano": "limited",
    "offline": "limited"
   },
   "limitations": [
    "Detection is Vyomi rules (grade C): regex plus checksum (credit cards pass Luhn; SSN-like numbers reject invalid area/group/serial). It is not Macie's managed-identifier engine, has no ML context and no keyword proximity for managed identifiers.",
-   "Managed identifiers: email, credit card, USA SSN, AWS credentials, OpenSSH/PGP private keys, JSON web tokens (7 of Macie's 100+). Only text-decodable objects up to 8 MiB are classified: no archives, PDF, Office or Parquet parsing.",
-   "Jobs run synchronously when created; scheduled jobs run once at creation, not on a schedule. tagScopeTerm scoping is ignored."
+   "Managed identifiers: email, credit card, USA SSN, AWS credentials, OpenSSH/PGP private keys, JSON web tokens (7 of Macie's 100+). Formats: text, CSV/TSV (cell occurrences), JSON/JSONL (record + jsonPath occurrences), zip, tar/tgz and gzip (members scanned, at most 200 members / 32 MiB expanded / 2 nesting levels). No PDF, Office or Parquet parsing; binary objects are skipped.",
+   "Jobs are asynchronous: they stay RUNNING until the Vyomi virtual clock is advanced (POST /vyomi/clock/advance {seconds}, a Vyomi extension); a job takes 30 virtual seconds and scans the objects present at completion. Scheduled jobs re-run when the clock passes their daily/weekly/monthly period; there is no wall-clock scheduler. tagScopeTerm scoping is ignored."
   ],
   "api": [
    "CreateClassificationJob",
    "DescribeClassificationJob",
    "ListClassificationJobs",
-   "UpdateClassificationJob"
+   "UpdateClassificationJob",
+   "POST /vyomi/clock/advance (extension)",
+   "GET /vyomi/clock (extension)"
   ],
   "tests": [
    "tests/conformance/test_aws_data_governance_core.py"
@@ -47,13 +49,14 @@
    "offline": "limited"
   },
   "limitations": [
-   "Policy findings are recomputed from current bucket posture by Vyomi rules (grade C) and disappear when the bucket is fixed; there is no CloudTrail-based actor or API-call history. No findings filters, suppression rules, archiving, Security Hub or EventBridge publishing, and detailed-results files are not written to S3."
+   "Policy findings are recomputed from current bucket posture by Vyomi rules (grade C) and disappear when the bucket is fixed; there is no CloudTrail-based actor or API-call history. No Security Hub or EventBridge publishing, and detailed-results files are not written to S3. There is no native archive API in Macie: archiving is by findings filters (suppression rules); POST /vyomi/findings/archive is a Vyomi extension for a manual archive/unarchive."
   ],
   "api": [
    "GetFindings",
    "ListFindings",
    "GetFindingStatistics",
-   "CreateSampleFindings"
+   "CreateSampleFindings",
+   "POST /vyomi/findings/archive (extension)"
   ],
   "tests": [
    "tests/conformance/test_aws_data_governance_core.py"
@@ -66,7 +69,7 @@
    "offline": "limited"
   },
   "limitations": [
-   "Python regex dialect rather than Macie's; severity levels are stored but findings severity follows the Vyomi rule."
+   "Python regex dialect rather than Macie's; severity levels are stored but findings severity follows the Vyomi rule. TestCustomDataIdentifier honours keywords, ignore words and match distance."
   ],
   "api": [
    "CreateCustomDataIdentifier",
@@ -87,14 +90,86 @@
    "offline": "limited"
   },
   "limitations": [
-   "Counts, encryption, public/shared access and job coverage come from the simulator's own buckets; sensitivityScore is always 0 and there is no automated discovery."
+   "Counts, encryption, public/shared access and job coverage come from the simulator's own buckets; sensitivityScore is 0 until automated discovery is enabled, then a Vyomi formula (1 = analysed and clean, else 1 + 15 per distinct detection type + min(30, hits), capped at 100) - not Macie's score."
   ],
   "api": [
    "DescribeBuckets",
-   "GetBucketStatistics"
+   "GetBucketStatistics",
+   "SearchResources"
   ],
   "tests": [
    "tests/conformance/test_aws_data_governance_core.py"
+  ]
+ },
+ "macie.filters": {
+  "title": "Findings filters / archive (suppression) rules",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "ARCHIVE filters archive matching findings immediately and on every later finding; changing a filter to NOOP, editing its criteria or deleting it unarchives what it had archived. Criteria support eq, eqExactMatch, neq, gt, gte, lt, lte on finding fields; no exists/prefix conditions. Filter position decides which rule archives first."
+  ],
+  "api": [
+   "CreateFindingsFilter",
+   "GetFindingsFilter",
+   "ListFindingsFilters",
+   "UpdateFindingsFilter",
+   "DeleteFindingsFilter"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py",
+   "tests/conformance/test_aws_data_governance_wave2.py"
+  ]
+ },
+ "macie.automated-discovery": {
+  "title": "Automated sensitive-data discovery: configuration, classification scope, inspection template, resource profiles",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Discovery is a deterministic pass over every non-excluded bucket (default identifiers minus the template exclusions), first run 60 virtual seconds after enabling and then daily; it only advances when the Vyomi clock is advanced. No sampling, no per-object-age logic, no administrator/member account fan-out, no reveal of sensitive data. The score formula is Vyomi's."
+  ],
+  "api": [
+   "GetAutomatedDiscoveryConfiguration",
+   "UpdateAutomatedDiscoveryConfiguration",
+   "ListAutomatedDiscoveryAccounts",
+   "BatchUpdateAutomatedDiscoveryAccounts",
+   "ListClassificationScopes",
+   "GetClassificationScope",
+   "UpdateClassificationScope",
+   "ListSensitivityInspectionTemplates",
+   "GetSensitivityInspectionTemplate",
+   "UpdateSensitivityInspectionTemplate",
+   "GetResourceProfile",
+   "UpdateResourceProfile",
+   "ListResourceProfileDetections",
+   "UpdateResourceProfileDetections",
+   "ListResourceProfileArtifacts"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py",
+   "tests/conformance/test_aws_data_governance_wave2.py"
+  ]
+ },
+ "macie.tags": {
+  "title": "Tags (TagResource, UntagResource, ListTagsForResource)",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Tags are stored per ARN and are not attached to a validated resource."
+  ],
+  "api": [
+   "TagResource",
+   "UntagResource",
+   "ListTagsForResource"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py",
+   "tests/conformance/test_aws_data_governance_wave2.py"
   ]
  }
 }

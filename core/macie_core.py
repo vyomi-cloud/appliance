@@ -6,24 +6,42 @@ identifiers (regex + keywords + proximity + severity thresholds), sensitive-data
 posture (public policy / Block Public Access off / no default encryption), GetFindings/ListFindings/GetFindingStatistics/
 CreateSampleFindings, DescribeBuckets / GetBucketStatistics (bucket inventory).
 
+Wave 2: findings filters / archive (suppression) rules with automatic archive + unarchive, automated sensitive-data discovery
+(configuration, classification scope, inspection template, per-bucket sensitivity score, resource profiles), TestCustomDataIdentifier
+with keywords/ignore words, object classification of CSV/TSV (cell occurrences), JSON/JSONL (record occurrences), zip / tar / gzip
+archives (members scanned), and ASYNCHRONOUS jobs: a job is RUNNING until the Vyomi virtual clock is advanced
+(POST /vyomi/clock/advance {"seconds": n}); the scan runs at completion over the objects present then.
+
 Honest limits (also in core/capabilities/aws/macie.json): detections are Vyomi rules (grade C) — regex + checksum, not Macie's ML /
-real managed-identifier engine; jobs run synchronously over text-decodable objects up to 8 MiB (no archives, PDFs or Office files);
-no automated sensitive-data discovery, findings filters, suppression rules or multi-account administration.
+real managed-identifier engine; objects up to 8 MiB (archives: 200 members / 32 MiB expanded, 2 levels), no PDFs or Office files;
+the sensitivity score is a Vyomi formula, not Macie's; no multi-account administration. There is no wall-clock scheduler: nothing
+progresses until the clock is advanced (Nano has no background threads).
 
 State: `store.account["macie"]` (persisted with the S3 buckets; Nano's generic store snapshot carries it).
 """
 from __future__ import annotations
 
+import csv
+import gzip
 import hashlib
+import io
 import json
 import re
 import time
+import tarfile
 import uuid
+import zipfile
+import zlib
 from datetime import datetime, timezone
 
 ACCOUNT = "123456789012"
 REGION = "us-east-1"
 MAX_BYTES = 8 * 1024 * 1024
+MAX_EXPANDED = 32 * 1024 * 1024
+MAX_MEMBERS = 200
+JOB_SECONDS = 30            # virtual seconds a classification job stays RUNNING
+DISCOVERY_FIRST = 60        # virtual seconds from enabling automated discovery to its first run
+DISCOVERY_PERIOD = 86400
 JSON_CT = "application/json"
 
 # ── managed data identifiers (Vyomi rules, grade C) ───────────────────────────────────
@@ -108,6 +126,13 @@ def _bag(store) -> dict:
     b.setdefault("cdis", {})
     b.setdefault("findings", {})
     b.setdefault("tags", {})
+    b.setdefault("filters", {})
+    b.setdefault("clock", 0.0)
+    b.setdefault("discovery", {"status": "DISABLED", "firstEnabledAt": None, "disabledAt": None, "lastUpdatedAt": None, "next": None, "lastRun": None,
+                               "scope": {"id": "vyomi-scope", "excludedBuckets": []},
+                               "template": {"id": "vyomi-template", "name": "default", "description": "Vyomi default sensitivity inspection template",
+                                            "includes": [], "excludes": []}})
+    b.setdefault("profiles", {})
     return b
 
 
@@ -264,9 +289,175 @@ def _finding(ftype, title, desc, sev, category, bucket, key=None, size=None, **e
     return f
 
 
-def run_job(store, b, job, inv=None) -> int:
-    """Scan the job's buckets now; add findings; returns the number of objects processed."""
-    d = job["s3JobDefinition"]
+# ── object extraction (text, CSV/TSV, JSON/JSONL, zip, tar, gzip) ────────────────────────
+def _units(key, data, depth=0, budget=None):
+    """-> [(member, kind, payload)] with kind text|csv|json; archives are expanded (members only, budgeted)."""
+    budget = budget if budget is not None else {"bytes": MAX_EXPANDED, "members": MAX_MEMBERS}
+    out = []
+    data = bytes(data)
+    ext = _ext(key)
+    if data[:4] == b"PK\x03\x04" or ext == "zip":
+        if depth >= 2:
+            return out
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as zf:
+                for info in zf.infolist():
+                    if info.is_dir() or info.file_size > MAX_BYTES or budget["members"] <= 0 or budget["bytes"] < info.file_size:
+                        continue
+                    budget["members"] -= 1
+                    budget["bytes"] -= info.file_size
+                    for m, k, pl in _units(info.filename, zf.read(info), depth + 1, budget):
+                        out.append((info.filename + (("!" + m) if m and m != info.filename else ""), k, pl))
+        except Exception:
+            pass
+        return out
+    if ext in ("tar", "tgz") or key.lower().endswith(".tar.gz"):
+        if depth >= 2:
+            return out
+        try:
+            with tarfile.open(fileobj=io.BytesIO(data), mode="r:*") as tf:
+                for ti in tf:
+                    if not ti.isfile() or ti.size > MAX_BYTES or budget["members"] <= 0 or budget["bytes"] < ti.size:
+                        continue
+                    budget["members"] -= 1
+                    budget["bytes"] -= ti.size
+                    for m, k, pl in _units(ti.name, tf.extractfile(ti).read(), depth + 1, budget):
+                        out.append((ti.name + (("!" + m) if m and m != ti.name else ""), k, pl))
+        except Exception:
+            pass
+        return out
+    if data[:2] == b"\x1f\x8b" or ext == "gz":
+        if depth >= 2:
+            return out
+        try:
+            d = zlib.decompressobj(31)
+            inner = d.decompress(data, MAX_BYTES + 1)
+            if len(inner) > MAX_BYTES:
+                return out
+            return _units(key[:-3] if key.lower().endswith(".gz") else key, inner, depth + 1, budget)
+        except Exception:
+            return out
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return out
+    if ext in ("csv", "tsv"):
+        try:
+            rows = list(csv.reader(io.StringIO(text), delimiter="\t" if ext == "tsv" else ","))
+            return [("", "csv", rows)]
+        except csv.Error:
+            return [("", "text", text)]
+    if ext in ("json", "jsonl", "ndjson"):
+        try:
+            docs = [json.loads(ln) for ln in text.splitlines() if ln.strip()] if ext != "json" else [json.loads(text)]
+            return [("", "json", docs)]
+        except ValueError:
+            return [("", "text", text)]
+    return [("", "text", text)]
+
+
+def _leaves(o, path="$"):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            yield from _leaves(v, f"{path}.{k}")
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            yield from _leaves(v, f"{path}[{i}]")
+    elif o is not None and not isinstance(o, bool):
+        yield path, str(o)
+
+
+def scan_object(key, data, mids, cdis):
+    """-> {"managed": {mid: {count, lineRanges, cells, records, members}}, "custom": {cid: n}, "scanned": n_units} (None if undecodable)."""
+    units = _units(key, data)
+    if not units:
+        return None
+    agg = {"managed": {}, "custom": {}, "scanned": len(units)}
+
+    def add(res, member, occ_kind, occ):
+        for mid, offs in res["managed"].items():
+            d = agg["managed"].setdefault(mid, {"count": 0, "lineRanges": [], "cells": [], "records": [], "members": []})
+            d["count"] += len(offs)
+            if occ_kind == "text":
+                d["lineRanges"] += occ(offs)
+            elif len(d["cells" if occ_kind == "cell" else "records"]) < 10:
+                d["cells" if occ_kind == "cell" else "records"].append(occ(offs))
+            if member and member not in d["members"] and len(d["members"]) < 20:
+                d["members"].append(member)
+        for cid, n in res["custom"].items():
+            agg["custom"][cid] = agg["custom"].get(cid, 0) + n
+
+    for member, kind, pl in units:
+        if kind == "text":
+            r = scan_text(pl, mids, cdis)
+            add(r, member, "text", lambda offs, pl=pl: _lines(pl, offs))
+        elif kind == "csv":
+            header = pl[0] if pl else []
+            for ri, row in enumerate(pl, 1):
+                for ci, cell in enumerate(row, 1):
+                    if not cell:
+                        continue
+                    r = scan_text(cell, mids, cdis)
+                    if r["managed"] or r["custom"]:
+                        add(r, member, "cell", lambda offs, ri=ri, ci=ci, header=header: {"row": ri, "column": ci, "columnName": header[ci - 1] if ci - 1 < len(header) else ""})
+        else:
+            for di, doc in enumerate(pl):
+                for jp, val in _leaves(doc):
+                    r = scan_text(val, mids, cdis)
+                    if r["managed"] or r["custom"]:
+                        add(r, member, "record", lambda offs, di=di, jp=jp: {"recordIndex": di, "jsonPath": jp})
+    return agg
+
+
+def _mime(key, ver):
+    return {"csv": "text/csv", "tsv": "text/tab-separated-values", "json": "application/json", "jsonl": "application/x-ndjson", "ndjson": "application/x-ndjson",
+            "zip": "application/zip", "gz": "application/gzip", "tgz": "application/gzip", "tar": "application/x-tar"}.get(_ext(key)) or ver.get("content_type") or "text/plain"
+
+
+def classify_object(store, b, bucket, key, ver, mids, cdis, job_id, job_arn, origin):
+    """Scan one object; write its sensitive-data finding (if any). Returns (agg-or-None, finding-or-None)."""
+    size = int(ver.get("size") or 0)
+    data = _read(store, bucket, key) if size <= MAX_BYTES else None
+    if data is None:
+        return None, None
+    agg = scan_object(key, data, mids, cdis)
+    if not agg or (not agg["managed"] and not agg["custom"]):
+        return agg, None
+    cats = {}
+    for mid, d in agg["managed"].items():
+        cat = MANAGED[mid][0]
+        sd_cat = cats.setdefault(cat, {"category": cat, "detections": [], "totalCount": 0})
+        occ = {k: d[k] for k in ("lineRanges", "cells", "records") if d[k]}
+        if d["members"]:
+            occ["vyomiArchiveMembers"] = d["members"]
+        sd_cat["detections"].append({"type": mid, "count": d["count"], "occurrences": occ})
+        sd_cat["totalCount"] += d["count"]
+    sd = list(cats.values())
+    custom = {"detections": [{"arn": c_arn(i), "id": i, "name": b["cdis"][i]["name"], "count": n} for i, n in agg["custom"].items()],
+              "totalCount": sum(agg["custom"].values())}
+    if len(cats) == 1 and not agg["custom"]:
+        title_cat = next(iter(cats))
+        ftype = _FINDING_TYPE[title_cat]
+        what = {"CREDENTIALS": "credentials", "FINANCIAL_INFORMATION": "financial information", "PERSONAL_INFORMATION": "personal information"}[title_cat]
+        sev = _sev_for(title_cat, cats[title_cat]["totalCount"])
+    elif agg["custom"] and not cats:
+        ftype, what, sev = "SensitiveData:S3Object/CustomIdentifier", "data matching a custom data identifier", "Medium"
+    else:
+        ftype, what, sev = "SensitiveData:S3Object/Multiple", "multiple categories of sensitive data", "High"
+    result = {"status": {"code": "COMPLETE"}, "sizeClassified": size, "mimeType": _mime(key, ver), "additionalOccurrences": False,
+              "sensitiveData": sd, "customDataIdentifiers": custom}
+    fid = _fid("sd", job_id, bucket, key)
+    f = _finding(ftype, f"The S3 object contains {what}.",
+                 f"The S3 object contains {what} (Vyomi rule, grade C: regex/checksum detection, not Macie's managed engine).",
+                 sev, "CLASSIFICATION", bucket, key, size,
+                 classificationDetails={"jobArn": job_arn, "jobId": job_id, "originType": origin, "result": result,
+                                        "detailedResultsLocation": f"s3://vyomi-macie-results/{job_id}/{fid}.jsonl.gz"})
+    f["id"] = fid
+    b["findings"][fid] = f
+    return agg, f
+
+
+def _job_identifiers(b, job):
     selector = job.get("managedDataIdentifierSelector") or "ALL"
     ids = job.get("managedDataIdentifierIds") or []
     if selector in ("ALL", "RECOMMENDED"):
@@ -278,6 +469,13 @@ def run_job(store, b, job, inv=None) -> int:
     else:
         mids = []
     cdis = [b["cdis"][i] for i in job.get("customDataIdentifierIds") or [] if i in b["cdis"] and not b["cdis"][i].get("deleted")]
+    return mids, cdis
+
+
+def run_job(store, b, job, inv=None) -> int:
+    """Scan the job's buckets now; add findings; returns the number of objects processed. (Called when the job completes.)"""
+    d = job["s3JobDefinition"]
+    mids, cdis = _job_identifiers(b, job)
     pct = int(job.get("samplingPercentage") or 100)
     processed = 0
     for bd in d.get("bucketDefinitions") or []:
@@ -290,45 +488,124 @@ def run_job(store, b, job, inv=None) -> int:
                 if pct < 100 and int(hashlib.md5(f"{bucket}/{key}".encode()).hexdigest(), 16) % 100 >= pct:
                     continue
                 processed += 1
-                size = int(ver.get("size") or 0)
-                data = _read(store, bucket, key) if size <= MAX_BYTES else None
-                if data is None:
-                    continue
-                try:
-                    text = bytes(data).decode("utf-8")
-                except UnicodeDecodeError:
-                    continue
-                r = scan_text(text, mids, cdis)
-                if not r["managed"] and not r["custom"]:
-                    continue
-                sd, cats = [], {}
-                for mid, offs in r["managed"].items():
-                    cat = MANAGED[mid][0]
-                    sd_cat = cats.setdefault(cat, {"category": cat, "detections": [], "totalCount": 0})
-                    sd_cat["detections"].append({"type": mid, "count": len(offs), "occurrences": {"lineRanges": _lines(text, offs)}})
-                    sd_cat["totalCount"] += len(offs)
-                sd = list(cats.values())
-                custom = {"detections": [{"arn": c_arn(i), "id": i, "name": b["cdis"][i]["name"], "count": n} for i, n in r["custom"].items()],
-                          "totalCount": sum(r["custom"].values())}
-                title_cat = sorted(cats)[0] if len(cats) == 1 and not r["custom"] else None
-                if title_cat:
-                    ftype, what = _FINDING_TYPE[title_cat], {"CREDENTIALS": "credentials", "FINANCIAL_INFORMATION": "financial information", "PERSONAL_INFORMATION": "personal information"}[title_cat]
-                    sev = _sev_for(title_cat, cats[title_cat]["totalCount"])
-                elif r["custom"] and not cats:
-                    ftype, what, sev = "SensitiveData:S3Object/CustomIdentifier", "data matching a custom data identifier", "Medium"
-                else:
-                    ftype, what, sev = "SensitiveData:S3Object/Multiple", "multiple categories of sensitive data", "High"
-                result = {"status": {"code": "COMPLETE"}, "sizeClassified": size, "mimeType": ver.get("content_type") or "text/plain",
-                          "additionalOccurrences": False, "sensitiveData": sd, "customDataIdentifiers": custom}
-                fid = _fid("sd", job["jobId"], bucket, key)
-                f = _finding(ftype, f"The S3 object contains {what}.",
-                             f"The S3 object contains {what} (Vyomi rule, grade C: regex/checksum detection, not Macie's managed engine).",
-                             sev, "CLASSIFICATION", bucket, key, size,
-                             classificationDetails={"jobArn": job["jobArn"], "jobId": job["jobId"], "result": result,
-                                                    "detailedResultsLocation": f"s3://vyomi-macie-results/{job['jobId']}/{fid}.jsonl.gz"})
-                f["id"] = fid
-                b["findings"][fid] = f
+                classify_object(store, b, bucket, key, ver, mids, cdis, job["jobId"], job["jobArn"], "SENSITIVE_DATA_DISCOVERY_JOB")
     return processed
+
+
+# ── automated sensitive-data discovery + per-bucket sensitivity score ────────────────────
+def sensitivity_score(detections: dict) -> int:
+    """Vyomi formula (NOT Macie's): analysed and clean = 1; else 1 + 15 per distinct detection type + min(30, total hits), capped 100."""
+    if not detections:
+        return 1
+    return min(100, 1 + 15 * len(detections) + min(30, sum(detections.values())))
+
+
+def run_discovery(store, b) -> int:
+    """One automated-discovery pass: classify every object of every non-excluded bucket with the default identifiers."""
+    disc = b["discovery"]
+    tpl = disc["template"]
+    mids = [m for m in MANAGED if m not in tpl.get("excludes", [])] if not tpl.get("includes") else [m for m in tpl["includes"] if m in MANAGED]
+    n = 0
+    for bucket in sorted(store.buckets):
+        if bucket in disc["scope"]["excludedBuckets"]:
+            b["profiles"].pop(bucket, None)
+            continue
+        det, items, sensitive, bytes_ = {}, 0, 0, 0
+        for key, ver in _keys(store, bucket):
+            agg, f = classify_object(store, b, bucket, key, ver, mids, [], "automated-discovery", "", "AUTOMATED_SENSITIVE_DATA_DISCOVERY")
+            items += 1
+            bytes_ += int(ver.get("size") or 0)
+            n += 1
+            if agg and agg["managed"]:
+                sensitive += 1
+                for mid, d in agg["managed"].items():
+                    det[mid] = det.get(mid, 0) + d["count"]
+        prof = b["profiles"].setdefault(bucket, {"override": None, "suppressed": []})
+        prof.update({"detections": det, "items": items, "sensitive": sensitive, "bytes": bytes_, "updatedAt": _now()})
+    disc["lastRun"] = _now()
+    return n
+
+
+def _profile_score(b, bucket):
+    p = b["profiles"].get(bucket)
+    if not p:
+        return -1
+    if p.get("override") is not None:
+        return int(p["override"])
+    return sensitivity_score({k: v for k, v in p["detections"].items() if k not in p.get("suppressed", [])})
+
+
+# ── clock: the only thing that moves asynchronous work forward ───────────────────────────
+def _period_seconds(job):
+    sf = job.get("scheduleFrequency") or {}
+    return 7 * 86400 if "weeklySchedule" in sf else 30 * 86400 if "monthlySchedule" in sf else 86400
+
+
+def _finish_job(store, b, job, inv):
+    n = run_job(store, b, job, inv)
+    runs = int((job.get("statistics") or {}).get("numberOfRuns") or 0) + 1
+    job["statistics"] = {"approximateNumberOfObjectsToProcess": float(n), "numberOfRuns": float(runs)}
+    job["lastRunTime"] = _now()
+    job["lastRunErrorStatus"] = {"code": "NONE"}
+    job.pop("_remaining", None)
+    if job["jobType"] == "ONE_TIME":
+        job["jobStatus"] = "COMPLETE"
+    else:
+        job["jobStatus"] = "IDLE"
+        job["_nextRun"] = b["clock"] + _period_seconds(job)
+
+
+def advance_clock(store, b, seconds, inv):
+    b["clock"] += seconds
+    done, started = [], []
+    for j in list(b["jobs"].values()):
+        if j["jobStatus"] == "IDLE" and j.get("_nextRun") is not None and b["clock"] >= j["_nextRun"]:
+            j["jobStatus"] = "RUNNING"
+            j["_remaining"] = JOB_SECONDS - (b["clock"] - j["_nextRun"])
+            j["_nextRun"] = None
+            started.append(j["jobId"])
+            if j["_remaining"] > 0:
+                continue
+        elif j["jobStatus"] == "RUNNING" and "_remaining" in j:
+            j["_remaining"] -= seconds
+        if j["jobStatus"] == "RUNNING" and j.get("_remaining", 1) <= 0:
+            _finish_job(store, b, j, inv)
+            done.append(j["jobId"])
+    ran = False
+    disc = b["discovery"]
+    if disc["status"] == "ENABLED" and disc["next"] is not None and b["clock"] >= disc["next"]:
+        run_discovery(store, b)
+        disc["next"] = b["clock"] + DISCOVERY_PERIOD
+        ran = True
+    _apply_filters(b)
+    return {"clockSeconds": b["clock"], "jobsCompleted": done, "jobsStarted": started, "automatedDiscoveryRan": ran}
+
+
+# ── findings filters (suppression / archive rules) ────────────────────────────────────────
+def _apply_filters(b):
+    """ARCHIVE filters archive matching findings; findings archived by a filter that no longer exists / matches are unarchived."""
+    active = {f["id"]: f for f in b["filters"].values() if f["action"] == "ARCHIVE"}
+    order = sorted(active.values(), key=lambda f: (f.get("position", 0), f["id"]))
+    for f in b["findings"].values():
+        by = f.get("_archivedBy")
+        if by and (by not in active or not _match(f, (active[by].get("findingCriteria") or {}).get("criterion"))):
+            f["archived"] = False
+            f.pop("_archivedBy", None)
+        if not f["archived"]:
+            for flt in order:
+                if _match(f, (flt.get("findingCriteria") or {}).get("criterion")):
+                    f["archived"] = True
+                    f["_archivedBy"] = flt["id"]
+                    break
+
+
+def _filter_full(f):
+    return {"action": f["action"], "arn": f["arn"], "description": f.get("description", ""), "findingCriteria": f.get("findingCriteria") or {}, "id": f["id"],
+            "name": f["name"], "position": f.get("position", 1), "tags": f.get("tags") or {}}
+
+
+def _public_finding(f):
+    return {k: v for k, v in f.items() if not k.startswith("_")}
 
 
 def c_arn(i):
@@ -360,6 +637,7 @@ def refresh_policy_findings(store, b, inv):
                                     "actor": {"ipAddressDetails": {}, "userIdentity": {"type": "Root"}}})
         f["id"] = fid
         b["findings"][fid] = f
+    _apply_filters(b)
 
 
 # ── filtering ─────────────────────────────────────────────────────────────────────────
@@ -375,6 +653,8 @@ def _get(obj, dotted):
 def _match(f, criterion) -> bool:
     for k, cond in (criterion or {}).items():
         v = _get(f, k)
+        if "eqExactMatch" in cond and not (isinstance(v, list) and sorted(map(str, v)) == sorted(map(str, cond["eqExactMatch"])) or str(v) in [str(x) for x in cond["eqExactMatch"]] and len(cond["eqExactMatch"]) == 1):
+            return False
         if "eq" in cond and str(v) not in [str(x) for x in cond["eq"]] and not (isinstance(v, bool) and str(v).lower() in [str(x).lower() for x in cond["eq"]]):
             return False
         if "neq" in cond and str(v) in [str(x) for x in cond["neq"]]:
@@ -424,7 +704,7 @@ def describe_buckets(store, b, inv, p):
                                                                   "bucketLevelPermissions": {"blockPublicAccess": {"blockPublicAcls": "false" not in pab.lower() and bool(pab),
                                                                                                                    "blockPublicPolicy": "false" not in pab.lower() and bool(pab)},
                                                                                             "bucketPolicy": {"allowsPublicReadAccess": public, "allowsPublicWriteAccess": False}}}},
-                     "region": REGION, "sensitivityScore": 0, "sharedAccess": "EXTERNAL" if public else "NOT_SHARED", "sizeInBytes": size,
+                     "region": REGION, "sensitivityScore": _profile_score(b, name) if b["discovery"]["status"] == "ENABLED" else 0, "sharedAccess": "EXTERNAL" if public else "NOT_SHARED", "sizeInBytes": size,
                      "sizeInBytesCompressed": 0, "unclassifiableObjectCount": {"fileType": len(objs) - len(classifiable), "storageClass": 0, "total": len(objs) - len(classifiable)},
                      "unclassifiableObjectSizeInBytes": {"fileType": 0, "storageClass": 0, "total": 0},
                      "versioning": str((meta or {}).get("versioning", "Disabled")) == "Enabled", "tags": []})
@@ -433,7 +713,7 @@ def describe_buckets(store, b, inv, p):
     return rows
 
 
-_TEXT_EXT = {"txt", "csv", "json", "log", "md", "tsv", "xml", "yaml", "yml", "html", "env", "conf", "ini", "pem", "key", "sql", "py", "js"}
+_TEXT_EXT = {"txt", "csv", "json", "log", "md", "tsv", "xml", "yaml", "yml", "html", "env", "conf", "ini", "pem", "key", "sql", "py", "js", "jsonl", "ndjson", "zip", "gz", "tgz", "tar"}
 
 
 def _prefix_ok(r, crit):
@@ -446,16 +726,22 @@ def _prefix_ok(r, crit):
 
 
 # ── dispatch ──────────────────────────────────────────────────────────────────────────
-def dispatch(store, method: str, path: str, body: bytes, inventory=None, persist=None):
+def dispatch(store, method: str, path: str, body: bytes, inventory=None, persist=None, query=None):
     """rest-json router. `inventory()` -> secscan_core.aws_collect dict (policy-finding rules); `persist()` flushes the store."""
-    path = path.split("?", 1)[0].rstrip("/") or "/"
+    raw = path
+    q = dict(query or {})
+    if "?" in raw:
+        for kv in raw.split("?", 1)[1].split("&"):
+            k, _, v = kv.partition("=")
+            q.setdefault(k, v)
+    path = raw.split("?", 1)[0].rstrip("/") or "/"
     try:
         p = json.loads(body) if body else {}
     except ValueError:
         return _err_resp(_Err("ValidationException", "invalid JSON body"))
     b = _bag(store)
     try:
-        out = _route(store, b, method, path, p, inventory)
+        out = _route(store, b, method, path, p, inventory, q)
     except _Err as e:
         return _err_resp(e)
     if method != "GET" and persist:
@@ -466,7 +752,8 @@ def dispatch(store, method: str, path: str, body: bytes, inventory=None, persist
     return out
 
 
-def _route(store, b, method, path, p, inventory):
+def _route(store, b, method, path, p, inventory, q=None):
+    q = q or {}
     inv = lambda: (inventory() if inventory else {"buckets": {}})  # noqa: E731
     if path == "/macie":
         if method == "POST":
@@ -519,7 +806,12 @@ def _route(store, b, method, path, p, inventory):
                 raise _Err("ValidationException", "jobStatus must be RUNNING, PAUSED or CANCELLED")
             if j["jobStatus"] == "CANCELLED":
                 raise _Err("ConflictException", "The job is cancelled and cannot be updated.", 409)
+            if j["jobStatus"] == "COMPLETE":
+                raise _Err("ConflictException", "The job is complete and cannot be updated.", 409)
             j["jobStatus"] = st
+            j["userPausedDetails"] = ({"jobPausedAt": _now(), "jobExpiresAt": _now(), "jobImminentExpirationHealthEventArn": ""} if st == "PAUSED" else {})
+            if st == "CANCELLED":
+                j.pop("_remaining", None)
             return _resp(200, {})
     # custom data identifiers
     if path == "/custom-data-identifiers" and method == "POST":
@@ -533,6 +825,16 @@ def _route(store, b, method, path, p, inventory):
         ids = p.get("ids") or []
         return _resp(200, {"customDataIdentifiers": [_cdi_out(b["cdis"][i], i) for i in ids if i in b["cdis"] and not b["cdis"][i].get("deleted")],
                            "notFoundIdentifierIds": [i for i in ids if i not in b["cdis"] or b["cdis"][i].get("deleted")]})
+    if path == "/custom-data-identifiers/test" and method == "POST":
+        try:
+            re.compile(p.get("regex", ""))
+        except re.error as e:
+            raise _Err("ValidationException", f"invalid regex: {e}")
+        if not p.get("sampleText") and p.get("sampleText") != "":
+            raise _Err("ValidationException", "sampleText is required")
+        r = scan_text(p.get("sampleText", ""), [], [{"id": "t", "regex": p["regex"], "keywords": p.get("keywords"), "ignoreWords": p.get("ignoreWords"),
+                                                       "maximumMatchDistance": p.get("maximumMatchDistance")}])
+        return _resp(200, {"matchCount": r["custom"].get("t", 0)})
     m = re.match(r"^/custom-data-identifiers/([^/]+)$", path)
     if m:
         c = b["cdis"].get(m.group(1))
@@ -543,19 +845,153 @@ def _route(store, b, method, path, p, inventory):
         if method == "DELETE":
             c["deleted"] = True
             return _resp(200, {})
-    if path == "/custom-data-identifiers/test" and method == "POST":
-        try:
-            rx = re.compile(p.get("regex", ""))
-        except re.error as e:
-            raise _Err("ValidationException", f"invalid regex: {e}")
-        return _resp(200, {"matchCount": len(rx.findall(p.get("sampleText", "")))})
     if path == "/managed-data-identifiers/list" and method == "POST":
         return _resp(200, {"items": [{"category": MANAGED[i][0], "id": i} for i in MANAGED]})
+    # Vyomi clock + manual archive (extensions)
+    if path == "/vyomi/clock" and method == "GET":
+        return _resp(200, {"clockSeconds": b["clock"], "runningJobs": [j["jobId"] for j in b["jobs"].values() if j["jobStatus"] == "RUNNING"],
+                           "automatedDiscoveryNextRunAt": b["discovery"]["next"]})
+    if path == "/vyomi/clock/advance" and method == "POST":
+        sec = p.get("seconds", 60)
+        if not isinstance(sec, (int, float)) or isinstance(sec, bool) or sec < 0 or sec > 366 * 86400:
+            raise _Err("ValidationException", "seconds must be a number between 0 and 31622400")
+        return _resp(200, advance_clock(store, b, float(sec), inv()))
+    if path == "/vyomi/findings/archive" and method == "POST":
+        n = 0
+        for i in p.get("findingIds") or []:
+            f = b["findings"].get(i)
+            if f:
+                f["archived"] = bool(p.get("archived", True))
+                f["_manual"] = True
+                f.pop("_archivedBy", None)
+                n += 1
+        return _resp(200, {"updated": n})
+    # findings filters = archive (suppression) rules
+    if path == "/findingsfilters" and method == "POST":
+        name = p.get("name")
+        if not name or p.get("action") not in ("ARCHIVE", "NOOP") or not (p.get("findingCriteria") or {}).get("criterion"):
+            raise _Err("ValidationException", "name, action (ARCHIVE|NOOP) and findingCriteria.criterion are required")
+        if any(x["name"] == name for x in b["filters"].values()):
+            raise _Err("ConflictException", f"A findings filter named {name} already exists.", 409)
+        fid = uuid.uuid4().hex
+        b["filters"][fid] = {"id": fid, "arn": f"arn:aws:macie2:{REGION}:{ACCOUNT}:findings-filter/{fid}", "name": name, "action": p["action"], "description": p.get("description", ""),
+                             "findingCriteria": p["findingCriteria"], "position": int(p.get("position") or len(b["filters"]) + 1), "tags": p.get("tags") or {}}
+        _apply_filters(b)
+        return _resp(200, {"arn": b["filters"][fid]["arn"], "id": fid})
+    if path == "/findingsfilters" and method == "GET":
+        items = [{"action": f["action"], "arn": f["arn"], "id": f["id"], "name": f["name"], "tags": f.get("tags") or {}} for f in b["filters"].values()]
+        chunk, nxt = _page(items, {"maxResults": q.get("maxResults"), "nextToken": q.get("nextToken")})
+        return _resp(200, {"findingsFilterListItems": chunk, **({"nextToken": nxt} if nxt else {})})
+    m = re.match(r"^/findingsfilters/([^/]+)$", path)
+    if m:
+        f = b["filters"].get(m.group(1))
+        if not f:
+            raise _Err("ResourceNotFoundException", "Findings filter not found.", 404)
+        if method == "GET":
+            return _resp(200, _filter_full(f))
+        if method == "PATCH":
+            if p.get("action") not in (None, "ARCHIVE", "NOOP"):
+                raise _Err("ValidationException", "action must be ARCHIVE or NOOP")
+            for k in ("name", "action", "description", "findingCriteria", "position"):
+                if k in p:
+                    f[k] = p[k]
+            _apply_filters(b)
+            return _resp(200, {"arn": f["arn"], "id": f["id"]})
+        if method == "DELETE":
+            del b["filters"][f["id"]]
+            _apply_filters(b)
+            return _resp(200, {})
+    # automated sensitive-data discovery
+    disc = b["discovery"]
+    if path == "/automated-discovery/configuration":
+        if method == "GET":
+            return _resp(200, {"status": disc["status"], "classificationScopeId": disc["scope"]["id"], "sensitivityInspectionTemplateId": disc["template"]["id"],
+                               **{k: v for k, v in (("firstEnabledAt", disc["firstEnabledAt"]), ("disabledAt", disc["disabledAt"]), ("lastUpdatedAt", disc["lastUpdatedAt"])) if v}})
+        if method == "PUT":
+            if p.get("status") not in ("ENABLED", "DISABLED"):
+                raise _Err("ValidationException", "status must be ENABLED or DISABLED")
+            now = _now()
+            if p["status"] == "ENABLED" and disc["status"] != "ENABLED":
+                disc["firstEnabledAt"] = disc["firstEnabledAt"] or now
+                disc["next"] = b["clock"] + DISCOVERY_FIRST
+            if p["status"] == "DISABLED" and disc["status"] == "ENABLED":
+                disc["disabledAt"] = now
+                disc["next"] = None
+            disc["status"], disc["lastUpdatedAt"] = p["status"], now
+            return _resp(200, {})
+    if path == "/automated-discovery/accounts":
+        if method == "GET":
+            return _resp(200, {"items": [{"accountId": ACCOUNT, "status": disc["status"], "updatedAt": disc["lastUpdatedAt"] or _now()}]})
+        if method == "PATCH":
+            return _resp(200, {"errors": []})
+    if path == "/classification-scopes" and method == "GET":
+        return _resp(200, {"classificationScopes": [{"id": disc["scope"]["id"], "name": "default"}]})
+    m = re.match(r"^/classification-scopes/([^/]+)$", path)
+    if m:
+        if m.group(1) != disc["scope"]["id"]:
+            raise _Err("ResourceNotFoundException", "Classification scope not found.", 404)
+        if method == "GET":
+            return _resp(200, {"id": disc["scope"]["id"], "name": "default", "s3": {"excludes": {"bucketNames": list(disc["scope"]["excludedBuckets"])}}})
+        if method == "PATCH":
+            ex = ((p.get("s3") or {}).get("excludes") or {})
+            names, op = ex.get("bucketNames") or [], ex.get("operation") or "REPLACE"
+            cur = disc["scope"]["excludedBuckets"]
+            disc["scope"]["excludedBuckets"] = sorted(set(cur) | set(names)) if op == "ADD" else sorted(set(cur) - set(names)) if op == "REMOVE" else sorted(set(names))
+            return _resp(200, {})
+    if path == "/templates/sensitivity-inspections" and method == "GET":
+        return _resp(200, {"sensitivityInspectionTemplates": [{"id": disc["template"]["id"], "name": disc["template"]["name"]}]})
+    m = re.match(r"^/templates/sensitivity-inspections/([^/]+)$", path)
+    if m:
+        t = disc["template"]
+        if m.group(1) != t["id"]:
+            raise _Err("ResourceNotFoundException", "Sensitivity inspection template not found.", 404)
+        if method == "GET":
+            return _resp(200, {"sensitivityInspectionTemplateId": t["id"], "name": t["name"], "description": t["description"],
+                               "includes": {"managedDataIdentifierIds": t["includes"]}, "excludes": {"managedDataIdentifierIds": t["excludes"]}})
+        if method == "PUT":
+            if "description" in p:
+                t["description"] = p["description"]
+            if "includes" in p:
+                t["includes"] = (p["includes"] or {}).get("managedDataIdentifierIds") or []
+            if "excludes" in p:
+                t["excludes"] = (p["excludes"] or {}).get("managedDataIdentifierIds") or []
+            return _resp(200, {})
+    # resource profiles (per-bucket sensitivity)
+    if path.startswith("/resource-profiles"):
+        arn = q.get("resourceArn") or ""
+        bucket = arn.rsplit(":::", 1)[-1] if ":::" in arn else ""
+        prof = b["profiles"].get(bucket)
+        if not prof:
+            raise _Err("ResourceNotFoundException", f"No resource profile for {arn or '(missing resourceArn)'}; enable automated discovery and advance the Vyomi clock.", 404)
+        dets = [{"arn": "", "count": n, "id": mid, "name": mid, "suppressed": mid in prof.get("suppressed", []), "type": "MANAGED"} for mid, n in sorted(prof["detections"].items())]
+        if path == "/resource-profiles" and method == "GET":
+            tot = sum(d["count"] for d in dets)
+            return _resp(200, {"profileUpdatedAt": prof["updatedAt"], "sensitivityScore": _profile_score(b, bucket), "sensitivityScoreOverridden": prof.get("override") is not None,
+                               "statistics": {"totalBytesClassified": prof["bytes"], "totalDetections": tot, "totalDetectionsSuppressed": sum(d["count"] for d in dets if d["suppressed"]),
+                                              "totalItemsClassified": prof["items"], "totalItemsSensitive": prof["sensitive"], "totalItemsSkipped": 0, "totalItemsSkippedInvalidEncryption": 0,
+                                              "totalItemsSkippedInvalidKms": 0, "totalItemsSkippedPermissionDenied": 0}})
+        if path == "/resource-profiles" and method == "PATCH":
+            o = p.get("sensitivityScoreOverride")
+            if o is not None and not (1 <= int(o) <= 100):
+                raise _Err("ValidationException", "sensitivityScoreOverride must be 1..100")
+            prof["override"] = o
+            return _resp(200, {})
+        if path == "/resource-profiles/detections" and method == "GET":
+            return _resp(200, {"detections": dets})
+        if path == "/resource-profiles/detections" and method == "PATCH":
+            prof["suppressed"] = [d["id"] for d in p.get("suppressDataIdentifiers") or []]
+            return _resp(200, {})
+        if path == "/resource-profiles/artifacts" and method == "GET":
+            return _resp(200, {"artifacts": [{"arn": f"{_bucket_arn(bucket)}/{f['resourcesAffected']['s3Object']['key']}", "classificationResultStatus": "COMPLETE", "sensitive": True}
+                                             for f in b["findings"].values() if f["category"] == "CLASSIFICATION" and f["resourcesAffected"]["s3Bucket"]["name"] == bucket and "s3Object" in f["resourcesAffected"]]})
+    if path == "/datasources/search-resources" and method == "POST":
+        rows = describe_buckets(store, b, inv(), {})
+        return _resp(200, {"matchingResources": [{"matchingBucket": {k: r[k] for k in ("accountId", "bucketName", "classifiableObjectCount", "classifiableSizeInBytes", "objectCount", "sensitivityScore", "sizeInBytes")}} for r in rows]})
     # findings
     if path in ("/findings", "/findings/describe", "/findings/statistics", "/findings/sample"):
         refresh_policy_findings(store, b, inv())
     if path == "/findings/describe" and method == "POST":
-        return _resp(200, {"findings": [b["findings"][i] for i in p.get("findingIds") or [] if i in b["findings"]]})
+        return _resp(200, {"findings": [_public_finding(b["findings"][i]) for i in p.get("findingIds") or [] if i in b["findings"]]})
     if path == "/findings" and method == "POST":
         rows = [f for f in b["findings"].values() if _match(f, ((p.get("findingCriteria") or {}).get("criterion")))]
         sc = p.get("sortCriteria") or {}
@@ -586,6 +1022,7 @@ def _route(store, b, method, path, p, inventory):
             f["sample"] = True
             f["id"] = fid
             b["findings"][fid] = f
+        _apply_filters(b)
         return _resp(200, {})
     # bucket inventory
     if path == "/datasources/s3" and method == "POST":
@@ -609,6 +1046,11 @@ def _route(store, b, method, path, p, inventory):
             return _resp(200, {"tags": dict(t)})
         if method == "POST":
             t.update(p.get("tags") or {})
+            return _resp(204)
+        if method == "DELETE":
+            v = q.get("tagKeys") or ""
+            for k in [x for y in (v if isinstance(v, list) else [v]) for x in str(y).split(",") if x]:
+                t.pop(k, None)
             return _resp(204)
     raise _Err("ResourceNotFoundException", f"Unknown Macie operation: {method} {path}", 404)
 
@@ -668,12 +1110,10 @@ def _create_job(store, b, p, inv):
            "samplingPercentage": int(p.get("samplingPercentage") or 100), "initialRun": bool(p.get("initialRun", True)), "tags": p.get("tags") or {},
            "statistics": {"approximateNumberOfObjectsToProcess": 0.0, "numberOfRuns": 0.0}, "userPausedDetails": {}, "_token": tok}
     b["jobs"][jid] = job
+    # asynchronous: RUNNING until the Vyomi clock advances (POST /vyomi/clock/advance); the scan runs at completion
     if jt == "ONE_TIME" or job["initialRun"]:
-        n = run_job(store, b, job, inv())
-        job["statistics"] = {"approximateNumberOfObjectsToProcess": float(n), "numberOfRuns": 1.0}
-        job["lastRunTime"] = _now()
-        job["lastRunErrorStatus"] = {"code": "NONE"}
-        job["jobStatus"] = "COMPLETE" if jt == "ONE_TIME" else "IDLE"
+        job["_remaining"] = JOB_SECONDS
     else:
         job["jobStatus"] = "IDLE"
+        job["_nextRun"] = b["clock"] + _period_seconds(job)
     return _resp(200, {"jobArn": job["jobArn"], "jobId": jid})

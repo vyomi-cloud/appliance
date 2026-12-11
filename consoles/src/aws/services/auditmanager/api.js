@@ -20,3 +20,8 @@ export const evidenceFolders = (id) => R("GET", `/assessments/${enc(id)}/evidenc
 export const evidence = (id, cs, folder) => R("GET", `/assessments/${enc(id)}/controlSets/${enc(cs)}/evidenceFolders/${enc(folder)}/evidence`).then((r) => r.evidence || []);
 export const listReports = () => R("GET", "/assessmentReports").then((r) => r.assessmentReports || []);
 export const createReport = (id, name) => R("POST", `/assessments/${enc(id)}/reports`, { body: { name } }).then((r) => r.assessmentReport);
+export const importManualEvidence = (id, cs, ctl, manualEvidence) => R("POST", `/assessments/${enc(id)}/controlSets/${enc(cs)}/controls/${enc(ctl)}/evidence`, { body: { manualEvidence } });
+export const setControlSetStatus = (id, cs, status) => R("PUT", `/assessments/${enc(id)}/controlSets/${enc(cs)}/status`, { body: { status } });
+export const listDelegations = () => R("GET", "/delegations").then((r) => r.delegations || []);
+export const deleteReport = (id, rid) => R("DELETE", `/assessments/${enc(id)}/reports/${enc(rid)}`);
+export const reportUrl = (id, rid) => R("GET", `/assessments/${enc(id)}/reports/${enc(rid)}/url`).then((r) => r.preSignedUrl);
