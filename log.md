@@ -1,3 +1,20 @@
+### Upstream watch — 2026-12-11T23:44:13+00:00
+
+Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**7 change(s), 4 actionable.**
+- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed
+- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.start removed
+- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.stop removed
+- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed
+- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed
+- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.list removed
+- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.update removed
+
+Sources that failed this run (4): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-11T22:45:03+00:00
 
 Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,21 +3015,3 @@ Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - 🔧 `operation-added` AWS rds: new operation ResyncIntegration
 - 🔧 `operation-changed` AWS rds: operation CreateCustomDBEngineVersion changed
 - 🔧 `operation-changed` AWS rds: operation CreateIntegration changed
-- 🔧 `operation-changed` AWS rds: operation DeleteCustomDBEngineVersion changed
-- 🔧 `operation-changed` AWS rds: operation DeleteIntegration changed
-- 🔧 `operation-changed` AWS rds: operation ModifyCustomDBEngineVersion changed
-- 🔧 `operation-changed` AWS rds: operation ModifyDBCluster changed
-- 🔧 `operation-changed` AWS rds: operation ModifyIntegration changed
-- 🔧 `operation-changed` AWS rds: operation RestoreDBClusterFromSnapshot changed
-- 🔧 `operation-changed` AWS rds: operation RestoreDBClusterToPointInTime changed
-- · `announcement` [In preview] Public Preview: Shared capacity in Azure Virtual Network routing appliance  ([link](https://azure.microsoft.com/updates?id=582395))
-- · `release` pypi:boto3: 1.44.17 → 1.44.18
-- · `release` pypi:botocore: 1.44.17 → 1.44.18
-
-Filed 33 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-02T17:37:38+00:00
-
-Tracking 4363 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**8 change(s), 0 actionable.**
