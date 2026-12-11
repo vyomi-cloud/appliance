@@ -716,6 +716,24 @@
      "status": "v4"
     },
     {
+     "capabilities": 3,
+     "id": "config",
+     "level_counts": {
+      "nano": {
+       "limited": 3
+      },
+      "offline": {
+       "limited": 3
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "config",
+     "status": "v4"
+    },
+    {
      "capabilities": 2,
      "id": "cost-explorer",
      "level_counts": {

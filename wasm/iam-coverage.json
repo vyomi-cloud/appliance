@@ -3,10 +3,10 @@
  "enforce_pct": 90.0,
  "totals": {
   "aws": {
-   "services": 27,
-   "enforceable": 26,
+   "services": 28,
+   "enforceable": 27,
    "catalog_none": 1,
-   "permissions": 4607
+   "permissions": 4710
   },
   "gcp": {
    "services": 30,
@@ -335,6 +335,18 @@
    "permissions": 141,
    "mapped_pct": 100.0,
    "floor": 100,
+   "enforceable": true
+  },
+  {
+   "cloud": "aws",
+   "id": "config",
+   "title": "AWS Config",
+   "catalog": [
+    "config"
+   ],
+   "permissions": 103,
+   "mapped_pct": 95.1,
+   "floor": 95,
    "enforceable": true
   },
   {

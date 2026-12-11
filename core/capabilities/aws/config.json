@@ -1,0 +1,87 @@
+{
+ "$doc": "Vyomi capability registry \u2014 AWS Config (core/aws_config_core.py). See s3.json for the contract.",
+ "config.rules": {
+  "title": "AWS Config: PutConfigRule / DescribeConfigRules / DeleteConfigRule, StartConfigRulesEvaluation, live compliance (by rule, by resource, details, summaries), ListDiscoveredResources",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Vyomi's own deterministic rule engine, not AWS Config's resource-configuration history and not AWS's managed-rule code (grade C: not differential-tested against real AWS Config). Evaluation is live on every read, so there is no evaluation lag; StartConfigRulesEvaluation only updates the last-evaluation time.",
+   "Managed rules evaluated: S3_BUCKET_PUBLIC_READ_PROHIBITED, S3_BUCKET_SERVER_SIDE_ENCRYPTION_ENABLED, S3_BUCKET_VERSIONING_ENABLED, S3_BUCKET_SSL_REQUESTS_ONLY, IAM_ROOT_ACCESS_KEY_CHECK, IAM_USER_MFA_ENABLED, INCOMING_SSH_DISABLED, RESTRICTED_INCOMING_TRAFFIC, ENCRYPTED_VOLUMES, CLOUD_TRAIL_ENABLED, RDS_STORAGE_ENCRYPTED, RDS_INSTANCE_PUBLIC_ACCESS_CHECK, KMS_CMK_NOT_SCHEDULED_FOR_DELETION, CMK_BACKING_KEY_ROTATION_ENABLED, EC2_INSTANCE_NO_PUBLIC_IP. Any other managed identifier and every custom rule (CUSTOM_LAMBDA, CUSTOM_POLICY) is stored and described but never evaluated: it reports INSUFFICIENT_DATA and DescribeConfigRuleEvaluationStatus carries LastErrorCode Vyomi.Unsupported.",
+   "Rules see the resources of the simulated S3, EC2/VPC, RDS, IAM and KMS stores of this account only. S3 default encryption counts only when explicitly configured (as Security Hub S3.4 does here), public read is judged from the bucket policy and Block Public Access (not ACLs), and the simulator has no root access key, so IAM_ROOT_ACCESS_KEY_CHECK is compliant unless an access key is recorded for the root user. IAM user resource IDs are user names, not AIDA IDs.",
+   "Single account and Region; no aggregators, organization rules, remediation actions, rule evaluation events on EventBridge, SNS notifications or retention configuration. Annotation text is Vyomi's. InputParameters supported: blockedPortN for RESTRICTED_INCOMING_TRAFFIC; Scope.ComplianceResourceTypes and ComplianceResourceId narrow evaluation."
+  ],
+  "api": [
+   "PutConfigRule",
+   "DescribeConfigRules",
+   "DeleteConfigRule",
+   "StartConfigRulesEvaluation",
+   "DescribeConfigRuleEvaluationStatus",
+   "GetComplianceDetailsByConfigRule",
+   "GetComplianceDetailsByResource",
+   "DescribeComplianceByConfigRule",
+   "DescribeComplianceByResource",
+   "GetComplianceSummaryByConfigRule",
+   "GetComplianceSummaryByResourceType",
+   "ListDiscoveredResources",
+   "TagResource",
+   "UntagResource",
+   "ListTagsForResource"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_config_core.py",
+   "tests/conformance/test_aws_config_wire.py"
+  ]
+ },
+ "config.packs": {
+  "title": "AWS Config conformance packs: PutConformancePack (TemplateBody JSON or YAML subset, TemplateS3Uri), DescribeConformancePacks/Status, GetConformancePackComplianceDetails, DescribeConformancePackCompliance, GetConformancePackComplianceSummary, DeleteConformancePack, two built-in templates",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "A pack is its AWS::Config::ConfigRule resources only: other CloudFormation resource types, Parameters substitution and intrinsic functions (!Sub, !Ref are kept as literal text) are not interpreted; the YAML reader handles block mappings, block lists, quoted/plain scalars and flow [] {}. Pack rules are named <rule>-conformance-pack-<id> and cannot be changed or deleted individually. No remediation, no delivery of pack results to S3, no organization conformance packs.",
+   "Two Vyomi-written templates ship (Operational-Best-Practices-for-Amazon-S3, CIS-Style-Foundations), each a subset limited to the managed rules this engine evaluates; they are not AWS's certified or sample packs. Read them through the Vyomi-only operations VyomiListConformancePackTemplates / VyomiGetConformancePackTemplate (not part of the AWS API). Custom-rule entries in a pack are created but never evaluated (INSUFFICIENT_DATA).",
+   "Same rule engine and limits as config.rules (grade C)."
+  ],
+  "api": [
+   "PutConformancePack",
+   "DescribeConformancePacks",
+   "DescribeConformancePackStatus",
+   "DeleteConformancePack",
+   "GetConformancePackComplianceDetails",
+   "DescribeConformancePackCompliance",
+   "GetConformancePackComplianceSummary"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_config_core.py",
+   "tests/conformance/test_aws_config_wire.py"
+  ]
+ },
+ "config.recorder": {
+  "title": "AWS Config recorder and delivery channel: Put/Describe/Start/Stop/DeleteConfigurationRecorder, Put/Describe/DeleteDeliveryChannel (+ status)",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Settings and state only: no configuration items, snapshots or history are recorded or delivered to the S3 bucket or SNS topic, and rule evaluation does not depend on the recorder being started. One recorder and one delivery channel (as in AWS); the delivery channel needs an existing bucket; the role ARN is checked for shape, not for existence."
+  ],
+  "api": [
+   "PutConfigurationRecorder",
+   "DescribeConfigurationRecorders",
+   "DescribeConfigurationRecorderStatus",
+   "StartConfigurationRecorder",
+   "StopConfigurationRecorder",
+   "DeleteConfigurationRecorder",
+   "PutDeliveryChannel",
+   "DescribeDeliveryChannels",
+   "DescribeDeliveryChannelStatus",
+   "DeleteDeliveryChannel"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_config_core.py"
+  ]
+ }
+}
