@@ -879,6 +879,13 @@ def dispatch(store: KeyStore, method: str, path: str,
                 meta["importOnly"] = bool(payload.get("importOnly"))
             _apply_settings(meta, payload, [])
             material = store.engine.new_key_material()
+            if meta["purpose"] == "ASYMMETRIC_SIGN":
+                bad = _asym_check(meta)
+                if bad:
+                    return bad
+                material = _ec_scalar()
+                if meta["versions"]:
+                    meta["versions"]["1"]["algorithm"] = meta["algorithm"]
             store.put_key(name, meta, material)
             if meta["versions"]:
                 store.material[_version_name(name, "1")] = material
@@ -979,6 +986,8 @@ def dispatch(store: KeyStore, method: str, path: str,
             store.put_key(key_name, meta, store.get_material(key_name))
             store.persist()
 
+        if len(segs) == 10 and verb in ("asymmetricSign", "getPublicKey"):
+            return _asym_version_op(store, key_name, meta, versions, segs[9], verb, method, payload, headers)
         if len(segs) == 9 and verb == "import" and method == "POST":
             return _import_version(store, key_name, meta, versions, payload)
         if len(segs) == 9 and method == "GET":       # list versions
@@ -987,7 +996,11 @@ def dispatch(store: KeyStore, method: str, path: str,
         if len(segs) == 9 and method == "POST":      # create a new version with its OWN key material
             next_id = str(max((int(v) for v in versions), default=0) + 1)
             versions[next_id] = {"state": "ENABLED", "createTime": _now()}
-            store.material[_version_name(key_name, next_id)] = store.engine.new_key_material()
+            if meta.get("purpose") == "ASYMMETRIC_SIGN":
+                versions[next_id]["algorithm"] = meta.get("algorithm")
+                store.material[_version_name(key_name, next_id)] = _ec_scalar()
+            else:
+                store.material[_version_name(key_name, next_id)] = store.engine.new_key_material()
             _save()
             return _json(200, _version_view(key_name, next_id, versions[next_id]))
         if len(segs) == 10 and method == "GET" and not verb:      # get one version
@@ -1182,10 +1195,66 @@ def _aad_bytes(payload: dict):
     return aad, None
 
 
+# ── asymmetric signing (EC_SIGN_P256_SHA256, SOFTWARE): the same pure-Python ECDSA P-256 Binary Authorization verifies with ──
+ASYM_ALGORITHMS = ("EC_SIGN_P256_SHA256",)
+_EC_ORDER = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551
+
+
+def _ec_scalar() -> bytes:
+    import secrets
+    return (secrets.randbelow(_EC_ORDER - 1) + 1).to_bytes(32, "big")
+
+
+def _asym_check(meta) -> "GcpKmsResponse | None":
+    if meta.get("algorithm") not in ASYM_ALGORITHMS:
+        return _err(400, "INVALID_ARGUMENT", "Vyomi supports ASYMMETRIC_SIGN keys with algorithm EC_SIGN_P256_SHA256 only (got %s)." % meta.get("algorithm"))
+    return None
+
+
+def _asym_version_op(store, key_name, meta, versions, ver, verb, method, payload, headers) -> GcpKmsResponse:
+    from core import gcp_binauthz_core as ba
+    vname = _version_name(key_name, ver)
+    if meta.get("purpose") != "ASYMMETRIC_SIGN":
+        return _err(400, "FAILED_PRECONDITION", f"CryptoKey {key_name} has purpose {meta.get('purpose')}; {verb} needs ASYMMETRIC_SIGN.")
+    if ver not in versions:
+        return _err(404, "NOT_FOUND", f"CryptoKeyVersion {vname} not found.")
+    perm = "cloudkms.cryptoKeyVersions.useToSign" if verb == "asymmetricSign" else "cloudkms.cryptoKeyVersions.viewPublicKey"
+    denied = _require(meta, key_name, headers, perm)
+    if denied:
+        return denied
+    if versions[ver].get("state", "ENABLED") != "ENABLED":
+        return _err(400, "FAILED_PRECONDITION", f"CryptoKeyVersion {vname} is not enabled.")
+    scalar = store.material.get(vname) or (store.get_material(key_name) if str(ver) == "1" else None)
+    if not scalar or len(scalar) != 32:
+        return _err(400, "FAILED_PRECONDITION", f"CryptoKeyVersion {vname} has no signing key material.")
+    priv = int.from_bytes(scalar, "big")
+    if verb == "getPublicKey":
+        if method != "GET":
+            return _err(400, "INVALID_ARGUMENT", "getPublicKey is a GET.")
+        pem = ba.point_to_pem(ba.public_point(priv))
+        return _json(200, {"pem": pem, "algorithm": "EC_SIGN_P256_SHA256", "pemCrc32c": str(crc32c(pem.encode())), "name": vname, "protectionLevel": "SOFTWARE"})
+    if method != "POST":
+        return _err(400, "INVALID_ARGUMENT", "asymmetricSign is a POST.")
+    d = (payload.get("digest") or {}).get("sha256")
+    try:
+        digest = base64.b64decode(d or "", validate=True)
+    except Exception:
+        digest = b""
+    if len(digest) != 32:
+        return _err(400, "INVALID_ARGUMENT", "digest.sha256 must be the base64 of a 32-byte SHA-256 digest.")
+    if payload.get("digestCrc32c") not in (None, "") and str(payload["digestCrc32c"]) != str(crc32c(digest)):
+        return _err(400, "INVALID_ARGUMENT", "The checksum in field digest_crc32c did not match the data in field digest.")
+    sig = ba.ecdsa_sign_digest(priv, digest)
+    return _json(200, {"signature": _b64e(sig), "signatureCrc32c": str(crc32c(sig)), "verifiedDigestCrc32c": payload.get("digestCrc32c") not in (None, ""),
+                       "name": vname, "protectionLevel": "SOFTWARE"})
+
+
 def _encrypt(store: KeyStore, name: str, payload: dict, headers: dict | None = None) -> GcpKmsResponse:
     if not store.key_exists(name):
         return _err(404, "NOT_FOUND", f"CryptoKey {name} not found.")
     meta = store.get_key(name) or {}
+    if meta.get("purpose") == "ASYMMETRIC_SIGN":
+        return _err(400, "INVALID_ARGUMENT", f"CryptoKey {name} has purpose ASYMMETRIC_SIGN; encrypt needs ENCRYPT_DECRYPT.")
     denied = _require(meta, name, headers, "cloudkms.cryptoKeyVersions.useToEncrypt")
     if denied:
         return denied

@@ -360,6 +360,22 @@ def _get(store, project, location, cid):
     return c
 
 
+BINAUTHZ_MODES = ("DISABLED", "PROJECT_SINGLETON_POLICY_ENFORCE", "POLICY_BINDINGS", "POLICY_BINDINGS_AND_PROJECT_SINGLETON_POLICY_ENFORCE",
+                  "EVALUATION_MODE_UNSPECIFIED")
+
+
+def _check_binauthz_cfg(b):
+    """cluster.binaryAuthorization: {enabled (legacy), evaluationMode, policyBindings:[{name: projects/P/platforms/gke/policies/N}]}"""
+    if not isinstance(b, dict):
+        raise _E(400, "INVALID_ARGUMENT", "binaryAuthorization must be an object.")
+    m = b.get("evaluationMode")
+    if m is not None and m not in BINAUTHZ_MODES:
+        raise _E(400, "INVALID_ARGUMENT", "binaryAuthorization.evaluationMode must be one of %s." % ", ".join(BINAUTHZ_MODES))
+    for pb in b.get("policyBindings") or []:
+        if not re.match(r"^projects/[^/]+/platforms/gke/policies/[^/]+$", str((pb or {}).get("name") or "")):
+            raise _E(400, "INVALID_ARGUMENT", "binaryAuthorization.policyBindings[].name must look like projects/P/platforms/gke/policies/N.")
+
+
 def create_cluster(store, project, location, payload):
     if not _valid_location(location):
         raise _E(400, "INVALID_ARGUMENT", "Location %r does not exist." % location)
@@ -399,7 +415,11 @@ def create_cluster(store, project, location, payload):
                               "monitoringService", "resourceLabels", "releaseChannel", "autopilot",
                               "enableKubernetesAlpha", "legacyAbac", "networkPolicy", "maintenancePolicy",
                               "addonsConfig", "ipAllocationPolicy", "privateClusterConfig", "labelFingerprint",
-                              "locations", "initialClusterVersion") if k in spec}
+                              "locations", "initialClusterVersion", "binaryAuthorization", "workloadIdentityConfig",
+                              "shieldedNodes") if k in spec}
+    ba = c.get("binaryAuthorization")
+    if ba is not None:
+        _check_binauthz_cfg(ba)
     c.update({
         "name": cid, "location": location, "zone": zone_like,
         "network": spec.get("network") or "default", "subnetwork": spec.get("subnetwork") or "default",
@@ -541,6 +561,11 @@ def update_cluster(store, project, location, cid, payload):
             c[dst], changed = u[src], True
     if "desiredReleaseChannel" in u:
         c["releaseChannel"], changed = u["desiredReleaseChannel"], True
+    if "desiredBinaryAuthorization" in u:
+        _check_binauthz_cfg(u["desiredBinaryAuthorization"])
+        c["binaryAuthorization"], changed = u["desiredBinaryAuthorization"], True
+    if "desiredWorkloadIdentityConfig" in u:
+        c["workloadIdentityConfig"], changed = u["desiredWorkloadIdentityConfig"], True
     if "desiredNodePoolAutoscaling" in u:
         pid = u.get("desiredNodePoolId")
         for p in c["nodePools"]:
@@ -1109,13 +1134,17 @@ def _core_v1(cs, c, method, rest, payload):
             if not sub_rest:
                 if method == "GET":
                     return {"apiVersion": "v1", "kind": "PodList", "items": k8s_core.list_pods(cs, ns)}
-                raise _method_err(method)   # bare Pod creation isn't exposed — Pods belong to a workload controller
+                if method == "POST":        # bare Pod (kubectl run): same admission webhook as controller-created pods
+                    return k8s_core.create_pod(cs, ns, payload)
+                raise _method_err(method)
             name = sub_rest[0]
             if method == "GET":
                 return k8s_core.get_simple(cs, "pods", ns, name, "Pod")
             if method == "DELETE":
                 return k8s_core.delete_pod(cs, ns, name)
             raise _method_err(method)
+        if sub == "events" and not sub_rest and method == "GET":
+            return {"apiVersion": "v1", "kind": "EventList", "items": [e for e in cs.get("events") or [] if e["metadata"]["namespace"] == ns]}
         coll = _COLL_BY_URL.get(sub)
         if coll in ("services", "secrets", "configmaps", "pvcs"):
             return _ns_simple(cs, method, ns, coll, sub_rest, payload)
@@ -1251,11 +1280,22 @@ def _clusters(store, method, project, location, rest, verb, payload, legacy, que
             status, kbody = rt.api_request("gcp", full, method, path, payload if method in ("POST", "PUT", "PATCH", "DELETE") and payload else None)
             return ContainerResponse(status=status, body=json.dumps(kbody).encode() if not isinstance(kbody, str) else kbody.encode())
         cs = k8s_core.ensure_cluster(store.k8s, cluster_name(project, location, cid))
+        hook = getattr(store, "_admit", None)           # Binary Authorization pod admission (set by the router; never persisted)
+        prev = k8s_core.ADMISSION
+        k8s_core.ADMISSION = (lambda kind, ns, name, spec, ann: hook(project, location, cid, c, kind, ns, name, spec, ann)) if callable(hook) and method in ("POST", "PUT", "PATCH") else None
         try:
             body = _dispatch_k8s(cs, c, method, rest[2:], payload)
         except k8s_core._KErr as e:
             kbody = {"kind": "Status", "apiVersion": "v1", "status": "Failure", "message": e.message, "reason": e.reason, "code": e.status}
             return ContainerResponse(status=e.status, body=json.dumps(kbody).encode())
+        finally:
+            k8s_core.ADMISSION = prev
+        post = getattr(store, "_post_k8s", None)         # continuous validation of the pods that now run
+        if callable(post) and method in ("POST", "PUT", "PATCH"):
+            try:
+                post(project, location, cid, c, cs)
+            except Exception:
+                pass
         return _json(200, body)
     if rest[1] != "nodePools":
         raise _E(404, "NOT_FOUND", "Unknown path.")

@@ -109,6 +109,7 @@ class ResourceManagerStore:
         self.workforce_providers: dict = {}   # full workforce provider name -> WorkforcePoolProvider
         self.folders: dict = {}        # "folders/{id}" -> Folder (resource hierarchy)
         self.org_policy_simulations: dict = {}   # "projects/{p}/simulations/{id}" -> constraint simulation report (history)
+        self.custom_constraints: dict = {}       # "organizations/{id}/customConstraints/custom.X" -> CustomConstraint (Org Policy v2)
 
 
 def _json(status: int, obj: dict) -> RmResponse:
@@ -1047,13 +1048,22 @@ def dispatch(store: ResourceManagerStore, method: str, path: str,
 
     # ---- Org Policy v2 on every hierarchy level: {organizations|folders|projects}/{id}/{constraints|policies[/{constraint}][:getEffectivePolicy]} ----
     if len(segs) >= 3 and segs[0] in ("organizations", "folders", "projects") and (
-            segs[2] == "constraints"
+            segs[2] in ("constraints", "customConstraints")
             or (segs[2] == "policies" and (segs[0] != "projects" or method == "PATCH" or ":" in "/".join(segs[3:])
                                       or (method == "POST" and len(segs) == 3 and not query.get("policyId") and isinstance(_body(), dict) and _body().get("name"))))):
         r = _orgpolicy(store, method, segs, query, _body())
         if r is not None:
             return r
     # ---- org policies: projects/{p}/policies[/{constraint}] ----
+    if len(segs) == 3 and segs[0] == "projects" and segs[2] == "policies:evaluateRequest" and method == "POST":
+        # Vyomi extension: what the project's policies (enforced + dry-run + custom constraints + tag conditions) do to one API request
+        from core import gcp_orgpolicy_core as _op
+        b = _body()
+        r = _op.evaluate_request(store, str(b.get("method") or "POST"), str(b.get("path") or ""), b.get("query") or {}, b.get("body") or {}, b.get("headers") or {},
+                                 {"default_project": segs[1]})
+        dump = lambda vs: [{"constraint": v.constraint, "policyType": v.kind, "checkedValue": v.checked, "message": v.message()} for v in vs]
+        return _json(200, {"allowed": not r.enforced, "decision": "DENY" if r.enforced else "ALLOW", "violations": dump(r.enforced), "dryRunViolations": dump(r.dry),
+                           "resourceType": r.resource_type or "", "project": r.project or segs[1]})
     if len(segs) == 3 and segs[0] == "projects" and segs[2] in ("policies:simulate", "simulations"):
         parent = f"projects/{segs[1]}"
         if segs[2] == "simulations" and method == "GET":
@@ -1236,6 +1246,8 @@ def _orgpolicy(store, method, segs, query, body):
         get_or_create_default_org(store)
         if parent not in store.organizations:
             return _err(404, f"Organization {parent} not found.", "NOT_FOUND")
+    if segs[2] == "customConstraints":
+        return _custom_constraints(store, method, segs, query, body, op)
     if segs[2] == "constraints":
         if method != "GET" or len(segs) != 3:
             return _err(400, f"Unsupported method {method} on constraints", "INVALID_ARGUMENT")
@@ -1245,7 +1257,7 @@ def _orgpolicy(store, method, segs, query, body):
     if ":" in last:
         last, verb = last.rsplit(":", 1)
     if verb == "getEffectivePolicy" and method == "GET":
-        if op.get_constraint(last) is None:
+        if op.get_constraint(last, store) is None:
             return _err(404, f"Constraint constraints/{op.cid(last)} not found.", "NOT_FOUND")
         return _json(200, op.effective_policy_doc(store, parent, last))
     if verb == "check" and method == "POST":           # Vyomi extension: what this policy does to one value (real spec vs dry run)
@@ -1280,6 +1292,49 @@ def _orgpolicy(store, method, segs, query, body):
     return _err(400, f"Unsupported method {method} on policy", "INVALID_ARGUMENT")
 
 
+def _custom_constraints(store, method, segs, query, body, op):
+    """organizations/{id}/customConstraints[/{custom.X}] : create (POST, body is the CustomConstraint), get, list, patch, delete."""
+    if segs[0] != "organizations":
+        return _err(400, "Custom constraints are defined on an organization.", "INVALID_ARGUMENT")
+    parent = f"{segs[0]}/{segs[1]}"
+    cc = getattr(store, "custom_constraints", None)
+    if cc is None:
+        cc = store.custom_constraints = {}
+    if len(segs) == 3:
+        if method == "GET":
+            return _json(200, {"customConstraints": [dict(v) for k, v in sorted(cc.items()) if k.startswith(parent + "/")]})
+        if method == "POST":
+            c, why = op.validate_custom_constraint(store, parent, body)
+            if c is None:
+                return _err(400, why, "INVALID_ARGUMENT")
+            if c["name"] in cc:
+                return _err(409, f"CustomConstraint {c['name']} already exists.", "ALREADY_EXISTS")
+            c["updateTime"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000000Z")
+            cc[c["name"]] = c
+            return _json(200, dict(c))
+        return _err(400, f"Unsupported method {method} on customConstraints", "INVALID_ARGUMENT")
+    name = f"{parent}/customConstraints/{segs[3]}"
+    cur = cc.get(name)
+    if cur is None:
+        return _err(404, f"CustomConstraint {name} not found.", "NOT_FOUND")
+    if method == "GET":
+        return _json(200, dict(cur))
+    if method == "DELETE":
+        if any(name.rsplit("/", 1)[-1] == p.rsplit("/policies/", 1)[-1].replace("constraints/", "") for p in store.org_policies):
+            return _err(400, f"CustomConstraint {name} is referenced by an org policy; delete the policy first.", "FAILED_PRECONDITION")
+        del cc[name]
+        return _json(200, {})
+    if method == "PATCH":
+        merged = dict(cur, **{k: v for k, v in body.items() if k in ("resourceTypes", "methodTypes", "condition", "actionType", "displayName", "description")})
+        c, why = op.validate_custom_constraint(store, parent, dict(merged, name=name))
+        if c is None:
+            return _err(400, why, "INVALID_ARGUMENT")
+        c["updateTime"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000000Z")
+        cc[name] = c
+        return _json(200, dict(c))
+    return _err(400, f"Unsupported method {method} on customConstraint", "INVALID_ARGUMENT")
+
+
 def _spec_checked(spec):
     spec = dict(spec or {})
     spec["updateTime"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000000Z")
@@ -1289,12 +1344,12 @@ def _spec_checked(spec):
 def _create_orgpolicy_v2(store, parent, policy_id, body, op):
     if not policy_id:
         return _err(400, "policyId is required.", "INVALID_ARGUMENT")
-    if op.get_constraint(policy_id) is None:
+    if op.get_constraint(policy_id, store) is None:
         return _err(400, f"Constraint constraints/{op.cid(policy_id)} does not exist.", "INVALID_ARGUMENT")
     name = f"{parent}/policies/{policy_id}"
     if name in store.org_policies or f"{parent}/policies/constraints/{op.cid(policy_id)}" in store.org_policies:
         return _err(409, f"Policy {name} already exists.", "ALREADY_EXISTS")
-    c = op.get_constraint(policy_id)
+    c = op.get_constraint(policy_id, store)
     for f in ("spec", "dryRunSpec"):
         for rule in ((body.get(f) or {}).get("rules") or []):
             has_bool = "enforce" in rule

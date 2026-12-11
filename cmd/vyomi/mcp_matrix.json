@@ -2995,14 +2995,14 @@
      "status": "v4"
     },
     {
-     "capabilities": 5,
+     "capabilities": 7,
      "id": "security-controls",
      "level_counts": {
       "nano": {
-       "limited": 5
+       "limited": 7
       },
       "offline": {
-       "limited": 5
+       "limited": 7
       }
      },
      "levels": {

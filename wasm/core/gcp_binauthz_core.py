@@ -16,10 +16,20 @@ really verifies signatures: every required attestor needs at least one ATTESTATI
 digest whose payload names that digest and whose ECDSA P-256 / SHA-256 signature verifies against one of the
 attestor's PKIX public keys (verified by a pure-Python ECDSA implementation below — no OpenSSL needed).
 
-Honest limits: only ECDSA_P256_SHA256 PKIX keys verify (RSA / other curves / Cloud KMS-backed keys are
-rejected at attestor write time); tags are resolved to digests through the Artifact Registry (an image that
-cannot be resolved has no attestations and so fails REQUIRE_ATTESTATION); continuous validation and GKE
-cluster rules are stored but only the Cloud Run platform is enforced.
+Platforms: Cloud Run (revision create) and GKE (``gke_admit``: pod admission with the project singleton policy,
+precedence service-account > namespace > cluster > default rule, enforced by the GKE data plane when a cluster's
+``binaryAuthorization.evaluationMode`` asks for it). GKE platform policies (``gkePolicy``: imageAllowlist + checkSets with
+imageFreshness / trustedDirectory / simpleSigningAttestation / vulnerability checks) drive continuous validation
+(``continuous_validate``): running pods are re-evaluated and violations are logged, never blocked. Breakglass
+(``run.googleapis.com/binary-authorization-breakglass`` annotation / ``breakglassJustification``, pod annotation
+``alpha.image-policy.k8s.io/break-glass``), ENFORCED_BLOCK_AND_AUDIT_LOG vs DRYRUN_AUDIT_LOG_ONLY and exempt images are honoured; every
+decision is handed to ``store._ba_emit`` (core/gcp_security_enforce.py writes Cloud Audit Logs and Security Command Center findings).
+Cloud KMS-backed attestor keys (key id ``//cloudkms.googleapis.com/v1/...cryptoKeyVersions/N``, EC_SIGN_P256_SHA256) are resolved through
+the KMS core (``store._ba_kms``): the version must be ENABLED and its current public key verifies the signature.
+
+Honest limits: only ECDSA P-256 / SHA-256 keys verify (RSA and other curves are rejected at attestor write time); tags are resolved to digests
+through the Artifact Registry (an image that cannot be resolved has no attestations and so fails REQUIRE_ATTESTATION); slsaCheck and
+Cloud Build / Cloud Deploy attestation hooks are not modelled.
 """
 from __future__ import annotations
 
@@ -62,6 +72,7 @@ def state(store) -> dict:
     if s is None:
         s = {"policies": {}, "attestors": {}, "occurrences": {}, "decisions": []}
         store.binauthz = s
+    s.setdefault("cv", [])
     return s
 
 
@@ -174,8 +185,13 @@ def ecdsa_verify(pt, message: bytes, sig_der: bytes) -> bool:
 
 def ecdsa_sign(priv: int, message: bytes) -> bytes:
     """Deterministic-nonce signer (tests / the console's 'sign with a demo key' helper); not a hardened signer."""
-    z = int.from_bytes(hashlib.sha256(message).digest(), "big")
-    k_seed = hashlib.sha256(priv.to_bytes(32, "big") + hashlib.sha256(message).digest()).digest()
+    return ecdsa_sign_digest(priv, hashlib.sha256(message).digest())
+
+
+def ecdsa_sign_digest(priv: int, digest: bytes) -> bytes:
+    """Sign a precomputed SHA-256 digest (what Cloud KMS asymmetricSign does)."""
+    z = int.from_bytes(digest, "big")
+    k_seed = hashlib.sha256(priv.to_bytes(32, "big") + digest).digest()
     k = int.from_bytes(k_seed, "big") % (_N - 1) + 1
     while True:
         x, _ = _mul(k, (_GX, _GY))
@@ -242,6 +258,16 @@ def _validate_policy(st, project, body, name):
     out = {"name": name, "globalPolicyEvaluationMode": body.get("globalPolicyEvaluationMode") or "ENABLE"}
     if out["globalPolicyEvaluationMode"] not in ("ENABLE", "DISABLE"):
         raise BaError(400, "INVALID_ARGUMENT", "globalPolicyEvaluationMode must be ENABLE or DISABLE.")
+    is_gke_platform = "/platforms/gke/policies/" in name
+    if is_gke_platform:
+        if "gkePolicy" not in body:
+            raise BaError(400, "INVALID_ARGUMENT", "gkePolicy is required for a GKE platform policy.")
+        out["gkePolicy"] = _validate_gke_policy(body["gkePolicy"])
+        out["updateTime"] = _now()
+        if body.get("description"):
+            out["description"] = str(body["description"])
+        out.pop("globalPolicyEvaluationMode", None)
+        return out
     if "defaultAdmissionRule" not in body:
         raise BaError(400, "INVALID_ARGUMENT", "defaultAdmissionRule is required.")
     out["defaultAdmissionRule"] = _validate_rule(body["defaultAdmissionRule"], "defaultAdmissionRule", st["attestors"], project)
@@ -264,7 +290,7 @@ def _validate_policy(st, project, body, name):
     return out
 
 
-def _validate_attestor(project, aid, body):
+def _validate_attestor(project, aid, body, kms=None):
     if not isinstance(body, dict):
         raise BaError(400, "INVALID_ARGUMENT", "Attestor body must be an object.")
     note = (body.get("userOwnedGrafeasNote") or {})
@@ -276,14 +302,21 @@ def _validate_attestor(project, aid, body):
     for k in note.get("publicKeys") or []:
         pk = k.get("pkixPublicKey") or {}
         alg = pk.get("signatureAlgorithm") or "ECDSA_P256_SHA256"
-        if alg != "ECDSA_P256_SHA256":
-            raise BaError(400, "INVALID_ARGUMENT", "signatureAlgorithm %s is not supported by this simulator (ECDSA_P256_SHA256 only)." % alg)
+        if alg not in ("ECDSA_P256_SHA256", "EC_SIGN_P256_SHA256"):
+            raise BaError(400, "INVALID_ARGUMENT", "signatureAlgorithm %s is not supported by this simulator (ECDSA_P256_SHA256 / EC_SIGN_P256_SHA256 only)." % alg)
+        pem = pk.get("publicKeyPem")
+        kid = k.get("id") or ""
+        kv = kms_version(kid)
+        if kv and not pem:                     # a Cloud KMS key: the public key comes from the KMS core
+            pem = _kms_public_pem(kms, kv)
+            if not pem:
+                raise BaError(400, "INVALID_ARGUMENT", "Cloud KMS key version %s was not found or is not an EC_SIGN_P256_SHA256 key." % kv)
         try:
-            pem_to_point(pk.get("publicKeyPem"))
+            pem_to_point(pem)
         except ValueError as e:
             raise BaError(400, "INVALID_ARGUMENT", str(e))
-        keys.append({"id": k.get("id") or key_id(pk["publicKeyPem"]), "comment": k.get("comment", ""),
-                     "pkixPublicKey": {"publicKeyPem": pk["publicKeyPem"], "signatureAlgorithm": alg}})
+        keys.append({"id": kid or key_id(pem), "comment": k.get("comment", ""),
+                     "pkixPublicKey": {"publicKeyPem": pem, "signatureAlgorithm": alg}})
     gnote = {"noteReference": note["noteReference"], "publicKeys": keys}
     if note.get("delegationServiceAccountEmail"):
         gnote["delegationServiceAccountEmail"] = note["delegationServiceAccountEmail"]
@@ -291,8 +324,28 @@ def _validate_attestor(project, aid, body):
             "userOwnedGrafeasNote": gnote, "updateTime": _now()}
 
 
+# ── Cloud KMS-backed attestor keys ───────────────────────────────────────
+_KMS_ID = re.compile(r"^(?://cloudkms\.googleapis\.com/v1/)?(projects/[^/]+/locations/[^/]+/keyRings/[^/]+/cryptoKeys/[^/]+/cryptoKeyVersions/[^/]+)$")
+
+
+def kms_version(key_id_):
+    m = _KMS_ID.match(str(key_id_ or ""))
+    return m.group(1) if m else ""
+
+
+def _kms_public_pem(kms, version):
+    """Public key (PEM) of a Cloud KMS EC_SIGN_P256_SHA256 version, or None when KMS is unavailable / the version is missing or not enabled."""
+    if not callable(kms):
+        return None
+    try:
+        st_, js = kms("GET", "/v1/%s:getPublicKey" % version, None)
+    except Exception:  # noqa: BLE001
+        return None
+    return js.get("pem") if st_ == 200 and js.get("algorithm") == "EC_SIGN_P256_SHA256" else None
+
+
 # ── attestation verification ─────────────────────────────────────────────
-def _verify_occurrence(attestor, occ, digest):
+def _verify_occurrence(attestor, occ, digest, kms=None):
     """True if the occurrence carries a signature by one of the attestor's keys over a payload naming ``digest``."""
     att = occ.get("attestation") or {}
     payload = _b64(att.get("serializedPayload"), "serializedPayload")
@@ -306,20 +359,26 @@ def _verify_occurrence(attestor, occ, digest):
     for sg in att.get("signatures") or []:
         sig = _b64(sg.get("signature"), "signature")
         for k in keys:
-            if sg.get("publicKeyId") and sg["publicKeyId"] != k["id"]:
+            if sg.get("publicKeyId") and k["id"] and sg["publicKeyId"] != k["id"] and not (kms_version(sg["publicKeyId"]) and kms_version(sg["publicKeyId"]) == kms_version(k["id"])):
                 continue
-            if ecdsa_verify(pem_to_point(k["pkixPublicKey"]["publicKeyPem"]), payload, sig):
+            pem = k["pkixPublicKey"]["publicKeyPem"]
+            kv = kms_version(k["id"])
+            if kv and callable(kms):          # KMS-backed key: must still be an ENABLED version; its CURRENT public key verifies
+                pem = _kms_public_pem(kms, kv)
+                if not pem:
+                    continue
+            if ecdsa_verify(pem_to_point(pem), payload, sig):
                 return True
     return False
 
 
-def attested_by(st, attestor_name, digest):
+def attested_by(st, attestor_name, digest, kms=None):
     a = st["attestors"].get(attestor_name)
     if a is None:
         return False
     note = a["userOwnedGrafeasNote"]["noteReference"]
     for occ in st["occurrences"].values():
-        if occ.get("noteName") == note and occ.get("resourceUri", "").endswith(digest) and _verify_occurrence(a, occ, digest):
+        if occ.get("noteName") == note and occ.get("resourceUri", "").endswith(digest) and _verify_occurrence(a, occ, digest, kms):
             return True
     return False
 
@@ -367,37 +426,47 @@ def get_policy(st, name, project):
     return default_policy(project) if name == "projects/%s/policy" % project else None
 
 
-def evaluate(store, project, policy_ref, image, digest=None, platform="cloudRun"):
+def evaluate(store, project, policy_ref, image, digest=None, platform="cloudRun", kms=None, rule=None):
     """Decision for one image: {allowed, enforced, mode, reason, policy, attestors}. ``policy_ref``: None/'' =
     project default policy, else a projects/P/platforms/cloudRun/policies/N name."""
     st = state(store)
     name = policy_ref if policy_ref else "projects/%s/policy" % project
     pol = get_policy(st, name, project)
     if pol is None:
-        return {"allowed": False, "enforced": True, "mode": "MISSING_POLICY", "policy": name, "image": image,
+        return {"allowed": False, "enforced": True, "mode": "MISSING_POLICY", "policy": name, "image": image, "decision": "DENY",
                 "reason": "Binary Authorization policy %s does not exist." % name}
-    rule = pol["defaultAdmissionRule"]
+    kms = kms or getattr(store, "_ba_kms", None)
+    rule = rule or pol.get("defaultAdmissionRule") or dict(DEFAULT_RULE)
     base = {"policy": name, "image": image, "digest": digest or "", "mode": rule["evaluationMode"],
             "enforcementMode": rule["enforcementMode"]}
+    return _decide(base, _decide_core(st, pol, rule, image, digest, kms))
+
+
+def _decide(base, d):
+    out = {**base, **d}
+    out["decision"] = "ALLOW" if out["allowed"] else ("DENY" if out["enforced"] else "DRYRUN_DENY")
+    return out
+
+
+def _decide_core(st, pol, rule, image, digest, kms):
     hit = _whitelisted(pol, image)
     if hit:
-        return {**base, "allowed": True, "enforced": False, "reason": "Image matches admission allowlist pattern %s." % hit}
+        return {"allowed": True, "enforced": False, "reason": "Image matches admission allowlist pattern %s." % hit, "exempt": True}
     mode = rule["evaluationMode"]
     if mode == "ALWAYS_ALLOW":
-        return {**base, "allowed": True, "enforced": False, "reason": "Policy allows all images."}
+        return {"allowed": True, "enforced": False, "reason": "Policy allows all images."}
     if mode == "ALWAYS_DENY":
-        return {**base, "allowed": False, "enforced": rule["enforcementMode"] == "ENFORCED_BLOCK_AND_AUDIT_LOG",
+        return {"allowed": False, "enforced": rule["enforcementMode"] == "ENFORCED_BLOCK_AND_AUDIT_LOG",
                 "reason": "Denied by Binary Authorization default admission rule (ALWAYS_DENY)."}
     missing = []
     for a in rule.get("requireAttestationsBy") or []:
-        if not digest or not attested_by(st, a, digest):
+        if not digest or not attested_by(st, a, digest, kms):
             missing.append(a)
     if not missing:
-        return {**base, "allowed": True, "enforced": False, "reason": "All required attestors have verified attestations."}
+        return {"allowed": True, "enforced": False, "reason": "All required attestors have verified attestations."}
     why = "Denied by Binary Authorization default admission rule. Image %s denied by %s: " % (image, ", ".join(missing))
     why += "No attestations found that were valid and signed by a key trusted by the attestor." if digest else "image could not be resolved to a digest."
-    return {**base, "allowed": False, "enforced": rule["enforcementMode"] == "ENFORCED_BLOCK_AND_AUDIT_LOG",
-            "reason": why, "missingAttestors": missing}
+    return {"allowed": False, "enforced": rule["enforcementMode"] == "ENFORCED_BLOCK_AND_AUDIT_LOG", "reason": why, "missingAttestors": missing}
 
 
 def _record(st, project, decision):
@@ -405,36 +474,298 @@ def _record(st, project, decision):
     del st["decisions"][:-MAX_DECISIONS]
 
 
-def enforce(store, project, binauthz, images, resolver=None, label="revision"):
+def _emit(store, event):
+    """Hand one audit event to the platform (Cloud Audit Logs + SCC): store._ba_emit, set by the router. Never raises."""
+    fn = getattr(store, "_ba_emit", None)
+    if callable(fn):
+        try:
+            fn(event)
+        except Exception:  # noqa: BLE001
+            pass
+
+
+BREAKGLASS_RUN = "run.googleapis.com/binary-authorization-breakglass"
+BREAKGLASS_POD = "alpha.image-policy.k8s.io/break-glass"
+
+
+def _digest_of(img, resolver):
+    m = re.search(r"@(sha256:[0-9a-f]{64})$", img)
+    if m:
+        return m.group(1)
+    if callable(resolver):
+        try:
+            return resolver(img)
+        except Exception:  # noqa: BLE001
+            return None
+    return None
+
+
+def enforce(store, project, binauthz, images, resolver=None, label="revision", breakglass="", resource="", platform="cloudRun", kms=None):
     """Called by Cloud Run before a revision is created. ``binauthz``: the service's binaryAuthorization field
-    ({useDefault:true} | {policy:...} | None). Raises BaError(FAILED_PRECONDITION) when a decision is enforced.
-    A service without the field is not subject to Binary Authorization (as on Cloud Run)."""
+    ({useDefault:true} | {policy:...} | None, optionally breakglassJustification). Raises BaError(FAILED_PRECONDITION) when a decision is
+    enforced. A service without the field is not subject to Binary Authorization (as on Cloud Run). ``breakglass``: the
+    run.googleapis.com/binary-authorization-breakglass annotation value (a justification) - the policy is bypassed and the bypass audited."""
     if not binauthz:
         return []
     ref = None if binauthz.get("useDefault") else binauthz.get("policy")
+    breakglass = breakglass or binauthz.get("breakglassJustification") or ""
     st = state(store)
     out = []
     for img in images:
-        dg = None
-        m = re.search(r"@(sha256:[0-9a-f]{64})$", img)
-        if m:
-            dg = m.group(1)
-        elif callable(resolver):
-            try:
-                dg = resolver(img)
-            except Exception:  # noqa: BLE001
-                dg = None
-        d = evaluate(store, project, ref, img, dg)
+        dg = _digest_of(img, resolver)
+        if breakglass:
+            d = _decide({"policy": ref or "projects/%s/policy" % project, "image": img, "digest": dg or "", "mode": "BREAKGLASS", "enforcementMode": ""},
+                        {"allowed": True, "enforced": False, "breakglass": True, "reason": "Breakglass: policy bypassed (%s)." % breakglass})
+            d["decision"] = "BREAKGLASS"
+        else:
+            d = evaluate(store, project, ref, img, dg, kms=kms)
         _record(st, project, d)
+        _emit(store, {"kind": "admission", "platform": platform, "project": project, "resource": resource, "decision": d})
         out.append(d)
         if not d["allowed"] and d["enforced"]:
             raise BaError(400, "FAILED_PRECONDITION", "Binary Authorization denied the %s: %s" % (label, d["reason"]))
     return out
 
 
+# ── GKE admission ────────────────────────────────────────────────────────
+GKE_ACTIVE_MODES = ("PROJECT_SINGLETON_POLICY_ENFORCE", "POLICY_BINDINGS_AND_PROJECT_SINGLETON_POLICY_ENFORCE")
+GKE_CV_MODES = ("POLICY_BINDINGS", "POLICY_BINDINGS_AND_PROJECT_SINGLETON_POLICY_ENFORCE")
+
+
+def cluster_modes(cluster):
+    """-> (admission_enforced, continuous_validation_enabled, [platform policy names]) for a GKE cluster document."""
+    b = (cluster or {}).get("binaryAuthorization") or {}
+    mode = b.get("evaluationMode") or ("PROJECT_SINGLETON_POLICY_ENFORCE" if b.get("enabled") else "DISABLED")
+    return (mode in GKE_ACTIVE_MODES, mode in GKE_CV_MODES, [x.get("name") for x in b.get("policyBindings") or [] if x.get("name")])
+
+
+def _gke_rule(pol, location, cluster_id, ns, sa):
+    """Most specific admission rule wins: service account (ns:sa) > namespace > cluster (location.cluster) > default."""
+    for kind, key in (("kubernetesServiceAccountAdmissionRules", "%s:%s" % (ns, sa)), ("kubernetesNamespaceAdmissionRules", ns),
+                      ("clusterAdmissionRules", "%s.%s" % (location, cluster_id))):
+        r = (pol.get(kind) or {}).get(key)
+        if r:
+            return r, kind
+    return pol["defaultAdmissionRule"], "defaultAdmissionRule"
+
+
+def pod_images(spec):
+    spec = spec or {}
+    return [c.get("image", "") for k in ("initContainers", "containers", "ephemeralContainers") for c in spec.get(k) or [] if c.get("image")]
+
+
+def gke_admit(store, project, location, cluster_id, cluster, ns, sa, pod_name, pod_spec, annotations=None, resolver=None, kms=None, record=True):
+    """Pod admission on a GKE cluster. -> {"subject": bool, "allowed": bool, "message": str, "decisions": [...]}. ``subject`` False when the
+    cluster's binaryAuthorization does not enforce the project singleton policy (the pod is not evaluated)."""
+    admit, _cv, _b = cluster_modes(cluster)
+    if not admit:
+        return {"subject": False, "allowed": True, "message": "", "decisions": []}
+    st = state(store)
+    name = "projects/%s/policy" % project
+    pol = get_policy(st, name, project)
+    images = pod_images(pod_spec)
+    bg = (annotations or {}).get(BREAKGLASS_POD)
+    breakglass = str(bg).lower() in ("true", "1", "yes") if bg is not None else False
+    rule, rule_kind = _gke_rule(pol, location, cluster_id, ns or "default", sa or "default")
+    res = "projects/%s/locations/%s/clusters/%s/namespaces/%s/pods/%s" % (project, location, cluster_id, ns, pod_name)
+    decisions = []
+    for img in images:
+        dg = _digest_of(img, resolver)
+        if breakglass:
+            d = _decide({"policy": name, "image": img, "digest": dg or "", "mode": "BREAKGLASS", "enforcementMode": ""},
+                        {"allowed": True, "enforced": False, "breakglass": True, "reason": "Breakglass annotation %s=true: policy bypassed." % BREAKGLASS_POD})
+            d["decision"] = "BREAKGLASS"
+        else:
+            d = evaluate(store, project, None, img, dg, platform="gke", kms=kms, rule=rule)
+            d["ruleSource"] = rule_kind
+        decisions.append(d)
+        if record:
+            _record(st, project, dict(d, platform="gke", resource=res))
+            _emit(store, {"kind": "admission", "platform": "gke", "project": project, "resource": res, "cluster": "%s.%s" % (location, cluster_id),
+                          "namespace": ns, "pod": pod_name, "decision": d})
+    bad = [d for d in decisions if not d["allowed"] and d["enforced"]]
+    msg = ""
+    if bad:
+        msg = "; ".join(d["reason"] for d in bad)
+    return {"subject": True, "allowed": not bad, "message": msg, "decisions": decisions}
+
+
+# ── GKE platform policy (continuous validation) ──────────────────────────
+_SEVERITY_RANK = {"MINIMAL": 1, "LOW": 2, "MEDIUM": 3, "HIGH": 4, "CRITICAL": 5}
+_MAX_ALLOWED = {"MAXIMUM_ALLOWED_SEVERITY_UNSPECIFIED": 0, "BLOCK_ALL": 0, "MINIMAL": 1, "LOW": 2, "MEDIUM": 3, "HIGH": 4, "CRITICAL": 5, "ALLOW_ALL": 99}
+_CHECK_KEYS = ("imageFreshnessCheck", "trustedDirectoryCheck", "simpleSigningAttestationCheck", "vulnerabilityCheck", "slsaCheck")
+
+
+def _validate_gke_policy(gp):
+    if not isinstance(gp, dict):
+        raise BaError(400, "INVALID_ARGUMENT", "gkePolicy must be an object.")
+    out = {}
+    al = (gp.get("imageAllowlist") or {}).get("allowPattern") or []
+    if al:
+        out["imageAllowlist"] = {"allowPattern": [str(x) for x in al]}
+    sets = []
+    for i, cs in enumerate(gp.get("checkSets") or []):
+        w = "gkePolicy.checkSets[%d]" % i
+        if not isinstance(cs, dict):
+            raise BaError(400, "INVALID_ARGUMENT", "%s must be an object." % w)
+        o = {"displayName": str(cs.get("displayName") or "check-set-%d" % i)}
+        sc = cs.get("scope") or {}
+        if sc:
+            if bool(sc.get("kubernetesNamespace")) == bool(sc.get("kubernetesServiceAccount")):
+                raise BaError(400, "INVALID_ARGUMENT", "%s.scope needs exactly one of kubernetesNamespace or kubernetesServiceAccount." % w)
+            o["scope"] = {k: str(sc[k]) for k in ("kubernetesNamespace", "kubernetesServiceAccount") if sc.get(k)}
+        if (cs.get("imageAllowlist") or {}).get("allowPattern"):
+            o["imageAllowlist"] = {"allowPattern": [str(x) for x in cs["imageAllowlist"]["allowPattern"]]}
+        checks = []
+        for j, ck in enumerate(cs.get("checks") or []):
+            kinds = [k for k in _CHECK_KEYS if k in ck]
+            if len(kinds) != 1:
+                raise BaError(400, "INVALID_ARGUMENT", "%s.checks[%d] needs exactly one of %s." % (w, j, ", ".join(_CHECK_KEYS)))
+            k = kinds[0]
+            if k == "slsaCheck":
+                raise BaError(400, "INVALID_ARGUMENT", "slsaCheck is not supported by this simulator.")
+            body = ck[k]
+            if k == "imageFreshnessCheck" and not isinstance(body.get("maxUploadAgeDays"), int):
+                raise BaError(400, "INVALID_ARGUMENT", "%s.checks[%d].imageFreshnessCheck.maxUploadAgeDays must be an integer." % (w, j))
+            if k == "trustedDirectoryCheck" and not body.get("trustedDirPatterns"):
+                raise BaError(400, "INVALID_ARGUMENT", "%s.checks[%d].trustedDirectoryCheck.trustedDirPatterns is required." % (w, j))
+            if k == "vulnerabilityCheck":
+                for f in ("maximumFixableSeverity", "maximumUnfixableSeverity"):
+                    if body.get(f, "ALLOW_ALL") not in _MAX_ALLOWED:
+                        raise BaError(400, "INVALID_ARGUMENT", "%s.checks[%d].vulnerabilityCheck.%s is not a valid severity." % (w, j, f))
+            if k == "simpleSigningAttestationCheck":
+                for a in body.get("attestationAuthenticators") or []:
+                    for pk in (a.get("pkixPublicKeySet") or {}).get("pkixPublicKeys") or []:
+                        try:
+                            pem_to_point(pk.get("publicKeyPem"))
+                        except ValueError as e:
+                            raise BaError(400, "INVALID_ARGUMENT", "%s.checks[%d]: %s" % (w, j, e))
+            checks.append({"displayName": str(ck.get("displayName") or "%s-%d" % (k, j)), k: body})
+        o["checks"] = checks
+        sets.append(o)
+    out["checkSets"] = sets
+    return out
+
+
+def _any_pattern(patterns, image):
+    base = _strip_digest(image)
+    notag = re.sub(r":[^/:]+$", "", base)
+    return next((p for p in patterns if any(_pattern_re(p).match(x) for x in (image, base, notag))), None)
+
+
+def _check_image(st, kind, body, image, digest, ctx):
+    """-> (conformant bool, explanation)."""
+    if kind == "trustedDirectoryCheck":
+        hit = _any_pattern(body.get("trustedDirPatterns") or [], image)
+        return (True, "image is in trusted directory %s" % hit) if hit else (False, "image %s is not in a trusted directory" % image)
+    if kind == "imageFreshnessCheck":
+        t = ctx["upload_time"](image) if callable(ctx.get("upload_time")) else None
+        if not t:
+            return False, "upload time of %s is unknown" % image
+        try:
+            age = (datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.fromisoformat(str(t).replace("Z", "+00:00"))).days
+        except Exception:  # noqa: BLE001
+            return False, "upload time %r is not valid" % t
+        return (age <= int(body["maxUploadAgeDays"]), "image is %d days old (maximum %d)" % (age, int(body["maxUploadAgeDays"])))
+    if kind == "simpleSigningAttestationCheck":
+        if not digest:
+            return False, "image %s has no resolvable digest, so no attestation can match" % image
+        projects = set(body.get("containerAnalysisAttestationProjects") or [])
+        for occ in st["occurrences"].values():
+            op = occ.get("name", "").split("/")[1] if occ.get("name", "").startswith("projects/") else ""
+            if projects and op not in projects or not occ.get("resourceUri", "").endswith(digest):
+                continue
+            for au in body.get("attestationAuthenticators") or []:
+                keys = [{"id": k.get("keyId") or "", "pkixPublicKey": {"publicKeyPem": k["publicKeyPem"]}}
+                        for k in (au.get("pkixPublicKeySet") or {}).get("pkixPublicKeys") or []]
+                if _verify_occurrence({"userOwnedGrafeasNote": {"publicKeys": keys}}, occ, digest, ctx.get("kms")):
+                    return True, "attestation verified by authenticator %s" % au.get("displayName", "")
+        return False, "no verifiable attestation by a trusted authenticator for %s" % digest
+    if kind == "vulnerabilityCheck":
+        vulns = ctx["vuln"](None) if callable(ctx.get("vuln")) else []
+        mine = [o for o in vulns if digest and str(o.get("resourceUri", "")).endswith(digest) or o.get("resourceUri", "").endswith(image)]
+        allowed, blocked = set(body.get("allowedCves") or []), set(body.get("blockedCves") or [])
+        for o in mine:
+            v = o.get("vulnerability") or {}
+            cve = v.get("shortDescription") or o.get("noteName", "").rsplit("/", 1)[-1]
+            if cve in blocked:
+                return False, "%s is a blocked CVE" % cve
+            if cve in allowed:
+                continue
+            fixable = bool((v.get("packageIssue") or [{}])[0].get("fixAvailable"))
+            limit = _MAX_ALLOWED.get(body.get("maximumFixableSeverity" if fixable else "maximumUnfixableSeverity", "ALLOW_ALL"), 99)
+            if _SEVERITY_RANK.get(str(v.get("severity")).upper(), 0) > limit:
+                return False, "%s has %s severity (%s allows up to rank %d)" % (cve, v.get("severity"), "fixable" if fixable else "unfixable", limit)
+        return True, "no vulnerability above the allowed severity"
+    return False, "unsupported check %s" % kind
+
+
+def validate_pod(store, project, policy_name, ns, sa, images, ctx):
+    """Evaluate one pod's images against a GKE platform policy. -> {"verdict", "images": [{"image","result","checkResults":[...]}]}"""
+    st = state(store)
+    pol = st["policies"].get(policy_name)
+    if pol is None or "gkePolicy" not in pol:
+        return {"verdict": "CONFORMANT", "images": [], "error": "policy %s not found" % policy_name}
+    gp = pol["gkePolicy"]
+    outs, bad = [], False
+    for img in images:
+        dg = _digest_of(img, ctx.get("resolver"))
+        if _any_pattern((gp.get("imageAllowlist") or {}).get("allowPattern") or [], img):
+            outs.append({"image": img, "result": "ALLOW", "allowlistResult": "ALLOWLISTED", "checkResults": []})
+            continue
+        results = []
+        for si, cs in enumerate(gp.get("checkSets") or []):
+            sc = cs.get("scope") or {}
+            if sc.get("kubernetesNamespace") and sc["kubernetesNamespace"] != ns:
+                continue
+            if sc.get("kubernetesServiceAccount") and sc["kubernetesServiceAccount"] != "%s:%s" % (ns, sa):
+                continue
+            if _any_pattern((cs.get("imageAllowlist") or {}).get("allowPattern") or [], img):
+                continue
+            for ci, ck in enumerate(cs.get("checks") or []):
+                kind = next(k for k in _CHECK_KEYS if k in ck)
+                ok, why = _check_image(st, kind, ck[kind], img, dg, ctx)
+                results.append({"checkSetName": cs["displayName"], "checkSetIndex": str(si), "checkName": ck["displayName"], "checkIndex": str(ci),
+                                "checkType": kind, "verdict": "CONFORMANT" if ok else "NON_CONFORMANT", "explanation": why})
+        deny = any(r["verdict"] != "CONFORMANT" for r in results)
+        bad = bad or deny
+        outs.append({"image": img, "result": "DENY" if deny else "ALLOW", "checkResults": results})
+    return {"verdict": "VIOLATES_POLICY" if bad else "CONFORMANT", "images": outs}
+
+
+def continuous_validate(store, project, clusters, only_policy=None, only_pod=None, resolver=None, kms=None, vuln=None, upload_time=None, emit=True):
+    """Re-evaluate the running pods of every CV-enabled cluster against its bound GKE platform policies. ``clusters``: [(location, cluster_id,
+    cluster document, k8s data plane state)]. Violations are logged (never blocked). -> list of pod results."""
+    st = state(store)
+    ctx = {"resolver": resolver, "kms": kms or getattr(store, "_ba_kms", None), "vuln": vuln, "upload_time": upload_time}
+    out = []
+    for location, cid_, cluster, cs in clusters:
+        _adm, cv, bindings = cluster_modes(cluster)
+        if not cv:
+            continue
+        for pname in bindings:
+            if only_policy and pname != only_policy:
+                continue
+            if not pname.startswith("projects/%s/" % project):
+                continue
+            for key, pod in sorted(((cs or {}).get("pods") or {}).items()):
+                if only_pod and key != only_pod:
+                    continue
+                ns = pod["metadata"].get("namespace", "default")
+                sa = (pod.get("spec") or {}).get("serviceAccountName") or "default"
+                r = validate_pod(store, project, pname, ns, sa, pod_images(pod.get("spec")), ctx)
+                rec = {"time": _now(), "project": project, "policy": pname, "cluster": "%s.%s" % (location, cid_), "namespace": ns,
+                       "pod": pod["metadata"]["name"], "verdict": r["verdict"], "images": r["images"]}
+                out.append(rec)
+                if r["verdict"] != "CONFORMANT":
+                    st["cv"].append(rec)
+                    del st["cv"][:-MAX_DECISIONS]
+                    if emit:
+                        _emit(store, {"kind": "continuous_validation", "project": project, "record": rec})
+    return out
 # ── REST ─────────────────────────────────────────────────────────────────
 def handles(path):
-    return bool(re.match(r"^/v1/projects/[^/]+/(policy|attestors|platforms/[^/]+/policies|occurrences)([/:?]|$)", path))
+    return bool(re.match(r"^/v1/projects/[^/]+/(policy|attestors|platforms/[^/:]+(?:/policies)?|occurrences|continuousValidation|attestations)([/:?]|$)", path))
 
 
 def _json(status, obj):
@@ -445,10 +776,12 @@ def _err(e):
     return _json(e.status, {"error": {"code": e.status, "message": e.message, "status": e.gstatus}})
 
 
-def dispatch(store, method, path, query=None, headers=None, body=b"", resolver=None, vuln=None):
-    """``vuln(project)`` -> Container Analysis VULNERABILITY occurrences from the Artifact Registry image scans."""
+def dispatch(store, method, path, query=None, headers=None, body=b"", resolver=None, vuln=None, kms=None, clusters=None, upload_time=None):
+    """``vuln(project)`` -> Container Analysis VULNERABILITY occurrences from the Artifact Registry image scans. ``kms(method, path, body)`` ->
+    (status, json) talks to the Cloud KMS core (KMS-backed attestor keys, signAndCreate); ``clusters(project)`` -> [(location, cluster id, cluster,
+    k8s data plane state)] for continuous validation; ``upload_time(image)`` -> ISO time (image freshness check)."""
     try:
-        return _dispatch(store, method.upper(), path, query or {}, body, resolver, vuln)
+        return _dispatch(store, method.upper(), path, query or {}, body, resolver, vuln, kms or getattr(store, "_ba_kms", None), clusters, upload_time)
     except BaError as e:
         return _err(e)
 
@@ -463,7 +796,36 @@ def _body(body):
     return v if isinstance(v, dict) else {}
 
 
-def _dispatch(store, method, path, query, body, resolver, vuln=None):
+def _sign_and_create(store, st, project, b, resolver, kms):
+    """Vyomi extension mirroring `gcloud container binauthz attestations sign-and-create --keyversion`: the payload for the image digest is
+    signed by a Cloud KMS EC_SIGN_P256_SHA256 key version (KMS core asymmetricSign) and stored as an ATTESTATION occurrence."""
+    if not callable(kms):
+        raise BaError(400, "FAILED_PRECONDITION", "Cloud KMS is not available.")
+    an = b.get("attestor") or ""
+    if an not in st["attestors"]:
+        raise BaError(404, "NOT_FOUND", "Attestor %s not found." % an)
+    art = str(b.get("artifactUrl") or "")
+    dg = _digest_of(art, resolver)
+    if not dg:
+        raise BaError(400, "INVALID_ARGUMENT", "artifactUrl must reference an image digest, or a tag the registry can resolve.")
+    kv = kms_version(b.get("keyVersion"))
+    if not kv:
+        raise BaError(400, "INVALID_ARGUMENT", "keyVersion must be a Cloud KMS cryptoKeyVersion resource name.")
+    ref = re.sub(r"(@sha256:[0-9a-f]{64})$", "", art)
+    payload = container_payload(ref, dg)
+    status, js = kms("POST", "/v1/%s:asymmetricSign" % kv, {"digest": {"sha256": base64.b64encode(hashlib.sha256(payload).digest()).decode()}})
+    if status != 200:
+        raise BaError(status, js.get("error", {}).get("status", "FAILED_PRECONDITION"), "Cloud KMS signing failed: %s" % js.get("error", {}).get("message", status))
+    att = {"serializedPayload": base64.b64encode(payload).decode(), "signatures": [{"signature": js["signature"], "publicKeyId": "//cloudkms.googleapis.com/v1/" + kv}]}
+    note = st["attestors"][an]["userOwnedGrafeasNote"]["noteReference"]
+    uri = ref + "@" + dg
+    oid = hashlib.sha256((uri + note + js["signature"]).encode()).hexdigest()[:16]
+    name = "projects/%s/occurrences/%s" % (project, oid)
+    st["occurrences"][name] = {"name": name, "resourceUri": uri, "noteName": note, "kind": "ATTESTATION", "attestation": att, "createTime": _now(), "updateTime": _now()}
+    return _json(200, st["occurrences"][name])
+
+
+def _dispatch(store, method, path, query, body, resolver, vuln=None, kms=None, clusters=None, upload_time=None):
     st = state(store)
     m = re.match(r"^/v1/projects/([^/]+)/(.*)$", path)
     project, rest = m.group(1), m.group(2)
@@ -480,7 +842,7 @@ def _dispatch(store, method, path, query, body, resolver, vuln=None):
             return _json(200, st["policies"][name])
         if verb == "evaluate" and method == "POST":   # Vyomi extension: dry-run an image against this policy
             b = _body(body)
-            return _json(200, evaluate(store, project, "", b.get("image", ""), b.get("digest") or (resolver(b["image"]) if resolver and b.get("image") else None)))
+            return _json(200, evaluate(store, project, "", b.get("image", ""), b.get("digest") or (resolver(b["image"]) if resolver and b.get("image") else None), kms=kms))
         if verb == "decisions" and method == "GET":    # Vyomi extension: the admission decision log
             return _json(200, {"decisions": [d for d in st["decisions"] if d.get("project") == project]})
         raise BaError(405, "METHOD_NOT_ALLOWED", "Unsupported %s on policy." % method)
@@ -506,9 +868,14 @@ def _dispatch(store, method, path, query, body, resolver, vuln=None):
                 return _json(200, st["policies"][name])
             raise BaError(405, "METHOD_NOT_ALLOWED", "Unsupported %s." % method)
         name = _norm_policy_name(project, platform, pid)
+        if verb == "runContinuousValidation" and method == "POST":    # Vyomi extension: validate the running pods now
+            if platform != "gke" or "gkePolicy" not in st["policies"].get(name, {}):
+                raise BaError(404, "NOT_FOUND", "GKE platform policy %s not found." % name)
+            res = continuous_validate(store, project, clusters(project) if callable(clusters) else [], only_policy=name, resolver=resolver, kms=kms, vuln=vuln, upload_time=upload_time)
+            return _json(200, {"results": res, "violations": sum(1 for r in res if r["verdict"] != "CONFORMANT")})
         if verb == "evaluate" and method == "POST":
             b = _body(body)
-            return _json(200, evaluate(store, project, name, b.get("image", ""), b.get("digest") or (resolver(b["image"]) if resolver and b.get("image") else None)))
+            return _json(200, evaluate(store, project, name, b.get("image", ""), b.get("digest") or (resolver(b["image"]) if resolver and b.get("image") else None), kms=kms))
         if method == "GET":
             if name not in st["policies"]:
                 raise BaError(404, "NOT_FOUND", "Policy %s not found." % name)
@@ -524,6 +891,24 @@ def _dispatch(store, method, path, query, body, resolver, vuln=None):
                 raise BaError(404, "NOT_FOUND", "Policy %s not found." % name)
             return _json(200, {})
         raise BaError(405, "METHOD_NOT_ALLOWED", "Unsupported %s." % method)
+    if rest == "platforms/gke" and verb == "admissionEvaluate" and method == "POST":
+        # Vyomi extension: what the GKE admission webhook would decide for a pod (no cluster needed; `cluster` "<location>.<id>" picks cluster rules)
+        b = _body(body)
+        loc, _, cl = str(b.get("cluster") or "").partition(".")
+        pod_spec = b.get("podSpec") or {"containers": [{"image": i} for i in b.get("images") or []]}
+        cdoc = {"binaryAuthorization": {"evaluationMode": "PROJECT_SINGLETON_POLICY_ENFORCE"}}
+        r = gke_admit(store, project, loc or "-", cl or "-", cdoc, b.get("namespace") or "default", b.get("serviceAccount") or "default", b.get("podName") or "pod",
+                      pod_spec, b.get("annotations") or {}, resolver, kms, record=bool(b.get("record")))
+        return _json(200, r)
+    if rest == "continuousValidation":
+        if method == "GET" and not verb:
+            return _json(200, {"results": [r for r in st["cv"] if r.get("project") == project]})
+        if method == "POST" and verb == "run":
+            res = continuous_validate(store, project, clusters(project) if callable(clusters) else [], resolver=resolver, kms=kms, vuln=vuln, upload_time=upload_time)
+            return _json(200, {"results": res, "violations": sum(1 for r in res if r["verdict"] != "CONFORMANT")})
+        raise BaError(405, "METHOD_NOT_ALLOWED", "Unsupported %s on continuousValidation." % method)
+    if rest == "attestations" and verb == "signAndCreate" and method == "POST":
+        return _sign_and_create(store, st, project, _body(body), resolver, kms)
     # attestors
     am = re.match(r"^attestors(?:/([^/]+))?$", rest)
     if am:
@@ -538,7 +923,7 @@ def _dispatch(store, method, path, query, body, resolver, vuln=None):
                     raise BaError(400, "INVALID_ARGUMENT", "attestorId is required.")
                 if pre + aid in st["attestors"]:
                     raise BaError(409, "ALREADY_EXISTS", "Attestor %s already exists." % (pre + aid))
-                st["attestors"][pre + aid] = _validate_attestor(project, aid, _body(body))
+                st["attestors"][pre + aid] = _validate_attestor(project, aid, _body(body), kms)
                 return _json(200, st["attestors"][pre + aid])
             raise BaError(405, "METHOD_NOT_ALLOWED", "Unsupported %s." % method)
         name = pre + aid
@@ -549,7 +934,7 @@ def _dispatch(store, method, path, query, body, resolver, vuln=None):
             occ = {"noteName": st["attestors"][name]["userOwnedGrafeasNote"]["noteReference"], "attestation": b.get("attestation") or {}}
             uri = b.get("occurrenceResourceUri", "")
             dg = re.search(r"(sha256:[0-9a-f]{64})", uri)
-            ok = bool(dg) and _verify_occurrence(st["attestors"][name], occ, dg.group(1))
+            ok = bool(dg) and _verify_occurrence(st["attestors"][name], occ, dg.group(1), kms)
             return _json(200, {"result": "VERIFIED" if ok else "ATTESTATION_NOT_VERIFIABLE",
                                **({} if ok else {"denialReason": "No signature verified against the attestor's public keys for the image digest."})})
         if method == "GET":
@@ -559,7 +944,7 @@ def _dispatch(store, method, path, query, body, resolver, vuln=None):
         if method == "PUT":
             if name not in st["attestors"]:
                 raise BaError(404, "NOT_FOUND", "Attestor %s not found." % name)
-            st["attestors"][name] = _validate_attestor(project, aid, _body(body))
+            st["attestors"][name] = _validate_attestor(project, aid, _body(body), kms)
             return _json(200, st["attestors"][name])
         if method == "DELETE":
             if name not in st["attestors"]:

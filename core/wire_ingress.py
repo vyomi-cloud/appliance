@@ -304,6 +304,9 @@ def _project_of(path: str) -> str:
 _VPCSC_SERVICES = {"gcs": "gcp-gcs", "gcp_secrets": "gcp-secretmanager", "gcp_kms": "gcp-kms", "gcp_bigquery": "gcp-bigquery"}   # wire_ingress service -> router svc the VPC-SC gate knows
 
 
+_ORGPOLICY_SERVICES = {"gcs": "gcp-gcs", "gcp_secrets": "gcp-secretmanager", "gcp_kms": "gcp-kms", "gcp_bigquery": "gcp-bigquery", "gcp_iam": "gcp-iam", "gcp_compute": "gcp-compute-vm"}
+
+
 def dispatch_service(service: str, method: str, path: str, query: dict, headers: dict,
                      body: bytes, router: AwsWireRouter | None = None, account: str | None = None,
                      on_publish=None) -> dict:
@@ -315,6 +318,14 @@ def dispatch_service(service: str, method: str, path: str, query: dict, headers:
             _blocked = None
         if _blocked is not None:
             return _blocked
+    if service in _ORGPOLICY_SERVICES and (method.upper() in ("POST", "PUT", "PATCH") or service == "gcs"):
+        try:    # Organization Policy (core/gcp_orgpolicy_core.py): the same gate the Mesh/Nano router runs; the org-policy store is the one the /v2 policies wire writes
+            from core import gcp_security_enforce as _se
+            _og = _se.orgpolicy_gate(new_services_router() or router or appliance_router(), _ORGPOLICY_SERVICES[service], method, path, query or {}, headers or {}, body or b"")
+        except Exception:
+            _og = None
+        if _og is not None:
+            return _og
     out = _dispatch_service(service, method, path, query, headers, body, router, account, on_publish)
     if service.startswith("gcp") and method.upper() != "GET":
         try:   # Admin Activity audit log + Eventarc audit triggers (core/gcp_audit_core.py); never affects the response
@@ -344,18 +355,6 @@ def _dispatch_service(service: str, method: str, path: str, query: dict, headers
         resp = s3_object_core.dispatch(r.s3, method, path, query, headers, body)
         return {"status": resp.status, "headers": dict(resp.headers or {}), "body": resp.body or b""}
     if service == "gcs":
-        try:    # Organization Policy request gate (core/gcp_orgpolicy_core.py): the org-policy store is the one the /v2 policies wire writes
-            from core import gcp_orgpolicy_core as _orgp
-            _nr = new_services_router() or r
-            try:
-                _jb = _json.loads(body) if body[:1] == b"{" else {}
-            except Exception:
-                _jb = {}
-            _orgp.request_gate(getattr(_nr, "gcp_rm", None), method, path, query or {}, _jb)
-        except _orgp.Violation as _v:
-            return _orgp.violation_response(_v)
-        except Exception:
-            pass
         resp = gcp_storage_core.dispatch(r.gcs, method, path, query, headers, body)
         hdrs = dict(resp.headers or {})
         if resp.media_type and not any(k.lower() == "content-type" for k in hdrs):
