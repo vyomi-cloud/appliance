@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-11T06:43:49+00:00
+
+Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (7): maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-11T05:43:46+00:00
 
 Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4363 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - 🔧 `operation-added` AWS iam: new operation TagWorkloadIdentityProvider
 - 🔧 `operation-added` AWS iam: new operation TagWorkloadIdentityTemplate
 - 🔧 `operation-added` AWS iam: new operation UntagWorkloadIdentityProvider
-- 🔧 `operation-added` AWS iam: new operation UntagWorkloadIdentityTemplate
-- 🔧 `operation-added` AWS iam: new operation UpdateWorkloadIdentityProviderOutboundSigner
-- · `announcement` AWS Agent Registry now includes fleet view for centralized agent governance ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-agent-registry-fleet-view-governance/))
-- · `announcement` Amazon Bedrock AgentCore now brings third-party guardrails to AgentCore policy ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-policy-3-p-guardrails/))
-- · `announcement` Amazon Bedrock AgentCore runtime now supports Strands Box  ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-runtime-strands-box/))
-- · `announcement` Amazon CloudWatch Omni now includes agent experiments, agent cost, and SLOs ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/cloudwatch-omni-agent-observability-v2/))
-- · `announcement` Amazon EKS announces support for agent and workload identity (Preview) ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/eks-supports-iam-for-agents-preview/))
-- · `announcement` Amazon Redshift Serverless now lets you run SQL within seconds with no setup ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/redshift-serverless-express-configuration/))
-- · `announcement` Amazon Redshift extension for DuckDB brings warehouse scale to local SQL ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-redshift-duckdb-extension/))
-- · `announcement` Claude Managed Agents for Amazon Bedrock is now available in preview   ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/claude-managed-agents-amazon-bedrock-preview/))
