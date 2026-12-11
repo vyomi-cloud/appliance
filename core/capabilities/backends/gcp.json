@@ -1662,20 +1662,22 @@
  },
  "security-controls": {
   "title": "Cloud Armor, VPC Service Controls and Identity-Aware Proxy",
-  "summary": "Vyomi's own rule engines hold Cloud Armor security policies, Access Context Manager perimeters and IAP settings, and decide a sample request or call you submit; they do not sit in front of live traffic.",
+  "summary": "Vyomi's own rule engines hold Cloud Armor policies, Access Context Manager perimeters and IAP settings. Perimeters are enforced on Storage, BigQuery, KMS and Secret Manager calls; Cloud Armor and IAP run on a Vyomi load-balancer request path; violations go to Cloud Audit Logs and Security Command Center.",
   "wire": [
    "Compute Engine REST /compute/v1 securityPolicies (insert, addRule, patchRule, removeRule, getRule)",
    "Access Context Manager REST v1 (accessPolicies, accessLevels, servicePerimeters)",
    "Identity-Aware Proxy REST v1 (iapSettings, brands, identityAwareProxyClients)",
    "gcloud compute security-policies, gcloud access-context-manager",
-   "Vyomi evaluate extensions (not Google APIs)"
+   "Vyomi evaluate extensions (not Google APIs)",
+   "Certificate Authority Service REST v1 (caPools, certificateAuthorities, certificates, certificateRevocationLists, certificateTemplates)",
+   "gcloud privateca"
   ],
   "offline": {
    "kind": "inhouse",
    "tech": [
     "Python core (appliance simulator)"
    ],
-   "notes": "core/gcp_security_core.py and core/gcp_cel_core.py; state lives in the appliance store, policies in the schema-driven compute store, IAP access bindings in the gcp_iam_core policy store."
+   "notes": "core/gcp_security_core.py, core/gcp_security_enforce.py, core/gcp_privateca_core.py and core/gcp_cel_core.py; state lives in the appliance store, policies in the schema-driven compute store, IAP access bindings in the gcp_iam_core policy store. The VPC-SC gate is called from core/aws_wire_router.py and core/wire_ingress.py."
   },
   "nano": {
    "kind": "inhouse",
@@ -1686,16 +1688,19 @@
   },
   "differs": [
    "Decisions are Vyomi's deterministic rules, not Google's managed engines; WAF signatures are pattern checks modelled on OWASP CRS families.",
-   "Nothing is enforced on live traffic or on calls between Vyomi services; you ask the evaluate extensions.",
-   "IAP tokens are signed by a Vyomi key published at /v1/vyomi/iap/jwks."
+   "Enforcement covers four services and a Vyomi load-balancer test path; the caller's identity and network origin come from x-vyomi-* request headers.",
+   "IAP tokens are signed by a Vyomi key published at /v1/vyomi/iap/jwks; CA keys live in Vyomi state, not Cloud KMS."
   ],
   "notInScope": [
    "Adaptive Protection, bot management and reCAPTCHA",
-   "VPC-SC violation logs and device attestation",
-   "Real IAP reverse proxy and OAuth consent screens"
+   "Device attestation",
+   "Real IAP reverse proxy and OAuth consent screens",
+   "Cloud KMS-backed CA keys, CA import/export and Cloud IDS"
   ],
   "sources": [
    "core/gcp_security_core.py",
+   "core/gcp_security_enforce.py",
+   "core/gcp_privateca_core.py",
    "core/gcp_cel_core.py",
    "core/capabilities/gcp/security-controls.json"
   ]

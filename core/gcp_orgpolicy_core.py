@@ -41,7 +41,7 @@ _C = [
     ("gcp.restrictCmekCryptoKeyProjects", "list", "Restrict which projects may supply KMS CryptoKeys for CMEK", "Restricts the projects that can provide customer-managed encryption keys.", "gcp", ""),
     ("gcp.restrictNonCmekServices", "list", "Restrict which services may create resources without CMEK", "Services listed here must use customer-managed encryption keys.", "gcp", ""),
     ("gcp.detailedAuditLoggingMode", "boolean", "Detailed audit logging mode", "When enforced, audit logs include the request and response for supported services.", "gcp", ""),
-    ("compute.disableSerialPortAccess", "boolean", "Disable VM serial port access", "When enforced, interactive serial port access to VMs is disabled.", "compute", ""),
+    ("compute.disableSerialPortAccess", "boolean", "Disable VM serial port access", "When enforced, interactive serial port access to VMs is disabled.", "compute", "compute"),
     ("compute.disableSerialPortLogging", "boolean", "Disable VM serial port logging to Stackdriver", "When enforced, serial port output is not written to Cloud Logging.", "compute", ""),
     ("compute.requireOsLogin", "boolean", "Require OS Login", "When enforced, new projects have OS Login enabled by default.", "compute", ""),
     ("compute.requireShieldedVm", "boolean", "Shielded VMs", "When enforced, Compute Engine VMs must use Shielded VM images.", "compute", ""),
@@ -49,16 +49,16 @@ _C = [
     ("compute.disableNestedVirtualization", "boolean", "Disable VM nested virtualization", "When enforced, nested virtualization is disabled for Compute Engine VMs.", "compute", ""),
     ("compute.disableGuestAttributesAccess", "boolean", "Disable guest attributes of Compute Engine metadata", "When enforced, applications cannot query guest attributes.", "compute", ""),
     ("compute.disableVpcExternalIpv6", "boolean", "Disable VPC external IPv6 usage", "When enforced, subnets cannot be configured with external IPv6.", "compute", ""),
-    ("compute.vmExternalIpAccess", "list", "Define allowed external IPs for VM instances", "Defines the VM instances (by full resource name) allowed to use external IP addresses. Default: all denied when a policy exists.", "compute", ""),
-    ("compute.vmCanIpForward", "list", "Define allowed VM instances for IP forwarding", "Defines the VM instances that can enable IP forwarding.", "compute", ""),
+    ("compute.vmExternalIpAccess", "list", "Define allowed external IPs for VM instances", "Defines the VM instances (by full resource name) allowed to use external IP addresses. Default: all denied when a policy exists.", "compute", "compute"),
+    ("compute.vmCanIpForward", "list", "Define allowed VM instances for IP forwarding", "Defines the VM instances that can enable IP forwarding.", "compute", "compute"),
     ("compute.trustedImageProjects", "list", "Define trusted image projects", "Restricts the projects whose images can be used to create disks and instances.", "compute", ""),
     ("compute.restrictSharedVpcHostProjects", "list", "Restrict shared VPC host projects", "Restricts the host projects that service projects can attach to.", "compute", ""),
     ("compute.restrictSharedVpcSubnetworks", "list", "Restrict shared VPC subnetworks", "Restricts the subnetworks that resources in a service project can use.", "compute", ""),
     ("compute.restrictLoadBalancerCreationForTypes", "list", "Restrict load balancer creation for types", "Restricts the load balancer types that can be created.", "compute", ""),
     ("compute.restrictProtocolForwardingCreationForTypes", "list", "Restrict protocol forwarding based on type of IP address", "Restricts forwarding rules by IP type (INTERNAL, EXTERNAL).", "compute", ""),
     ("compute.restrictVpnPeerIPs", "list", "Restrict VPN peer IPs", "Restricts the VPN peer IP addresses that Cloud VPN tunnels can connect to.", "compute", ""),
-    ("sql.restrictPublicIp", "boolean", "Restrict public IP access on Cloud SQL instances", "When enforced, Cloud SQL instances cannot have public IP addresses.", "sql", ""),
-    ("sql.restrictAuthorizedNetworks", "boolean", "Restrict authorized networks on Cloud SQL instances", "When enforced, authorized networks cannot be added to Cloud SQL instances.", "sql", ""),
+    ("sql.restrictPublicIp", "boolean", "Restrict public IP access on Cloud SQL instances", "When enforced, Cloud SQL instances cannot have public IP addresses.", "sql", "sql"),
+    ("sql.restrictAuthorizedNetworks", "boolean", "Restrict authorized networks on Cloud SQL instances", "When enforced, authorized networks cannot be added to Cloud SQL instances.", "sql", "sql"),
     ("run.allowedIngress", "list", "Allowed ingress settings (Cloud Run)", "Restricts the ingress settings Cloud Run services can use (all, internal, internal-and-cloud-load-balancing).", "run", ""),
     ("run.allowedVPCEgress", "list", "Allowed VPC egress settings (Cloud Run)", "Restricts the VPC egress settings Cloud Run services can use.", "run", ""),
     ("run.requireInvokerIam", "boolean", "Require IAM invoker check for Cloud Run services", "When enforced, Cloud Run services must require the IAM invoker permission.", "run", ""),
@@ -301,12 +301,51 @@ class Violation(Exception):
 _BUCKET_CREATE = re.compile(r"^/storage/v1/b/?$")
 
 
+_INSTANCE_INSERT = re.compile(r"^/compute/[^/]+/projects/([^/]+)/zones/([^/]+)/instances/?$")
+_SQL_INSERT = re.compile(r"^/sql/v1(?:beta4)?/projects/([^/]+)/instances/?$")
+
+
+def _gate_instance(store, project, zone, body):
+    """Compute instance insert: compute.vmExternalIpAccess (external access configs), compute.vmCanIpForward, compute.disableSerialPortAccess."""
+    node = "projects/" + project
+    full = "projects/%s/zones/%s/instances/%s" % (project, zone, body.get("name", ""))
+    if any(ni.get("accessConfigs") for ni in body.get("networkInterfaces") or []):
+        ok, why = allows(store, node, "compute.vmExternalIpAccess", full)
+        if not ok:
+            raise Violation("compute.vmExternalIpAccess", node, f"external IP access is not allowed for instance '{full}' ({why}).")
+    if body.get("canIpForward"):
+        ok, why = allows(store, node, "compute.vmCanIpForward", full)
+        if not ok:
+            raise Violation("compute.vmCanIpForward", node, f"IP forwarding is not allowed for instance '{full}' ({why}).")
+    meta = {i.get("key"): str(i.get("value", "")).lower() for i in (body.get("metadata") or {}).get("items") or []}
+    if meta.get("serial-port-enable") in ("true", "1", "y", "yes") and enforced(store, node, "compute.disableSerialPortAccess"):
+        raise Violation("compute.disableSerialPortAccess", node, "interactive serial port access cannot be enabled on this instance.")
+    return None
+
+
+def _gate_sql_instance(store, project, body):
+    """Cloud SQL instance insert: sql.restrictPublicIp (public IPv4 is on unless ipv4Enabled is false), sql.restrictAuthorizedNetworks."""
+    node = "projects/" + project
+    ipc = (body.get("settings") or {}).get("ipConfiguration") or {}
+    if enforced(store, node, "sql.restrictPublicIp") and ipc.get("ipv4Enabled") is not False:
+        raise Violation("sql.restrictPublicIp", node, "Cloud SQL instances cannot have a public IP address (set settings.ipConfiguration.ipv4Enabled to false).")
+    if enforced(store, node, "sql.restrictAuthorizedNetworks") and ipc.get("authorizedNetworks"):
+        raise Violation("sql.restrictAuthorizedNetworks", node, "authorized networks cannot be added to Cloud SQL instances.")
+    return None
+
+
 def request_gate(store, method, path, query=None, body=None):
     """Called by the Mesh router / Nano router before a GCP request is dispatched. -> None, or a Violation. Hooks (the `enforcedBy`
     entries of the catalog): GCS bucket creation (gcp.resourceLocations, storage.uniformBucketLevelAccess, storage.publicAccessPrevention)."""
     if store is None or str(method).upper() != "POST":
         return None
     p = str(path).split("?", 1)[0]
+    mi = _INSTANCE_INSERT.match(p)
+    if mi:
+        return _gate_instance(store, mi.group(1), mi.group(2), body or {})
+    ms = _SQL_INSERT.match(p)
+    if ms:
+        return _gate_sql_instance(store, ms.group(1), body or {})
     if not _BUCKET_CREATE.match(p):
         return None
     q = query or {}

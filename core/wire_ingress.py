@@ -301,9 +301,20 @@ def _project_of(path: str) -> str:
     return segs[1] if len(segs) > 1 and segs[0] == "projects" else ""
 
 
+_VPCSC_SERVICES = {"gcs": "gcp-gcs", "gcp_secrets": "gcp-secretmanager", "gcp_kms": "gcp-kms", "gcp_bigquery": "gcp-bigquery"}   # wire_ingress service -> router svc the VPC-SC gate knows
+
+
 def dispatch_service(service: str, method: str, path: str, query: dict, headers: dict,
                      body: bytes, router: AwsWireRouter | None = None, account: str | None = None,
                      on_publish=None) -> dict:
+    if service in _VPCSC_SERVICES:
+        try:    # VPC Service Controls: enforced perimeters deny with the real 403, dry-run ones only log (core/gcp_security_enforce.py)
+            from core import gcp_security_enforce as _se
+            _blocked = _se.gate(new_services_router() or router or appliance_router(), _VPCSC_SERVICES[service], method, path, query or {}, headers or {}, body or b"")
+        except Exception:
+            _blocked = None
+        if _blocked is not None:
+            return _blocked
     out = _dispatch_service(service, method, path, query, headers, body, router, account, on_publish)
     if service.startswith("gcp") and method.upper() != "GET":
         try:   # Admin Activity audit log + Eventarc audit triggers (core/gcp_audit_core.py); never affects the response

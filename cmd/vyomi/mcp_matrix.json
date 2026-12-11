@@ -2923,14 +2923,14 @@
      "status": "v4"
     },
     {
-     "capabilities": 3,
+     "capabilities": 5,
      "id": "security-controls",
      "level_counts": {
       "nano": {
-       "limited": 3
+       "limited": 5
       },
       "offline": {
-       "limited": 3
+       "limited": 5
       }
      },
      "levels": {
