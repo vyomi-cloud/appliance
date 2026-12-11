@@ -28,6 +28,7 @@ export const SERVICES = [
   { id: "monitor", title: "Monitor", type: "Microsoft.Insights", category: "Management and governance", icon: "monitor", load: () => import("./monitor/index.jsx") },
   { id: "loganalytics", title: "Log Analytics workspaces", type: "Microsoft.OperationalInsights/workspaces", category: "Management and governance", icon: "loganalytics", load: () => import("./loganalytics/index.jsx") },
   { id: "defender", title: "Microsoft Defender for Cloud", type: "Microsoft.Security", category: "Security", icon: "defender", load: () => import("./defender/index.jsx") },
+  { id: "sentinel", title: "Microsoft Sentinel", type: "Microsoft.SecurityInsights", category: "Security", icon: "defender", load: () => import("./sentinel/index.jsx") },
   { id: "entra", title: "Microsoft Entra ID", type: "Identity", category: "Identity", icon: "entra", load: () => import("./entra/index.jsx") },
   { id: "managementgroups", title: "Management groups", type: "Microsoft.Management/managementGroups", category: "Management and governance", icon: "subscriptions", load: () => import("./managementgroups/index.jsx") },
   { id: "subscriptions", title: "Subscriptions", type: "Microsoft.Resources/subscriptions", category: "Management and governance", icon: "subscriptions", load: () => import("./subscriptions/index.jsx") },

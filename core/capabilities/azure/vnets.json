@@ -126,8 +126,8 @@
  "azure.vnets.private_endpoints": {
   "title": "Private endpoints",
   "level": { "nano": "limited", "offline": "limited" },
-  "limitations": ["Microsoft.Network/privateEndpoints is a real ARM resource: the subnet and target resource must exist, groupIds are validated per target type, a private IP is allocated from the subnet (never .0-.3), customDnsConfigs carry the privatelink FQDN, and a privateEndpointConnections child is written on the target (auto-Approved, or Pending for manual connections) where approve/reject/delete flow back to the endpoint. No packet is routed: the endpoint does not change how the target's own data plane is reached, publicNetworkAccess=Disabled is not enforced against traffic, and private DNS zone groups are not created. Targets: storage, Key Vault, SQL, Cosmos DB, Container Registry, Redis; App Configuration and Cognitive Services connections are mirrored onto the target resource's own privateEndpointConnections list and approve/reject/delete there flows back to the endpoint."],
-  "tests": ["tests/conformance/test_azure_netsvc_core.py"]
+  "limitations": ["Microsoft.Network/privateEndpoints is a real ARM resource: the subnet and target resource must exist, groupIds are validated per target type, a private IP is allocated from the subnet (never .0-.3), customDnsConfigs carry the privatelink FQDN, and a privateEndpointConnections child is written on the target (auto-Approved, or Pending for manual connections) where approve/reject/delete flow back to the endpoint. No packet is routed: the endpoint does not change how the target's own data plane is reached, publicNetworkAccess=Disabled is not enforced against traffic, and no private DNS resolution happens. privateDnsZoneGroups under an endpoint are validated (config names unique, id of a Microsoft.Network/privateDnsZones zone; the zone itself need not exist) and linked: each config reports the A recordSets the endpoint's customDnsConfigs would register in that zone, refreshed when the endpoint changes, removed with the endpoint (grade C: not differential-tested; no record is written into a private DNS zone resource). Targets: storage, Key Vault, SQL, Cosmos DB, Container Registry, Redis; App Configuration and Cognitive Services connections are mirrored onto the target resource's own privateEndpointConnections list and approve/reject/delete there flows back to the endpoint."],
+  "tests": ["tests/conformance/test_azure_netsvc_core.py", "tests/conformance/test_azure_security_behavior.py"]
  },
  "azure.vnets.bastion": {
   "title": "Azure Bastion",
@@ -150,12 +150,12 @@
    "offline": "limited"
   },
   "limitations": [
-   "Azure Firewall and firewall policies are real ARM resources (AzureFirewallSubnet /26, Standard static public IP, tier must match the policy, Basic requires a management subnet + IP, rule collection / group priorities 100-65000 and unique, a private IP is allocated from the subnet; policies in use cannot be deleted). The rule base is EVALUATED on both substrates through the simulator action POST .../azureFirewalls/{fw}/evaluate (core/azure_firewall_eval.py): DNAT, then network, then application rules, each by rule-collection-group then rule-collection priority, base-policy rules first, implicit deny, IP/CIDR/range/FQDN (leading wildcard) and port-range matching, and the DNAT translation is reported. Not modelled: the firewall is not inserted into UDR/netsim routing (no VM traffic is filtered), threat-intelligence deny, IDPS, TLS inspection, IP Groups / FQDN tags / web categories (rules using them are skipped and reported), SNAT; the Rules / Threat intelligence / IDPS authoring screens are not built."
+   "Azure Firewall and firewall policies are real ARM resources (AzureFirewallSubnet /26, Standard static public IP, tier must match the policy, Basic requires a management subnet + IP, rule collection / group priorities 100-65000 and unique, a private IP is allocated from the subnet; policies in use cannot be deleted). The rule base is EVALUATED on both substrates through the simulator action POST .../azureFirewalls/{fw}/evaluate (core/azure_firewall_eval.py): DNAT, then network, then application rules, each by rule-collection-group then rule-collection priority, base-policy rules first, implicit deny, IP/CIDR/range/FQDN (leading wildcard) and port-range matching, and the DNAT translation is reported. The same evaluation is available for a policy alone (POST .../firewallPolicies/{policy}/evaluate). Also evaluated (grade C: from the documented semantics, not differential-tested against a real firewall): threat-intelligence Off/Alert/Deny ahead of every rule (indicators = Microsoft's documented test FQDN plus the request's threatIntelIndicators, honouring threatIntelWhitelist; Alert records an alert and continues, Basic is alert-only), IP Groups (Microsoft.Network/ipGroups, source and destination) and a built-in table of common FQDN tags (representative members only), and TLS inspection reported as tlsInspected for terminateTLS application rules on a Premium policy with a certificate authority (nothing is decrypted). Not modelled: the firewall is not inserted into UDR/netsim routing (no VM traffic is filtered), IDPS signatures, web categories / URL filtering (rules using them are skipped and reported), SNAT; the Rules / Threat intelligence / IDPS authoring screens are not built."
   ],
   "tests": [
    "tests/conformance/test_azure_netsvc_core.py",
    "tests/conformance/test_azure_firewall_eval.py"
-  ]
+  , "tests/conformance/test_azure_security_behavior.py"]
  },
  "azure.vnets.ddos": {
   "title": "DDoS protection",
@@ -164,11 +164,11 @@
    "offline": "limited"
   },
   "limitations": [
-   "DDoS protection plans are real ARM resources; attaching a plan to a vnet is validated and tracked (the plan lists its protected vnets, an in-use plan cannot be deleted). No attack mitigation or telemetry exists: nothing is ever scrubbed, and DDoS metrics/alerts are not produced."
+   "DDoS protection plans are real ARM resources; attaching a plan to a vnet is validated and tracked (the plan lists its protected vnets, an in-use plan cannot be deleted). Public IPs accept ddosSettings (protectionMode Enabled/Disabled/VirtualNetworkInherited, optional plan; validated, listed on the plan as publicIPAddresses) and the Vyomi action GET .../ddosProtectionPlans/{plan}/vyomiProtectionState reports Protected / NotProtected per vnet and public IP from the configuration (grade C; Protected means configured, never mitigating; VirtualNetworkInherited is not resolved through NIC/subnet association). No attack mitigation or telemetry exists: nothing is ever scrubbed, and DDoS metrics/alerts are not produced."
   ],
   "tests": [
    "tests/conformance/test_azure_netsvc_core.py"
-  ]
+  , "tests/conformance/test_azure_security_behavior.py"]
  },
  "azure.vnets.connected_devices": {
   "title": "Connected devices",

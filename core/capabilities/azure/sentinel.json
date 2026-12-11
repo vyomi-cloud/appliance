@@ -1,0 +1,81 @@
+{
+ "$doc": "Vyomi capability registry — Microsoft Sentinel. See aws/s3.json for the contract.",
+ "azure.sentinel.onboarding": {
+  "title": "Enable Microsoft Sentinel on a Log Analytics workspace",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "onboardingStates/default PUT/GET/DELETE (Microsoft.SecurityInsights extension resource under the workspace; the workspace must exist). Every other Sentinel resource needs the workspace onboarded (400 WorkspaceNotOnboarded); offboarding deletes the workspace's Sentinel resources. Grade C: shaped from the documented API, not differential-tested against real Sentinel. No tenant telemetry exists: see azure.sentinel.analytics for what rules can see."
+  ],
+  "tests": [
+   "tests/conformance/test_azure_security_behavior.py"
+  ]
+ },
+ "azure.sentinel.analytics": {
+  "title": "Analytics rules (scheduled KQL) and the KQL subset",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "alertRules kinds Scheduled / NRT / MicrosoftSecurityIncidentCreation (Fusion/ML/ThreatIntelligence kinds are stored, never run). A rule's query is parsed on PUT by a KQL subset (Table | where | extend | project | summarize count/dcount/sum/min/max/avg/countif by | distinct | sort | take | count, boolean/comparison/string operators, ago/now/datetime and a few scalar functions, _GetWatchlist()); join, union, let, parse, regex, mv-expand, make-series and the rest are rejected with a 400, never ignored. queryFrequency/queryPeriod are ISO-8601 (frequency >= 5 min, period <= 14 days); the query sees only rows inside queryPeriod; the result count is compared with triggerOperator/triggerThreshold. Rules run lazily (when incidents are listed and the rule is due) and on demand via POST .../vyomiRunAnalytics; the same result set never opens a second incident (content digest), suppression windows are honoured and groupingConfiguration folds an alert into an open incident of the same rule. Tables: VyomiAuditEvents/AzureActivity (the simulator's ARM control-plane audit feed), SecurityAlert (the deterministic Defender detector), SecurityIncident, and any table filled with POST .../vyomiIngest. Not modelled: real tenant telemetry, Fusion/ML detection, UEBA, entity mapping, alert details overrides, automation rules and playbooks, hunting queries and bookmarks. Grade C: not differential-tested; KQL semantics are a subset."
+  ],
+  "tests": [
+   "tests/conformance/test_azure_security_behavior.py"
+  ]
+ },
+ "azure.sentinel.incidents": {
+  "title": "Incidents: generated from alerts, listed and updated",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Incidents are created by triggered analytics rules (incidentNumber increments, severity from the rule, status New) or manually by PUT. Update status New/Active/Closed with owner and labels; a Closed incident needs a classification (Undetermined/TruePositive/BenignPositive/FalsePositive) and TruePositive/BenignPositive/FalsePositive need a classificationReason. POST incidents/{id}/alerts lists the alerts behind an incident. No comments, tasks, relations, entities or timeline; incident ids are deterministic from rule and result digest. Grade C: not differential-tested."
+  ],
+  "tests": [
+   "tests/conformance/test_azure_security_behavior.py"
+  ]
+ },
+ "azure.sentinel.watchlists": {
+  "title": "Watchlists",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "watchlists PUT parses CSV rawContent (header must contain itemsSearchKey; numberOfLinesToSkip honoured) into watchlistItems; items can be listed, put and deleted; _GetWatchlist('alias') returns them in KQL. No file upload from a storage SAS URL, no Defender/UEBA watchlist templates. Grade C."
+  ],
+  "tests": [
+   "tests/conformance/test_azure_security_behavior.py"
+  ]
+ },
+ "azure.sentinel.data_connectors": {
+  "title": "Data connectors state",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "dataConnectors of the common kinds are validated and stored; the view adds a computed vyomiConnectionState (Connected when any data type is Enabled). State only: no connector ingests anything, because the simulator has no tenant, Microsoft 365 or AWS telemetry to connect. Grade C."
+  ],
+  "tests": [
+   "tests/conformance/test_azure_security_behavior.py"
+  ]
+ },
+ "azure.sentinel.console": {
+  "title": "Microsoft Sentinel blade",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Workspace picker, Add Microsoft Sentinel, and Incidents (activate / close), Analytics, Watchlists and Data connectors lists over the ARM API. Read-mostly: rule, watchlist and connector authoring wizards are not built (use ARM / az rest); there is no Hunting, Workbooks, Automation or Entity behavior page."
+  ],
+  "tests": [
+   "tests/conformance/test_azure_security_behavior.py"
+  ]
+ }
+}

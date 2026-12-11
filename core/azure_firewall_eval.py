@@ -11,9 +11,18 @@ Policy (+ base-policy chain) and rule collection groups (or the firewall's class
                     FQDN tags / web categories / URL filtering are not evaluated (rule is skipped and reported)
   DNAT rule         matches destination (the firewall public IP) + port -> reports the translated address/port
 
-Not modelled: threat-intelligence deny, IDPS signatures, TLS inspection, IP Groups (rules referencing them are
-skipped and reported), forced-tunnelling, SNAT. The firewall is NOT inserted into UDR/netsim routing: this is an
-evaluator over the rule base, exposed as the simulator action POST .../azureFirewalls/{fw}/evaluate.
+Also modelled (grade C: built from the documented semantics, not differential-tested against a real firewall):
+  threat intelligence  mode Off / Alert / Deny from the policy (else the firewall) ``threatIntelMode``; checked BEFORE every rule;
+                    indicators = Microsoft's documented test FQDN + the request's ``threatIntelIndicators`` + any
+                    ``Microsoft.Network/firewallPolicies`` ``properties.threatIntelWhitelist`` (fqdns / ipAddresses) is honoured as an
+                    allow-list; Alert records an alert and continues, Deny stops (Basic tier is alert-only)
+  IP Groups         source/destinationIpGroups resolve to ``Microsoft.Network/ipGroups`` ``properties.ipAddresses``
+  FQDN tags         a built-in table of the common tags (WindowsUpdate, AzureBackup, AzureKubernetesService, Windows365, ...)
+  TLS inspection    an application rule with ``terminateTLS`` on a Premium policy that has ``transportSecurity.certificateAuthority``
+                    reports ``tlsInspected`` (no decryption happens; there is no packet)
+Not modelled: IDPS signatures, web categories / URL filtering (rule skipped and reported), forced-tunnelling, SNAT. The firewall is
+NOT inserted into UDR/netsim routing: this is an evaluator over the rule base, exposed as the simulator actions
+POST .../azureFirewalls/{fw}/evaluate and POST .../firewallPolicies/{policy}/evaluate.
 """
 from __future__ import annotations
 
@@ -67,6 +76,50 @@ def _fqdn_match(patterns, fqdn: str) -> bool:
         if p == "*" or (f and (p == f or (p.startswith("*.") and f.endswith(p[1:])) or (p.startswith("*") and f.endswith(p[1:])))):
             return True
     return False
+
+
+# Representative members only (the real tags list hundreds of FQDNs and Microsoft changes them); grade C.
+FQDN_TAGS = {
+    "windowsupdate": ["*.windowsupdate.com", "*.update.microsoft.com", "*.delivery.mp.microsoft.com", "download.windowsupdate.com"],
+    "windowsvirtualdesktop": ["*.wvd.microsoft.com", "rdweb.wvd.microsoft.com", "*.servicebus.windows.net", "gcs.prod.monitoring.core.windows.net"],
+    "azurebackup": ["*.backup.windowsazure.com", "*.blob.core.windows.net", "*.queue.core.windows.net"],
+    "azurekubernetesservice": ["*.hcp.*.azmk8s.io", "mcr.microsoft.com", "*.data.mcr.microsoft.com", "management.azure.com", "login.microsoftonline.com", "packages.microsoft.com", "acs-mirror.azureedge.net"],
+    "windows365": ["*.manage.microsoft.com", "*.cloudpc.microsoft.com", "login.microsoftonline.com"],
+    "microsoftactiveprotectionservice": ["*.wdcp.microsoft.com", "*.wdcpalt.microsoft.com", "*.wd.microsoft.com"],
+    "hdinsight": ["*.hdinsight.net", "login.windows.net", "management.azure.com"],
+    "appserviceenvironment": ["*.management.azure.com", "*.update.microsoft.com", "*.blob.core.windows.net"],
+    "office365": ["*.office.com", "*.office365.com", "outlook.office365.com", "*.microsoftonline.com"],
+}
+# Microsoft's documented threat-intelligence test indicator (Azure Firewall threat intelligence how-to).
+TI_TEST_FQDNS = ["testmaliciousdomain.eastus.cloudapp.azure.com"]
+
+
+def _fqdn_tag_match(tags, fqdn: str) -> bool:
+    for t in tags or []:
+        pats = FQDN_TAGS.get(str(t).lower())
+        if pats and _fqdn_match(pats, fqdn):
+            return True
+    return False
+
+
+def _ip_group_addrs(state: dict, group_ids) -> list:
+    out: list = []
+    for gid in group_ids or []:
+        g = state.get(str(gid).lower()) or {}
+        out += list((g.get("properties") or {}).get("ipAddresses") or [])
+    return out
+
+
+def _fw_props(state: dict, fw: dict):
+    """(policy chain head properties, tier, threat-intel mode, allow-list, TLS CA configured)."""
+    props = fw.get("properties") or {}
+    ref = props.get("firewallPolicy")
+    pid = (ref.get("id") if isinstance(ref, dict) else ref) or ""
+    pol = state.get(pid.lower()) if pid else None
+    pp = (pol or {}).get("properties") or {}
+    tier = str((pp.get("sku") or {}).get("tier") or (props.get("sku") or {}).get("tier") or "Standard")
+    mode = str(pp.get("threatIntelMode") or props.get("threatIntelMode") or "Alert")
+    return pp, tier, mode
 
 
 def _collect(state: dict, fw: dict):
@@ -128,9 +181,26 @@ def evaluate(state: dict, firewall_id: str, req: dict) -> dict:
     port = int(port) if str(port).isdigit() else None
     colls, notes = _collect(state, fw)
     colls.sort(key=lambda x: (x[0][0], x[0][1], x[2].get("priority", 65000)))
+    pp, tier, ti_mode = _fw_props(state, fw)
+    alerts: list = []
 
     def done(action, group, coll, rule, typ, **kw):
-        return {"action": action, "ruleType": typ, "ruleCollectionGroup": group, "ruleCollection": coll, "rule": rule, "notes": notes, **kw}
+        return {"action": action, "ruleType": typ, "ruleCollectionGroup": group, "ruleCollection": coll, "rule": rule, "notes": notes, "alerts": alerts, **kw}
+
+    # 0. threat intelligence runs before every rule
+    mode = ti_mode.lower()
+    if mode in ("alert", "deny"):
+        wl = pp.get("threatIntelWhitelist") or {}
+        allowed = _fqdn_match(wl.get("fqdns"), fqdn) if fqdn and wl.get("fqdns") else False
+        allowed = allowed or (bool(dst) and _addr_match(wl.get("ipAddresses"), dst))
+        hits = [i for i in list(TI_TEST_FQDNS) + [str(x) for x in req.get("threatIntelIndicators") or []]
+                if (fqdn and _fqdn_match([i], fqdn)) or (dst and _addr_match([i], dst))]
+        if hits and not allowed:
+            alerts.append({"type": "ThreatIntel", "indicator": hits[0], "mode": ti_mode})
+            if mode == "deny" and tier.lower() != "basic":
+                return done("Deny", None, None, None, "ThreatIntel", reason=f"destination matches threat-intelligence indicator {hits[0]}")
+            if mode == "deny":
+                notes.append("Basic tier threat intelligence is alert-only; Deny mode is not applied")
 
     # 1. DNAT
     for _prio, g, c in colls:
@@ -148,25 +218,43 @@ def evaluate(state: dict, firewall_id: str, req: dict) -> dict:
             for r in c.get("rules") or []:
                 if r.get("ruleType") != want:
                     continue
-                if r.get("sourceIpGroups") or r.get("destinationIpGroups"):
-                    notes.append(f"rule {r.get('name')}: IP Groups are not evaluated; skipped")
-                    continue
+                srcs = list(r.get("sourceAddresses") or []) + _ip_group_addrs(state, r.get("sourceIpGroups"))
                 if want == "NetworkRule":
-                    if not (_proto_ok(r.get("ipProtocols"), proto) and _addr_match(r.get("sourceAddresses"), src) and _port_match(r.get("destinationPorts"), port)):
+                    if not (_proto_ok(r.get("ipProtocols"), proto) and _addr_match(srcs, src) and _port_match(r.get("destinationPorts"), port)):
                         continue
                     if r.get("destinationFqdns"):
                         if not _fqdn_match(r["destinationFqdns"], fqdn):
                             continue
-                    elif not _addr_match(r.get("destinationAddresses"), dst):
+                    elif not _addr_match(list(r.get("destinationAddresses") or []) + _ip_group_addrs(state, r.get("destinationIpGroups")), dst):
                         continue
                     return done(act, g, c.get("name"), r.get("name"), "NetworkRule")
-                if r.get("fqdnTags") or r.get("webCategories"):
-                    notes.append(f"rule {r.get('name')}: FQDN tags / web categories are not evaluated; skipped")
+                if r.get("webCategories"):
+                    notes.append(f"rule {r.get('name')}: web categories / URL filtering are not evaluated; skipped")
                     continue
-                if proto.lower() not in ("http", "https", "mssql") or not _addr_match(r.get("sourceAddresses"), src):
+                if proto.lower() not in ("http", "https", "mssql") or not _addr_match(srcs, src):
                     continue
                 if not any(str(p.get("protocolType", "")).lower() == proto.lower() and (p.get("port") in (None, port)) for p in r.get("protocols") or []):
                     continue
-                if _fqdn_match(r.get("targetFqdns"), fqdn):
-                    return done(act, g, c.get("name"), r.get("name"), "ApplicationRule")
+                if _fqdn_match(r.get("targetFqdns"), fqdn) or _fqdn_tag_match(r.get("fqdnTags"), fqdn):
+                    extra = {}
+                    if r.get("terminateTLS") and proto.lower() == "https":
+                        ca = (pp.get("transportSecurity") or {}).get("certificateAuthority")
+                        extra["tlsInspected"] = bool(ca) and tier.lower() == "premium"
+                        if not extra["tlsInspected"]:
+                            notes.append(f"rule {r.get('name')}: terminateTLS needs a Premium policy with transportSecurity.certificateAuthority; traffic is not inspected")
+                    return done(act, g, c.get("name"), r.get("name"), "ApplicationRule", **extra)
     return done("Deny", None, None, None, "Default", reason="no rule matched: Azure Firewall denies by default")
+
+
+def evaluate_policy(state: dict, policy_id: str, req: dict) -> dict:
+    """Vyomi extension: evaluate a sample flow against a firewall POLICY (and its base-policy chain) without a firewall."""
+    pol = state.get(policy_id.lower())
+    if pol is None or (pol.get("_type") or "").lower() != POLICY:
+        return {"error": "firewall policy not found"}
+    probe = {"id": "(policy-probe)", "properties": {"firewallPolicy": {"id": pol["id"]}}}
+    key = "\x00probe"
+    state[key] = probe
+    try:
+        return evaluate(state, key, req)
+    finally:
+        state.pop(key, None)

@@ -63,6 +63,7 @@
    "Microsoft.Resources",
    "Microsoft.Search",
    "Microsoft.Security",
+   "Microsoft.SecurityInsights",
    "Microsoft.ServiceBus",
    "Microsoft.Sql",
    "Microsoft.Storage",
@@ -444,7 +445,7 @@
   "iam_resource_policies.py",
   "iam_governance.py"
  ],
- "digest": "8512d6fddc2efbc6",
+ "digest": "cf7a77bfae6f8848",
  "engine": [
   "__init__.py",
   "access_analyzer.py",

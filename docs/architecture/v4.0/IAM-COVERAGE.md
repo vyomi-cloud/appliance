@@ -72,7 +72,7 @@ GCP (see the script header): Mapped % is measured over the service's request sur
 | Monitoring (`monitoring`) | monitoring | 94 | 100.0 | 100 | 56/56 | 59.6 | 59 | yes |
 | Logging (`logs`) | logging | 84 | 96.9 | 96 | 246/254 | 70.2 | 70 | yes |
 
-## AZURE: 27/32 services enforceable, 1 without a catalog slice, 11575 catalog permissions
+## AZURE: 28/33 services enforceable, 1 without a catalog slice, 11605 catalog permissions
 
 | Service | Catalog slice | Permissions | Mapped % | Floor | Enforceable |
 |---|---|---:|---:|---:|---|
@@ -98,6 +98,7 @@ GCP (see the script header): Mapped % is measured over the service's request sur
 | Monitor (`monitor`) | Microsoft.Insights | 497 | 98.0 | 98 | yes |
 | Log Analytics workspaces (`loganalytics`) | Microsoft.OperationalInsights | 1038 | 99.7 | 99 | yes |
 | Microsoft Defender for Cloud (`defender`) | Microsoft.Security | 192 | 100.0 | 100 | yes |
+| Microsoft Sentinel (`sentinel`) | Microsoft.SecurityInsights | 30 | 100.0 | 0 | yes |
 | Microsoft Entra ID (`entra`) | none: Microsoft Entra ID (users, groups, apps) is authorised by Microsoft Graph app roles/Entra roles, not Azure RBAC resource-provider actions; no Azure RBAC permission page covers it | 0 | - | 0 | no |
 | Management groups (`managementgroups`) | Microsoft.Management | 25 | 96.0 | 96 | yes |
 | Subscriptions (`subscriptions`) | Microsoft.Resources, Microsoft.Management | 46 | 95.7 | 95 | yes |

@@ -15,10 +15,10 @@
    "permissions": 13893
   },
   "azure": {
-   "services": 32,
-   "enforceable": 27,
+   "services": 33,
+   "enforceable": 28,
    "catalog_none": 1,
-   "permissions": 11575
+   "permissions": 11605
   }
  },
  "services": [
@@ -1122,6 +1122,18 @@
    "permissions": 192,
    "mapped_pct": 100.0,
    "floor": 100,
+   "enforceable": true
+  },
+  {
+   "cloud": "azure",
+   "id": "sentinel",
+   "title": "Microsoft Sentinel",
+   "catalog": [
+    "Microsoft.SecurityInsights"
+   ],
+   "permissions": 30,
+   "mapped_pct": 100.0,
+   "floor": 0,
    "enforceable": true
   },
   {

@@ -230,6 +230,11 @@ try:                                              # Microsoft Defender for Cloud
 except ImportError:
     import azure_security_core as security_engine  # type: ignore
 
+try:                                              # Microsoft Sentinel (Microsoft.SecurityInsights), core/azure_sentinel_core.py
+    from core import azure_sentinel_core as sentinel_engine
+except ImportError:
+    import azure_sentinel_core as sentinel_engine  # type: ignore
+
 try:                                              # AKS Kubernetes object store + kubectl (runCommand)
     from core import azure_aks_k8s_core as k8s_engine
     from core import kubescape_core as kubescape_engine
@@ -1617,7 +1622,7 @@ class AzureArm:
             items = [_view(r) for r in self.state.values()
                      if r.get("_sub") == sub and (r.get("_rg") or "").lower() == rg.lower()
                      and r.get("_type", "").lower() not in ("microsoft.resources/resourcegroups", web_engine.EVENT_TYPE)
-                     and not r.get("_type", "").lower().startswith(security_engine.TYPE_PREFIX)]
+                     and not r.get("_type", "").lower().startswith((security_engine.TYPE_PREFIX, sentinel_engine.TYPE_PREFIX))]
             return _ok({"value": items})
 
         # GET /subscriptions/{sub}/resources — every resource across every resource group in
@@ -1629,7 +1634,7 @@ class AzureArm:
             items = [_view(r) for r in self.state.values()
                      if r.get("_sub") == sub
                      and r.get("_type", "").lower() not in ("microsoft.resources/resourcegroups", web_engine.EVENT_TYPE)
-                     and not r.get("_type", "").lower().startswith(security_engine.TYPE_PREFIX)]
+                     and not r.get("_type", "").lower().startswith((security_engine.TYPE_PREFIX, sentinel_engine.TYPE_PREFIX))]
             return _ok({"value": items})
 
         if idx >= len(rest_segs) or rest_segs[idx].lower() != "providers":
@@ -1664,11 +1669,29 @@ class AzureArm:
             x = _tasks.route(self, method, sub, rg, after, payload, query)
             if x is not None:
                 return {"status": x["status"], "headers": dict(x.get("headers") or {}), "body": x["body"]}
+        # Microsoft Sentinel (workspaces/{ws}/providers/Microsoft.SecurityInsights/...): core/azure_sentinel_core.py (before the generic ext routes)
+        if after[0].lower() == "microsoft.operationalinsights" and sentinel_engine.handles(after[1:]):
+            try:
+                _ev = list(security_engine.audit_feed(self.state, sub))
+            except Exception:
+                _ev = []
+            return sentinel_engine.dispatch(self.state, method, sub, rg, after[1:], payload, query, events=_ev)
+        _pip_write = len(after) == 3 and after[0].lower() == "microsoft.network" and after[1].lower() == "publicipaddresses"
+        if _pip_write and method in ("PUT", "PATCH"):   # DDoS settings on a public IP: validated here because the ext core owns the resource itself
+            _bad = netsvc.validate(self.state, "Microsoft.Network/publicIPAddresses", "", payload, None, sub, rg)
+            if _bad:
+                return _bad
         _v4_runcmd = (len(after) == 4 and after[0].lower() == "microsoft.compute" and after[1].lower() == "virtualmachines"
                       and after[3].lower() == "runcommand")   # POST .../runCommand is v4's _vm_run_command
         x = None if _v4_runcmd else ext_engine.route(self.state, method, sub, rg, after, payload, query, executor=None,
                                                      blob=getattr(self, "blob_hook", None))
         if x is not None:
+            if _pip_write and method != "GET" and x["status"] < 300:
+                _prec = self.state.get(_canonical_id(sub, rg, ["Microsoft.Network", "publicIPAddresses"], [after[2]]).lower())
+                if _prec is not None:
+                    netsvc.after_put(self.state, _prec, payload or {}, None)
+                else:
+                    netsvc._sync_ddos_attachments(self.state)
             if method != "GET" and x["status"] < 300 and x.get("scope"):
                 self._event(method, x["scope"], x["type"], x["name"])
             if method != "GET" and x["status"] < 300 and after[0].lower() == "microsoft.web":
@@ -2215,6 +2238,21 @@ class AzureArm:
             if self.state.get(fw_id.lower()) is None:
                 return _err(404, "ResourceNotFound", f"Azure Firewall '{names[0]}' not found.")
             return _ok(_fwe.evaluate(self.state, fw_id, payload or {}))
+        # DDoS protection state (Vyomi extension): GET .../ddosProtectionPlans/{plan}/vyomiProtectionState
+        if (method == "GET" and namespace.lower() == "microsoft.network" and len(chain) == 3
+                and chain[0].lower() == "ddosprotectionplans" and chain[2].lower() == "vyomiprotectionstate"):
+            plan_id = _canonical_id(sub, rg, type_chain[:2], names[:1])
+            if self.state.get(plan_id.lower()) is None:
+                return _err(404, "ResourceNotFound", f"DDoS protection plan '{names[0]}' not found.")
+            return _ok(netsvc.ddos_protection_state(self.state, plan_id))
+        # Firewall POLICY rule evaluation (simulator action): POST .../firewallPolicies/{policy}/evaluate
+        if (method == "POST" and namespace.lower() == "microsoft.network" and len(chain) == 3
+                and chain[0].lower() == "firewallpolicies" and chain[2].lower() == "evaluate"):
+            from core import azure_firewall_eval as _fwe
+            pol_id = _canonical_id(sub, rg, type_chain[:2], names[:1])
+            if self.state.get(pol_id.lower()) is None:
+                return _err(404, "ResourceNotFound", f"Firewall policy '{names[0]}' not found.")
+            return _ok(_fwe.evaluate_policy(self.state, pol_id, payload or {}))
         # POST action verbs (listKeys / start / powerOff / runCommand / …)
         if method == "POST" and is_collection and len(type_chain) >= 3 and names:
             parent_rid = _canonical_id(sub, rg, type_chain[:-1], names)
