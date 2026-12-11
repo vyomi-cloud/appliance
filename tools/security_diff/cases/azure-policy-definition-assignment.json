@@ -1,0 +1,202 @@
+{
+  "cloud": "azure",
+  "service": "policy",
+  "id": "azure-policy-definition-assignment",
+  "detection": true,
+  "description": "Azure Policy: invalid rule rejected, custom definition + RG assignment stored and read back; Vyomi-only steps prove the deny effect on a storage account PUT (a real assignment takes ~30 min to take effect, so it is not probed on real).",
+  "real": {
+    "mode": "lifecycle"
+  },
+  "steps": [
+    {
+      "name": "rg",
+      "op": "PutResourceGroup",
+      "method": "PUT",
+      "path": "/subscriptions/{subscription}/resourceGroups/vyomi-diff-rg-{run}",
+      "query": {
+        "api-version": "2021-04-01"
+      },
+      "params": {
+        "location": "eastus"
+      },
+      "cleanup": {
+        "op": "DeleteResourceGroup",
+        "method": "DELETE",
+        "path": "/subscriptions/{subscription}/resourceGroups/vyomi-diff-rg-{run}",
+        "query": {
+          "api-version": "2021-04-01"
+        }
+      },
+      "expect": {
+        "status": 201
+      }
+    },
+    {
+      "name": "bad-def",
+      "op": "PutPolicyDefinition",
+      "method": "PUT",
+      "path": "/subscriptions/{subscription}/providers/Microsoft.Authorization/policyDefinitions/vyomi-diff-bad-{run}",
+      "query": {
+        "api-version": "2021-06-01"
+      },
+      "params": {
+        "properties": {
+          "policyRule": {
+            "if": {}
+          }
+        }
+      },
+      "cleanup": {
+        "op": "DeletePolicyDefinition",
+        "method": "DELETE",
+        "path": "/subscriptions/{subscription}/providers/Microsoft.Authorization/policyDefinitions/vyomi-diff-bad-{run}",
+        "query": {
+          "api-version": "2021-06-01"
+        }
+      },
+      "expect": {
+        "status": 400
+      }
+    },
+    {
+      "name": "def",
+      "op": "PutPolicyDefinition",
+      "method": "PUT",
+      "path": "/subscriptions/{subscription}/providers/Microsoft.Authorization/policyDefinitions/vyomi-diff-pol-{run}",
+      "query": {
+        "api-version": "2021-06-01"
+      },
+      "params": {
+        "properties": {
+          "displayName": "vyomi-diff deny storage without costcenter",
+          "mode": "Indexed",
+          "policyRule": {
+            "if": {
+              "allOf": [
+                {
+                  "field": "type",
+                  "equals": "Microsoft.Storage/storageAccounts"
+                },
+                {
+                  "field": "tags['costcenter']",
+                  "exists": "false"
+                }
+              ]
+            },
+            "then": {
+              "effect": "deny"
+            }
+          }
+        }
+      },
+      "cleanup": {
+        "op": "DeletePolicyDefinition",
+        "method": "DELETE",
+        "path": "/subscriptions/{subscription}/providers/Microsoft.Authorization/policyDefinitions/vyomi-diff-pol-{run}",
+        "query": {
+          "api-version": "2021-06-01"
+        }
+      },
+      "observe": [
+        "$.properties.mode",
+        "$.properties.policyType"
+      ],
+      "expect": {
+        "status": 201
+      }
+    },
+    {
+      "name": "assign",
+      "op": "PutPolicyAssignment",
+      "method": "PUT",
+      "path": "/subscriptions/{subscription}/resourceGroups/vyomi-diff-rg-{run}/providers/Microsoft.Authorization/policyAssignments/vyomi-diff-asg-{run}",
+      "query": {
+        "api-version": "2022-06-01"
+      },
+      "params": {
+        "properties": {
+          "displayName": "vyomi-diff",
+          "policyDefinitionId": "/subscriptions/{subscription}/providers/Microsoft.Authorization/policyDefinitions/vyomi-diff-pol-{run}"
+        }
+      },
+      "cleanup": {
+        "op": "DeletePolicyAssignment",
+        "method": "DELETE",
+        "path": "/subscriptions/{subscription}/resourceGroups/vyomi-diff-rg-{run}/providers/Microsoft.Authorization/policyAssignments/vyomi-diff-asg-{run}",
+        "query": {
+          "api-version": "2022-06-01"
+        }
+      },
+      "expect": {
+        "status": 201
+      }
+    },
+    {
+      "name": "get-assignment",
+      "op": "GetPolicyAssignment",
+      "method": "GET",
+      "path": "/subscriptions/{subscription}/resourceGroups/vyomi-diff-rg-{run}/providers/Microsoft.Authorization/policyAssignments/vyomi-diff-asg-{run}",
+      "query": {
+        "api-version": "2022-06-01"
+      },
+      "observe": [
+        "$.properties.displayName"
+      ],
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "deny-untagged",
+      "op": "PutStorageAccount",
+      "vyomi_only": true,
+      "method": "PUT",
+      "path": "/subscriptions/{subscription}/resourceGroups/vyomi-diff-rg-{run}/providers/Microsoft.Storage/storageAccounts/vyomidiffsa{run}",
+      "query": {
+        "api-version": "2023-01-01"
+      },
+      "params": {
+        "location": "eastus",
+        "kind": "StorageV2",
+        "sku": {
+          "name": "Standard_LRS"
+        }
+      },
+      "expect": {
+        "status": 403,
+        "error": "RequestDisallowedByPolicy"
+      }
+    },
+    {
+      "name": "allow-tagged",
+      "op": "PutStorageAccount",
+      "vyomi_only": true,
+      "method": "PUT",
+      "path": "/subscriptions/{subscription}/resourceGroups/vyomi-diff-rg-{run}/providers/Microsoft.Storage/storageAccounts/vyomidiffsa{run}",
+      "query": {
+        "api-version": "2023-01-01"
+      },
+      "params": {
+        "location": "eastus",
+        "kind": "StorageV2",
+        "sku": {
+          "name": "Standard_LRS"
+        },
+        "tags": {
+          "costcenter": "x"
+        }
+      },
+      "cleanup": {
+        "op": "DeleteStorageAccount",
+        "method": "DELETE",
+        "path": "/subscriptions/{subscription}/resourceGroups/vyomi-diff-rg-{run}/providers/Microsoft.Storage/storageAccounts/vyomidiffsa{run}",
+        "query": {
+          "api-version": "2023-01-01"
+        }
+      },
+      "expect": {
+        "status": 200
+      }
+    }
+  ]
+}

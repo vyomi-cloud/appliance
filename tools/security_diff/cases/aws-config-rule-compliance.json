@@ -1,0 +1,88 @@
+{
+  "cloud": "aws",
+  "protocol": "json",
+  "json_version": "1.1",
+  "target_prefix": "StarlingDoveService",
+  "service": "config",
+  "signing_name": "config",
+  "id": "aws-config-rule-compliance",
+  "description": "Managed Config rule (CLOUD_TRAIL_ENABLED): create, describe, evaluate, read compliance. Real accounts without a running recorder report INSUFFICIENT_DATA/NO_DATA, which shows up as a value diff.",
+  "real": {
+    "mode": "lifecycle"
+  },
+  "steps": [
+    {
+      "name": "put-rule",
+      "op": "PutConfigRule",
+      "params": {
+        "ConfigRule": {
+          "ConfigRuleName": "vyomi-diff-trail-{run}",
+          "Source": {
+            "Owner": "AWS",
+            "SourceIdentifier": "CLOUD_TRAIL_ENABLED"
+          }
+        }
+      },
+      "cleanup": {
+        "op": "DeleteConfigRule",
+        "params": {
+          "ConfigRuleName": "vyomi-diff-trail-{run}"
+        }
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "describe-rule",
+      "op": "DescribeConfigRules",
+      "params": {
+        "ConfigRuleNames": [
+          "vyomi-diff-trail-{run}"
+        ]
+      },
+      "observe": [
+        "$.ConfigRules[0].ConfigRuleName",
+        "$.ConfigRules[0].Source.SourceIdentifier",
+        "$.ConfigRules[0].ConfigRuleState"
+      ],
+      "expect": {
+        "status": 200,
+        "fields": {
+          "$.ConfigRules[0].Source.SourceIdentifier": "CLOUD_TRAIL_ENABLED"
+        }
+      }
+    },
+    {
+      "name": "evaluate",
+      "op": "StartConfigRulesEvaluation",
+      "params": {
+        "ConfigRuleNames": [
+          "vyomi-diff-trail-{run}"
+        ]
+      },
+      "expect": {
+        "status": 200
+      },
+      "allow_error": true
+    },
+    {
+      "name": "compliance",
+      "op": "DescribeComplianceByConfigRule",
+      "params": {
+        "ConfigRuleNames": [
+          "vyomi-diff-trail-{run}"
+        ]
+      },
+      "observe": [
+        "$.ComplianceByConfigRules[0].Compliance.ComplianceType"
+      ],
+      "expect": {
+        "status": 200,
+        "fields": {
+          "$.ComplianceByConfigRules[0].Compliance.ComplianceType": "NON_COMPLIANT"
+        }
+      }
+    }
+  ]
+}

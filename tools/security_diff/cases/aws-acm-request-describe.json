@@ -1,0 +1,77 @@
+{
+  "cloud": "aws",
+  "protocol": "json",
+  "json_version": "1.1",
+  "target_prefix": "CertificateManager",
+  "service": "acm",
+  "signing_name": "acm",
+  "id": "aws-acm-request-describe",
+  "description": "Request a DNS-validated certificate for a vyomi-diff- domain, describe it, list it, delete it. Pending validation by design (never issued).",
+  "real": {
+    "mode": "lifecycle"
+  },
+  "steps": [
+    {
+      "name": "request",
+      "op": "RequestCertificate",
+      "params": {
+        "DomainName": "vyomi-diff-{run}.example.com",
+        "ValidationMethod": "DNS"
+      },
+      "capture": {
+        "cert_arn": "$.CertificateArn"
+      },
+      "cleanup": {
+        "op": "DeleteCertificate",
+        "params": {
+          "CertificateArn": "{cert_arn}"
+        }
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "describe",
+      "op": "DescribeCertificate",
+      "params": {
+        "CertificateArn": "{cert_arn}"
+      },
+      "observe": [
+        "$.Certificate.Status",
+        "$.Certificate.Type",
+        "$.Certificate.DomainName",
+        "$.Certificate.KeyAlgorithm"
+      ],
+      "expect": {
+        "status": 200,
+        "fields": {
+          "$.Certificate.Status": "PENDING_VALIDATION",
+          "$.Certificate.Type": "AMAZON_ISSUED"
+        }
+      }
+    },
+    {
+      "name": "list",
+      "op": "ListCertificates",
+      "params": {},
+      "observe": [
+        "$.CertificateSummaryList[*].DomainName"
+      ],
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "describe-missing",
+      "op": "DescribeCertificate",
+      "params": {
+        "CertificateArn": "arn:aws:acm:us-east-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+      },
+      "expect": {
+        "status": 400,
+        "error": "ResourceNotFoundException"
+      }
+    }
+  ]
+}

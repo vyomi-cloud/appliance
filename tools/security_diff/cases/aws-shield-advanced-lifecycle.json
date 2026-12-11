@@ -1,0 +1,60 @@
+{
+  "cloud": "aws",
+  "protocol": "json",
+  "json_version": "1.1",
+  "target_prefix": "AWSShield_20160616",
+  "service": "shield",
+  "signing_name": "shield",
+  "real_host": "shield.us-east-1.amazonaws.com",
+  "id": "aws-shield-advanced-lifecycle",
+  "description": "Shield Advanced subscribe then describe. Vyomi only: a real subscription is a 1-year, USD 3000/month commitment, so the harness never allowlists CreateSubscription. Runs last: Vyomi cannot undo a subscription inside its commitment, so it would leak ACTIVE into later Shield cases.",
+  "real": {
+    "mode": "lifecycle",
+    "skip": true,
+    "reason": "Shield Advanced costs USD 3000/month with a 1-year commitment; never run on a real account"
+  },
+  "steps": [
+    {
+      "name": "subscribe",
+      "op": "CreateSubscription",
+      "params": {},
+      "cleanup": {
+        "op": "DeleteSubscription",
+        "params": {}
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "state",
+      "op": "GetSubscriptionState",
+      "params": {},
+      "observe": [
+        "$.SubscriptionState"
+      ],
+      "expect": {
+        "status": 200,
+        "fields": {
+          "$.SubscriptionState": "ACTIVE"
+        }
+      }
+    },
+    {
+      "name": "describe",
+      "op": "DescribeSubscription",
+      "params": {},
+      "observe": [
+        "$.Subscription.AutoRenew",
+        "$.Subscription.SubscriptionLimits.ProtectionLimits.ProtectedResourceTypeLimits[0].Type"
+      ],
+      "expect": {
+        "status": 200,
+        "fields": {
+          "$.Subscription.AutoRenew": "ENABLED"
+        }
+      }
+    }
+  ],
+  "runs_last": true
+}

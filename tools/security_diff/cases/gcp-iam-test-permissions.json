@@ -1,0 +1,84 @@
+{
+  "cloud": "gcp",
+  "real_host": "cloudresourcemanager.googleapis.com",
+  "service": "iam",
+  "id": "gcp-iam-test-permissions",
+  "detection": true,
+  "description": "IAM evaluation on the project: testIamPermissions and getIamPolicy are read-only POSTs. The binding+member step is a Vyomi extension (real testIamPermissions has no member field) and runs on Vyomi only.",
+  "steps": [
+    {
+      "name": "get-policy",
+      "op": "GetIamPolicy",
+      "method": "POST",
+      "path": "/v1/projects/{project}:getIamPolicy",
+      "params": {},
+      "observe": [
+        "$.version"
+      ],
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "test-caller",
+      "op": "TestIamPermissions",
+      "method": "POST",
+      "path": "/v1/projects/{project}:testIamPermissions",
+      "params": {
+        "permissions": [
+          "resourcemanager.projects.get"
+        ]
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "bind",
+      "op": "SetIamPolicy",
+      "vyomi_only": true,
+      "method": "POST",
+      "path": "/v1/projects/{project}:setIamPolicy",
+      "params": {
+        "policy": {
+          "bindings": [
+            {
+              "role": "roles/viewer",
+              "members": [
+                "user:vyomi-diff@example.com"
+              ]
+            }
+          ]
+        }
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "test-member",
+      "op": "TestIamPermissions",
+      "vyomi_only": true,
+      "method": "POST",
+      "path": "/v1/projects/{project}:testIamPermissions",
+      "params": {
+        "permissions": [
+          "resourcemanager.projects.get",
+          "resourcemanager.projects.delete"
+        ],
+        "member": "user:vyomi-diff@example.com"
+      },
+      "observe": [
+        "$.permissions"
+      ],
+      "expect": {
+        "status": 200,
+        "fields": {
+          "$.permissions": [
+            "resourcemanager.projects.get"
+          ]
+        }
+      }
+    }
+  ]
+}
