@@ -2,6 +2,7 @@
  "catalogs": {
   "aws": [
    "acm",
+   "acm-pca",
    "apigateway",
    "backup",
    "bedrock",
@@ -446,7 +447,7 @@
   "iam_resource_policies.py",
   "iam_governance.py"
  ],
- "digest": "c5476320a3cbf994",
+ "digest": "90461592bcf9fb52",
  "engine": [
   "__init__.py",
   "access_analyzer.py",

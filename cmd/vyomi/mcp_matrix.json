@@ -693,6 +693,24 @@
      "status": "v4"
     },
     {
+     "capabilities": 2,
+     "id": "acm-pca",
+     "level_counts": {
+      "nano": {
+       "limited": 2
+      },
+      "offline": {
+       "limited": 2
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "acm-pca",
+     "status": "v4"
+    },
+    {
      "capabilities": 10,
      "id": "bedrock",
      "level_counts": {

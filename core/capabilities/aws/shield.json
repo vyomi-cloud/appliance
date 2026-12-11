@@ -23,7 +23,8 @@
    "EnableProactiveEngagement"
   ],
   "tests": [
-   "tests/conformance/test_acm_shield_core.py"
+   "tests/conformance/test_acm_shield_core.py",
+   "tests/conformance/test_acm_pca_attach_shield_attacks.py"
   ]
  },
  "shield.protections": {
@@ -46,17 +47,19 @@
    "TagResource"
   ],
   "tests": [
-   "tests/conformance/test_acm_shield_core.py"
+   "tests/conformance/test_acm_shield_core.py",
+   "tests/conformance/test_acm_pca_attach_shield_attacks.py"
   ]
  },
  "shield.attacks": {
-  "title": "Attack visibility \u2014 ListAttacks, DescribeAttack, DescribeAttackStatistics",
+  "title": "Attack visibility \u2014 ListAttacks, DescribeAttack, DescribeAttackStatistics over Vyomi-simulated attack events (VyomiSimulateAttack) for protected resources",
   "level": {
    "nano": "limited",
    "offline": "limited"
   },
   "limitations": [
-   "No traffic and no attack detection exist, so ListAttacks is always empty, DescribeAttackStatistics reports zero attacks and DescribeAttack of any id is ResourceNotFoundException."
+   "There is no traffic and no attack detection. Until the Vyomi-only VyomiSimulateAttack is called ListAttacks is empty, DescribeAttackStatistics reports zero attacks and DescribeAttack of an unknown id is AccessDeniedException (the real model has no not-found code).",
+   "VyomiSimulateAttack (needs an active subscription and a protected resource) records a clearly labelled simulated attack: network vectors (SYN_FLOOD, UDP_TRAFFIC, reflection...) or HTTP_REQUEST_FLOOD for CloudFront / ALB, ended or Ongoing, with AttackCounters, SubResources, AttackProperties (RFC 5737 documentation addresses, private-use ASNs) and a VyomiSimulatedMitigation. The structures follow the Shield model; counter names/units and mitigation names are not verified against AWS. Nothing is mitigated and no metrics/events are published. VyomiClearAttacks removes them."
   ],
   "api": [
    "ListAttacks",
@@ -64,7 +67,8 @@
    "DescribeAttackStatistics"
   ],
   "tests": [
-   "tests/conformance/test_acm_shield_core.py"
+   "tests/conformance/test_acm_shield_core.py",
+   "tests/conformance/test_acm_pca_attach_shield_attacks.py"
   ]
  }
 }

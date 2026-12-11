@@ -899,6 +899,34 @@ def _describe_target_health(store, req):
 
 
 # ── operations: listeners ──────────────────────────────────────────────────
+def _acm():
+    try:
+        from core import acm_core
+    except ImportError:      # pragma: no cover - Pyodide flat layout
+        import acm_core      # type: ignore
+    return acm_core
+
+
+def _acm_validate(store, arns) -> None:
+    """ACM certificates attached to a listener must exist in this Region and be ISSUED (IAM server certificates pass through)."""
+    if store.s3_store is None:
+        return
+    acm = _acm()
+    for a in arns:
+        try:
+            acm.validate_certificate(a, store=store.s3_store, region=store.region)
+        except acm.CertError as e:
+            raise Elbv2Error("CertificateNotFound" if e.kind == "notfound" else "UnsupportedCertificate", e.msg)
+
+
+def _acm_sync(store, ls) -> None:
+    """InUseBy of the ACM certificates follows the listener (default + SNI certificates; the load balancer is the displayed user)."""
+    if store.s3_store is None or not ls:
+        return
+    arns = [c["CertificateArn"] for c in ls.get("Certificates", []) + ls.get("_extra_certs", [])]
+    _acm().sync_usage(ls["ListenerArn"], ls["LoadBalancerArn"], arns, store=store.s3_store)
+
+
 def _lb_ids(arn: str) -> str:
     return arn.split(":loadbalancer/", 1)[1]
 
@@ -922,6 +950,7 @@ def _create_listener(store, req):
     certs = [{"CertificateArn": c.get("CertificateArn")} for c in _lst(req.get("Certificates")) if isinstance(c, dict) and c.get("CertificateArn")]
     if proto in ("HTTPS", "TLS") and not certs:
         raise Elbv2Error("ValidationError", "A certificate must be specified for HTTPS listeners")
+    _acm_validate(store, [c["CertificateArn"] for c in certs])
     actions = _norm_actions(store, req.get("DefaultActions"), "DefaultActions")
     lid = _hex(16)
     arn = _arn(store, f"listener/{LB_SEG[typ]}/{lb['LoadBalancerName']}/{_lb_ids(lb['LoadBalancerArn']).split('/')[-1]}/{lid}")
@@ -936,6 +965,7 @@ def _create_listener(store, req):
     if req.get("MutualAuthentication"):
         rec["MutualAuthentication"] = _mutual_auth(store, req["MutualAuthentication"], proto)
     store.listeners[arn] = rec
+    _acm_sync(store, rec)
     store.tags[arn] = _tags_of(req)
     rarn = arn.replace(":listener/", ":listener-rule/").rsplit("/", 1)[0] + f"/{lid}/{_hex(16)}"
     store.rules[rarn] = {"RuleArn": rarn, "Priority": "default", "Conditions": [], "Actions": actions,
@@ -978,10 +1008,12 @@ def _modify_listener(store, req):
         ls["SslPolicy"] = req["SslPolicy"]
     certs = [{"CertificateArn": c.get("CertificateArn")} for c in _lst(req.get("Certificates")) if isinstance(c, dict) and c.get("CertificateArn")]
     if certs:
+        _acm_validate(store, [c["CertificateArn"] for c in certs])
         ls["Certificates"] = certs
         ls.setdefault("SslPolicy", DEFAULT_SSL_POLICY)
     if ls.get("Protocol") in ("HTTPS", "TLS") and not ls.get("Certificates"):
         raise Elbv2Error("ValidationError", "A certificate must be specified for HTTPS listeners")
+    _acm_sync(store, ls)
     if req.get("DefaultActions"):
         ls["DefaultActions"] = _norm_actions(store, req["DefaultActions"], "DefaultActions")
         for r in store.rules.values():
@@ -1134,6 +1166,8 @@ def _delete_trust_store_revocation(store, req):
 
 
 def _drop_listener(store, arn: str) -> None:
+    if store.s3_store is not None and arn in store.listeners:
+        _acm().sync_usage(arn, "", [], store=store.s3_store)
     for rarn in [k for k, r in store.rules.items() if r["_listener"] == arn]:
         del store.rules[rarn]
         store.tags.pop(rarn, None)
@@ -1153,10 +1187,12 @@ def _add_listener_certificates(store, req):
     certs = [{"CertificateArn": c.get("CertificateArn")} for c in _lst(req.get("Certificates")) if isinstance(c, dict) and c.get("CertificateArn")]
     if not certs:
         raise Elbv2Error("ValidationError", "Certificates must contain at least one certificate.")
+    _acm_validate(store, [c["CertificateArn"] for c in certs])
     have = ls.setdefault("_extra_certs", [])
     for c in certs:
         if c not in have:
             have.append(c)
+    _acm_sync(store, ls)
     store.persist()
     return _envelope("AddListenerCertificates", _ser("Certificates", have))
 
@@ -1167,6 +1203,7 @@ def _remove_listener_certificates(store, req):
     if any(a in [c["CertificateArn"] for c in ls.get("Certificates", [])] for a in arns):
         raise Elbv2Error("OperationNotPermitted", "Cannot remove the default certificate of a listener")
     ls["_extra_certs"] = [c for c in ls.get("_extra_certs", []) if c["CertificateArn"] not in arns]
+    _acm_sync(store, ls)
     store.persist()
     return _envelope("RemoveListenerCertificates")
 

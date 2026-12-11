@@ -514,7 +514,7 @@ _SIGNING = {
     "glue": "glue", "redshift-data": "redshift-data",
     "dms": "dms", "bedrock": "bedrock",   # Bedrock runtime + foundation-model catalogue -> core/ai_models_core over the local-LLM seam (core/llm_core)
     "ecr": "ecr", "inspector2": "inspector2",   # Amazon ECR control plane + Inspector2 findings -> core/ecr_core over the S3 store (images/layers live in the simulator S3)
-    "acm": "acm", "shield": "shield",   # AWS Certificate Manager + AWS Shield (JSON 1.1) -> core/acm_core, core/shield_core over the S3 account bag
+    "acm": "acm", "acm-pca": "acm-pca", "shield": "shield",   # AWS Certificate Manager + AWS Shield (JSON 1.1) -> core/acm_core, core/shield_core over the S3 account bag
     "budgetservice": "budgets", "resource-groups": "resource-groups",   # AWS Budgets (JSON 1.1) + Resource Groups (rest-json) -> core/aws_governance_core over the S3 account bag (endurance F204/F205)
     "backup": "backup",   # AWS Backup subset (region settings + DynamoDB copy jobs) -> core/backup_core over the DynamoDB + S3 stores
     "vyomi-reservations": "vyomi-reservations",   # Vyomi-only: DynamoDB reserved capacity + RDS capacity reservations (rest-json POST /<Operation>) -> core/reservations_core over the DDB + RDS stores
@@ -549,6 +549,7 @@ _TARGET_PREFIX = {
     "AWSOrganizationsV20161128": "organizations",
     "AWSBudgetServiceGateway": "budgets",
     "CertificateManager": "acm",
+    "ACMPrivateCA": "acm-pca",
     "AWSShield_20160616": "shield",
     "AmazonEC2ContainerRegistry_V20150921": "ecr",   # Amazon ECR
     "AWSInsightsIndexService": "ce",   # Cost Explorer
@@ -967,6 +968,10 @@ class AwsWireRouter:
         self.vpc.elbv2_store = self.elbv2  # VPC encryption-control audit reads the load balancers
         self.elbv2.cw_store = self.cw      # real AWS/ApplicationELB + AWS/NetworkELB metrics
         self.elbv2.s3_store = self.s3      # trust-store CA bundles are read from Vyomi's own S3
+        # ACM: services (ELBv2 listeners, CloudFront, API Gateway domains) attach certificates by ARN; expiry events go to the default bus
+        from core import acm_core as _acm_core
+        _acm_core.bind(self.s3, lambda entries: events.dispatch(
+            self.events, "AWSEvents.PutEvents", {"Entries": entries}, lam_store=self.lam, kinesis_store=self.kinesis, sfn_store=self.sfn))
         self.trail_events = []   # CloudTrail LookupEvents ring (never persisted)
         self.sfn = s.get("sfn") or sfn.StepFunctionsStore()   # Step Functions (state machines + executions)
         self.sfn.logs_store = self.logs           # Step Functions loggingConfiguration -> CloudWatch Logs
@@ -2347,6 +2352,11 @@ class AwsWireRouter:
             from core import acm_core as _acm
             _rm = _CRED_RE_REGION.search(lheaders.get("authorization", "") or "")
             return _acm.handle(self.s3, lheaders.get("x-amz-target", "") or "", bytes(body), _rm.group(1) if _rm else "us-east-1")
+
+        if svc == "acm-pca":
+            from core import acm_pca_core as _pca
+            _rm = _CRED_RE_REGION.search(lheaders.get("authorization", "") or "")
+            return _pca.handle(self.s3, lheaders.get("x-amz-target", "") or "", bytes(body), _rm.group(1) if _rm else "us-east-1")
 
         if svc == "shield":
             from core import shield_core as _shield

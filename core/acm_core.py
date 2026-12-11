@@ -19,9 +19,16 @@ What is real here
   * Account configuration (ExpiryEvents.DaysBeforeExpiry 1-45), tags, usage associations (InUseBy; DeleteCertificate on an in-use
     certificate fails with ResourceInUseException).
 
+Service attachment: ELBv2 HTTPS/TLS listeners (default + SNI certificates), CloudFront viewer certificates, API Gateway v1/v2 custom
+domain names call ``validate_certificate`` (existing, ISSUED, right Region, covering the host names) and ``sync_usage`` (InUseBy); DeleteCertificate
+of an attached certificate is ResourceInUseException. ``bind(store, event_sink)`` wires the account store and EventBridge (the "ACM
+Certificate Approaching Expiration" event, daily from DaysBeforeExpiry). ``expiry_report`` / VyomiGetExpiryReport expose the data an AWS
+Config acm-certificate-expiration-check rule needs. Private certificates (CertificateAuthorityArn) are really signed by the AWS Private CA
+core (core/acm_pca_core) when the CA exists and is ACTIVE.
+
 Honest limits: the simulator CA is not publicly trusted (Describe reports Issuer "Amazon" like the real service, the X.509 issuer is
-the Vyomi simulator CA); DNS validation does not look up real DNS; no ACM PCA exists behind CertificateAuthorityArn (the ARN is
-format-checked and the certificate is issued by the simulator CA); no EventBridge expiry events. Without the ``cryptography`` package
+the Vyomi simulator CA); DNS validation does not look up real DNS; the expiry event goes to the default bus once per simulated day when
+the certificate is next touched or the clock advances (no background scheduler). Without the ``cryptography`` package
 (Nano without it) only RSA-2048 certificates are issued - self-signed with the stdlib builder - and Import/Export are refused.
 NO fastapi/boto3.
 """
@@ -66,6 +73,19 @@ def _json(status, doc):
 def _fail(code, msg, status=400):
     return {"status": status, "headers": {"content-type": "application/x-amz-json-1.1", "x-amzn-errortype": code, "x-amzn-requestid": "vyomi-acm"},
             "body": json.dumps({"__type": code, "message": msg, "Message": msg}).encode()}
+
+
+_BOUND = {"store": None, "sink": None, "cur": None}
+
+
+def bind(store, event_sink=None) -> None:
+    """Wire the account store (used by ELB/CloudFront/API Gateway through validate_certificate/sync_usage) and an EventBridge sink
+    ``sink(entries)`` taking PutEvents entries (expiry events)."""
+    _BOUND["store"], _BOUND["sink"] = store, event_sink
+
+
+def _the_store():
+    return _BOUND["cur"] or _BOUND["store"]
 
 
 def _st(store) -> dict:
@@ -131,8 +151,26 @@ def _issue_material(st, c):
         from cryptography.hazmat.primitives import hashes, serialization
         from cryptography.hazmat.primitives.asymmetric import ec, rsa
         from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
-        ca_cert, ca_key = _ca(st)
         key = _new_key(c["_alg"])
+        if c.get("CertificateAuthorityArn") and _the_store() is not None:       # signed by the AWS Private CA core
+            try:
+                from core import acm_pca_core as _pcac
+            except ImportError:
+                import acm_pca_core as _pcac        # type: ignore
+            try:
+                leaf, chain, serial, _ = _pcac.issue_for_acm(_the_store(), c["CertificateAuthorityArn"], key.public_key(), c["DomainName"], names,
+                                                            now - 60, now + valid)
+            except _pcac._Err as e:
+                raise _Err("InvalidStateException", e.msg)
+            c["_cert"], c["_chain"] = leaf, chain
+            c["_key"] = key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()).decode()
+            c["Serial"] = _fmt_serial(serial)
+            c["SignatureAlgorithm"] = "SHA256WITHRSA"
+            c["KeyUsages"] = ["DIGITAL_SIGNATURE"] + (["KEY_ENCIPHERMENT"] if isinstance(key, rsa.RSAPrivateKey) else [])
+            c["NotBefore"], c["NotAfter"], c["IssuedAt"] = now - 60, now + valid, now
+            c["EKU"] = ["TLS_WEB_SERVER_AUTHENTICATION", "TLS_WEB_CLIENT_AUTHENTICATION"]
+            return
+        ca_cert, ca_key = _ca(st)
         nb = datetime.datetime.fromtimestamp(now - 60, datetime.timezone.utc)
         na = datetime.datetime.fromtimestamp(now + valid, datetime.timezone.utc)
         is_rsa = isinstance(key, rsa.RSAPrivateKey)
@@ -333,6 +371,7 @@ def _tick(st, c):
             for d in c["DomainValidationOptions"]:
                 d["ValidationStatus"] = "FAILED"
     if c["Status"] == "ISSUED":
+        _expiry_event(st, c, now)
         if now >= c["NotAfter"]:
             c["Status"] = "EXPIRED"
         elif c["Type"] != "IMPORTED" and _eligible(c) == "ELIGIBLE" and now >= c["NotAfter"] - _RENEW_WINDOW:
@@ -341,10 +380,15 @@ def _tick(st, c):
                 c["RenewalSummary"] = {"RenewalStatus": "PENDING_VALIDATION", "DomainValidationOptions": [
                     {**d, "ValidationStatus": "PENDING_VALIDATION"} for d in c["DomainValidationOptions"]], "UpdatedAt": now}
             else:
-                _issue_material(st, c)
-                c["RenewalSummary"] = {"RenewalStatus": "SUCCESS", "DomainValidationOptions": [
-                    {**d, "ValidationStatus": "SUCCESS"} for d in c["DomainValidationOptions"]], "UpdatedAt": now}
-                c["_renewApproved"] = False
+                try:
+                    _issue_material(st, c)
+                except _Err:      # the private CA is gone/disabled/expired: renewal fails like on AWS
+                    c["RenewalSummary"] = {"RenewalStatus": "FAILED", "RenewalStatusReason": "PCA_INVALID_STATE", "DomainValidationOptions": [
+                        {**d, "ValidationStatus": "FAILED"} for d in c["DomainValidationOptions"]], "UpdatedAt": now}
+                else:
+                    c["RenewalSummary"] = {"RenewalStatus": "SUCCESS", "DomainValidationOptions": [
+                        {**d, "ValidationStatus": "SUCCESS"} for d in c["DomainValidationOptions"]], "UpdatedAt": now}
+                    c["_renewApproved"] = False
             del r
     return c
 
@@ -391,6 +435,119 @@ def _summary(c):
     return {k: v for k, v in d.items() if v is not None}
 
 
+# ── expiry events + Config data ────────────────────────────────────────────────────
+def days_to_expiry(st, c) -> int | None:
+    if not c.get("NotAfter"):
+        return None
+    return int((c["NotAfter"] - _now(st)) // _DAY)
+
+
+def _expiry_event(st, c, now):
+    """ACM Certificate Approaching Expiration: once per account-clock day, from DaysBeforeExpiry days before NotAfter."""
+    sink = _BOUND["sink"]
+    if not sink or not c.get("NotAfter") or now >= c["NotAfter"]:
+        return
+    threshold = (st["config"].get("ExpiryEvents") or {}).get("DaysBeforeExpiry", 45)
+    left = days_to_expiry(st, c)
+    day = int(now // _DAY)
+    if left is None or (c["NotAfter"] - now) > threshold * _DAY:
+        return
+    if c.get("_expiryEventDay") == day:
+        return
+    c["_expiryEventDay"] = day
+    try:
+        sink([{"Source": "aws.acm", "DetailType": "ACM Certificate Approaching Expiration", "Resources": [c["CertificateArn"]],
+               "Detail": json.dumps({"DaysToExpiry": left, "CommonName": c["DomainName"]})}])
+    except Exception:
+        pass
+    st.setdefault("expiryEvents", []).append({"CertificateArn": c["CertificateArn"], "DaysToExpiry": left, "At": now})
+    del st["expiryEvents"][:-200]
+
+
+def expiry_report(store, region=None) -> list:
+    """Data an AWS Config acm-certificate-expiration-check rule needs (one row per certificate)."""
+    st = _st(store)
+    thr = (st["config"].get("ExpiryEvents") or {}).get("DaysBeforeExpiry", 45)
+    out = []
+    for c in list(st["certs"].values()):
+        if region and _ARN_RE.match(c["CertificateArn"]).group(1) != region:
+            continue
+        _tick(st, c)
+        d = days_to_expiry(st, c)
+        row = {"CertificateArn": c["CertificateArn"], "DomainName": c["DomainName"], "Status": c["Status"], "Type": c["Type"],
+               "InUse": bool(c["InUseBy"]), "RenewalEligibility": _eligible(c), "NotAfter": c.get("NotAfter"), "DaysToExpiry": d,
+               "DaysBeforeExpiryThreshold": thr}
+        row["Compliant"] = c["Status"] not in ("EXPIRED", "REVOKED") and (d is None or d > thr)
+        out.append({k: v for k, v in row.items() if v is not None})
+    return out
+
+
+# ── attaching certificates to services ─────────────────────────────────────────────
+class CertError(Exception):
+    """kind: notfound | notissued | notcovered (consumers map to their own error codes)."""
+    def __init__(self, kind, msg):
+        super().__init__(msg)
+        self.kind, self.msg = kind, msg
+
+
+def _covers(c, host):
+    host = host.lower().rstrip(".")
+    for n in [c["DomainName"]] + list(c["SubjectAlternativeNames"]):
+        n = n.lower()
+        if n == host or (n.startswith("*.") and host.count(".") == n.count(".") and host.endswith(n[1:])):
+            return True
+    return False
+
+
+def validate_certificate(arn, *, store=None, region=None, hosts=()):
+    """Check an ACM certificate ARN a service wants to attach. Non-ACM ARNs (IAM server certificates) and an unbound runtime pass.
+    Raises CertError(notfound|notissued|notcovered)."""
+    m = _ARN_RE.match(arn) if isinstance(arn, str) else None
+    store = store or _BOUND["store"]
+    if not m or store is None:
+        return
+    st = _st(store)
+    c = st["certs"].get(arn)
+    if not c or (region and m.group(1) != region):
+        raise CertError("notfound", f"Certificate '{arn}' not found" + (f" in {region}" if region else ""))
+    _tick(st, c)
+    if c["Status"] != "ISSUED":
+        raise CertError("notissued", f"Certificate '{arn}' is {c['Status']}; only ISSUED certificates can be attached to a service.")
+    for h in hosts:
+        if h and not _covers(c, h):
+            raise CertError("notcovered", f"Certificate '{arn}' does not cover the host name '{h}'.")
+
+
+def sync_usage(key, display_arn, cert_arns, *, store=None) -> None:
+    """Record that resource `key` (displayed in InUseBy as `display_arn`) uses exactly `cert_arns` (empty = released)."""
+    store = store or _BOUND["store"]
+    if store is None:
+        return
+    st = _st(store)
+    want = set(a for a in cert_arns if a)
+    changed = False
+    for arn, c in st["certs"].items():
+        uses = c.setdefault("_uses", {})
+        if arn in want:
+            if uses.get(key) != display_arn:
+                uses[key] = display_arn
+                changed = True
+        elif key in uses:
+            del uses[key]
+            changed = True
+        _recompute(c)
+    if changed:
+        store.persist()
+
+
+def _recompute(c):
+    seen = []
+    for a in list(c.get("_manual", [])) + list(c.get("_uses", {}).values()):
+        if a not in seen:
+            seen.append(a)
+    c["InUseBy"] = seen
+
+
 # ── operations ────────────────────────────────────────────────────────────────────────
 def _request(st, p, region):
     domain = p.get("DomainName")
@@ -416,6 +573,15 @@ def _request(st, p, region):
     pca = p.get("CertificateAuthorityArn")
     if pca and not _PCA_RE.match(pca):
         raise _Err("InvalidArnException", f"The certificate authority ARN '{pca}' is not valid.")
+    if pca and _have_crypto() and _the_store() is not None:
+        try:
+            from core import acm_pca_core as _pcac
+        except ImportError:
+            import acm_pca_core as _pcac        # type: ignore
+        try:
+            _pcac.ca_for_acm(_the_store(), pca)
+        except _pcac._Err as e:
+            raise _Err("InvalidArnException" if e.code == "ResourceNotFoundException" else "InvalidParameterException", e.msg)
     opts = p.get("Options") or {}
     if opts.get("CertificateTransparencyLoggingPreference") not in (None, "ENABLED", "DISABLED"):
         raise _Err("ValidationException", "CertificateTransparencyLoggingPreference must be ENABLED or DISABLED.")
@@ -583,6 +749,10 @@ def handle_op(st, op, p, region):
         for c in st["certs"].values():
             _tick(st, c)
         return {"OffsetDays": st["offset"] / _DAY}
+    if op == "VyomiGetExpiryReport":     # Vyomi-only: the data an AWS Config acm-certificate-expiration-check rule evaluates
+        return {"Certificates": expiry_report(_the_store(), region), "DaysBeforeExpiry": st["config"]["ExpiryEvents"]["DaysBeforeExpiry"]}
+    if op == "VyomiListExpiryEvents":    # Vyomi-only: the expiry events emitted so far (also delivered to EventBridge)
+        return {"Events": list(st.get("expiryEvents", []))}
     if op == "VyomiSetAutoValidateSeconds":     # Vyomi-only: simulated DNS propagation delay (0 = issue at once, large = stay pending)
         s = p.get("Seconds")
         if not isinstance(s, (int, float)) or s < 0:
@@ -661,10 +831,11 @@ def handle_op(st, op, p, region):
         if op == "VyomiAssociateCertificate":
             if c["Status"] != "ISSUED":
                 raise _Err("InvalidStateException", "Only an ISSUED certificate can be used by a service.")
-            if ra not in c["InUseBy"]:
-                c["InUseBy"].append(ra)
-        elif ra in c["InUseBy"]:
-            c["InUseBy"].remove(ra)
+            if ra not in c.setdefault("_manual", []):
+                c["_manual"].append(ra)
+        elif ra in c.get("_manual", []):
+            c["_manual"].remove(ra)
+        _recompute(c)
         return {"InUseBy": c["InUseBy"]}
     raise _Err("UnknownOperationException", f"Unknown operation {op}.")
 
@@ -672,9 +843,16 @@ def handle_op(st, op, p, region):
 def associate_usage(store, arn: str, resource_arn: str) -> None:
     """In-process hook for the services that consume a certificate (ELB listeners, CloudFront, API Gateway domain names)."""
     c = _st(store)["certs"].get(arn)
-    if c and resource_arn not in c["InUseBy"]:
-        c["InUseBy"].append(resource_arn)
+    if c and resource_arn not in c.setdefault("_manual", []):
+        c["_manual"].append(resource_arn)
+        _recompute(c)
         store.persist()
+
+
+# Error codes the botocore model does not list for an operation are reported with the nearest modeled code (checked by
+# tests/conformance/test_acm_pca_attach_shield_attacks.py against the service model).
+_MODELED = {("RequestCertificate", "ValidationException"): "InvalidParameterException",
+            ("RenewCertificate", "InvalidStateException"): "ValidationException"}
 
 
 def handle(store, target: str, body: bytes, region: str = _REGION):
@@ -686,9 +864,10 @@ def handle(store, target: str, body: bytes, region: str = _REGION):
     except ValueError:
         return _fail("SerializationException", "The request body must be a JSON object.")
     st = _st(store)
+    _BOUND["cur"] = store
     try:
         out = handle_op(st, op, p, region or _REGION)
     except _Err as e:
-        return _fail(e.code, e.msg, e.status if e.status != 400 else 400)
+        return _fail(_MODELED.get((op, e.code), e.code), e.msg, e.status if e.status != 400 else 400)
     store.persist()
     return _json(200, out)

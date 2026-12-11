@@ -1,0 +1,51 @@
+{
+ "$doc": "Vyomi capability registry \u2014 AWS Private Certificate Authority (core/acm_pca_core.py via AwsWireRouter, JSON 1.1, signing name acm-pca; CA state in the S3 account bag). See s3.json for the contract.",
+ "acm-pca.authorities": {
+  "title": "Certificate authorities \u2014 Create/Describe/List/Update/Delete/RestoreCertificateAuthority, GetCertificateAuthorityCsr, Get/ImportCertificateAuthorityCertificate (root bootstrap and subordinate chains), CRL + OCSP revocation configuration, tags",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Needs the `cryptography` package (offline appliance: yes; Nano without it: every operation answers RequestFailedException). RSA 2048/3072/4096 and EC P-256/384/521 keys; ML-DSA and SM2 are refused (InvalidArgsException).",
+   "Keys are software keys: KeyStorageSecurityStandard is recorded, not enforced. The CA is bootstrapped as on AWS (CSR, IssueCertificate with RootCACertificate/V1 or a parent's SubordinateCACertificate_PathLenN/V1, ImportCertificateAuthorityCertificate). RestoreCertificateAuthority returns the CA to DISABLED (PENDING_CERTIFICATE when no certificate was installed); the former state is not tracked (unverified against AWS).",
+   "Not simulated: audit reports, cross-account permissions and resource policies, CA replicas, CA associations (CreatePermission, PutPolicy, CreateCertificateAuthorityReplica, ...)."
+  ],
+  "api": [
+   "CreateCertificateAuthority",
+   "DescribeCertificateAuthority",
+   "ListCertificateAuthorities",
+   "UpdateCertificateAuthority",
+   "DeleteCertificateAuthority",
+   "RestoreCertificateAuthority",
+   "GetCertificateAuthorityCsr",
+   "GetCertificateAuthorityCertificate",
+   "ImportCertificateAuthorityCertificate",
+   "TagCertificateAuthority",
+   "UntagCertificateAuthority",
+   "ListTags"
+  ],
+  "tests": [
+   "tests/conformance/test_acm_pca_attach_shield_attacks.py"
+  ]
+ },
+ "acm-pca.certificates": {
+  "title": "Issuing and revoking \u2014 IssueCertificate (real PKCS#10 parsing, templates, validity types, ApiPassthrough), GetCertificate with chain, RevokeCertificate with a real X.509 CRL written to the configured simulator S3 bucket, OCSP configuration, ACM private-certificate issuance through a CA",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "CRLs are regenerated and written (crl/<ca-id>.crl or CustomPath) at activation and on every revocation, not on AWS's schedule; the bucket must exist in the simulator S3 (best effort otherwise). OCSP is configuration only: the Vyomi-only VyomiOcspStatus answers GOOD / REVOKED / UNKNOWN for a serial, there is no OCSP responder URL.",
+   "Issued leaf certificates carry a CRL distribution point when the CA has a CRL, SANs from the CSR or ApiPassthrough, and the key usage of their template; custom extensions and certificate policies are not applied. The Vyomi-only VyomiAdvanceTime moves the CA clock (CA expiry, restore window)."
+  ],
+  "api": [
+   "IssueCertificate",
+   "GetCertificate",
+   "RevokeCertificate"
+  ],
+  "tests": [
+   "tests/conformance/test_acm_pca_attach_shield_attacks.py"
+  ]
+ }
+}

@@ -17,7 +17,7 @@ OUT = os.path.join(ROOT, "core", "iam_engine", "aws_routes_data.py")
 
 # IAM prefix -> botocore models that carry its API operations (the IAM prefix is not always the botocore name)
 MODELS = {
-    "acm": ["acm"], "shield": ["shield"],
+    "acm": ["acm"], "acm-pca": ["acm-pca"], "shield": ["shield"],
     "apigateway": ["apigateway", "apigatewayv2"], "backup": ["backup"], "bedrock": ["bedrock", "bedrock-agent", "bedrock-runtime", "bedrock-agent-runtime", "bedrock-data-automation", "bedrock-data-automation-runtime"],
     "bedrock-agentcore": ["bedrock-agentcore", "bedrock-agentcore-control"], "ce": ["ce"], "cloudformation": ["cloudformation", "cloudcontrol"],
     "cloudtrail": ["cloudtrail"], "cloudwatch": ["cloudwatch", "cloudwatchomni"], "cognito-idp": ["cognito-idp"], "dynamodb": ["dynamodb", "dynamodbstreams"],

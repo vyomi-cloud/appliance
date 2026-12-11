@@ -17,6 +17,7 @@ from core.aws_wire_router import AwsWireRouter
 
 ACM = "AWS4-HMAC-SHA256 Credential=T/20261211/us-east-1/acm/aws4_request, SignedHeaders=host, Signature=0"
 SH = "AWS4-HMAC-SHA256 Credential=T/20261211/us-east-1/shield/aws4_request, SignedHeaders=host, Signature=0"
+PCA = "AWS4-HMAC-SHA256 Credential=T/20261211/us-east-1/acm-pca/aws4_request, SignedHeaders=host, Signature=0"
 B64 = lambda b: base64.b64encode(b).decode()
 
 
@@ -40,6 +41,30 @@ def acm(r, op, body=None, region=None):
 
 def sh(r, op, body=None):
     return call(r, SH, "AWSShield_20160616", op, body)
+
+
+def pca(r, op, body=None, region=None):
+    return call(r, PCA, "ACMPrivateCA", op, body, region)
+
+
+def bootstrap_root(r, cn="Vyomi Test Root CA", revocation=None, **extra):
+    """Create a ROOT private CA and activate it exactly like AWS: CSR -> self-issue with RootCACertificate/V1 -> import."""
+    body = {"CertificateAuthorityType": "ROOT",
+            "CertificateAuthorityConfiguration": {"KeyAlgorithm": "RSA_2048", "SigningAlgorithm": "SHA256WITHRSA",
+                                                  "Subject": {"Country": "US", "Organization": "Vyomi", "CommonName": cn}}, **extra}
+    if revocation:
+        body["RevocationConfiguration"] = revocation
+    s, o, h = pca(r, "CreateCertificateAuthority", body)
+    assert s == 200, o
+    arn = o["CertificateAuthorityArn"]
+    csr = pca(r, "GetCertificateAuthorityCsr", {"CertificateAuthorityArn": arn})[1]["Csr"]
+    iss = pca(r, "IssueCertificate", {"CertificateAuthorityArn": arn, "Csr": B64(csr.encode()), "SigningAlgorithm": "SHA256WITHRSA",
+                                      "TemplateArn": "arn:aws:acm-pca:::template/RootCACertificate/V1", "Validity": {"Type": "YEARS", "Value": 10}})
+    assert iss[0] == 200, iss
+    cert = pca(r, "GetCertificate", {"CertificateAuthorityArn": arn, "CertificateArn": iss[1]["CertificateArn"]})[1]["Certificate"]
+    s2 = pca(r, "ImportCertificateAuthorityCertificate", {"CertificateAuthorityArn": arn, "Certificate": B64(cert.encode())})
+    assert s2[0] == 200, s2
+    return arn
 
 
 def selfsigned(cn, sans=(), key=None, days=30):
@@ -154,10 +179,10 @@ def test_acm():
     _check("export short passphrase refused", acm(r, "ExportCertificate", {"CertificateArn": xa, "Passphrase": B64(b"ab")})[0] == 400)
 
     # private CA
-    pca = "arn:aws:acm-pca:us-east-1:123456789012:certificate-authority/12345678-1234-1234-1234-123456789012"
-    pa = acm(r, "RequestCertificate", {"DomainName": "corp.internal.example.com", "CertificateAuthorityArn": pca})[1]["CertificateArn"]
+    pca_arn = bootstrap_root(r)
+    pa = acm(r, "RequestCertificate", {"DomainName": "corp.internal.example.com", "CertificateAuthorityArn": pca_arn})[1]["CertificateArn"]
     d = acm(r, "DescribeCertificate", {"CertificateArn": pa})[1]["Certificate"]
-    _check("private cert issued at once", d["Type"] == "PRIVATE" and d["Status"] == "ISSUED" and d["CertificateAuthorityArn"] == pca)
+    _check("private cert issued at once", d["Type"] == "PRIVATE" and d["Status"] == "ISSUED" and d["CertificateAuthorityArn"] == pca_arn)
     _check("private export", acm(r, "ExportCertificate", {"CertificateArn": pa, "Passphrase": B64(b"passw0rd")})[0] == 200)
     _check("private renew", acm(r, "RenewCertificate", {"CertificateArn": pa})[0] == 200)
     _check("bad pca arn", acm(r, "RequestCertificate", {"DomainName": "x.example.com", "CertificateAuthorityArn": "nope"})[0] == 400)
@@ -235,7 +260,7 @@ def test_shield():
     _check("health check associated", sh(r, "DescribeProtection", {"ProtectionId": pid})[1]["Protection"]["HealthCheckIds"] == ["11111111-2222-3333-4444-555555555555"])
     _check("auto response on cf", sh(r, "EnableApplicationLayerAutomaticResponse", {"ResourceArn": cf, "Action": {"Block": {}}})[0] == 200
            and sh(r, "DescribeProtection", {"ProtectionId": pid})[1]["Protection"]["ApplicationLayerAutomaticResponseConfiguration"]["Status"] == "ENABLED")
-    _check("auto response on eip refused", sh(r, "EnableApplicationLayerAutomaticResponse", {"ResourceArn": eip, "Action": {"Block": {}}})[2]["x-amzn-errortype"] == "InvalidResourceException")
+    _check("auto response on eip refused", sh(r, "EnableApplicationLayerAutomaticResponse", {"ResourceArn": eip, "Action": {"Block": {}}})[2]["x-amzn-errortype"] == "InvalidOperationException")
 
     arn = f"arn:aws:shield::123456789012:protection/{pid}"
     sh(r, "TagResource", {"ResourceARN": arn, "Tags": [{"Key": "c", "Value": "d"}]})
@@ -257,13 +282,14 @@ def test_shield():
 
     # attacks: honest empties
     _check("list attacks empty", sh(r, "ListAttacks")[1]["AttackSummaries"] == [])
-    _check("describe attack not found", sh(r, "DescribeAttack", {"AttackId": "x"})[2]["x-amzn-errortype"] == "ResourceNotFoundException")
+    _check("describe attack unknown id is AccessDenied (the model has no not-found)", sh(r, "DescribeAttack", {"AttackId": "x"})[2]["x-amzn-errortype"] == "AccessDeniedException")
     st = sh(r, "DescribeAttackStatistics")[1]
     _check("attack statistics zero", st["DataItems"][0]["AttackCount"] == 0 and st["TimeRange"]["ToExclusive"] > st["TimeRange"]["FromInclusive"])
 
     # DRT + proactive engagement
     _check("drt empty", sh(r, "DescribeDRTAccess")[1] == {})
     _check("bad role", sh(r, "AssociateDRTRole", {"RoleArn": "nope"})[2]["x-amzn-errortype"] == "InvalidParameterException")
+    _check("log bucket needs the DRT role", sh(r, "AssociateDRTLogBucket", {"LogBucket": "my-waf-logs"})[2]["x-amzn-errortype"] == "NoAssociatedRoleException")
     sh(r, "AssociateDRTRole", {"RoleArn": "arn:aws:iam::123456789012:role/AWSSRTAccess"})
     sh(r, "AssociateDRTLogBucket", {"LogBucket": "my-waf-logs"})
     _check("drt access", sh(r, "DescribeDRTAccess")[1] == {"RoleArn": "arn:aws:iam::123456789012:role/AWSSRTAccess", "LogBucketList": ["my-waf-logs"]})

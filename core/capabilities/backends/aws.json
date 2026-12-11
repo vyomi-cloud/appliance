@@ -1589,7 +1589,7 @@
   },
   "acm": {
     "title": "AWS Certificate Manager",
-    "summary": "Vyomi implements the ACM API in its own core: validation state machine, real X.509 certificates, import/export, tags, renewal and account settings.",
+    "summary": "Vyomi implements the ACM API in its own core: validation state machine, real X.509 certificates, import/export, tags, renewal, account settings, attachment to ELBv2 / CloudFront / API Gateway by ARN, expiry events to EventBridge, and Private CA signing.",
     "wire": [
       "ACM JSON 1.1 (CertificateManager)"
     ],
@@ -1608,23 +1608,24 @@
       "notes": "Same core in the tab; state lives in the in-browser store."
     },
     "differs": [
-      "Issued certificates chain to a simulator CA that no client trusts; DNS validation does not query DNS.",
-      "Without the cryptography package only RSA-2048 certificates issue; import and export are unavailable."
+      "Issued public certificates chain to a simulator CA that no client trusts; DNS validation does not query DNS.",
+      "Without the cryptography package only RSA-2048 certificates issue; import, export and Private CA signing are unavailable.",
+      "Expiry events fire when a certificate is touched or the clock advances (no scheduler)."
     ],
     "notInScope": [
-      "ACM Private CA",
       "ACME endpoints",
       "Lifecycle management across an Organization",
-      "EventBridge expiry events"
+      "AWS Config rule evaluation (the expiry data is exposed)"
     ],
     "sources": [
       "core/acm_core.py",
+      "core/acm_pca_core.py",
       "core/capabilities/aws/acm.json"
     ]
   },
   "shield": {
     "title": "AWS Shield",
-    "summary": "Vyomi implements the Shield API in its own core: implicit Standard, Advanced subscription, protections and groups, DRT access and proactive engagement.",
+    "summary": "Vyomi implements the Shield API in its own core: implicit Standard, Advanced subscription, protections and groups, DRT access, proactive engagement and Vyomi-simulated attack events.",
     "wire": [
       "Shield JSON 1.1 (AWSShield_20160616)"
     ],
@@ -1643,17 +1644,54 @@
       "notes": "Same core in the tab; state lives in the in-browser store."
     },
     "differs": [
-      "No traffic is mitigated and no attacks are detected, so attack listings are empty.",
+      "No traffic is mitigated and no attacks are detected: attack listings are empty until a Vyomi-simulated attack (VyomiSimulateAttack) is recorded for a protected resource.",
       "Protected resource ARNs are format-checked only."
     ],
     "notInScope": [
       "DDoS mitigation",
+      "Real attack detection",
       "SRT human engagement",
       "Cost protection credits"
     ],
     "sources": [
       "core/shield_core.py",
       "core/capabilities/aws/shield.json"
+    ]
+  },
+  "acm-pca": {
+    "title": "AWS Private Certificate Authority",
+    "summary": "Vyomi implements the ACM PCA API in its own core with real keys, CSRs, X.509 certificates and CRLs: root and subordinate CA bootstrap, IssueCertificate/GetCertificate/RevokeCertificate, CRL to the simulator S3, OCSP configuration, and signing of ACM private certificates.",
+    "wire": [
+      "ACM PCA JSON 1.1 (ACMPrivateCA)"
+    ],
+    "offline": {
+      "kind": "inhouse",
+      "tech": [
+        "core/acm_pca_core.py",
+        "cryptography"
+      ],
+      "notes": "CA keys and issued certificates live in the account bag of the simulator S3 store; the CRL is an object in a simulator bucket."
+    },
+    "nano": {
+      "kind": "inhouse",
+      "tech": [
+        "core/acm_pca_core.py in Pyodide"
+      ],
+      "notes": "Same core in the tab when the cryptography package is available; otherwise operations answer RequestFailedException."
+    },
+    "differs": [
+      "Keys are software keys (no HSM / FIPS boundary); CRLs publish immediately; OCSP has no responder URL.",
+      "Certificates chain to the CA you create; nothing trusts it unless you install it."
+    ],
+    "notInScope": [
+      "Audit reports",
+      "Cross-account permissions and resource policies",
+      "CA replicas and associations",
+      "ML-DSA / SM2 algorithms"
+    ],
+    "sources": [
+      "core/acm_pca_core.py",
+      "core/capabilities/aws/acm-pca.json"
     ]
   }
 }

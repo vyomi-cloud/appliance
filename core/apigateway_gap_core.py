@@ -494,6 +494,31 @@ def _domains(store):
     return _tbl(store, "_apigateway_domains")
 
 
+def _acm():
+    try:
+        from core import acm_core
+    except ImportError:      # pragma: no cover - Pyodide flat layout
+        import acm_core      # type: ignore
+    return acm_core
+
+
+def _acm_check(c, d):
+    """Edge-optimized domains take a certificateArn, regional domains a regionalCertificateArn; both must be ISSUED ACM
+    certificates in us-east-1 that cover the domain name."""
+    acm = _acm()
+    for arn in (d.get("certificateArn"), d.get("regionalCertificateArn")):
+        if arn:
+            try:
+                acm.validate_certificate(arn, region="us-east-1", hosts=[d["domainName"]])
+            except acm.CertError as e:
+                raise c.BadRequest(e.msg)
+
+
+def _acm_sync(d, released=False):
+    _acm().sync_usage(f"apigw:{d['domainName']}", f"arn:aws:apigateway:us-east-1::/domainnames/{d['domainName']}",
+                      [] if released else [d.get("certificateArn"), d.get("regionalCertificateArn")])
+
+
 def create_domain(c, store, q, body):
     name = (body.get("domainName") or "").lower()
     if not re.fullmatch(r"(\*\.)?([a-z0-9-]+\.)+[a-z]{2,}", name):
@@ -505,6 +530,7 @@ def create_domain(c, store, q, body):
          "regionalCertificateName": body.get("regionalCertificateName"), "domainNameStatus": "AVAILABLE", "securityPolicy": body.get("securityPolicy", "TLS_1_2"),
          "endpointConfiguration": body.get("endpointConfiguration") or {"types": ["EDGE"]}, "tags": dict(body.get("tags") or {}), "mutualTlsAuthentication": body.get("mutualTlsAuthentication"),
          "_maps": {}}
+    _acm_check(c, d)
     h = uuid.uuid5(uuid.NAMESPACE_DNS, name).hex[:12]
     if regional:
         d["regionalDomainName"] = f"d-{h}.execute-api.us-east-1.amazonaws.com"
@@ -513,6 +539,7 @@ def create_domain(c, store, q, body):
         d["distributionDomainName"] = f"{h}.cloudfront.net"
         d["distributionHostedZoneId"] = "Z2FDTNDATAQYW2"
     _domains(store)[name] = d
+    _acm_sync(d)
     return _json(c, 201, _dview(d))
 
 
@@ -537,12 +564,19 @@ def get_domain(c, store, name):
 
 def update_domain(c, store, name, body):
     d = _domain(c, store, name)
-    _patch(c, d, body.get("patchOperations"), {"certificateName", "certificateArn", "regionalCertificateArn", "regionalCertificateName", "securityPolicy"})
+    import copy
+    tmp = copy.deepcopy(d)
+    _patch(c, tmp, body.get("patchOperations"), {"certificateName", "certificateArn", "regionalCertificateArn", "regionalCertificateName", "securityPolicy"})
+    _acm_check(c, tmp)
+    d.clear()
+    d.update(tmp)
+    _acm_sync(d)
     return _json(c, 200, _dview(d))
 
 
 def delete_domain(c, store, name):
     d = _domain(c, store, name)
+    _acm_sync(d, released=True)
     del _domains(store)[d["domainName"]]
     return _empty(c, 202)
 

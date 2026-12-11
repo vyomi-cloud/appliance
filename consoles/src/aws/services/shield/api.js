@@ -15,6 +15,11 @@ export const listProtections = async () => {
 export const createProtection = (Name, ResourceArn) => J("CreateProtection", { Name, ResourceArn }).then((r) => r.ProtectionId);
 export const deleteProtection = (ProtectionId) => J("DeleteProtection", { ProtectionId });
 export const listGroups = () => J("ListProtectionGroups", { MaxResults: 1000 }).then((r) => r.ProtectionGroups || []);
-export const listAttacks = () => J("ListAttacks").then((r) => r.AttackSummaries || []);
+export const listAttacks = () => J("ListAttacks", { MaxResults: 1000 }).then((r) => r.AttackSummaries || []);
+export const describeAttack = (AttackId) => J("DescribeAttack", { AttackId }).then((r) => r.Attack);
+export const attackStats = () => J("DescribeAttackStatistics").then((r) => (r.DataItems || [])[0] || {});
+/* Vyomi-only: record a simulated attack event for a protected resource (there is no real traffic). */
+export const simulateAttack = (body) => J("VyomiSimulateAttack", body);
+export const clearAttacks = () => J("VyomiClearAttacks");
 export const drt = () => J("DescribeDRTAccess");
 export const contacts = () => J("DescribeEmergencyContactSettings").then((r) => r.EmergencyContactList || []);

@@ -1,14 +1,15 @@
 {
  "$doc": "Vyomi capability registry \u2014 AWS Certificate Manager (core/acm_core.py via AwsWireRouter, JSON 1.1, signing name acm; certificate state in the S3 account bag). See s3.json for the contract.",
  "acm.certificates": {
-  "title": "Certificates \u2014 RequestCertificate (DNS/EMAIL validation state machine, SANs, key algorithm, options, tags, idempotency), Describe/List/Get/Delete, usage associations, tags",
+  "title": "Certificates \u2014 RequestCertificate (DNS/EMAIL validation state machine, SANs, key algorithm, options, tags, idempotency, signing by a Private CA), Describe/List/Get/Delete, attachment to ELBv2 / CloudFront / API Gateway by ARN (InUseBy, ResourceInUseException), tags",
   "level": {
    "nano": "limited",
    "offline": "limited"
   },
   "limitations": [
-   "DNS validation does not look up real DNS: a DNS-validated certificate issues after a simulated propagation delay (5 s default) or on the Vyomi-only VyomiApproveCertificate call; EMAIL-validated certificates stay PENDING_VALIDATION until VyomiApproveCertificate (the approver clicking the link) and time out after 72 hours. Issued certificates are real X.509 signed by a per-account simulator CA that no browser or client trusts, although DescribeCertificate reports Issuer 'Amazon'. Usage (InUseBy) is set through the Vyomi-only VyomiAssociateCertificate call; load balancers, CloudFront and API Gateway do not attach certificates by ARN yet. With no `cryptography` package (Nano without it) only RSA_2048 certificates issue, self-signed.",
-   "No ACM PCA exists behind CertificateAuthorityArn (format-checked; the simulator CA issues). No EventBridge expiry events are published."
+   "DNS validation does not look up real DNS: a DNS-validated certificate issues after a simulated propagation delay (5 s default) or on the Vyomi-only VyomiApproveCertificate call; EMAIL-validated certificates stay PENDING_VALIDATION until VyomiApproveCertificate (the approver clicking the link) and time out after 72 hours. Public certificates are real X.509 signed by a per-account simulator CA that no browser or client trusts, although DescribeCertificate reports Issuer 'Amazon'. With no `cryptography` package (Nano without it) only RSA_2048 certificates issue, self-signed, and Private CA signing is unavailable.",
+   "Attachment: ELBv2 HTTPS/TLS listeners (default + SNI certificates; CertificateNotFound / UnsupportedCertificate), CloudFront ViewerCertificate.ACMCertificateArn (us-east-1, must cover the aliases; InvalidViewerCertificate) and API Gateway v1/v2 custom domains (BadRequestException) validate the certificate (exists, right Region, ISSUED, covers the host names) and keep InUseBy in step; DeleteCertificate of an attached certificate is ResourceInUseException. Other services do not attach certificates by ARN; the Vyomi-only VyomiAssociateCertificate still records a manual use.",
+   "A certificate requested with CertificateAuthorityArn is really signed by the AWS Private CA core (core/acm_pca_core.py) and is revocable there; the CA must exist and be ACTIVE (InvalidArnException otherwise). The service-level `acm:` model also has newer operations (ACME endpoints, inventory, SearchCertificates, member-account certificates, RevokeCertificate, TagResource) that are not simulated."
   ],
   "api": [
    "RequestCertificate",
@@ -22,7 +23,8 @@
    "ResendValidationEmail"
   ],
   "tests": [
-   "tests/conformance/test_acm_shield_core.py"
+   "tests/conformance/test_acm_shield_core.py",
+   "tests/conformance/test_acm_pca_attach_shield_attacks.py"
   ]
  },
  "acm.import-export": {
@@ -40,17 +42,20 @@
    "ExportCertificate"
   ],
   "tests": [
-   "tests/conformance/test_acm_shield_core.py"
+   "tests/conformance/test_acm_shield_core.py",
+   "tests/conformance/test_acm_pca_attach_shield_attacks.py"
   ]
  },
  "acm.renewal": {
-  "title": "Renewal and expiry \u2014 RenewalEligibility, RenewalSummary, 60-day managed renewal, EXPIRED, RenewCertificate for private certificates, account expiry-events setting (Get/PutAccountConfiguration)",
+  "title": "Renewal and expiry \u2014 RenewalEligibility, RenewalSummary, 60-day managed renewal (FAILED / PCA_INVALID_STATE when the Private CA is unusable), EXPIRED, RenewCertificate for private certificates, expiry events (Get/PutAccountConfiguration), EventBridge 'ACM Certificate Approaching Expiration', expiry data for Config",
   "level": {
    "nano": "limited",
    "offline": "limited"
   },
   "limitations": [
-   "Time is virtual: the Vyomi-only VyomiAdvanceTime call moves the account clock so renewal and expiry can be exercised. DNS-validated certificates renew without re-checking the CNAME; EMAIL-validated ones stay PENDING_VALIDATION until approved. The ExpiryEvents setting is stored and returned but no EventBridge event is emitted."
+   "Time is virtual: the Vyomi-only VyomiAdvanceTime call moves the account clock so renewal and expiry can be exercised. DNS-validated certificates renew without re-checking the CNAME; EMAIL-validated ones stay PENDING_VALIDATION until approved.",
+   "ACM Certificate Approaching Expiration (source aws.acm, detail DaysToExpiry + CommonName, resources [certificate ARN]) is put on the default event bus once per account-clock day from DaysBeforeExpiry (1-45, default 45) days before NotAfter; there is no background scheduler, so it fires when the certificate is next touched or the clock advances.",
+   "The Vyomi-only VyomiGetExpiryReport returns, per certificate, DaysToExpiry, status, InUse, renewal eligibility and Compliant (the data an acm-certificate-expiration-check Config rule needs); AWS Config itself is not part of this core. VyomiListExpiryEvents lists the events emitted."
   ],
   "api": [
    "RenewCertificate",
@@ -58,7 +63,8 @@
    "PutAccountConfiguration"
   ],
   "tests": [
-   "tests/conformance/test_acm_shield_core.py"
+   "tests/conformance/test_acm_shield_core.py",
+   "tests/conformance/test_acm_pca_attach_shield_attacks.py"
   ]
  }
 }
