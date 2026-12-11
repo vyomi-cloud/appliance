@@ -5,7 +5,7 @@ Mapped % = share of the catalog slice the request->permission map reproduces (de
 Enforceable = catalog slice exists AND mapped >= 90%. Floor = recorded minimum mapped % (only goes up).
 GCP (see the script header): Mapped % is measured over the service's request surface (methods of its APIs; a method counts when a synthesized request round-trips to its permission). `Catalog reach %` is the strict measure (share of the slice's permissions emitted by some REST method; low because many catalog permissions are console/gcloud/internal-only) and has its own floor. The enforceable bar stays 90%; what changed is what is measured, not the bar.
 
-## AWS: 27/28 services enforceable, 1 without a catalog slice, 4710 catalog permissions
+## AWS: 27/28 services enforceable, 1 without a catalog slice, 4805 catalog permissions, 4710 catalog permissions, ## AWS: 30/31 services enforceable
 
 | Service | Catalog slice | Permissions | Mapped % | Floor | Enforceable |
 |---|---|---:|---:|---:|---|
@@ -36,6 +36,10 @@ GCP (see the script header): Mapped % is measured over the service's request sur
 | Systems Manager (`ssm`) | ssm | 166 | 100.0 | 100 | yes |
 | Security Hub & GuardDuty (`securityhub`) | securityhub | 141 | 100.0 | 100 | yes |
 | AWS Config (`config`) | config | 103 | 95.1 | 95 | yes |
+| Amazon Macie (`macie`) | macie2 | 81 | 100.0 | 100 | yes |
+| Amazon Detective (`detective`) | detective | 36 | 100.0 | 100 | yes |
+| AWS Audit Manager (`auditmanager`) | auditmanager | 62 | 100.0 | 100 | yes |
+| AWS Signer (`signer`) | signer | 19 | 100.0 | 100 | yes |
 | AWS Backup (`backup`) | backup | 122 | 100.0 | 100 | yes |
 
 ## GCP: 22/30 services enforceable, 0 without a catalog slice, 13893 catalog permissions

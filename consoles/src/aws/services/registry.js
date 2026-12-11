@@ -35,6 +35,10 @@ export const SERVICES = [
   { id: "config", icon: "ssm", title: "AWS Config", description: "Evaluate resource configuration against rules and conformance packs", category: "Management & Governance", load: () => import("./config/index.jsx") },
   { id: "acm", icon: "kms", title: "Certificate Manager", description: "Provision, manage and deploy public and private TLS certificates", category: "Security, Identity, & Compliance", load: () => import("./acm/index.jsx") },
   { id: "shield", icon: "iam", title: "Shield", description: "Managed DDoS protection: Shield Standard and Shield Advanced protections", category: "Security, Identity, & Compliance", load: () => import("./shield/index.jsx") },
+  { id: "macie", icon: "iam", title: "Amazon Macie", description: "Discover sensitive data in S3 and review bucket security posture", category: "Security, Identity, & Compliance", load: () => import("./macie/index.jsx") },
+  { id: "detective", icon: "iam", title: "Amazon Detective", description: "Investigate potential security issues from findings", category: "Security, Identity, & Compliance", load: () => import("./detective/index.jsx") },
+  { id: "auditmanager", icon: "iam", title: "AWS Audit Manager", description: "Continuously collect evidence to audit your AWS usage", category: "Security, Identity, & Compliance", load: () => import("./auditmanager/index.jsx") },
+  { id: "signer", icon: "kms", title: "AWS Signer", description: "Code signing for your artifacts", category: "Security, Identity, & Compliance", load: () => import("./signer/index.jsx") },
   { id: "backup", icon: "ssm", title: "AWS Backup", description: "Centralized backup across AWS services", category: "Storage", load: () => import("./backup/index.jsx") },
 ];
 

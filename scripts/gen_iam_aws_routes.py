@@ -25,7 +25,7 @@ MODELS = {
     "iam": ["iam", "iam-toolbox"], "imagebuilder": ["imagebuilder"], "kinesis": ["kinesis"], "kms": ["kms"], "lambda": ["lambda", "lambda-core", "lambda-microvms", "lambda-web"], "logs": ["logs"],
     "networkmanager": ["networkmanager"], "organizations": ["organizations"], "rds": ["rds"], "redshift": ["redshift"], "route53": ["route53"],
     "s3": ["s3", "s3control"], "secretsmanager": ["secretsmanager"], "securityhub": ["securityhub"], "sns": ["sns"], "sqs": ["sqs"],
-    "ssm": ["ssm"], "states": ["stepfunctions"], "sts": ["sts"], "tag": ["resourcegroupstaggingapi"], "config": ["config"], "wafv2": ["wafv2"],
+    "ssm": ["ssm"], "states": ["stepfunctions"], "macie2": ["macie2"], "detective": ["detective"], "auditmanager": ["auditmanager"], "signer": ["signer"], "sts": ["sts"], "tag": ["resourcegroupstaggingapi"], "config": ["config"], "wafv2": ["wafv2"],
 }
 # SigV4 signing names that differ from the IAM prefix
 SIGNING_EXTRA = {"monitoring": "cloudwatch", "email": "ses", "states": "states", "bedrock-runtime": "bedrock", "bedrock-agent-runtime": "bedrock",

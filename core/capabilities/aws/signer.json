@@ -1,0 +1,61 @@
+{
+ "$doc": "Vyomi capability registry \u2014 AWS Signer (core/signer_core.py). See s3.json for the contract.",
+ "signer.profiles": {
+  "title": "Signing platforms and profiles (Put/Get/List/Cancel/RevokeSigningProfile, ListSigningPlatforms)",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Five platforms are listed. There is no ACM certificate behind a profile: signingMaterial is stored but not used. Profile permissions and sharing are not built."
+  ],
+  "api": [
+   "ListSigningPlatforms",
+   "GetSigningPlatform",
+   "PutSigningProfile",
+   "GetSigningProfile",
+   "ListSigningProfiles",
+   "CancelSigningProfile",
+   "RevokeSigningProfile"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py"
+  ]
+ },
+ "signer.jobs": {
+  "title": "StartSigningJob over an S3 object, DescribeSigningJob, ListSigningJobs, SignPayload",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "THE SIGNATURE IS A STAND-IN: HMAC-SHA256 with a random per-profile secret (signatureScheme vyomi-hmac-sha256-standin), not a certificate-backed ECDSA/RSA signature. It proves integrity and profile attribution inside the simulator only and will not verify with a real device, Lambda code-signing config or Notation. The signed object is the payload behind a labelled Vyomi envelope, not the platform's real image format. Jobs complete synchronously. Lambda code-signing configurations do not consult Signer."
+  ],
+  "api": [
+   "StartSigningJob",
+   "DescribeSigningJob",
+   "ListSigningJobs",
+   "SignPayload"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py"
+  ]
+ },
+ "signer.revocation": {
+  "title": "RevokeSignature, GetRevocationStatus",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Revocation is enforced only by the simulator's own verifier (signer_core.verify_signed_object); nothing outside the simulator checks it."
+  ],
+  "api": [
+   "RevokeSignature",
+   "GetRevocationStatus"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py"
+  ]
+ }
+}
