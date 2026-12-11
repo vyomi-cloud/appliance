@@ -230,6 +230,10 @@ try:                                              # Microsoft Defender for Cloud
 except ImportError:
     import azure_security_core as security_engine  # type: ignore
 
+try:                                              # Policy initiatives / exemptions / compliance / remediation, core/azure_policy_ext_core.py
+    from core import azure_policy_ext_core as policy_ext
+except ImportError:                               # Pyodide flat layout
+    import azure_policy_ext_core as policy_ext    # type: ignore
 try:                                              # Microsoft Sentinel (Microsoft.SecurityInsights), core/azure_sentinel_core.py
     from core import azure_sentinel_core as sentinel_engine
 except ImportError:
@@ -1644,7 +1648,7 @@ class AzureArm:
             items = [_view(r) for r in self.state.values()
                      if r.get("_sub") == sub and (r.get("_rg") or "").lower() == rg.lower()
                      and r.get("_type", "").lower() not in ("microsoft.resources/resourcegroups", web_engine.EVENT_TYPE)
-                     and not r.get("_type", "").lower().startswith((security_engine.TYPE_PREFIX, sentinel_engine.TYPE_PREFIX))]
+                     and not r.get("_type", "").lower().startswith((security_engine.TYPE_PREFIX, sentinel_engine.TYPE_PREFIX) + policy_ext.HIDDEN_PREFIXES)]
             return _ok({"value": items})
 
         # GET /subscriptions/{sub}/resources — every resource across every resource group in
@@ -1656,7 +1660,7 @@ class AzureArm:
             items = [_view(r) for r in self.state.values()
                      if r.get("_sub") == sub
                      and r.get("_type", "").lower() not in ("microsoft.resources/resourcegroups", web_engine.EVENT_TYPE)
-                     and not r.get("_type", "").lower().startswith((security_engine.TYPE_PREFIX, sentinel_engine.TYPE_PREFIX))]
+                     and not r.get("_type", "").lower().startswith((security_engine.TYPE_PREFIX, sentinel_engine.TYPE_PREFIX) + policy_ext.HIDDEN_PREFIXES)]
             return _ok({"value": items})
 
         if idx >= len(rest_segs) or rest_segs[idx].lower() != "providers":
@@ -1705,7 +1709,11 @@ class AzureArm:
                 return _bad
         _v4_runcmd = (len(after) == 4 and after[0].lower() == "microsoft.compute" and after[1].lower() == "virtualmachines"
                       and after[3].lower() == "runcommand")   # POST .../runCommand is v4's _vm_run_command
-        x = None if _v4_runcmd else ext_engine.route(self.state, method, sub, rg, after, payload, query, executor=None,
+        _low_after = [c.lower() for c in after]
+        _policy_nested = any(_low_after[i] == "providers" and _low_after[i + 1] in ("microsoft.policyinsights", "microsoft.authorization")
+                             and (_low_after[i + 1] == "microsoft.policyinsights" or (i + 2 < len(_low_after) and _low_after[i + 2] == "policyexemptions"))
+                             for i in range(1, len(_low_after) - 1, 2))      # policy states / remediations / exemptions re-entering any scope: core/azure_policy_ext_core.py
+        x = None if (_v4_runcmd or _policy_nested) else ext_engine.route(self.state, method, sub, rg, after, payload, query, executor=None,
                                                      blob=getattr(self, "blob_hook", None))
         if x is not None:
             if _pip_write and method != "GET" and x["status"] < 300:
@@ -1826,8 +1834,35 @@ class AzureArm:
         # Microsoft.PolicyInsights/policyStates (Settings > Policies' Compliance tab): live
         # compliance of every resource in this subscription against every policyAssignment
         # (azure_arm_core._policy_block runs the SAME check at create time to actually enforce it).
-        if namespace.lower() == "microsoft.policyinsights":
-            return self._policy_states(method, sub, chain, rg, query)
+        _pm = policy_ext.find_marker(chain)
+        if namespace.lower() == "microsoft.policyinsights" or _pm is not None:
+            return self._policy_insights(method, sub, rg, namespace, chain, _pm, payload, query)
+        # Policy exemptions (subscription / resource group scope here; resource scope via the re-entrant marker below).
+        if namespace.lower() == "microsoft.authorization" and chain and chain[0].lower() == "policyexemptions" and len(chain) <= 2:
+            return policy_ext.exemptions_crud(self.state, sub, rg, f"/subscriptions/{sub}" + (f"/resourceGroups/{rg}" if rg else ""), method, chain[1:], payload)
+        _xm = next((i for i in range(len(chain) - 2) if i % 2 == 0 and chain[i].lower() == "providers" and chain[i + 1].lower() == "microsoft.authorization"
+                    and chain[i + 2].lower() == "policyexemptions"), None)
+        if _xm is not None and namespace.lower() != "microsoft.authorization":
+            _stc, _sn = [namespace], []
+            for n, token in enumerate(chain[:_xm]):
+                (_stc if n % 2 == 0 else _sn).append(token)
+            return policy_ext.exemptions_crud(self.state, sub, rg, _canonical_id(sub, rg, _stc, _sn), method, chain[_xm + 3:], payload)
+        # Vyomi evaluate action + built-in initiatives
+        if namespace.lower() == "microsoft.authorization" and chain and chain[0].lower() in ("policysetdefinitions", "policydefinitions") and rg is None:
+            _is_set = chain[0].lower() == "policysetdefinitions"
+            if len(chain) == 3 and chain[2].lower() == "vyomievaluate" and method == "POST":
+                _t = policy_ext.find_set(self.state, sub, chain[1]) if _is_set else policy_engine.find_definition(self.state, sub, chain[1])
+                if _t is None:
+                    return _err(404, "PolicyDefinitionNotFound", f"The policy {'set ' if _is_set else ''}definition '{chain[1]}' could not be found.")
+                return policy_ext.evaluate_action(self.state, sub, _t, "set" if _is_set else "def", payload)
+            if _is_set and method == "GET":
+                if len(chain) == 1:
+                    custom = [_view(r) for r in self.state.values() if r.get("_type", "").lower() == policy_ext.T_SET and r.get("_sub") == sub]
+                    _flt = str((query or {}).get("$filter") or "").lower()
+                    allv = (list(policy_engine.BUILTIN_SETS.values()) if "custom" not in _flt else []) + (custom if "builtin" not in _flt else [])
+                    return _ok({"value": allv})
+                if len(chain) == 2 and chain[1].lower() in policy_engine.BUILTIN_SETS:
+                    return _ok(policy_engine.BUILTIN_SETS[chain[1].lower()])
         # Microsoft.Authorization/policyDefinitions: built-ins (by real GUID) alongside custom ones.
         if namespace.lower() == "microsoft.authorization" and chain and chain[0].lower() == "policydefinitions" and method == "GET" and rg is None:
             if len(chain) == 1:
@@ -2373,6 +2408,14 @@ class AzureArm:
                 _pe = policy_engine.validate_definition(payload)
                 if _pe:
                     return _err(400, "InvalidPolicyRule", _pe)
+            if full_type.lower() == policy_ext.T_SET:
+                _pe = policy_ext.validate_set(self.state, sub, payload)
+                if _pe:
+                    return _err(400, "InvalidPolicySetDefinition", _pe)
+            if full_type.lower() == policy_ext.T_ASSIGN:
+                _pa = policy_ext.validate_assignment(self.state, sub, payload)
+                if _pa:
+                    return _err(*_pa)
             blocked = self._policy_block(sub, rg, full_type, payload, names[-1] if names else '', self.state.get(key))
             if blocked:
                 return blocked
@@ -2516,6 +2559,11 @@ class AzureArm:
                 if any(k != key and "/__event__/" not in k and ref in json.dumps(r).lower() for k, r in self.state.items() if isinstance(r, dict)):
                     return _err(400, "InUseNetworkSecurityGroupCannotBeDeleted",
                                 f"Network security group {key.rsplit('/', 1)[-1]} cannot be deleted because it is in use.")
+            _dr = self.state.get(key)
+            if _dr is not None and not full_type.lower().startswith("microsoft.authorization/"):
+                _dm = policy_ext.delete_denied(self.state, sub, _dr, self._policy_assignments_for(sub, rg))
+                if _dm:
+                    return _err(403, "RequestDisallowedByPolicy", _dm)
             blocked = self._lock_block(rid, full_type, for_delete=True)
             if blocked:
                 return blocked
@@ -2676,28 +2724,30 @@ class AzureArm:
         if ft in ("microsoft.authorization/policyassignments", "microsoft.authorization/policydefinitions",
                   "microsoft.resources/resourcegroups") or ft.startswith("microsoft.authorization/"):
             return None
-        pl = payload or {}
-        res = {"type": full_type, "name": name, "location": pl.get("location") or (existing or {}).get("location"),
-               "kind": pl.get("kind") or (existing or {}).get("kind"), "tags": pl.get("tags") if "tags" in pl else (existing or {}).get("tags") or {},
-               "properties": {**((existing or {}).get("properties") or {}), **(pl.get("properties") or {})},
-               "sku": pl.get("sku") or (existing or {}).get("sku"), "identity": pl.get("identity") or (existing or {}).get("identity")}
-        for r in self._policy_assignments_for(sub, rg):
-            defn = policy_engine.find_definition(self.state, sub, (r.get("properties") or {}).get("policyDefinitionId"))
-            if not defn or self._policy_skip(defn, res):
-                continue
-            st, eff = policy_engine.evaluate(defn, r, res)
-            if st == "NonCompliant" and eff == "deny":
-                props = r.get("properties") or {}
-                allowed = ((props.get("parameters") or {}).get("listOfAllowedLocations") or {}).get("value")
-                if defn.get("name", "").lower() == policy_engine.ALLOWED_LOCATIONS_ID and allowed:
-                    msg = (f"Resource '{str(res.get('location')).lower()}' location is not permitted by the policy assignment "
-                           f"'{r.get('name')}'. Allowed locations: {', '.join(str(x).lower() for x in allowed)}.")
-                else:
-                    msg = (f"Resource '{name}' was disallowed by policy. Policy identifiers: "
-                           f"'[{{\"policyAssignment\":{{\"name\":\"{r.get('name')}\",\"id\":\"{r.get('id')}\"}},"
-                           f"\"policyDefinition\":{{\"name\":\"{(defn.get('properties') or {}).get('displayName') or defn.get('name')}\"}}}}]'.")
-                return _err(403, "RequestDisallowedByPolicy", msg)
-        return None
+        assigns = self._policy_assignments_for(sub, rg)
+        if not assigns:
+            return None
+        policy_ext.write_effects(self.state, sub, rg, full_type, payload, name, existing, assigns)      # append / modify edit the payload first
+        hit = policy_ext.deny_check(self.state, sub, rg, full_type, payload, name, existing, assigns)
+        if hit is None:
+            return None
+        r, it = hit
+        defn = it["defn"]
+        loc = (payload or {}).get("location") or (existing or {}).get("location")
+        props = r.get("properties") or {}
+        allowed = ((props.get("parameters") or {}).get("listOfAllowedLocations") or {}).get("value")
+        if defn.get("name", "").lower() == policy_engine.ALLOWED_LOCATIONS_ID and allowed and not it.get("ref"):
+            msg = (f"Resource '{str(loc).lower()}' location is not permitted by the policy assignment "
+                   f"'{r.get('name')}'. Allowed locations: {', '.join(str(x).lower() for x in allowed)}.")
+        else:
+            msg = (f"Resource '{name}' was disallowed by policy. Policy identifiers: "
+                   f"'[{{\"policyAssignment\":{{\"name\":\"{r.get('name')}\",\"id\":\"{r.get('id')}\"}},"
+                   f"\"policyDefinition\":{{\"name\":\"{(defn.get('properties') or {}).get('displayName') or defn.get('name')}\"}}"
+                   + (f",\"policySetDefinition\":{{\"name\":\"{(it['set'].get('properties') or {}).get('displayName')}\"}}" if it.get("set") else "") + "}]'.")
+        extra = policy_ext.non_compliance_message(r, it)
+        if extra:
+            msg += f" {extra}"
+        return _err(403, "RequestDisallowedByPolicy", msg)
 
     # ── Quota enforcement (Settings > Usage + quotas): counted LIVE off real provisioned
     # resources, on the same reduced subset (COMPUTE_QUOTA/NETWORK_QUOTA) the report shows. ──
@@ -2888,49 +2938,35 @@ class AzureArm:
         return _ok({"value": [{"actions": sorted(actions), "notActions": sorted(not_actions),
                                "dataActions": [], "notDataActions": []}]})
 
-    # ── Policies compliance (Microsoft.PolicyInsights/policyStates): re-runs the SAME
-    # allowed-locations check _policy_block enforces at create time, over every existing
-    # resource, for the Policies blade's Compliance tab. ──
-    def _policy_states(self, method, sub, chain, rg=None, query=None):
-        low = [c.lower() for c in chain]
-        if not low or low[0] != "policystates":
-            return _err(404, "NotFound", "Only policyStates/latest/queryResults is simulated.")
-        if method != "POST":
-            return _err(405, "MethodNotAllowed", "Use POST for policyStates queryResults.")
-        assignments = [r for r in self.state.values()
-                       if r.get("_type", "").lower() == "microsoft.authorization/policyassignments" and r.get("_sub") == sub]
-        only = str((query or {}).get("$filter") or "").lower()
-        results = []
-        for key, rec in self.state.items():
-            rtype = rec.get("_type", "").lower()
-            loc = str(rec.get("location") or "").lower()
-            if (rec.get("_sub") != sub or "/__event__/" in key or rtype == "microsoft.resources/resourcegroups"
-                    or rtype.startswith("microsoft.authorization") or rtype.startswith("microsoft.resources/")
-                    or (rg and (rec.get("_rg") or "").lower() != rg.lower())):
-                continue
-            if only and only.split("'")[1:2] and only.split("'")[1] not in str(rec.get("id", "")).lower():
-                continue
-            res = {"type": rec.get("_type"), "name": rec.get("name"), "location": rec.get("location"), "kind": rec.get("kind"),
-                   "tags": rec.get("tags") or {}, "properties": rec.get("properties") or {}, "sku": rec.get("sku"), "identity": rec.get("identity")}
-            for a in assignments:
-                arg = a.get("_rg")
-                if arg is not None and (rec.get("_rg") or "").lower() != arg.lower():
-                    continue
-                props = a.get("properties") or {}
-                defid = str(props.get("policyDefinitionId") or "")
-                defn = policy_engine.find_definition(self.state, sub, defid)
-                if not defn or self._policy_skip(defn, res):
-                    continue
-                st, eff = policy_engine.evaluate(defn, a, res)
-                if st == "Disabled":
-                    continue
-                state = {"Compliant": "Compliant", "NonCompliant": "NonCompliant"}.get(st, "NotStarted")
-                results.append({"resourceId": rec.get("id"), "resourceType": rec.get("_type"), "resourceGroup": rec.get("_rg"),
-                                "policyAssignmentId": a.get("id"), "policyAssignmentName": a.get("name"),
-                                "policyDefinitionId": defid, "policyDefinitionName": (defn.get("properties") or {}).get("displayName") or defn.get("name"),
-                                "policyDefinitionAction": eff or None, "complianceState": state,
-                                "isCompliant": state == "Compliant"})
-        return _ok({"@odata.count": len(results), "value": results})
+    # ── Policies compliance (Microsoft.PolicyInsights): policyStates / policyEvents / remediations, core/azure_policy_ext_core.py ──
+    def _policy_assignments_all(self, sub):
+        out = [r for r in self.state.values() if r.get("_type", "").lower() == policy_ext.T_ASSIGN and r.get("_sub") == sub]
+        try:        # assignments at the management groups above this subscription apply to it too
+            from core import azure_mgmt_groups_core as _mgc
+            out += list(_mgc.policy_assignments_above(self.state, sub))
+        except Exception:
+            pass
+        return out
+
+    def _policy_put_fn(self):
+        return lambda path, api, body: self.handle("PUT", path, {"api-version": api}, body)
+
+    def _policy_insights(self, method, sub, rg, namespace, chain, marker, payload, query):
+        assignment_name = scope_rid = None
+        if marker is None:
+            rest = chain
+        else:
+            rest = chain[marker + 2:]
+            before = chain[:marker]
+            if namespace.lower() == "microsoft.authorization" and len(before) == 2 and before[0].lower() == "policyassignments":
+                assignment_name = before[1]
+            elif namespace.lower() != "microsoft.authorization" or before:
+                stc, sn = [namespace], []
+                for n, token in enumerate(before):
+                    (stc if n % 2 == 0 else sn).append(token)
+                scope_rid = _canonical_id(sub, rg, stc, sn)
+        return policy_ext.insights(self.state, sub, self._policy_assignments_all(sub), method, rg, rest, query or {}, scope_rid, assignment_name,
+                                   self._policy_put_fn(), payload)
 
     # ── Invoices (Microsoft.Billing/invoices): derived from the real cost engine — Vyomi keeps
     # no historical cost ledger (every cost query recomputes live), so only the current,
@@ -3589,6 +3625,11 @@ class AzureArm:
 
     def _security(self, method, sub, rg, chain, payload, query, scope_rid):
         ctx = {"images": self._acr_images()} if security_engine.plan_on(self.state, sub, "Containers") else {}
+        if chain and chain[0].lower() == "regulatorycompliancestandards":     # derived from the assigned Policy initiatives
+            _assigns = self._policy_assignments_all(sub)
+            ctx.update({"policy_assignments": _assigns, "find_set": lambda i: policy_ext.find_set(self.state, sub, i),
+                        "find_def": lambda i: policy_engine.find_definition(self.state, sub, i),
+                        "policy_compute": lambda aa: policy_ext.compute(self.state, sub, aa)})
         r = security_engine.dispatch(self.state, method, sub, rg, chain, payload or {}, query or {}, scope_rid, ctx)
         if r["status"] < 300 and method in ("PUT", "PATCH") and chain[:1] and chain[0].lower() == "pricings":
             self._record_activity(f"/subscriptions/{sub}/providers/Microsoft.Security/pricings/{chain[1] if len(chain) > 1 else ''}",

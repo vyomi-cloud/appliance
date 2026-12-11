@@ -221,18 +221,22 @@
   ]
  },
  "azure.subscriptions.policies": {
-  "title": "Policies (Microsoft.Authorization/policyDefinitions, policyAssignments, Microsoft.PolicyInsights/policyStates)",
+  "title": "Policies (policyDefinitions, policySetDefinitions initiatives, policyAssignments, policyExemptions, PolicyInsights policyStates / remediations)",
   "level": {
    "nano": "limited",
    "offline": "limited"
   },
   "limitations": [
-   "Real policy rule engine (core/azure_policy_core.py): built-in definitions by their real GUIDs (Allowed locations, Allowed / Not allowed resource types, Require a tag, Require a tag and its value, Secure transfer to storage accounts) plus CUSTOM policyDefinitions whose policyRule (if/then, allOf/anyOf/not, equals/in/like/exists/contains/…, tags['k'], property aliases, parameters) is evaluated. 'deny' blocks a create/update with RequestDisallowedByPolicy; 'audit' and deny rules feed the Compliance tab, at subscription, resource-group and resource scope.",
-   "Not modelled: count expressions, template functions other than parameters()/concat(), auditIfNotExists / deployIfNotExists / modify / append effects (these evaluate as 'NotStarted' and never block), policy initiatives (set definitions), exemptions, remediation tasks and the full Azure built-in catalog (only the six listed). Assignments scoped to a single resource are shown by filtering the resource-group assignments."
+   "Rule engine (core/azure_policy_core.py): allOf/anyOf/not, the usual operators, count (field form), property aliases, parameters, and a small template-expression evaluator (parameters, field, concat, toLower/toUpper, replace, substring, length, if, equals, resourceGroup(), subscription(), .member/[index]). Effects: deny (blocks create/update with RequestDisallowedByPolicy, the assignment's nonComplianceMessages are appended), audit, disabled, append and modify (edit the PUT payload; modify also via remediation), denyAction (blocks DELETE), manual (state Unknown, no attestations), auditIfNotExists and deployIfNotExists (the existenceCondition is evaluated over the related resources; Microsoft.Security/pricings are resolved from the Defender plans).",
+   "Initiatives (Microsoft.Authorization/policySetDefinitions): parameters, policyDefinitionGroups, per-reference parameters and groupNames, validated at PUT; assigning one expands it into per-reference compliance rows; assignments validate parameters, enforcementMode and nonComplianceMessages. Exemptions (policyExemptions, Waiver / Mitigated, expiresOn, reference ids) at subscription, resource-group and resource scope turn a row Exempt and lift enforcement until they expire.",
+   "Compliance (policyStates latest/default queryResults with $filter eq/ne, $top, $select, $expand=PolicyEvaluationDetails; summarize; policyEvents; triggerEvaluation) is computed live over the stored state at subscription, resource group, assignment and resource scope, with Vyomi non-compliance reasons from the evaluation trace. Remediation tasks (Microsoft.PolicyInsights/remediations create / list / get / delete / cancel, listDeployments): modify edits the resource, deployIfNotExists PUTs the resources of the recorded deployment template through the ARM engine (literal template resources, no dependsOn / nested templates) and keeps template + per-resource status on the task; vyomiDeferred creates an Accepted task that vyomiRun executes. deployIfNotExists is NOT triggered automatically at create time (a remediation task runs it).",
+   "Vyomi extension: POST .../policyDefinitions|policySetDefinitions/{name}/vyomiEvaluate tests a policy against a sample resource (no state changed).",
+   "Built-ins: a labelled Vyomi SUBSET (~50 definitions: Storage, Key Vault, SQL, App Service, Network, Compute, Cosmos DB, AKS, ACR, Defender plans, tags, locations) and three initiatives (Microsoft cloud security benchmark and CIS Azure 1.3.0 subsets, Defender plans). Definitions are approximations over the properties Vyomi stores; GUIDs marked vyomiIdSource 'microsoft-recalled' were written from memory of the public catalog and are unverified, 'vyomi' ids have no Microsoft equivalent. Not modelled: value-count / current(), the full Azure catalogue, definition versions, policy attestations, scheduled scans."
   ],
   "tests": [
    "tests/conformance/test_azure_subscriptions_ext_core.py",
-   "tests/conformance/test_azure_policy_core.py"
+   "tests/conformance/test_azure_policy_core.py",
+   "tests/conformance/test_azure_security_wave3.py"
   ]
  },
  "azure.subscriptions.deployment_stacks": {

@@ -2,7 +2,7 @@
 (core/azure_security_core.py via core/azure_arm_core.AzureArm).
 
 Proves, over the native ARM wire:
-  - pricings: the 13 Defender plans start Free; PUT Standard/Free toggles (enablementTime set);
+  - pricings: the 14 Defender plans (13 + Dns) start Free; PUT Standard/Free toggles (enablementTime set);
     invalid tiers / unknown plans rejected;
   - the native rule engine — every rule both ways (Unhealthy on the bad config, Healthy once
     fixed): storage public blob access + secure transfer, NSG SSH/RDP from the internet (with
@@ -82,7 +82,7 @@ def run() -> int:
     # ── pricings ───────────────────────────────────────────────────────────────────────
     r = arm.handle("GET", SEC + "/pricings", {"api-version": "2024-01-01"})
     plans = {p["name"]: p["properties"]["pricingTier"] for p in r["body"]["value"]}
-    _check("13 Defender plans, all Free on a new subscription", len(plans) == 13 and set(plans.values()) == {"Free"} and "Containers" in plans)
+    _check("14 Defender plans (13 + Dns, wave 3), all Free on a new subscription", len(plans) == 14 and set(plans.values()) == {"Free"} and "Containers" in plans)
     r = arm.handle("PUT", SEC + "/pricings/containers", {"api-version": "2024-01-01"}, {"properties": {"pricingTier": "Standard"}})
     _check("PUT pricings/Containers Standard (case-insensitive name)", r["status"] == 200 and r["body"]["name"] == "Containers"
            and r["body"]["properties"]["pricingTier"] == "Standard" and r["body"]["properties"]["enablementTime"])
@@ -213,7 +213,7 @@ def run() -> int:
     rg_scoped = arm.handle("GET", f"/subscriptions/{SUB}/resourceGroups/{RG}/providers/Microsoft.Security/assessments", Q)["body"]["value"]
     _check("resource-group-scoped list", rg_scoped and all(f"/resourcegroups/{RG}/" in v["id"].lower() for v in rg_scoped))
     meta = arm.handle("GET", SEC + "/assessmentMetadata", Q)["body"]["value"]
-    _check("assessmentMetadata lists native rules + image-vulnerability rule + Kubescape controls", len(meta) == 12 + 1 + 61)
+    _check("assessmentMetadata lists native rules + image-vulnerability rule + Kubescape controls", len(meta) == 12 + 9 + 12 + 1 + 61)   # native rules + wave-3 resource rules + subscription-level plan/contact recommendations + image + Kubescape
     r = arm.handle("POST", aks + "/runCommand", {"api-version": "2024-09-02-preview"}, {"command": "kubectl delete deploy priv-app -n shop"})
     _check("an object change rescans the cluster (plan on)", scanner.calls == 2)
 
@@ -238,7 +238,7 @@ def run() -> int:
     v = next(v for v in assessments()["value"] if v["properties"]["resourceDetails"]["Id"].lower() == nsg.lower())
     _check("status change date tracked across Healthy -> Unhealthy",
            v["properties"]["status"]["statusChangeDate"] >= v["properties"]["status"]["firstEvaluationDate"])
-    _check("definitions endpoint", len(arm.handle("GET", SEC + "/secureScoreControlDefinitions", {})["body"]["value"]) == 7)
+    _check("definitions endpoint", len(arm.handle("GET", SEC + "/secureScoreControlDefinitions", {})["body"]["value"]) == 8)   # + "Enable enhanced security features" (wave 3)
 
     # ── honesty + hygiene ──────────────────────────────────────────────────────────────
     r = arm.handle("GET", SEC + "/alerts", {"api-version": "2022-01-01"})

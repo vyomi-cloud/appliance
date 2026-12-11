@@ -1,5 +1,6 @@
 import { AlertDetail, Alerts, Compliance, DefenderPlans, Environment, Inventory, Overview, Posture, RecommendationDetail, Recommendations } from "./Pages.jsx";
 import { AttackPaths, CloudSecurityExplorer } from "./AttackPaths.jsx";
+import { Jit, SecuritySettings } from "./Wave3.jsx";
 import Automation from "./Automation.jsx";
 import { DefenderPanel } from "./DevSimplified.jsx";
 import { LABEL } from "./DefenderShell.jsx";
@@ -25,6 +26,8 @@ export default {
     { pattern: "/defender/attackpath", component: AttackPaths, crumbs: () => crumb("Attack path analysis", "#/defender/attackpath") },
     { pattern: "/defender/explorer", component: CloudSecurityExplorer, crumbs: () => crumb("Cloud Security Explorer", "#/defender/explorer") },
     { pattern: "/defender/automation", component: Automation, crumbs: () => crumb("Workflow automation", "#/defender/automation") },
+    { pattern: "/defender/jit", component: Jit, crumbs: () => crumb("Just-in-time VM access", "#/defender/jit") },
+    { pattern: "/defender/securitysettings", component: SecuritySettings, crumbs: () => crumb("Auto-provisioning and contacts", "#/defender/securitysettings") },
     { pattern: "/defender/:panel", component: DefenderPanel, crumbs: (p) => crumb(LABEL[p.panel] || p.panel, `#/defender/${p.panel}`) },
   ],
 };

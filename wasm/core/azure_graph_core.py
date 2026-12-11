@@ -186,7 +186,7 @@ class GraphStore:
             "targetResources": [{"displayName": target, "type": category}],
         })
 
-    def sign_in(self, app: dict | None, app_id: str, success: bool, error_code: int, failure_reason: str | None) -> None:
+    def sign_in(self, app: dict | None, app_id: str, success: bool, error_code: int, failure_reason: str | None, extra: dict | None = None) -> None:
         """Append a real "Service principal sign-ins" row — called only from the
         oauth2/v2.0/token client_credentials grant below, so every entry here reflects an
         actual client-secret check (never sample/random data)."""
@@ -202,10 +202,12 @@ class GraphStore:
             "conditionalAccessStatus": "notApplied",
             "authenticationRequirement": "singleFactorAuthentication",
             "status": {"errorCode": 0 if success else error_code, "failureReason": None if success else failure_reason, "additionalDetails": None},
+            **(extra or {}),
         })
 
 
-    def user_sign_in(self, user: dict | None, upn: str, app_id: str, success: bool, error_code: int, failure_reason: str | None, ca: str = "notApplied") -> None:
+    def user_sign_in(self, user: dict | None, upn: str, app_id: str, success: bool, error_code: int, failure_reason: str | None, ca: str = "notApplied",
+                     extra: dict | None = None) -> None:
         """A real "User sign-ins (non-interactive)" row — appended only by the oauth2 token
         endpoint's resource-owner-password grant (what MSAL ``acquire_token_by_username_password``
         sends), after the password was really checked against the directory user."""
@@ -223,6 +225,7 @@ class GraphStore:
             "conditionalAccessStatus": ca,
             "authenticationRequirement": "singleFactorAuthentication",
             "status": {"errorCode": 0 if success else error_code, "failureReason": None if success else failure_reason, "additionalDetails": None},
+            **(extra or {}),
         })
 
 
@@ -245,7 +248,8 @@ class GraphStore:
             "status": {"errorCode": 0, "failureReason": None, "additionalDetails": None},
         })
 
-    def interactive_sign_in(self, user: dict | None, upn: str, app_id: str, success: bool, error_code: int, failure_reason: str | None, ca: str = "notApplied") -> None:
+    def interactive_sign_in(self, user: dict | None, upn: str, app_id: str, success: bool, error_code: int, failure_reason: str | None, ca: str = "notApplied",
+                            extra: dict | None = None) -> None:
         """A real "User sign-ins (interactive)" row — appended only by /oauth2/v2.0/authorize
         (the authorization-code request an interactive sign-in page posts), after the password was
         really checked against the directory user."""
@@ -263,6 +267,7 @@ class GraphStore:
             "conditionalAccessStatus": ca,
             "authenticationRequirement": "singleFactorAuthentication",
             "status": {"errorCode": 0 if success else error_code, "failureReason": None if success else failure_reason, "additionalDetails": None},
+            **(extra or {}),
         })
 
 
@@ -762,6 +767,7 @@ def _basic_auth(headers: dict | None, form: dict) -> None:
 
 
 def _token(store: GraphStore, method: str, body: bytes, path: str = "", headers: dict | None = None) -> Response:
+    _hdrs = headers
     if method != "POST":
         return _err(405, "Request_UnsupportedQuery", method)
     from urllib.parse import parse_qs
@@ -770,13 +776,15 @@ def _token(store: GraphStore, method: str, body: bytes, path: str = "", headers:
     form["_v2"] = "v2.0" in path.split("/")
     client_id = form.get("client_id", "")
     if form.get("grant_type") == "password":
-        return _token_password(store, form, client_id)
+        return _token_password(store, form, client_id, headers)
     if form.get("grant_type") == "authorization_code":
         return _token_auth_code(store, form, client_id)
     if form.get("grant_type") == "refresh_token":
         return _token_refresh(store, form, client_id)
+    if form.get("grant_type") == "urn:ietf:params:oauth:grant-type:device_code":
+        return _token_device_code(store, form, client_id)
     if form.get("grant_type") != "client_credentials":
-        return _oauth_err(400, "unsupported_grant_type", "Vyomi simulates the client_credentials, password (ROPC), authorization_code and refresh_token grants (code from /oauth2/v2.0/authorize).")
+        return _oauth_err(400, "unsupported_grant_type", "Vyomi simulates the client_credentials, password (ROPC), authorization_code, device_code and refresh_token grants (code from /oauth2/v2.0/authorize, /oauth2/v2.0/devicecode).")
     app = next((a for a in store.applications.values() if a["appId"] == client_id), None)
     if not app:
         store.sign_in(None, client_id, False, 700016, "Application not found in the directory.")
@@ -794,11 +802,36 @@ def _token(store: GraphStore, method: str, body: bytes, path: str = "", headers:
     if not valid:
         store.sign_in(app, client_id, False, 7000215, "Invalid client secret is provided.")
         return _oauth_err(401, "invalid_client", "AADSTS7000215: Invalid client secret is provided.")
-    store.sign_in(app, client_id, True, 0, None)
+    sig = ext.signals_from(form, headers, "clientCredentials")
+    d = ext.decide(store, {"id": None}, client_id, sig, workload=True, sp_id=(sp or {}).get("id")) if getattr(store, "ca_policies", None) else None
+    if d and d["blocked"]:
+        code, msg, _ = d["blocked"]
+        store.sign_in(app, client_id, False, code, msg.split(": ", 1)[-1], extra=_ca_extra(d, sig))
+        return _oauth_err(403 if code == 53003 else 400, "access_denied" if code == 53003 else "interaction_required", msg)
+    store.sign_in(app, client_id, True, 0, None, extra=_ca_extra(d, sig) if d else None)
     return _issue(store, form, client_id, app=app, sp=sp)
 
 
-def _token_password(store: GraphStore, form: dict, client_id: str) -> Response:
+def _ca_extra(d: dict, sig: dict) -> dict:
+    """Sign-in log columns the Conditional Access decision fills in (appliedConditionalAccessPolicies, risk, device, location, auth requirement)."""
+    return {"ipAddress": sig.get("ip") or "127.0.0.1",
+            "location": {"city": None, "state": None, "countryOrRegion": sig.get("country")},
+            "appliedConditionalAccessPolicies": d.get("applied") or [],
+            "riskLevelDuringSignIn": sig.get("signInRisk") or "none", "riskLevelAggregated": sig.get("signInRisk") or "none",
+            "riskState": "atRisk" if sig.get("signInRisk") in ("low", "medium", "high") else "none",
+            "deviceDetail": {"isCompliant": sig.get("deviceCompliant"), "trustType": "domainJoined" if sig.get("deviceDomainJoined") else None,
+                             "operatingSystem": sig.get("platform")},
+            "authenticationRequirement": "multiFactorAuthentication" if d.get("mfa") else "singleFactorAuthentication",
+            "authenticationMethodsUsed": sig.get("authMethods") or [],
+            "vyomiFlow": sig.get("flow")}
+
+
+def _ca_log(d: dict, sig: dict, flow: str) -> dict:
+    sig["flow"] = flow
+    return _ca_extra(d, sig)
+
+
+def _token_password(store: GraphStore, form: dict, client_id: str, headers: dict | None = None) -> Response:
     """Resource-owner password credentials grant: the user's password is checked against the
     directory user (set at create / by passwordProfile PATCH). Failure codes follow Entra ID:
     50034 user not found, 50057 account disabled, 50126 wrong password."""
@@ -813,16 +846,17 @@ def _token_password(store: GraphStore, form: dict, client_id: str) -> Response:
     if not form.get("password") or user.get("_password") != form.get("password"):
         store.user_sign_in(user, upn, client_id, False, 50126, "Error validating credentials due to invalid username or password.")
         return _oauth_err(400, "invalid_grant", "AADSTS50126: Error validating credentials due to invalid username or password.")
-    blocked = ext.enforce_signin(store, user, client_id)
-    if blocked:
-        code, msg, _ = blocked
-        store.user_sign_in(user, upn, client_id, False, code, msg.split(": ", 1)[-1], ca="failure")
-        return _oauth_err(400 if code != 53003 else 403, "interaction_required" if code in (50076, 53000) else "access_denied", msg)
-    store.user_sign_in(user, upn, client_id, True, 0, None, ca="success" if getattr(store, "ca_policies", None) else "notApplied")
-    return _issue(store, form, client_id, user=user)
+    sig = ext.signals_from(form, headers, "password")
+    d = ext.decide(store, user, client_id, sig)
+    if d["blocked"]:
+        code, msg, _ = d["blocked"]
+        store.user_sign_in(user, upn, client_id, False, code, msg.split(": ", 1)[-1], ca="failure", extra=_ca_log(d, sig, "password"))
+        return _oauth_err(400 if code != 53003 else 403, "access_denied" if code == 53003 else "interaction_required", msg)
+    store.user_sign_in(user, upn, client_id, True, 0, None, ca=d["status"], extra=_ca_log(d, sig, "password"))
+    return _issue(store, form, client_id, user=user, ca=d)
 
 
-def _authorize(store: GraphStore, method: str, body: bytes) -> Response:
+def _authorize(store: GraphStore, method: str, body: bytes, headers: dict | None = None) -> Response:
     """Interactive sign-in: the authorization-code request an Entra sign-in page posts. There is no
     HTML sign-in page here, so the credentials arrive as form fields (client_id, username, password,
     scope, redirect_uri, state) and the one-time ``code`` is returned as JSON instead of a 302. The
@@ -843,17 +877,25 @@ def _authorize(store: GraphStore, method: str, body: bytes) -> Response:
     if not form.get("password") or user.get("_password") != form.get("password"):
         store.interactive_sign_in(user, upn, client_id, False, 50126, "Error validating credentials due to invalid username or password.")
         return _oauth_err(400, "invalid_grant", "AADSTS50126: Error validating credentials due to invalid username or password.")
-    blocked = ext.enforce_signin(store, user, client_id)
-    if blocked:
-        code, msg, _ = blocked
-        store.interactive_sign_in(user, upn, client_id, False, code, msg.split(": ", 1)[-1], ca="failure")
-        return _oauth_err(400 if code != 53003 else 403, "interaction_required" if code in (50076, 53000) else "access_denied", msg)
-    store.interactive_sign_in(user, upn, client_id, True, 0, None, ca="success" if getattr(store, "ca_policies", None) else "notApplied")
+    sig = ext.signals_from(form, headers, "authorizationCode")
+    sig["clientAppType"] = form.get("vyomi_client_app_type") or "browser"
+    d = ext.decide(store, user, client_id, sig)
+    if d["blocked"]:
+        code, msg, _ = d["blocked"]
+        store.interactive_sign_in(user, upn, client_id, False, code, msg.split(": ", 1)[-1], ca="failure", extra=_ca_log(d, sig, "authorizationCode"))
+        return _oauth_err(400 if code != 53003 else 403, "access_denied" if code == 53003 else "interaction_required", msg)
+    store.interactive_sign_in(user, upn, client_id, True, 0, None, ca=d["status"], extra=_ca_log(d, sig, "authorizationCode"))
     code = "vyomi.code." + uuid.uuid4().hex
-    store.auth_codes[code] = {"client_id": client_id, "upn": user["userPrincipalName"], "scope": form.get("scope", ""), "at": time.time()}
+    store.auth_codes[code] = {"client_id": client_id, "upn": user["userPrincipalName"], "scope": form.get("scope", ""), "at": time.time(),
+                              "ca": {"session": d["session"], "mfa": d["mfa"], "sig": sig}}
     for k in [k for k, v in store.auth_codes.items() if time.time() - v["at"] > 600]:
         store.auth_codes.pop(k, None)
-    return _json(200, {"code": code, "state": form.get("state", ""), "redirect_uri": form.get("redirect_uri", "")})
+    out = {"code": code, "state": form.get("state", ""), "redirect_uri": form.get("redirect_uri", "")}
+    if d["session"]:
+        out["vyomi_session_controls"] = d["session"]
+        if d["session"].get("persistentBrowser"):
+            out["persistentBrowser"] = d["session"]["persistentBrowser"]
+    return _json(200, out)
 
 
 def _token_auth_code(store: GraphStore, form: dict, client_id: str) -> Response:
@@ -864,7 +906,68 @@ def _token_auth_code(store: GraphStore, form: dict, client_id: str) -> Response:
     if entry["client_id"] != client_id:
         return _oauth_err(400, "invalid_grant", "AADSTS70000: The authorization code was issued to a different client.")
     user = next((u for u in store.users.values() if u["userPrincipalName"].lower() == entry["upn"].lower()), None)
-    return _issue(store, form, client_id, user=user, scope=entry["scope"] or form.get("scope", ""))
+    return _issue(store, form, client_id, user=user, scope=entry["scope"] or form.get("scope", ""), ca=entry.get("ca"))
+
+
+def _devicecode(store: GraphStore, method: str, body: bytes, headers: dict | None, path: str) -> Response:
+    """POST /{tenant}/oauth2/v2.0/devicecode: starts the device authorization grant (returns device_code + user_code)."""
+    if method != "POST":
+        return _err(405, "Request_UnsupportedQuery", method)
+    from urllib.parse import parse_qs
+    form = {k: v[0] for k, v in parse_qs((body or b"").decode("utf-8")).items()}
+    cid = form.get("client_id", "")
+    if not any(a["appId"] == cid for a in store.applications.values()):
+        return _oauth_err(400, "unauthorized_client", f"AADSTS700016: Application with identifier '{cid}' was not found in the directory.")
+    return _json(200, ext.new_device_code(store, cid, form.get("scope", ""), _origin(headers)))
+
+
+def _deviceauth(store: GraphStore, method: str, body: bytes, headers: dict | None) -> Response:
+    """POST /{tenant}/oauth2/v2.0/deviceauth (Vyomi's stand-in for the device-login web page): user_code + username + password (+ vyomi_* signals)."""
+    if method != "POST":
+        return _err(405, "Request_UnsupportedQuery", method)
+    from urllib.parse import parse_qs
+    form = {k: v[0] for k, v in parse_qs((body or b"").decode("utf-8")).items()}
+    dc, entry = ext.find_by_user_code(store, form.get("user_code"))
+    if entry is None or time.time() - entry["at"] > ext.DEVICE_CODE_TTL:
+        return _oauth_err(400, "invalid_request", "AADSTS70019: The code has expired or the user code is not valid.")
+    upn = form.get("username", "")
+    user = next((u for u in store.users.values() if u["userPrincipalName"].lower() == upn.lower()), None)
+    cid = entry["client_id"]
+    if user is None or user.get("accountEnabled") is False or not form.get("password") or user.get("_password") != form.get("password"):
+        code, why = (50034, "The user does not exist in the directory.") if user is None else (50057, "The user account is disabled.") if user.get("accountEnabled") is False \
+            else (50126, "Error validating credentials due to invalid username or password.")
+        store.interactive_sign_in(user, upn, cid, False, code, why)
+        return _oauth_err(400, "invalid_grant", f"AADSTS{code}: {why}")
+    sig = ext.signals_from(form, headers, "deviceCode")
+    sig["clientAppType"] = "mobileAppsAndDesktopClients"
+    d = ext.decide(store, user, cid, sig)
+    if d["blocked"]:
+        code, msg, _ = d["blocked"]
+        entry["state"] = "declined"
+        entry["error"] = (code, msg)
+        store.interactive_sign_in(user, upn, cid, False, code, msg.split(": ", 1)[-1], ca="failure", extra=_ca_log(d, sig, "deviceCode"))
+        return _oauth_err(400 if code != 53003 else 403, "access_denied" if code == 53003 else "interaction_required", msg)
+    store.interactive_sign_in(user, upn, cid, True, 0, None, ca=d["status"], extra=_ca_log(d, sig, "deviceCode"))
+    entry.update(state="approved", upn=user["userPrincipalName"], ca={"session": d["session"], "mfa": d["mfa"], "sig": sig})
+    return _json(200, {"status": "approved", "message": "You have signed in; return to the device."})
+
+
+def _token_device_code(store: GraphStore, form: dict, client_id: str) -> Response:
+    codes = ext.device_codes(store)
+    entry = codes.get(form.get("device_code", ""))
+    if entry is None or entry["client_id"] != client_id:
+        return _oauth_err(400, "invalid_grant", "AADSTS70000: The device code is invalid or was issued to a different client.")
+    if time.time() - entry["at"] > ext.DEVICE_CODE_TTL:
+        codes.pop(form["device_code"], None)
+        return _oauth_err(400, "expired_token", "AADSTS70019: The device code has expired.")
+    if entry["state"] == "pending":
+        return _oauth_err(400, "authorization_pending", "AADSTS70016: OAuth 2.0 device flow error. Authorization is pending. Continue polling.")
+    if entry["state"] == "declined":
+        codes.pop(form["device_code"], None)
+        return _oauth_err(400, "authorization_declined", entry["error"][1])
+    codes.pop(form["device_code"], None)
+    user = next((u for u in store.users.values() if u["userPrincipalName"].lower() == entry["upn"].lower()), None)
+    return _issue(store, form, client_id, user=user, scope=entry["scope"] or form.get("scope", ""), ca=entry.get("ca"))
 
 
 # ── real JWT issuance (core/azure_entra_tokens_core) + OIDC discovery ─────────────────────────────────
@@ -895,7 +998,7 @@ def _granted_roles(app: dict | None, client: dict | None) -> list:
 
 
 def _issue(store: GraphStore, form: dict, client_id: str, *, app: dict | None = None, sp: dict | None = None, user: dict | None = None,
-           scope: str | None = None, resource: str | None = None) -> Response:
+           scope: str | None = None, resource: str | None = None, ca: dict | None = None, auth_time: float | None = None) -> Response:
     """Build the token response of any grant: a signed RS256 access token (+ id_token / client_info / refresh_token for delegated grants)."""
     T = _tokens()
     v2 = bool(form.get("_v2"))
@@ -931,10 +1034,15 @@ def _issue(store: GraphStore, form: dict, client_id: str, *, app: dict | None = 
         if "offline_access" in oidc or not v2:
             rt = "1." + T.b64u(uuid.uuid4().bytes + uuid.uuid4().bytes + uuid.uuid4().bytes)
             store.refresh_tokens[rt] = {"client_id": client_id, "upn": user["userPrincipalName"], "scope": scope, "resource": res,
-                                        "v2": v2, "at": time.time()}
+                                        "v2": v2, "at": time.time(), "auth_time": auth_time or time.time(), "ca": ca}
             for k in [k for k, v in store.refresh_tokens.items() if time.time() - v["at"] > 90 * 86400]:
                 store.refresh_tokens.pop(k, None)
             out["refresh_token"] = rt
+        if ca and ca.get("session"):
+            out["vyomi_session_controls"] = ca["session"]
+            sif = ca["session"].get("signInFrequencySeconds")
+            if sif is not None:
+                out["refresh_token_expires_in"] = sif
     if not v2:
         out.update(resource=res, expires_on=str(claims["exp"]), not_before=str(claims["nbf"]))
     return _json(200, out)
@@ -951,8 +1059,20 @@ def _token_refresh(store: GraphStore, form: dict, client_id: str) -> Response:
     user = next((u for u in store.users.values() if u["userPrincipalName"].lower() == entry["upn"].lower()), None)
     if user is None or user.get("accountEnabled") is False:
         return _oauth_err(400, "invalid_grant", "AADSTS50057: The user account is disabled or no longer exists.")
-    store.user_sign_in(user, user["userPrincipalName"], client_id, True, 0, None, ca="notApplied")
-    return _issue(store, form, client_id, user=user, scope=form.get("scope") or entry["scope"], resource=form.get("resource") or entry["resource"])
+    ca = entry.get("ca") or None
+    sif = ((ca or {}).get("session") or {}).get("signInFrequencySeconds")
+    if sif is not None and time.time() - entry.get("auth_time", entry["at"]) >= sif:
+        store.user_sign_in(user, user["userPrincipalName"], client_id, False, 70043, "The refresh token has expired due to sign-in frequency checks by conditional access.", ca="failure")
+        return _oauth_err(400, "invalid_grant", "AADSTS70043: The refresh token has expired or is invalid due to sign-in frequency checks by conditional access. "
+                                                  "The token was issued on a previous sign-in; the user must reauthenticate.")
+    d = ext.decide(store, user, client_id, dict((ca or {}).get("sig") or {}, flow="refreshToken")) if getattr(store, "ca_policies", None) else None
+    if d and d["blocked"]:
+        code, msg, _ = d["blocked"]
+        store.user_sign_in(user, user["userPrincipalName"], client_id, False, code, msg.split(": ", 1)[-1], ca="failure", extra=_ca_extra(d, d["sig"]))
+        return _oauth_err(400 if code != 53003 else 403, "access_denied" if code == 53003 else "interaction_required", msg)
+    store.user_sign_in(user, user["userPrincipalName"], client_id, True, 0, None, ca=(d or {}).get("status", "notApplied"), extra=_ca_extra(d, d["sig"]) if d else None)
+    return _issue(store, form, client_id, user=user, scope=form.get("scope") or entry["scope"], resource=form.get("resource") or entry["resource"],
+                  ca=({**ca, "session": d["session"]} if d and ca else ca), auth_time=entry.get("auth_time"))
 
 
 def _discovery(store: GraphStore, method: str, segs: list, headers: dict | None):
@@ -996,8 +1116,12 @@ def dispatch(store: GraphStore, method: str, path: str,
     disc = _discovery(store, method, raw_segs, headers)
     if disc is not None:
         return disc
+    if raw_segs and raw_segs[-1] == "devicecode" and "oauth2" in raw_segs:
+        return _devicecode(store, method, body, headers, path)
+    if raw_segs and raw_segs[-1] == "deviceauth" and "oauth2" in raw_segs:
+        return _deviceauth(store, method, body, headers)
     if raw_segs and raw_segs[-1] == "authorize" and "oauth2" in raw_segs:
-        return _authorize(store, method, body)
+        return _authorize(store, method, body, headers)
     if p.startswith("/v1.0"):
         p = p[len("/v1.0"):]
     elif p.startswith("/beta"):
@@ -1037,8 +1161,12 @@ def dispatch(store: GraphStore, method: str, path: str,
             return _ext(ext.ca_policy(store, method, segs[3:], payload))
         if sub == "namedlocations":
             return _ext(ext.named_location(store, method, segs[3:], payload))
+        if sub in ("authenticationstrengths", "authenticationstrength"):
+            return _ext(ext.auth_strength(store, method, segs[3:] if sub == "authenticationstrengths" else segs[4:], payload))
         if sub == "evaluate" and method == "POST":
             return _ext(ext.what_if(store, payload))
+    if head == "policies" and len(segs) >= 2 and segs[1].lower() == "authenticationstrengthpolicies":
+        return _ext(ext.auth_strength(store, method, segs[2:], payload))
     if head == "informationprotection" and len(segs) >= 3 and segs[1].lower() == "bitlocker" and segs[2].lower() == "recoverykeys":
         return _ext(ext.bitlocker(store, method, segs[3:], payload, q))
     if head == "directory" and len(segs) >= 2 and segs[1].lower() == "attributesets":

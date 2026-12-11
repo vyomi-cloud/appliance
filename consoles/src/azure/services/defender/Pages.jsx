@@ -1,3 +1,4 @@
+import { RegulatoryStandards } from "./Wave3.jsx";
 /* Microsoft Defender for Cloud pages. Every number on these pages is computed by the
  * Microsoft.Security engine from the live ARM state (and each AKS cluster's Kubescape scan) and
  * read over the native wire — see api.js. */
@@ -326,6 +327,7 @@ export function Compliance() {
   return (
     <DefenderShell active="compliance">
       <div className="vy-panel-title">Regulatory compliance</div>
+      <RegulatoryStandards />
       {d.loading && !d.data ? <Loading /> : d.error ? <ErrorBar error={d.error} /> : (
         <CapabilityContainer id="azure.defender.compliance" title="Kubernetes frameworks (Kubescape)">
           {scanned.length === 0 ? <p style={{ fontSize: 13 }}>No cluster has a completed Kubescape scan yet — turn on the Containers plan and apply objects to a cluster.</p> : (

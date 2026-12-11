@@ -1908,16 +1908,16 @@
      "status": "v4"
     },
     {
-     "capabilities": 11,
+     "capabilities": 12,
      "id": "defender",
      "level_counts": {
       "nano": {
        "full": 3,
-       "limited": 8
+       "limited": 9
       },
       "offline": {
        "full": 3,
-       "limited": 8
+       "limited": 9
       }
      },
      "levels": {
@@ -1925,7 +1925,7 @@
       "offline": "limited"
      },
      "name": "Microsoft Defender for Cloud",
-     "pro_capabilities": 11,
+     "pro_capabilities": 12,
      "status": "v4",
      "tier": "pro"
     },

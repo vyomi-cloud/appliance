@@ -20,11 +20,13 @@ export const MENU = [
     { id: "datasecurity", label: "Data security" },
     { id: "firewallmanager", label: "Firewall Manager" },
     { id: "devops", label: "DevOps security" },
+    { id: "jit", label: "Just-in-time VM access" },
   ] },
   { group: "Management", items: [
     { id: "environment", label: "Environment settings" },
     { id: "solutions", label: "Security solutions" },
     { id: "automation", label: "Workflow automation" },
+    { id: "securitysettings", label: "Auto-provisioning and contacts" },
   ] },
 ];
 

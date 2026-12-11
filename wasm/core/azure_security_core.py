@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import re
 import time
 import uuid
 
@@ -450,7 +451,19 @@ def evaluate(state: dict, sub: str, *, refresh: bool = True, ctx: dict | None = 
                 status, cause = "Healthy", ""
             out.append({"meta": meta, "rid": rid, "status": status, "cause": cause, "sub": f,
                         "scannedAt": res.get("scannedAt"), "engine": res.get("engine")})
+    try:
+        out += _dext().subscription_assessments(state, sub)
+    except Exception:           # the subscription-level recommendations never break reading the resource ones
+        pass
     return {"assessments": out, "scanners": scanners}
+
+
+def _dext():
+    try:
+        from core import azure_defender_ext_core as m
+    except ImportError:                                    # Pyodide flat layout
+        import azure_defender_ext_core as m                # type: ignore
+    return m
 
 
 def _track(state, sub, aid, status):
@@ -567,6 +580,9 @@ def _all_meta(state, sub) -> list:
         if rl["name"] not in seen:
             seen.add(rl["name"]); out.append(rl)
     out.append(IMG_META)
+    for m in _dext().SUB_METAS:
+        if m["name"] not in seen:
+            seen.add(m["name"]); out.append(m)
     for key, r in _resources(state, sub, "microsoft.containerservice/managedclusters"):
         for f in (ks.result(r) or {}).get("controls") or []:
             m = k8s_meta(f)
@@ -681,9 +697,23 @@ def dispatch(state: dict, method: str, sub: str, rg, chain: list, payload: dict,
         key = f"{base}/{chain[1]}".lower()
         if method in ("PUT", "PATCH"):
             pr = (payload or {}).get("properties") or {}
+            for em in ([pr["email"]] if pr.get("email") else []) + [e for e in str(pr.get("emails") or "").replace(",", ";").split(";") if e.strip()]:
+                if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", em.strip()):
+                    return _err(400, "InvalidInputJson", f"'{em.strip()}' is not a valid email address.")
+            an = pr.get("alertNotifications", "On")
+            if isinstance(an, dict) and (an.get("state") not in ("On", "Off") or an.get("minimalSeverity", "High") not in ("High", "Medium", "Low")):
+                return _err(400, "InvalidInputJson", "alertNotifications.state must be On or Off and minimalSeverity High, Medium or Low.")
+            nbr = pr.get("notificationsByRole")
+            if nbr is not None and (not isinstance(nbr, dict) or nbr.get("state", "On") not in ("On", "Off")
+                                    or any(x not in ("AccountAdmin", "ServiceAdmin", "Owner", "Contributor", "Reader") for x in nbr.get("roles") or [])):
+                return _err(400, "InvalidInputJson", "notificationsByRole.state must be On/Off and roles AccountAdmin, ServiceAdmin, Owner or Contributor.")
             rec = {"id": f"{base}/{chain[1]}", "name": chain[1], "type": f"{NS}/securityContacts",
-                   "properties": {"email": pr.get("email", ""), "phone": pr.get("phone", ""),
-                                  "alertNotifications": pr.get("alertNotifications", "On"), "alertsToAdmins": pr.get("alertsToAdmins", "On")}}
+                   "properties": {"email": pr.get("email", pr.get("emails", "")), "phone": pr.get("phone", ""),
+                                  "alertNotifications": an, "alertsToAdmins": pr.get("alertsToAdmins", "On")}}
+            if pr.get("emails") is not None:
+                rec["properties"]["emails"] = pr["emails"]
+            if nbr is not None:
+                rec["properties"]["notificationsByRole"] = nbr
             state[key] = rec
             return _ok(rec)
         if method == "GET":
@@ -692,6 +722,11 @@ def dispatch(state: dict, method: str, sub: str, rg, chain: list, payload: dict,
             state.pop(key, None)
             return _ok(None, 200)
         return _err(405, "MethodNotAllowed", f"{method} not allowed.")
+    _dx = _dext()
+    _dx.sweep(state, sub)
+    mine = _dx.dispatch(state, method, sub, rg, chain, payload, query, scope_rid, ctx)
+    if mine is not None:
+        return mine
     if head in ("alerts", "locations"):
         _fire_automations(state, sub)
         return _alerts(state, method, sub, rg, chain, ctx)
@@ -804,6 +839,10 @@ def threats(state: dict, sub: str) -> list:
     for t in sc.detect("azure", audit_feed(state, sub)):
         if plan_on(state, sub, _ALERT_PLAN.get(t["rule"], "Arm")):
             out.append(t)
+    try:
+        out += _dext().state_alerts(state, sub)       # labelled Vyomi alerts derived from resource state (plan-gated inside)
+    except Exception:
+        pass
     return out
 
 
@@ -880,6 +919,9 @@ def _alerts(state, method, sub, rg, chain, ctx):
 def _remediate(state, t):
     """Vyomi remediation: revert the offending change on the affected resource's state. Returns a summary dict, or an error response."""
     rule, key = t["rule"], str(t["resource"]).lower()
+    mine = _dext().remediate(state, t)
+    if mine is not None:
+        return mine
     rec = state.get(key)
     if rule in ("storage-public", "block-public-access-disabled"):
         if rec is None:
@@ -1021,3 +1063,9 @@ def _pricings(state, method, sub, rest, payload):
         rec["plans"][name] = json.loads(json.dumps(entry))
         return _ok(_pricing_view(sub, name, entry))
     return _err(405, "MethodNotAllowed", f"{method} not allowed on pricings.")
+
+
+try:    # register the plan-driven recommendation rules (they add to RULES on import)
+    from core import azure_defender_ext_core as _defender_ext      # noqa: E402,F401
+except ImportError:                                                # Pyodide flat layout
+    import azure_defender_ext_core as _defender_ext                # type: ignore  # noqa: E402,F401

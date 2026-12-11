@@ -104,6 +104,8 @@ ROLES += [
 CATALOG += [
     {'key': 'policydefinition', 'namespace': 'Microsoft.Authorization', 'type': 'policyDefinitions', 'api_version': '2021-06-01',
      'defaults': {'properties': {'policyType': 'Custom', 'mode': 'Indexed'}}},
+    {'key': 'policysetdefinition', 'namespace': 'Microsoft.Authorization', 'type': 'policySetDefinitions', 'api_version': '2021-06-01',
+     'defaults': {'properties': {'policyType': 'Custom'}}},
     {'key': 'policyassignment', 'namespace': 'Microsoft.Authorization', 'type': 'policyAssignments', 'api_version': '2022-06-01',
      'defaults': {'properties': {'enforcementMode': 'Default'}}},
     {'key': 'deploymentstack', 'namespace': 'Microsoft.Resources', 'type': 'deploymentStacks', 'api_version': '2024-03-01',

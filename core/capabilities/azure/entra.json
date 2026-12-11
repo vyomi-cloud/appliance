@@ -128,7 +128,8 @@
    "IP address and location are not derived from a real network topology; every row shows the simulator's own loopback address."
   ],
   "tests": [
-   "tests/conformance/test_azure_graph_core.py"
+   "tests/conformance/test_azure_graph_core.py",
+   "tests/conformance/test_azure_security_wave3.py"
   ]
  },
  "azure.entra.security_defaults": {
@@ -175,16 +176,20 @@
   ]
  },
  "azure.entra.conditional_access": {
-  "title": "Conditional Access policies, named locations and What If evaluation",
+  "title": "Conditional Access policies, named locations, authentication strengths and What If evaluation",
   "level": {
    "nano": "limited",
    "offline": "limited"
   },
   "limitations": [
-   "Evaluated for users/groups, applications, IP locations, platform, risk levels and client app types; enforced only on the password (ROPC) token grant, as there is no interactive sign-in. Device-compliance, session controls and authentication strengths are stored but not evaluated against a real device."
+   "Evaluated for users/groups, applications, IP and country named locations, platform, sign-in / user risk, client app types and authentication flows (device code) on EVERY token grant: password (ROPC), authorization code (/oauth2/v2.0/authorize + redeem), device code (/oauth2/v2.0/devicecode, Vyomi approval action /oauth2/v2.0/deviceauth), refresh token and client credentials (workload-identity policies via conditions.clientApplications, block only).",
+   "There is no browser, device or risk engine: sign-in risk, user risk, device compliance / domain join, app approval, terms-of-use acceptance, completed MFA and the authentication methods used are CALLER-SUPPLIED signals (vyomi_* token / authorize fields, X-Forwarded-For). Grant controls (mfa, compliantDevice, domainJoinedDevice, approvedApplication, compliantApplication, passwordChange, termsOfUse, authenticationStrength, AND/OR) are satisfied only by those signals; unsatisfied controls answer AADSTS50076 / 53000 / 53001 / 53002 / 53005 / 50133 / 53010 / 50074 (the codes for terms of use, compliant application and authentication strength are Vyomi's choice, unverified), block answers AADSTS53003.",
+   "Session controls: sign-in frequency is enforced on the refresh token (AADSTS70043 once the original sign-in is older than the frequency) and returned on the token response; persistent browser is returned on the authorize response; application-enforced restrictions / Defender for Cloud Apps are stored only. Report-only policies are evaluated and logged (reportOnlySuccess / reportOnlyFailure / reportOnlyNotApplied) but never enforced. Sign-in log rows carry appliedConditionalAccessPolicies, conditionalAccessStatus, risk, device, authentication requirement and the flow.",
+   "Authentication strengths: the three built-in strengths plus custom ones (/policies/authenticationStrengthPolicies) over a labelled subset of method combinations; a presented combination satisfies a strength when it is in allowedCombinations. What If (POST /identity/conditionalAccess/evaluate) takes the same signals and returns per-policy results, unsatisfied controls and session controls. Not modelled: device filters, terms-of-use agreements objects, token protection, continuous access evaluation."
   ],
   "tests": [
-   "tests/conformance/test_azure_graph_ext.py"
+   "tests/conformance/test_azure_graph_ext.py",
+   "tests/conformance/test_azure_security_wave3.py"
   ]
  },
  "azure.entra.custom_security_attributes": {
