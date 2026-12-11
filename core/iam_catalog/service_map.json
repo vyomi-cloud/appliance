@@ -156,6 +156,18 @@
     ],
     "floor": 100
    },
+   "wafv2": {
+    "catalog": [
+     "wafv2"
+    ],
+    "floor": 100
+   },
+   "securityir": {
+    "catalog": [
+     "security-ir"
+    ],
+    "floor": 100
+   },
    "backup": {
     "catalog": [
      "backup"

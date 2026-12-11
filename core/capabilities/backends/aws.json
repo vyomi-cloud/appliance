@@ -1586,5 +1586,76 @@
       "core/nano_vm_runtime_core.py",
       "core/capabilities/aws/ssm.json"
     ]
+  },
+  "wafv2": {
+    "title": "AWS WAF",
+    "summary": "Vyomi implements the WAFv2 API and rule evaluation in its own core: web ACLs, rule groups, IP sets, regex pattern sets, associations, logging, sampled requests, API keys, and a request evaluator that reports the terminating rule, action and labels.",
+    "wire": [
+      "WAFv2 JSON 1.1 (AWSWAF_20190729)"
+    ],
+    "offline": {
+      "kind": "inhouse",
+      "tech": [
+        "core/waf_core.py"
+      ],
+      "notes": "Same engine as Nano (moto no longer serves wafv2). State lives in the account bag of the simulator S3 store; enforced on API Gateway stage invokes and the local ALB forward path."
+    },
+    "nano": {
+      "kind": "inhouse",
+      "tech": [
+        "core/waf_core.py in Pyodide"
+      ],
+      "notes": "Same core in the tab; state lives in the in-browser store."
+    },
+    "differs": [
+      "The AWS managed rule groups are Vyomi signature approximations (real label names, small signature sets), not the AWS rule sets.",
+      "CAPTCHA and Challenge accept a Vyomi token convention; CloudWatch metrics are not emitted; bot control, ATP, ACFP and ASN/JA3 matching are not simulated.",
+      "Log records go to an S3 object per request (real WAF batches and gzips)."
+    ],
+    "notInScope": [
+      "Bot Control / ATP / ACFP managed rule groups",
+      "Firewall Manager policies",
+      "Marketplace managed rule sets"
+    ],
+    "sources": [
+      "core/waf_core.py",
+      "core/capabilities/aws/wafv2.json"
+    ]
+  },
+  "securityir": {
+    "title": "AWS Security Incident Response",
+    "summary": "Vyomi implements the Security Incident Response API in its own core: memberships, cases with the self-managed status workflow, comments, attachment metadata and the case edit history.",
+    "wire": [
+      "Security IR rest-json (/v1)"
+    ],
+    "offline": {
+      "kind": "inhouse",
+      "tech": [
+        "core/securityir_core.py"
+      ],
+      "notes": "Memberships and cases are stored in the account bag of the simulator S3 store."
+    },
+    "nano": {
+      "kind": "inhouse",
+      "tech": [
+        "core/securityir_core.py in Pyodide"
+      ],
+      "notes": "Same core in the tab; state lives in the in-browser store."
+    },
+    "differs": [
+      "There are no AWS incident responders: AWS-resolved cases stay Submitted until a Vyomi-simulated acknowledgement (POST /v1/vyomi/cases/{id}/acknowledge) is recorded.",
+      "No triage or investigation engine: ListInvestigations is empty and GetFindingMetrics is all zero.",
+      "Attachments are metadata only; presigned URLs are placeholders."
+    ],
+    "notInScope": [
+      "AWS CIRT engagement",
+      "Automated triage and investigation",
+      "Organizations delegated administrator",
+      "Finding ingestion from GuardDuty / Security Hub"
+    ],
+    "sources": [
+      "core/securityir_core.py",
+      "core/capabilities/aws/securityir.json"
+    ]
   }
 }

@@ -23,7 +23,7 @@ MODELS = {
     "ec2": ["ec2"], "ecr": ["ecr"], "eks": ["eks"], "elasticloadbalancing": ["elb", "elbv2"], "events": ["events", "eventbridgev2"], "execute-api": ["apigatewaymanagementapi"],
     "iam": ["iam", "iam-toolbox"], "imagebuilder": ["imagebuilder"], "kinesis": ["kinesis"], "kms": ["kms"], "lambda": ["lambda", "lambda-core", "lambda-microvms", "lambda-web"], "logs": ["logs"],
     "networkmanager": ["networkmanager"], "organizations": ["organizations"], "rds": ["rds"], "redshift": ["redshift"], "route53": ["route53"],
-    "s3": ["s3", "s3control"], "secretsmanager": ["secretsmanager"], "securityhub": ["securityhub"], "sns": ["sns"], "sqs": ["sqs"],
+    "s3": ["s3", "s3control"], "secretsmanager": ["secretsmanager"], "securityhub": ["securityhub"], "security-ir": ["security-ir"], "sns": ["sns"], "sqs": ["sqs"],
     "ssm": ["ssm"], "states": ["stepfunctions"], "sts": ["sts"], "tag": ["resourcegroupstaggingapi"], "wafv2": ["wafv2"],
 }
 # SigV4 signing names that differ from the IAM prefix

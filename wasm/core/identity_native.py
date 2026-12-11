@@ -1,6 +1,6 @@
 # GENERATED — vendored from core/ by wasm/build_cores.py. DO NOT EDIT.
 # Edit the canonical core/ source, then re-run: python3 wasm/build_cores.py
-"""Pure-Python Cognito user pools + WAFv2 engine (no moto / flask / joserfc / cryptography): the Nano (Pyodide) backend.
+"""Pure-Python Cognito user pools engine (WAFv2 moved to core/waf_core) (no moto / flask / joserfc / cryptography): the Nano (Pyodide) backend.
 
 core/identity_core.py is the wire adapter the router already calls. On the appliance it drives moto when moto is installed; where moto is
 absent (Nano in the browser) it drives THIS module instead, so boto3 works unmodified against both. The module has no sockets and no
@@ -10,13 +10,9 @@ Cognito (JSON 1.1, X-Amz-Target AWSCognitoIdentityProviderService.*):
   pools / app clients (secret + SECRET_HASH), AdminCreateUser / AdminSetUserPassword / SignUp / ConfirmSignUp / AdminConfirmSignUp,
   InitiateAuth + AdminInitiateAuth (USER_PASSWORD_AUTH, ADMIN_USER_PASSWORD_AUTH, REFRESH_TOKEN_AUTH) returning RS256 id/access/refresh tokens,
   NEW_PASSWORD_REQUIRED challenge, GetUser, GlobalSignOut, ChangePassword, groups, ListUsers filters, the pool JWKS + OIDC discovery.
-WAFv2 (JSON 1.1, X-Amz-Target AWSWAF_20190729.*):
-  web ACL / IP set / regex pattern set CRUD with lock tokens, Associate/Disassociate/GetWebACLForResource, CheckCapacity, managed rule group listing.
-  Enforcement (waf_check in identity_core) understands byte match, IP set, size, regex, SQLi/XSS, rate-based, And/Or/Not and a signature-subset STUB
-  of the AWS managed rule groups (Common, SQLi, KnownBadInputs, AdminProtection; IpReputation/AnonymousIp never match).
+WAFv2 is served by core/waf_core (this module only forwards the wafv2 target to it).
 Declared limits: state is process-local (a page reload starts empty); one static RSA signing key shared by every pool (a simulator key, not a
-secret); no SRP / MFA / federation / email or SMS delivery (ConfirmSignUp accepts any non-empty code, as moto does); managed rule groups are
-signature stubs, not the AWS rule sets.
+secret); no SRP / MFA / federation / email or SMS delivery (ConfirmSignUp accepts any non-empty code, as moto does).
 """
 from __future__ import annotations
 
@@ -127,8 +123,13 @@ _DOMAINS: dict = {}
 
 
 def reset():
-    for d in (POOLS, CLIENTS, _REFRESH, _SESSIONS, _DOMAINS, _WACLS, _IPSETS, _REGEXSETS, _TAGS, _IDPOOLS):
+    for d in (POOLS, CLIENTS, _REFRESH, _SESSIONS, _DOMAINS, _TAGS, _IDPOOLS):
         d.clear()
+    from core import waf_core
+    waf_core._FALLBACK.clear()
+    if waf_core._BOUND is not None:
+        waf_core._BOUND.account.pop("wafv2", None)
+    waf_core.reset_runtime()
 
 
 def _pool(pid):
@@ -662,320 +663,6 @@ def call_json(op, payload, region=DEFAULT_REGION):
         return e.status, {"__type": e.code, "message": e.msg}
 
 
-# ───────────────────────────── WAFv2 ─────────────────────────────
-_WACLS: dict = {}       # arn -> acl
-_IPSETS: dict = {}
-_REGEXSETS: dict = {}
-_ACL_RES = r"^arn:aws:apigateway:[a-z0-9-]+::/(?:restapis|apis)/[A-Za-z0-9]+/stages/[^/]+$"
-
-
-def _scope(r):
-    s = r.get("Scope")
-    if s not in ("REGIONAL", "CLOUDFRONT"):
-        raise Err("WAFInvalidParameterException", "Error reason: The scope is not valid., field: SCOPE_VALUE, parameter: %s" % s)
-    return s
-
-
-def _arn(region, scope, kind, name, id_):
-    return "arn:aws:wafv2:%s:%s:%s/%s/%s/%s" % ("us-east-1" if scope == "CLOUDFRONT" else region, ACCOUNT, "global" if scope == "CLOUDFRONT" else "regional", kind, name, id_)
-
-
-def _summary(o):
-    return {"Name": o["Name"], "Id": o["Id"], "Description": o.get("Description", ""), "LockToken": o["LockToken"], "ARN": o["ARN"]}
-
-
-def _find(store, r, what):
-    scope = _scope(r)
-    for o in store.values():
-        if o["Id"] == r.get("Id") and o["Name"] == r.get("Name") and o["_scope"] == scope:
-            return o
-    raise Err("WAFNonexistentItemException", "AWS WAF couldn't perform the operation because your resource doesn't exist.")
-
-
-def _lock(o, r):
-    if r.get("LockToken") != o["LockToken"]:
-        raise Err("WAFOptimisticLockException", "AWS WAF couldn't save your changes because someone changed the resource after you started to edit it. Reapply your changes.")
-
-
-_RULE_SIZE = {"RateBasedStatement": 2, "SqliMatchStatement": 20, "XssMatchStatement": 40, "RegexMatchStatement": 3, "RegexPatternSetReferenceStatement": 25, "ManagedRuleGroupStatement": 25}
-
-
-def _capacity(st):
-    if not isinstance(st, dict):
-        return 1
-    n = 0
-    for k, v in st.items():
-        if k in ("AndStatement", "OrStatement"):
-            n += 1 + sum(_capacity(s) for s in v.get("Statements", []))
-        elif k == "NotStatement":
-            n += 1 + _capacity(v.get("Statement"))
-        else:
-            n += _RULE_SIZE.get(k, 1)
-            if k == "RateBasedStatement" and v.get("ScopeDownStatement"):
-                n += _capacity(v["ScopeDownStatement"])
-    return n or 1
-
-
-def _validate_rules(rules):
-    seen, prios = set(), set()
-    for ru in rules or []:
-        for k in ("Name", "Priority", "Statement", "VisibilityConfig"):
-            if ru.get(k) is None:
-                raise Err("WAFInvalidParameterException", "Error reason: Rule is missing %s, field: RULE, parameter: %s" % (k, ru.get("Name")))
-        if ru["Name"] in seen or ru["Priority"] in prios:
-            raise Err("WAFInvalidParameterException", "Error reason: Duplicate rule name or priority, field: RULE, parameter: %s" % ru["Name"])
-        seen.add(ru["Name"])
-        prios.add(ru["Priority"])
-        if "Action" not in ru and "OverrideAction" not in ru:
-            raise Err("WAFInvalidParameterException", "Error reason: A rule must have Action or OverrideAction, field: RULE, parameter: %s" % ru["Name"])
-        rb = ru["Statement"].get("RateBasedStatement")
-        if rb is not None and not (10 <= int(rb.get("Limit", 0)) <= 2000000000):
-            raise Err("WAFInvalidParameterException", "Error reason: The rate limit must be between 10 and 2000000000, field: RATE_BASED_STATEMENT, parameter: %s" % rb.get("Limit"))
-
-
-def _acl_view(a):
-    return {k: v for k, v in a.items() if not k.startswith("_") and k != "LockToken"}
-
-
-def wafv2_call(op, r, region):
-    if op == "CreateWebACL":
-        scope = _scope(r)
-        for k in ("Name", "DefaultAction", "VisibilityConfig"):
-            if not r.get(k):
-                raise Err("WAFInvalidParameterException", "Error reason: %s is required, field: %s, parameter: null" % (k, k.upper()))
-        if any(a["Name"] == r["Name"] and a["_scope"] == scope for a in _WACLS.values()):
-            raise Err("WAFDuplicateItemException", "AWS WAF couldn't perform the operation because the resource that you tried to save is a duplicate of an existing one.")
-        _validate_rules(r.get("Rules"))
-        i = str(uuid.uuid4())
-        a = {"Name": r["Name"], "Id": i, "ARN": _arn(region, scope, "webacl", r["Name"], i), "DefaultAction": r["DefaultAction"], "Description": r.get("Description", ""),
-             "Rules": r.get("Rules") or [], "VisibilityConfig": r["VisibilityConfig"], "Capacity": sum(_capacity(x["Statement"]) for x in r.get("Rules") or []),
-             "ManagedByFirewallManager": False, "LabelNamespace": "awswaf:%s:webacl:%s:" % (ACCOUNT, r["Name"]), "CustomResponseBodies": r.get("CustomResponseBodies") or {},
-             "LockToken": str(uuid.uuid4()), "_scope": scope, "_assoc": set()}
-        if not a["CustomResponseBodies"]:
-            a.pop("CustomResponseBodies")
-        _WACLS[a["ARN"]] = a
-        _TAGS[a["ARN"]] = {t["Key"]: t["Value"] for t in r.get("Tags") or []}
-        return {"Summary": _summary(a)}
-    if op == "GetWebACL":
-        a = _find(_WACLS, r, "WebACL")
-        return {"WebACL": _acl_view(a), "LockToken": a["LockToken"], "ApplicationIntegrationURL": "https://%s.vyomi.local/sdk" % a["Id"][:8]}
-    if op == "ListWebACLs":
-        scope = _scope(r)
-        items = [_summary(a) for a in _WACLS.values() if a["_scope"] == scope and (scope == "CLOUDFRONT" or ":%s:" % region in a["ARN"])]
-        return _wpage(items, r, "WebACLs")
-    if op == "UpdateWebACL":
-        a = _find(_WACLS, r, "WebACL")
-        _lock(a, r)
-        for k in ("DefaultAction", "VisibilityConfig"):
-            if not r.get(k):
-                raise Err("WAFInvalidParameterException", "Error reason: %s is required, field: %s, parameter: null" % (k, k.upper()))
-        _validate_rules(r.get("Rules"))
-        a.update(DefaultAction=r["DefaultAction"], VisibilityConfig=r["VisibilityConfig"], Rules=r.get("Rules") or [], Description=r.get("Description", a.get("Description", "")),
-                 Capacity=sum(_capacity(x["Statement"]) for x in r.get("Rules") or []), LockToken=str(uuid.uuid4()))
-        return {"NextLockToken": a["LockToken"]}
-    if op == "DeleteWebACL":
-        a = _find(_WACLS, r, "WebACL")
-        _lock(a, r)
-        if a["_assoc"]:
-            raise Err("WAFAssociatedItemException", "AWS WAF couldn't perform the operation because your resource is being used by another resource or it's associated with another resource.")
-        _WACLS.pop(a["ARN"])
-        return {}
-    if op == "AssociateWebACL":
-        acl = _WACLS.get(r.get("WebACLArn"))
-        if not acl:
-            raise Err("WAFNonexistentItemException", "AWS WAF couldn't perform the operation because your resource doesn't exist.")
-        res = r.get("ResourceArn", "")
-        if not re.match(_ACL_RES, res):
-            raise Err("WAFInvalidParameterException", "Error reason: The ARN isn't valid. A valid ARN begins with arn: and includes other information separated by colons or slashes., field: RESOURCE_ARN, parameter: %s" % res)
-        for o in _WACLS.values():
-            o["_assoc"].discard(res)
-        acl["_assoc"].add(res)
-        return {}
-    if op == "DisassociateWebACL":
-        for o in _WACLS.values():
-            o["_assoc"].discard(r.get("ResourceArn"))
-        return {}
-    if op == "GetWebACLForResource":
-        for o in _WACLS.values():
-            if r.get("ResourceArn") in o["_assoc"]:
-                return {"WebACL": _acl_view(o)}
-        return {}
-    if op == "ListResourcesForWebACL":
-        a = _WACLS.get(r.get("WebACLArn"))
-        if not a:
-            raise Err("WAFNonexistentItemException", "AWS WAF couldn't perform the operation because your resource doesn't exist.")
-        return {"ResourceArns": sorted(a["_assoc"])}
-    if op == "CheckCapacity":
-        _scope(r)
-        _validate_rules(r.get("Rules"))
-        return {"Capacity": sum(_capacity(x["Statement"]) for x in r.get("Rules") or [])}
-    if op == "CreateIPSet":
-        scope = _scope(r)
-        _need(r, "Name", "IPAddressVersion")
-        if any(s["Name"] == r["Name"] and s["_scope"] == scope for s in _IPSETS.values()):
-            raise Err("WAFDuplicateItemException", "AWS WAF couldn't perform the operation because the resource that you tried to save is a duplicate of an existing one.")
-        i = str(uuid.uuid4())
-        s = {"Name": r["Name"], "Id": i, "ARN": _arn(region, scope, "ipset", r["Name"], i), "Description": r.get("Description", ""), "IPAddressVersion": r["IPAddressVersion"],
-             "Addresses": list(r.get("Addresses") or []), "LockToken": str(uuid.uuid4()), "_scope": scope}
-        _IPSETS[s["ARN"]] = s
-        return {"Summary": _summary(s)}
-    if op == "GetIPSet":
-        s = _find(_IPSETS, r, "IPSet")
-        return {"IPSet": {k: v for k, v in s.items() if k not in ("LockToken",) and not k.startswith("_")}, "LockToken": s["LockToken"]}
-    if op == "ListIPSets":
-        scope = _scope(r)
-        return _wpage([_summary(s) for s in _IPSETS.values() if s["_scope"] == scope], r, "IPSets")
-    if op == "UpdateIPSet":
-        s = _find(_IPSETS, r, "IPSet")
-        _lock(s, r)
-        s.update(Addresses=list(r.get("Addresses") or []), Description=r.get("Description", s["Description"]), LockToken=str(uuid.uuid4()))
-        return {"NextLockToken": s["LockToken"]}
-    if op == "DeleteIPSet":
-        s = _find(_IPSETS, r, "IPSet")
-        _lock(s, r)
-        if any(s["ARN"] in json.dumps(a["Rules"]) for a in _WACLS.values()):
-            raise Err("WAFAssociatedItemException", "AWS WAF couldn't perform the operation because your resource is being used by another resource or it's associated with another resource.")
-        _IPSETS.pop(s["ARN"])
-        return {}
-    if op == "CreateRegexPatternSet":
-        scope = _scope(r)
-        _need(r, "Name")
-        if any(s["Name"] == r["Name"] and s["_scope"] == scope for s in _REGEXSETS.values()):
-            raise Err("WAFDuplicateItemException", "AWS WAF couldn't perform the operation because the resource that you tried to save is a duplicate of an existing one.")
-        i = str(uuid.uuid4())
-        s = {"Name": r["Name"], "Id": i, "ARN": _arn(region, scope, "regexpatternset", r["Name"], i), "Description": r.get("Description", ""),
-             "RegularExpressionList": list(r.get("RegularExpressionList") or []), "LockToken": str(uuid.uuid4()), "_scope": scope}
-        _REGEXSETS[s["ARN"]] = s
-        return {"Summary": _summary(s)}
-    if op == "GetRegexPatternSet":
-        s = _find(_REGEXSETS, r, "RegexPatternSet")
-        return {"RegexPatternSet": {k: v for k, v in s.items() if k != "LockToken" and not k.startswith("_")}, "LockToken": s["LockToken"]}
-    if op == "ListRegexPatternSets":
-        scope = _scope(r)
-        return _wpage([_summary(s) for s in _REGEXSETS.values() if s["_scope"] == scope], r, "RegexPatternSets")
-    if op == "UpdateRegexPatternSet":
-        s = _find(_REGEXSETS, r, "RegexPatternSet")
-        _lock(s, r)
-        s.update(RegularExpressionList=list(r.get("RegularExpressionList") or []), LockToken=str(uuid.uuid4()))
-        return {"NextLockToken": s["LockToken"]}
-    if op == "DeleteRegexPatternSet":
-        s = _find(_REGEXSETS, r, "RegexPatternSet")
-        _lock(s, r)
-        _REGEXSETS.pop(s["ARN"])
-        return {}
-    if op == "ListAvailableManagedRuleGroups":
-        _scope(r)
-        return {"ManagedRuleGroups": [{"VendorName": "AWS", "Name": n, "Description": d} for n, d in MANAGED_GROUPS.items()]}
-    if op == "DescribeManagedRuleGroup":
-        _scope(r)
-        if r.get("VendorName") != "AWS" or r.get("Name") not in MANAGED_GROUPS:
-            raise Err("WAFNonexistentItemException", "AWS WAF couldn't perform the operation because your resource doesn't exist.")
-        return {"Capacity": 700, "Rules": [{"Name": n, "Action": {"Block": {}}} for n, _ in _MANAGED_SIGS.get(r["Name"], [])], "LabelNamespace": "awswaf:managed:aws:%s:" % r["Name"].lower()}
-    if op in ("TagResource", "UntagResource", "ListTagsForResource"):
-        arn = r.get("ResourceARN", "")
-        t = _TAGS.setdefault(arn, {})
-        if op == "TagResource":
-            t.update({x["Key"]: x["Value"] for x in r.get("Tags") or []})
-            return {}
-        if op == "UntagResource":
-            for k in r.get("TagKeys") or []:
-                t.pop(k, None)
-            return {}
-        return {"TagInfoForResource": {"ResourceARN": arn, "TagList": [{"Key": k, "Value": v} for k, v in t.items()]}}
-    if op in ("GetLoggingConfiguration", "PutLoggingConfiguration", "DeleteLoggingConfiguration"):
-        return {"LoggingConfiguration": r.get("LoggingConfiguration") or {}} if op == "PutLoggingConfiguration" else {}
-    raise Err("NotImplementedException", "wafv2 %s is not implemented by this simulator" % op, 501)
-
-
-def _wpage(items, r, key):
-    n = int(r.get("Limit") or 100)
-    start = int(r["NextMarker"]) if str(r.get("NextMarker") or "").isdigit() else 0
-    out = {key: items[start:start + n]}
-    if start + n < len(items):
-        out["NextMarker"] = str(start + n)
-    return out
-
-
-MANAGED_GROUPS = {
-    "AWSManagedRulesCommonRuleSet": "Contains rules that are generally applicable to web applications (signature subset in this simulator).",
-    "AWSManagedRulesSQLiRuleSet": "Contains rules that allow you to block request patterns associated with SQL injection.",
-    "AWSManagedRulesKnownBadInputsRuleSet": "Contains rules that block request patterns known to be invalid and associated with exploitation (Log4j, Java deserialization).",
-    "AWSManagedRulesAdminProtectionRuleSet": "Contains rules that allow you to block external access to exposed admin pages.",
-    "AWSManagedRulesAmazonIpReputationList": "Contains rules based on Amazon threat intelligence (never matches in this simulator).",
-    "AWSManagedRulesAnonymousIpList": "Contains rules that block requests from services that allow obfuscation of viewer identity (never matches in this simulator).",
-    "AWSManagedRulesLinuxRuleSet": "Contains rules that block request patterns associated with Linux-specific local file inclusion.",
-}
-# (rule name, field, regex) signature stubs; fields: uri, query, body, header:<name>, any
-_MANAGED_SIGS = {
-    "AWSManagedRulesCommonRuleSet": [
-        ("CrossSiteScripting_QUERYARGUMENTS", "query", r"<\s*script|javascript:|on(error|load|click)\s*="),
-        ("CrossSiteScripting_BODY", "body", r"<\s*script|javascript:|on(error|load|click)\s*="),
-        ("CrossSiteScripting_URIPATH", "uri", r"<\s*script"),
-        ("GenericLFI_QUERYARGUMENTS", "query", r"\.\./|\.\.%2f|/etc/passwd"),
-        ("GenericLFI_URIPATH", "uri", r"\.\./|/etc/passwd"),
-        ("UserAgent_BadBots_HEADER", "header:user-agent", r"(?i)sqlmap|nikto|masscan|nmap"),
-        ("NoUserAgent_HEADER", "nouseragent", r""),
-    ],
-    "AWSManagedRulesSQLiRuleSet": [
-        ("SQLi_QUERYARGUMENTS", "query", r"(?i)('|%27)\s*(or|and)\s+['\"\d]|union\s+(all\s+)?select|;\s*drop\s+table|--\s*$"),
-        ("SQLi_BODY", "body", r"(?i)('|%27)\s*(or|and)\s+['\"\d]|union\s+(all\s+)?select|;\s*drop\s+table"),
-        ("SQLi_URIPATH", "uri", r"(?i)union\s+(all\s+)?select|;\s*drop\s+table"),
-    ],
-    "AWSManagedRulesKnownBadInputsRuleSet": [
-        ("Log4JRCE_QUERYSTRING", "query", r"(?i)\$\{(jndi|lower|upper|env|sys):"),
-        ("Log4JRCE_BODY", "body", r"(?i)\$\{(jndi|lower|upper|env|sys):"),
-        ("Log4JRCE_HEADER", "header:*", r"(?i)\$\{(jndi|lower|upper|env|sys):"),
-        ("JavaDeserializationRCE_BODY", "body", r"(?i)java\.lang\.(runtime|processbuilder)|ognl\."),
-    ],
-    "AWSManagedRulesAdminProtectionRuleSet": [("AdminProtection_URIPATH", "uri", r"(?i)^/(admin|manager/html|phpmyadmin|wp-admin|server-status)(/|$)")],
-    "AWSManagedRulesLinuxRuleSet": [("LFI_URIPATH", "uri", r"\.\./|/etc/(passwd|shadow)|/proc/self"), ("LFI_QUERYARGUMENTS", "query", r"\.\./|/etc/(passwd|shadow)|/proc/self")],
-    "AWSManagedRulesAmazonIpReputationList": [],
-    "AWSManagedRulesAnonymousIpList": [],
-}
-
-
-def managed_match(group, req, excluded=()):
-    """-> the matching managed rule's name (a stub signature hit) or None."""
-    from urllib.parse import unquote
-    for name, field, rx in _MANAGED_SIGS.get(group, []):
-        if name in excluded:
-            continue
-        if field == "nouseragent":
-            if not req["headers"].get("user-agent"):
-                return name
-            continue
-        if field == "uri":
-            vals = [req["path"], unquote(req["path"])]
-        elif field == "query":
-            vals = [req["qs"], unquote(req["qs"])]
-        elif field == "body":
-            vals = [req["body"].decode("utf-8", "replace")]
-        elif field == "header:*":
-            vals = list(req["headers"].values())
-        else:
-            vals = [req["headers"].get(field.split(":", 1)[1], "")]
-        if any(re.search(rx, v) for v in vals):
-            return name
-    return None
-
-
-class _NS:
-    def __init__(self, **kw):
-        self.__dict__.update(kw)
-
-
-def waf_view(api_id, stage):
-    """-> (backend-like namespace with ip_sets / regex_pattern_sets, web-ACL namespace) for the ACL associated with this API stage, else (None, None)."""
-    suffix = re.compile(r"/(?:restapis|apis)/%s/stages/%s$" % (re.escape(api_id), re.escape(stage)))
-    for a in _WACLS.values():
-        if any(suffix.search(x) for x in a["_assoc"]):
-            be = _NS(ip_sets={k: _NS(addresses=v["Addresses"]) for k, v in _IPSETS.items()},
-                     regex_pattern_sets={k: _NS(regular_expressions=[{"RegexString": x.get("RegexString") if isinstance(x, dict) else x} for x in v["RegularExpressionList"]])
-                                         for k, v in _REGEXSETS.items()})
-            return be, _NS(arn=a["ARN"], rules=a["Rules"], default_action=a["DefaultAction"], name=a["Name"])
-    return None, None
-
-
 _IDPOOLS: dict = {}
 
 
@@ -1017,8 +704,9 @@ def dispatch(svc, lheaders, body):
     try:
         if svc == "cognito-idp":
             return _resp(200, cognito_call(target, req, region))
-        if svc == "wafv2":
-            return _resp(200, wafv2_call(target, req, region))
+        if svc == "wafv2":   # WAFv2 moved to core/waf_core (one engine for the appliance and Nano)
+            from core import waf_core
+            return waf_core.handle(None, lheaders, body)
         if svc == "cognito-identity":
             return _resp(200, identity_call(target, req, region))
         raise Err("NotImplementedException", "%s is not implemented by this simulator" % svc, 501)

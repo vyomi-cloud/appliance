@@ -511,6 +511,7 @@ _SIGNING = {
     "glue": "glue", "redshift-data": "redshift-data",
     "dms": "dms", "bedrock": "bedrock",   # Bedrock runtime + foundation-model catalogue -> core/ai_models_core over the local-LLM seam (core/llm_core)
     "ecr": "ecr", "inspector2": "inspector2",   # Amazon ECR control plane + Inspector2 findings -> core/ecr_core over the S3 store (images/layers live in the simulator S3)
+    "security-ir": "security-ir",   # AWS Security Incident Response (rest-json /v1/...) -> core/securityir_core over the S3 account bag
     "budgetservice": "budgets", "resource-groups": "resource-groups",   # AWS Budgets (JSON 1.1) + Resource Groups (rest-json) -> core/aws_governance_core over the S3 account bag (endurance F204/F205)
     "backup": "backup",   # AWS Backup subset (region settings + DynamoDB copy jobs) -> core/backup_core over the DynamoDB + S3 stores
     "vyomi-reservations": "vyomi-reservations",   # Vyomi-only: DynamoDB reserved capacity + RDS capacity reservations (rest-json POST /<Operation>) -> core/reservations_core over the DDB + RDS stores
@@ -961,6 +962,8 @@ class AwsWireRouter:
         self.vpc.elbv2_store = self.elbv2  # VPC encryption-control audit reads the load balancers
         self.elbv2.cw_store = self.cw      # real AWS/ApplicationELB + AWS/NetworkELB metrics
         self.elbv2.s3_store = self.s3      # trust-store CA bundles are read from Vyomi's own S3
+        from core import waf_core as _waf_core   # WAFv2 state + S3 log delivery live in the S3 account bag
+        _waf_core.bind(self.s3)
         self.trail_events = []   # CloudTrail LookupEvents ring (never persisted)
         self.sfn = s.get("sfn") or sfn.StepFunctionsStore()   # Step Functions (state machines + executions)
         self.sfn.logs_store = self.logs           # Step Functions loggingConfiguration -> CloudWatch Logs
@@ -2258,7 +2261,15 @@ class AwsWireRouter:
             r = s3files_core.fsx_dispatch(self.s3, self.vpc, lheaders.get("x-amz-target", ""), bytes(body))
             return {"status": r.status, "headers": dict(r.headers or {}), "body": r.body or b""}
 
-        if svc in ("cognito-idp", "cognito-identity", "wafv2"):   # moto cognitoidp/cognitoidentity/wafv2 engines (core/identity_core)
+        if svc == "wafv2":   # AWS WAFv2: one engine for the appliance and Nano (core/waf_core over the S3 account bag)
+            from core import waf_core
+            return waf_core.handle(self.s3, lheaders, bytes(body))
+
+        if svc == "security-ir":   # AWS Security Incident Response (rest-json /v1/...) -> core/securityir_core over the S3 account bag
+            from core import securityir_core
+            return securityir_core.dispatch(self.s3, method, path, query or {}, lheaders, bytes(body))
+
+        if svc in ("cognito-idp", "cognito-identity"):   # moto cognitoidp/cognitoidentity engines, or core/identity_native (core/identity_core)
             from core import identity_core
             return identity_core.dispatch(svc, method, path, query or {}, lheaders, bytes(body))
 

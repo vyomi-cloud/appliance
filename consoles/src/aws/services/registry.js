@@ -32,6 +32,8 @@ export const SERVICES = [
   { id: "tfstudio", icon: "cloudformation", title: "Infrastructure Studio", description: "Diagram your stack and export or import it as Terraform", category: "Management & Governance", load: () => import("./tfstudio/index.jsx") },
   { id: "ssm", icon: "ssm", title: "Systems Manager", description: "Visibility and control of your infrastructure", category: "Management & Governance", load: () => import("./ssm/index.jsx") },
   { id: "securityhub", icon: "iam", title: "Security Hub & GuardDuty", description: "Security findings, controls and threat detection", category: "Security, Identity, & Compliance", load: () => import("./securityhub/index.jsx") },
+  { id: "wafv2", icon: "iam", title: "WAF", description: "Protect web applications and APIs with web ACLs, rule groups, managed rules and IP sets", category: "Security, Identity, & Compliance", load: () => import("./wafv2/index.jsx") },
+  { id: "securityir", icon: "iam", title: "Security Incident Response", description: "Prepare for, respond to and recover from security events with cases and memberships", category: "Security, Identity, & Compliance", load: () => import("./securityir/index.jsx") },
   { id: "backup", icon: "ssm", title: "AWS Backup", description: "Centralized backup across AWS services", category: "Storage", load: () => import("./backup/index.jsx") },
 ];
 
