@@ -588,7 +588,7 @@
      },
      "name": "VPC",
      "pack_id": "cloudlearn.vpc.basic",
-     "pro_capabilities": 5,
+     "pro_capabilities": 6,
      "protocol": "aws-like",
      "released_in": "<=3.0.8",
      "status": "released",
@@ -693,14 +693,32 @@
      "status": "v4"
     },
     {
-     "capabilities": 4,
+     "capabilities": 2,
+     "id": "acm-pca",
+     "level_counts": {
+      "nano": {
+       "limited": 2
+      },
+      "offline": {
+       "limited": 2
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "acm-pca",
+     "status": "v4"
+    },
+    {
+     "capabilities": 6,
      "id": "auditmanager",
      "level_counts": {
       "nano": {
-       "limited": 4
+       "limited": 6
       },
       "offline": {
-       "limited": 4
+       "limited": 6
       }
      },
      "levels": {
@@ -790,14 +808,14 @@
      "tier": "pro"
     },
     {
-     "capabilities": 2,
+     "capabilities": 3,
      "id": "detective",
      "level_counts": {
       "nano": {
-       "limited": 2
+       "limited": 3
       },
       "offline": {
-       "limited": 2
+       "limited": 3
       }
      },
      "levels": {
@@ -849,6 +867,24 @@
      "status": "v4"
     },
     {
+     "capabilities": 2,
+     "id": "fms",
+     "level_counts": {
+      "nano": {
+       "limited": 2
+      },
+      "offline": {
+       "limited": 2
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "fms",
+     "status": "v4"
+    },
+    {
      "capabilities": 10,
      "id": "kinesis",
      "level_counts": {
@@ -869,14 +905,14 @@
      "status": "v4"
     },
     {
-     "capabilities": 5,
+     "capabilities": 8,
      "id": "macie",
      "level_counts": {
       "nano": {
-       "limited": 5
+       "limited": 8
       },
       "offline": {
-       "limited": 5
+       "limited": 8
       }
      },
      "levels": {
@@ -962,6 +998,24 @@
     },
     {
      "capabilities": 3,
+     "id": "securitylake",
+     "level_counts": {
+      "nano": {
+       "limited": 3
+      },
+      "offline": {
+       "limited": 3
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "securitylake",
+     "status": "v4"
+    },
+    {
+     "capabilities": 3,
      "id": "shield",
      "level_counts": {
       "nano": {
@@ -979,14 +1033,14 @@
      "status": "v4"
     },
     {
-     "capabilities": 3,
+     "capabilities": 5,
      "id": "signer",
      "level_counts": {
       "nano": {
-       "limited": 3
+       "limited": 5
       },
       "offline": {
-       "limited": 3
+       "limited": 5
       }
      },
      "levels": {
@@ -994,6 +1048,24 @@
       "offline": "limited"
      },
      "name": "signer",
+     "status": "v4"
+    },
+    {
+     "capabilities": 2,
+     "id": "verifiedpermissions",
+     "level_counts": {
+      "nano": {
+       "limited": 2
+      },
+      "offline": {
+       "limited": 2
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "verifiedpermissions",
      "status": "v4"
     }
    ],

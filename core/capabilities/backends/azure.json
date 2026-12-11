@@ -888,6 +888,45 @@
    "core/capabilities/azure/loganalytics.json"
   ]
  },
+ "managed-hsm": {
+  "title": "Managed HSM",
+  "summary": "Vyomi's own Managed HSM core holds pools as ARM records and serves the key, security-domain and local RBAC data plane over the same key engine as Key Vault.",
+  "wire": [
+   "ARM REST (Microsoft.* resource provider, Azure api-versions) (Microsoft.KeyVault managedHSMs, private endpoint connections)",
+   "Managed HSM data plane (/keys, /securitydomain, /rbac role definitions and assignments)",
+   "azure-keyvault-keys and az keyvault"
+  ],
+  "offline": {
+   "kind": "inhouse",
+   "tech": [
+    "Python core (appliance simulator)",
+    "SQLite state store"
+   ],
+   "notes": "core/azure_managedhsm_core.py with the ARM records in core/azure_arm_core.py; private endpoints use the shared netsvc engine."
+  },
+  "nano": {
+   "kind": "inhouse",
+   "tech": [
+    "Python core (Pyodide)"
+   ],
+   "notes": "Same core in the page."
+  },
+  "differs": [
+   "Pools are records: no HSM hardware or FIPS boundary and no capacity modelling.",
+   "The security-domain token is HMAC-signed and records quorum; it is not Shamir-split encryption of key material.",
+   "Keys use the Key Vault key engine, not hardware-backed storage; BYOK packages are MAC-protected but not encrypted.",
+   "RBAC is enforced for a single simulated caller selected by the x-vyomi-principal header."
+  ],
+  "notInScope": [
+   "Real HSM hardware, attestation and FIPS 140 validation"
+  ],
+  "sources": [
+   "core/azure_managedhsm_core.py",
+   "tests/conformance/test_azure_managedhsm.py",
+   "tests/conformance/test_azure_managedhsm_wave2.py",
+   "core/capabilities/azure/managed-hsm.json"
+  ]
+ },
  "managedidentity": {
   "title": "Managed identities",
   "summary": "User-assigned identities are ARM records in Vyomi's engine with minted principal, client and tenant ids that other resources can reference.",
@@ -1381,6 +1420,46 @@
    }
   }
  },
+ "purview": {
+  "title": "Microsoft Purview",
+  "summary": "Vyomi's own Purview core serves accounts through ARM and the catalog, scanning, glossary, search, lineage and policy data planes over simulator resources.",
+  "wire": [
+   "ARM REST (Microsoft.* resource provider, Azure api-versions) (Microsoft.Purview accounts, private endpoint connections)",
+   "Purview data planes (collections, scan data sources and rulesets, glossary, discovery query, Atlas entity and lineage)",
+   "azure-purview-* SDKs and az purview"
+  ],
+  "offline": {
+   "kind": "inhouse",
+   "tech": [
+    "Python core (appliance simulator)",
+    "SQLite state store"
+   ],
+   "notes": "core/azure_purview_core.py with the ARM records in core/azure_arm_core.py; scans read the simulator storage and SQL stores."
+  },
+  "nano": {
+   "kind": "inhouse",
+   "tech": [
+    "Python core (Pyodide)"
+   ],
+   "notes": "Same core in the page."
+  },
+  "differs": [
+   "Accounts are records: no managed storage account, Event Hubs namespace or ingestion endpoints.",
+   "Classification uses Vyomi regex and checksum detectors, so results will not match Microsoft's engine exactly.",
+   "Lineage is only what is written through the Atlas API; nothing is harvested from Data Factory, Synapse or Databricks.",
+   "Insights have no public Microsoft REST and use Vyomi-defined shapes over real counts; metadata policies are stored but not enforced."
+  ],
+  "notInScope": [
+   "Data policies, self-service and DevOps policies",
+   "Real Data Map capacity and billing"
+  ],
+  "sources": [
+   "core/azure_purview_core.py",
+   "tests/conformance/test_azure_purview.py",
+   "tests/conformance/test_azure_purview_wave2.py",
+   "core/capabilities/azure/purview.json"
+  ]
+ },
  "resourcegroups": {
   "title": "Resource groups",
   "summary": "Resource groups, deployments and tools run on Vyomi's own ARM engine, which stores every resource in one flat map and evaluates a bounded template language.",
@@ -1420,6 +1499,43 @@
    "core/container_runner.py",
    "core/azure_locks_core.py",
    "core/capabilities/azure/resourcegroups.json"
+  ]
+ },
+ "sentinel": {
+  "title": "Microsoft Sentinel",
+  "summary": "Vyomi's own Sentinel core stores onboarding, analytics rules, incidents, watchlists, data connectors and automation over a Log Analytics workspace, and runs scheduled rules through a KQL subset against the workspace logs held in the simulator.",
+  "wire": [
+   "ARM REST (Microsoft.* resource provider, Azure api-versions) (Microsoft.SecurityInsights onboardingStates, alertRules, incidents, watchlists, dataConnectors, automationRules, bookmarks, hunting queries)",
+   "azure-mgmt-securityinsight and az sentinel"
+  ],
+  "offline": {
+   "kind": "inhouse",
+   "tech": [
+    "Python core (appliance simulator)",
+    "Python KQL subset evaluator"
+   ],
+   "notes": "core/azure_sentinel_core.py with the ARM state persisted per space; analytics rules read Log Analytics tables held by the simulator."
+  },
+  "nano": {
+   "kind": "inhouse",
+   "tech": [
+    "Python core (Pyodide)"
+   ],
+   "notes": "Same core in the page."
+  },
+  "differs": [
+   "Analytics queries run through a KQL subset (Table, where, extend, project and a few operators), not the full Kusto engine.",
+   "Fusion, ML and threat-intelligence rule kinds are stored but never run.",
+   "Data connectors hold state only: nothing is ingested because the simulator has no real source."
+  ],
+  "notInScope": [
+   "Real Microsoft threat-intelligence feeds, UEBA and machine-learning analytics",
+   "Billing and workspace ingestion quotas"
+  ],
+  "sources": [
+   "core/azure_sentinel_core.py",
+   "tests/conformance/test_azure_security_behavior.py",
+   "core/capabilities/azure/sentinel.json"
   ]
  },
  "servicebus": {

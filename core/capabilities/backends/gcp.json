@@ -1704,5 +1704,82 @@
    "core/gcp_cel_core.py",
    "core/capabilities/gcp/security-controls.json"
   ]
+ },
+ "dlp": {
+  "title": "Sensitive Data Protection (Cloud DLP)",
+  "summary": "Vyomi's own DLP v2 core inspects and de-identifies content with a regex, checksum and hotword detector set, and runs inspection, risk-analysis and discovery-profile jobs over Cloud Storage and BigQuery data held in the simulator.",
+  "wire": [
+   "Sensitive Data Protection REST v2 /v2/projects/{p}/content:inspect, :deidentify, :reidentify, inspectTemplates, deidentifyTemplates, dlpJobs, jobTriggers, discoveryConfigs, tableDataProfiles",
+   "google-cloud-dlp",
+   "gcloud dlp"
+  ],
+  "offline": {
+   "kind": "inhouse",
+   "tech": [
+    "Python core (appliance simulator)",
+    "SQLite state store"
+   ],
+   "notes": "core/gcp_dlp_core.py through the unified ingress; jobs read Cloud Storage and BigQuery data from the simulator stores."
+  },
+  "nano": {
+   "kind": "inhouse",
+   "tech": [
+    "Python core (Pyodide)"
+   ],
+   "notes": "Same core with state in browser memory and IndexedDB snapshots."
+  },
+  "differs": [
+   "Detectors are regex, validator and hotword rules, not Google's ML models: no person-name, address or other context infoTypes.",
+   "Format-preserving encryption is a reversible Feistel construction, not NIST FF1, and is not ciphertext-compatible with Google.",
+   "Jobs finish synchronously; triggers do not fire on a schedule; Datastore sources are refused.",
+   "Data profiles use Vyomi heuristics (50% match threshold) with no scheduling."
+  ],
+  "notInScope": [
+   "Google's ML detectors and image redaction",
+   "Billing, quotas and the Security Command Center and Data Catalog publishing targets"
+  ],
+  "sources": [
+   "core/gcp_dlp_core.py",
+   "tests/conformance/test_gcp_dlp_core.py",
+   "tests/conformance/test_gcp_dlp_wave2.py",
+   "core/capabilities/gcp/dlp.json"
+  ]
+ },
+ "identity-platform": {
+  "title": "Identity Platform",
+  "summary": "Vyomi's own Identity Platform core serves the identitytoolkit and securetoken REST surface for email/password and anonymous users, custom claims and Google-style ID tokens with JWKS.",
+  "wire": [
+   "Identity Toolkit REST v1 accounts:signUp, signInWithPassword, lookup, update, delete, sendOobCode and the Admin accounts API",
+   "Secure Token API token refresh",
+   "firebase-admin (emulator host) and the Firebase Auth client SDKs"
+  ],
+  "offline": {
+   "kind": "inhouse",
+   "tech": [
+    "Python core (appliance simulator)",
+    "SQLite state store"
+   ],
+   "notes": "core/gcp_identityplatform_core.py through the unified ingress."
+  },
+  "nano": {
+   "kind": "inhouse",
+   "tech": [
+    "Python core (Pyodide)"
+   ],
+   "notes": "Same core with state in browser memory."
+  },
+  "differs": [
+   "Email/password and anonymous sign-in only: no phone, OAuth or social providers, MFA, tenants or email-link flows.",
+   "sendOobCode is accepted and delivers nothing.",
+   "Tokens are signed with a Vyomi key published at the simulator JWKS, not Google's."
+  ],
+  "notInScope": [
+   "Google-hosted sign-in pages and real email or SMS delivery"
+  ],
+  "sources": [
+   "core/gcp_identityplatform_core.py",
+   "tests/conformance/test_gcp_identity_gateway_sdk.py",
+   "core/capabilities/gcp/identity-platform.json"
+  ]
  }
 }

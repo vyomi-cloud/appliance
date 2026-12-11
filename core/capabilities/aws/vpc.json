@@ -541,6 +541,7 @@
   ]
  },
  "aws.vpc.network-firewall-containers": {
+  "tier": "pro",
   "title": "Network Firewall container associations (Vyomi-simulated: firewall <-> EKS cluster node networks, SimulateContainerTraffic)",
   "level": {
    "nano": "limited",

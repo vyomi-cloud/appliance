@@ -3,10 +3,10 @@
  "enforce_pct": 90.0,
  "totals": {
   "aws": {
-   "services": 28,
-   "enforceable": 27,
+   "services": 35,
+   "enforceable": 33,
    "catalog_none": 1,
-   "permissions": 4927
+   "permissions": 5229
   },
   "gcp": {
    "services": 30,
@@ -15,10 +15,10 @@
    "permissions": 13893
   },
   "azure": {
-   "services": 32,
-   "enforceable": 27,
+   "services": 33,
+   "enforceable": 28,
    "catalog_none": 1,
-   "permissions": 11575
+   "permissions": 11614
   }
  },
  "services": [
@@ -351,6 +351,90 @@
   },
   {
    "cloud": "aws",
+   "id": "macie",
+   "title": "Amazon Macie",
+   "catalog": [
+    "macie2"
+   ],
+   "permissions": 81,
+   "mapped_pct": 100.0,
+   "floor": 100,
+   "enforceable": true
+  },
+  {
+   "cloud": "aws",
+   "id": "detective",
+   "title": "Amazon Detective",
+   "catalog": [
+    "detective"
+   ],
+   "permissions": 36,
+   "mapped_pct": 100.0,
+   "floor": 100,
+   "enforceable": true
+  },
+  {
+   "cloud": "aws",
+   "id": "auditmanager",
+   "title": "AWS Audit Manager",
+   "catalog": [
+    "auditmanager"
+   ],
+   "permissions": 62,
+   "mapped_pct": 100.0,
+   "floor": 100,
+   "enforceable": true
+  },
+  {
+   "cloud": "aws",
+   "id": "signer",
+   "title": "AWS Signer",
+   "catalog": [
+    "signer"
+   ],
+   "permissions": 19,
+   "mapped_pct": 100.0,
+   "floor": 100,
+   "enforceable": true
+  },
+  {
+   "cloud": "aws",
+   "id": "verifiedpermissions",
+   "title": "Verified Permissions",
+   "catalog": [
+    "verifiedpermissions"
+   ],
+   "permissions": 31,
+   "mapped_pct": 0.0,
+   "floor": 100,
+   "enforceable": false
+  },
+  {
+   "cloud": "aws",
+   "id": "securitylake",
+   "title": "Security Lake",
+   "catalog": [
+    "securitylake"
+   ],
+   "permissions": 31,
+   "mapped_pct": 100.0,
+   "floor": 100,
+   "enforceable": true
+  },
+  {
+   "cloud": "aws",
+   "id": "fms",
+   "title": "Firewall Manager",
+   "catalog": [
+    "fms"
+   ],
+   "permissions": 42,
+   "mapped_pct": 100.0,
+   "floor": 100,
+   "enforceable": true
+  },
+  {
+   "cloud": "aws",
    "id": "backup",
    "title": "AWS Backup",
    "catalog": [
@@ -665,7 +749,7 @@
    "mapped_pct": 88.2,
    "floor": 88,
    "enforceable": false,
-   "strict_pct": 20.3,
+   "strict_pct": 20.5,
    "strict_floor": 20,
    "surface_methods": 144,
    "surface_mapped": 127
@@ -794,7 +878,7 @@
    "mapped_pct": 83.7,
    "floor": 83,
    "enforceable": false,
-   "strict_pct": 15.6,
+   "strict_pct": 15.7,
    "strict_floor": 15,
    "surface_methods": 172,
    "surface_mapped": 144
@@ -1132,6 +1216,18 @@
     "Microsoft.Security"
    ],
    "permissions": 192,
+   "mapped_pct": 100.0,
+   "floor": 100,
+   "enforceable": true
+  },
+  {
+   "cloud": "azure",
+   "id": "sentinel",
+   "title": "Microsoft Sentinel",
+   "catalog": [
+    "Microsoft.SecurityInsights"
+   ],
+   "permissions": 39,
    "mapped_pct": 100.0,
    "floor": 100,
    "enforceable": true
