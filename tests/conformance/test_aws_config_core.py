@@ -143,13 +143,14 @@ pk = call("DescribeConformancePacks")[1]["ConformancePackDetails"][0]
 check(pk["ConformancePackName"] == "s3-pack" and pk["ConformancePackArn"].startswith("arn:aws:config:"), "DescribeConformancePacks")
 check(call("DescribeConformancePackStatus")[1]["ConformancePackStatusDetails"][0]["ConformancePackState"] == "CREATE_COMPLETE", "pack status")
 det = call("GetConformancePackComplianceDetails", ConformancePackName="s3-pack")[1]["ConformancePackRuleEvaluationResults"]
-check(len(det) == 8 and sum(1 for e in det if e["ComplianceType"] == "NON_COMPLIANT") == 4, "pack details: 4 rules x 2 buckets, NC counted")
+bad = sorted((e["EvaluationResultIdentifier"]["EvaluationResultQualifier"]["ConfigRuleName"].split("-conformance")[0], e["EvaluationResultIdentifier"]["EvaluationResultQualifier"]["ResourceId"]) for e in det if e["ComplianceType"] == "NON_COMPLIANT")
+check(len(det) == 14 and len(bad) == 7, "pack details: 7 rules x 2 buckets, NC counted")
 check(all(e["EvaluationResultIdentifier"]["EvaluationResultQualifier"]["ConfigRuleName"].startswith("s3-bucket-") and "-conformance-pack-" in e["EvaluationResultIdentifier"]["EvaluationResultQualifier"]["ConfigRuleName"] for e in det), "pack rule naming")
 f = call("GetConformancePackComplianceDetails", ConformancePackName="s3-pack", Filters={"ComplianceType": "COMPLIANT", "ResourceId": "tight-bkt"})[1]["ConformancePackRuleEvaluationResults"]
-check(len(f) == 4, "pack filters")
+check(len(f) == 6, "pack filters")
 check(call("GetConformancePackComplianceSummary", ConformancePackNames=["s3-pack"])[1]["ConformancePackComplianceSummaryList"][0]["ConformancePackComplianceStatus"] == "NON_COMPLIANT", "pack summary")
 pc = call("DescribeConformancePackCompliance", ConformancePackName="s3-pack")[1]["ConformancePackRuleComplianceList"]
-check(len(pc) == 4, "pack rule compliance")
+check(len(pc) == 7, "pack rule compliance")
 check(call("DeleteConfigRule", ConfigRuleName=pc[0]["ConfigRuleName"])[1]["__type"] == "ResourceInUseException", "pack-owned rule cannot be deleted alone")
 # YAML (the shape AWS sample packs use)
 yaml_t = """Parameters:

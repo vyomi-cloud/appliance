@@ -1589,7 +1589,7 @@
   },
   "config": {
     "title": "AWS Config",
-    "summary": "Vyomi evaluates a fixed set of managed rules over the simulator's own resources with deterministic rules, not AWS Config's recorder history or AWS's rule code.",
+    "summary": "Vyomi evaluates 72 managed rules over the simulator's own resources with deterministic rules (not AWS's rule code), derives configuration items and history from its stores, and runs aggregators, organization rules, remediation and EventBridge events over a single simulated account.",
     "wire": [
       "AWS Config JSON 1.1 (StarlingDoveService)",
       "boto3 / aws-cli / SDKs with only the endpoint changed"
@@ -1597,7 +1597,7 @@
     "offline": {
       "kind": "inhouse",
       "tech": [
-        "core/aws_config_core.py rule engine",
+        "core/aws_config_core.py + aws_config_rules_core.py / aws_config_packs_core.py / aws_config_adv_core.py rule, template and query engine",
         "state in the S3 account bag"
       ],
       "notes": "Rules read the live S3, EC2, RDS, IAM and KMS stores on every call."
@@ -1605,20 +1605,26 @@
     "nano": {
       "kind": "inhouse",
       "tech": [
-        "core/aws_config_core.py in Pyodide"
+        "core/aws_config_*_core.py in Pyodide"
       ],
       "notes": "Same rules over browser stores."
     },
     "differs": [
-      "Fifteen managed rules are evaluated; any other managed identifier and all custom rules are stored but report INSUFFICIENT_DATA.",
-      "Evaluation is live on every read; no configuration items or history are recorded or delivered to S3/SNS.",
-      "Conformance packs read AWS::Config::ConfigRule resources only; two Vyomi-written built-in templates (not AWS's packs) are exposed through Vyomi-only operations."
+      "72 managed rules are evaluated; any other managed identifier and all custom rules are stored but report INSUFFICIENT_DATA.",
+      "Evaluation is live on every read. Configuration items and history are derived from the stores and captured only when a Config API call observes a change while the recorder is recording; nothing is streamed to S3/SNS (DeliverConfigSnapshot writes a snapshot on demand).",
+      "SelectResourceConfig is a SQL subset (no sub-selects or JOIN).",
+      "Aggregators and organization rules/packs cover one account holding resources; other organization accounts get status records only.",
+      "Remediation runs three engine-implemented SSM documents or custom Automation documents with steps; compliance events reach EventBridge when observed, not at change time.",
+      "Conformance packs resolve Parameters, Conditions and Ref/Fn::Sub/Fn::Join/Fn::Select/Fn::Split/Fn::If/Fn::FindInMap; six Vyomi-written built-in templates (including CIS, PCI-DSS and NIST 800-53 subsets) are labelled subsets, not AWS's or certified packs."
     ],
     "notInScope": [
-      "Aggregators, organization rules and packs, remediation, advanced queries, resource configuration history, multi-account"
+      "Multi-account data (resources in other accounts), delegated administrators, custom Lambda/Guard rule evaluation, SNS notifications, ACM/DynamoDB/EFS rules, resource evaluation APIs (StartResourceEvaluation)"
     ],
     "sources": [
       "core/aws_config_core.py",
+      "core/aws_config_rules_core.py",
+      "core/aws_config_packs_core.py",
+      "core/aws_config_adv_core.py",
       "core/capabilities/aws/config.json"
     ]
   },
