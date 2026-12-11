@@ -1,3 +1,20 @@
+### Upstream watch — 2026-12-11T09:43:47+00:00
+
+Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**7 change(s), 7 actionable.**
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.delete
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.list
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.update
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.executeSqlReadOnly
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.start
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.stop
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.projects.instances.reconcileNetworking
+
+Sources that failed this run (2): maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-11T08:43:52+00:00
 
 Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,20 +3015,3 @@ Tracking 4363 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 **0 change(s), 0 actionable.**
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-01T18:37:06+00:00
-
-Tracking 4363 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**3 change(s), 0 actionable.**
-- · `announcement` Amazon Bedrock AgentCore adds cost visibility for every agent and fleet, plus lower-cost evaluations ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-agent-fleet-cost-visibility/))
-- · `announcement` Amazon EC2 P7-VeraRubin UltraServers and P7-Rubin instances are now generally available ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-ec2-p7-verarubin-rubin-available/))
-- · `release` pypi:azure-identity: 1.27.0 → 1.27.1
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-01T17:37:14+00:00
-
-Tracking 4363 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**43 change(s), 29 actionable.**
