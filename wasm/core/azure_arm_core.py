@@ -1369,7 +1369,17 @@ class AzureArm:
         if m != "GET" and isinstance(out, dict):   # security audit feed (core/secscan_core.py classifier)
             sub_m = re.search(r"/subscriptions/([^/]+)", str(path))
             if sub_m:
+                try:
+                    _feed = security_engine.audit_feed(self.state, sub_m.group(1))
+                    _n0, _last0 = len(_feed), (_feed[-1] if _feed else None)
+                except Exception:
+                    _feed, _n0, _last0 = [], 0, None
                 security_engine.record_call(self.state, sub_m.group(1), m, str(path).split("?")[0], body, out.get("status", 200))
+                if _feed and (len(_feed) != _n0 or _feed[-1] is not _last0):   # a security-relevant event: Sentinel NRT rules fire now (fire-on-event)
+                    try:
+                        sentinel_engine.on_event(self.state, sub_m.group(1), list(_feed))
+                    except Exception:
+                        pass
         if ua and isinstance(out, dict) and out.get("status", 500) < 300:
             self._resolve_identity_at(path, out)
         return out
@@ -2259,6 +2269,24 @@ class AzureArm:
             if self.state.get(plan_id.lower()) is None:
                 return _err(404, "ResourceNotFound", f"DDoS protection plan '{names[0]}' not found.")
             return _ok(netsvc.ddos_protection_state(self.state, plan_id))
+        # WAF policy evaluation (Vyomi extension): POST .../{FrontDoor|ApplicationGateway|cdn}WebApplicationFirewallPolicies/{p}/vyomiEvaluate
+        if (method == "POST" and len(chain) == 3 and chain[0].lower().endswith("webapplicationfirewallpolicies") and chain[2].lower() == "vyomievaluate"):
+            try:
+                from core import azure_waf_core as _wafc
+            except ImportError:
+                import azure_waf_core as _wafc  # type: ignore
+            pol_id = _canonical_id(sub, rg, type_chain[:2], names[:1])
+            pol = self.state.get(pol_id.lower())
+            if pol is None:
+                return _err(404, "ResourceNotFound", f"WAF policy '{names[0]}' not found.")
+            return _ok(_wafc.evaluate_request(pol, payload or {}))
+        # Effective DDoS protection of one public IP (Vyomi extension): GET .../publicIPAddresses/{ip}/vyomiProtectionState
+        if (method == "GET" and namespace.lower() == "microsoft.network" and len(chain) == 3
+                and chain[0].lower() == "publicipaddresses" and chain[2].lower() == "vyomiprotectionstate"):
+            pip_id = _canonical_id(sub, rg, type_chain[:2], names[:1])
+            if self.state.get(pip_id.lower()) is None:
+                return _err(404, "ResourceNotFound", f"Public IP address '{names[0]}' not found.")
+            return _ok(netsvc.public_ip_protection(self.state, pip_id))
         # Firewall POLICY rule evaluation (simulator action): POST .../firewallPolicies/{policy}/evaluate
         if (method == "POST" and namespace.lower() == "microsoft.network" and len(chain) == 3
                 and chain[0].lower() == "firewallpolicies" and chain[2].lower() == "evaluate"):

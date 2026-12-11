@@ -64,6 +64,15 @@ def run():
                              "parameters": {"listOfResourceTypesNotAllowed": {"value": ["Microsoft.Network/networkSecurityGroups"]}}}})
     r = a.handle("PUT", f"/subscriptions/{SUB}/resourceGroups/pol-rg/providers/Microsoft.Network/networkSecurityGroups/n1", {"api-version": "2023-11-01"}, {"location": "eastus"})
     _check("not-allowed-types denies NSG", r["status"] == 403)
+    # count expression (field form) with a where clause over an [*] alias
+    from core import azure_policy_core as pc
+    rule = {"properties": {"policyRule": {"if": {"count": {"field": "Microsoft.Network/networkSecurityGroups/securityRules[*]", "where": {"allOf": [
+        {"field": "Microsoft.Network/networkSecurityGroups/securityRules[*].access", "equals": "Allow"},
+        {"field": "Microsoft.Network/networkSecurityGroups/securityRules[*].direction", "equals": "Inbound"}]}}, "greater": 1}, "then": {"effect": "audit"}}}}
+    mk = lambda *rules: {"type": "Microsoft.Network/networkSecurityGroups", "name": "n", "properties": {"securityRules": [{"properties": {"access": x, "direction": "Inbound"}} for x in rules]}}
+    _check("count where: 2 inbound Allow rules -> NonCompliant", pc.evaluate(rule, {}, mk("Allow", "Allow", "Deny")) == ("NonCompliant", "audit"))
+    _check("count where: 1 inbound Allow rule -> Compliant", pc.evaluate(rule, {}, mk("Allow", "Deny")) == ("Compliant", "audit"))
+    _check("value-count form stays Unsupported (honest)", pc.evaluate({"properties": {"policyRule": {"if": {"count": {"value": [1], "name": "x"}, "equals": 1}, "then": {"effect": "audit"}}}}, {}, mk())[0] == "Unsupported")
     print("PASS test_azure_policy_core")
 
 

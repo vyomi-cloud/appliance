@@ -22,7 +22,15 @@ Also modelled (grade C: built from the documented semantics, not differential-te
   FQDN tags         a built-in table of the common tags (WindowsUpdate, AzureBackup, AzureKubernetesService, Windows365, ...)
   TLS inspection    an application rule with ``terminateTLS`` on a Premium policy that has ``transportSecurity.certificateAuthority``
                     reports ``tlsInspected`` (no decryption happens; there is no packet)
-Not modelled: IDPS signatures, web categories / URL filtering (rule skipped and reported), forced-tunnelling, SNAT. The firewall is
+  web categories   (Premium) a small built-in category -> FQDN table (WEB_CATEGORIES); an application rule with ``webCategories`` matches when the
+                    destination FQDN belongs to one of the categories (the real Microsoft categorisation service is not reachable offline)
+  IDPS              (Premium) policy ``intrusionDetection`` mode Off / Alert / Deny, per-signature ``signatureOverrides``, ``bypassTraffic`` list, run on
+                    traffic a rule ALLOWED (or DNAT'ed) against the request's ``payload`` text; the signature set is a small labelled Vyomi set
+                    (IDPS_SIGNATURES, ids 9000001..), NOT Microsoft's real signature database
+  policy inheritance  ``basePolicy`` chain: base rule collection groups first, settings (threat intel, IDPS, TLS, allow-list) fall back to the nearest
+                    ancestor that sets them; the response lists ``policyChain`` and where each setting came from (``inheritedFrom``)
+  DNAT results      the response carries ``translation`` (destination before/after, SNAT source = the firewall private IP when known, implicit network allow)
+Not modelled: real IDPS signature database, URL filtering (targetUrls rule is skipped and reported), forced-tunnelling. The firewall is
 NOT inserted into UDR/netsim routing: this is an evaluator over the rule base, exposed as the simulator actions
 POST .../azureFirewalls/{fw}/evaluate and POST .../firewallPolicies/{policy}/evaluate.
 """
@@ -92,6 +100,30 @@ FQDN_TAGS = {
     "appserviceenvironment": ["*.management.azure.com", "*.update.microsoft.com", "*.blob.core.windows.net"],
     "office365": ["*.office.com", "*.office365.com", "outlook.office365.com", "*.microsoftonline.com"],
 }
+# Web categories (Premium): representative members only; the real categorisation is a Microsoft cloud service. Grade C.
+WEB_CATEGORIES = {
+    "socialnetworking": ["*.facebook.com", "*.twitter.com", "*.x.com", "*.instagram.com", "*.linkedin.com", "*.tiktok.com", "*.reddit.com"],
+    "gambling": ["*.bet365.com", "*.draftkings.com", "*.pokerstars.com", "*.williamhill.com"],
+    "adultcontent": ["*.pornhub.com", "*.xvideos.com"],
+    "streamingmediaanddownloads": ["*.youtube.com", "*.netflix.com", "*.twitch.tv", "*.spotify.com", "*.hulu.com"],
+    "webbasedemail": ["mail.google.com", "*.outlook.com", "*.mail.yahoo.com", "*.protonmail.com"],
+    "searchenginesandportals": ["*.google.com", "*.bing.com", "*.duckduckgo.com", "*.yahoo.com"],
+    "hacking": ["*.exploit-db.com", "*.hackforums.net"],
+    "gamesandentertainment": ["*.steampowered.com", "*.epicgames.com", "*.roblox.com"],
+    "shopping": ["*.amazon.com", "*.ebay.com", "*.aliexpress.com"],
+    "newsandmedia": ["*.cnn.com", "*.bbc.com", "*.nytimes.com"],
+    "cloudstorage": ["*.dropbox.com", "*.box.com", "drive.google.com", "*.onedrive.live.com"],
+}
+# Vyomi's own small IDPS signature set (labelled; not Microsoft's database). ``port`` None = any; ``contains`` are case-insensitive payload substrings.
+IDPS_SIGNATURES = [
+    {"id": "9000001", "name": "Vyomi SQL injection probe", "severity": 1, "protocol": "TCP", "ports": [80, 443, 8080], "contains": ["' or 1=1", "union select", "; drop table"]},
+    {"id": "9000002", "name": "Vyomi path traversal", "severity": 2, "protocol": "TCP", "ports": [80, 443, 8080], "contains": ["../../etc/passwd", "..\\..\\windows\\system32"]},
+    {"id": "9000003", "name": "Vyomi shell command injection", "severity": 1, "protocol": "TCP", "ports": [80, 443, 8080], "contains": ["; cat /etc/passwd", "| /bin/sh", "`wget http"]},
+    {"id": "9000004", "name": "Vyomi Log4Shell JNDI lookup", "severity": 1, "protocol": "TCP", "ports": None, "contains": ["${jndi:ldap", "${jndi:rmi", "${jndi:dns"]},
+    {"id": "9000005", "name": "Vyomi cryptominer stratum login", "severity": 2, "protocol": "TCP", "ports": None, "contains": ["stratum+tcp", "\"method\": \"mining.subscribe\""]},
+    {"id": "9000006", "name": "Vyomi SMB EternalBlue probe", "severity": 1, "protocol": "TCP", "ports": [445], "contains": ["\\x00\\x00\\x00\\x85\\xffSMB", "eternalblue"]},
+    {"id": "9000007", "name": "Vyomi scanner user-agent", "severity": 3, "protocol": "TCP", "ports": [80, 443, 8080], "contains": ["sqlmap/", "nikto/", "masscan/"]},
+]
 # Microsoft's documented threat-intelligence test indicator (Azure Firewall threat intelligence how-to).
 TI_TEST_FQDNS = ["testmaliciousdomain.eastus.cloudapp.azure.com"]
 
@@ -104,6 +136,66 @@ def _fqdn_tag_match(tags, fqdn: str) -> bool:
     return False
 
 
+def web_category_of(fqdn: str) -> list:
+    return sorted(c for c, pats in WEB_CATEGORIES.items() if _fqdn_match(pats, fqdn))
+
+
+def _web_cat_match(cats, fqdn: str, tier: str, notes: list, rname) -> bool:
+    if not cats:
+        return False
+    if tier.lower() != "premium":
+        notes.append(f"rule {rname}: web categories need a Premium policy; skipped")
+        return False
+    want = {str(c).lower().replace(" ", "").replace("&", "and") for c in cats}
+    return bool(want & set(web_category_of(fqdn)))
+
+
+def _sig_active(sig, pp, mode_default):
+    for o in ((pp.get("intrusionDetection") or {}).get("configuration") or {}).get("signatureOverrides") or []:
+        if str(o.get("id")) == sig["id"]:
+            return str(o.get("mode") or mode_default)
+    return mode_default
+
+
+def _bypassed(pp, state, proto, src, dst, port) -> bool:
+    for b in ((pp.get("intrusionDetection") or {}).get("configuration") or {}).get("bypassTraffic") or []:
+        wire = "TCP" if proto.lower() in ("http", "https", "mssql") else proto.upper()     # application protocols ride on TCP
+        if str(b.get("protocol") or "ANY").upper() not in ("ANY", wire):
+            continue
+        srcs = list(b.get("sourceAddresses") or []) + _ip_group_addrs(state, b.get("sourceIpGroups"))
+        dsts = list(b.get("destinationAddresses") or []) + _ip_group_addrs(state, b.get("destinationIpGroups"))
+        if (not srcs or _addr_match(srcs, src)) and (not dsts or _addr_match(dsts, dst)) and (not b.get("destinationPorts") or _port_match(b.get("destinationPorts"), port)):
+            return True
+    return False
+
+
+def _idps(pp, tier, req, proto, dst, src, port, alerts, notes, state):
+    """Run the Vyomi signature set over ``req['payload']`` for allowed traffic. Returns the signature to DENY on, else None (alerts appended)."""
+    cfg = pp.get("intrusionDetection") or {}
+    mode = str(cfg.get("mode") or "Off")
+    if mode.lower() == "off" or not req.get("payload"):
+        return None
+    if tier.lower() != "premium":
+        notes.append("IDPS needs a Premium policy; not applied")
+        return None
+    if _bypassed(pp, state, proto, src, dst, port):
+        notes.append("IDPS bypassed by a bypassTraffic entry")
+        return None
+    text = str(req.get("payload")).lower()
+    for sig in IDPS_SIGNATURES:
+        if sig["ports"] and port not in sig["ports"]:
+            continue
+        if not any(c.lower() in text for c in sig["contains"]):
+            continue
+        m = _sig_active(sig, pp, mode).lower()
+        if m == "off":
+            continue
+        alerts.append({"type": "IDPS", "signatureId": sig["id"], "name": sig["name"], "severity": sig["severity"], "mode": "Alert" if m == "alert" else "Deny"})
+        if m == "deny":
+            return sig
+    return None
+
+
 def _ip_group_addrs(state: dict, group_ids) -> list:
     out: list = []
     for gid in group_ids or []:
@@ -112,16 +204,40 @@ def _ip_group_addrs(state: dict, group_ids) -> list:
     return out
 
 
-def _fw_props(state: dict, fw: dict):
-    """(policy chain head properties, tier, threat-intel mode, allow-list, TLS CA configured)."""
+def _policy_chain(state: dict, fw: dict) -> list:
+    """The firewall's policy then its base policies (child first)."""
     props = fw.get("properties") or {}
     ref = props.get("firewallPolicy")
     pid = (ref.get("id") if isinstance(ref, dict) else ref) or ""
-    pol = state.get(pid.lower()) if pid else None
-    pp = (pol or {}).get("properties") or {}
-    tier = str((pp.get("sku") or {}).get("tier") or (props.get("sku") or {}).get("tier") or "Standard")
-    mode = str(pp.get("threatIntelMode") or props.get("threatIntelMode") or "Alert")
-    return pp, tier, mode
+    chain, seen = [], set()
+    while pid and pid.lower() not in seen:
+        seen.add(pid.lower())
+        pol = state.get(pid.lower())
+        if pol is None or (pol.get("_type") or "").lower() != POLICY:
+            break
+        chain.append(pol)
+        bp = (pol.get("properties") or {}).get("basePolicy")
+        pid = (bp.get("id") if isinstance(bp, dict) else bp) or ""
+    return chain
+
+
+def _fw_props(state: dict, fw: dict):
+    """(effective policy properties with inheritance applied, tier, threat-intel mode, inherited-from map, policy chain)."""
+    props = fw.get("properties") or {}
+    chain = _policy_chain(state, fw)
+    head = (chain[0].get("properties") if chain else None) or {}
+    eff = dict(head)
+    inherited = {}
+    for key in ("threatIntelMode", "threatIntelWhitelist", "intrusionDetection", "transportSecurity"):
+        for pol in chain:
+            if (pol.get("properties") or {}).get(key) is not None:
+                eff[key] = pol["properties"][key]
+                if pol is not chain[0]:
+                    inherited[key] = pol.get("name")
+                break
+    tier = str((head.get("sku") or {}).get("tier") or (props.get("sku") or {}).get("tier") or "Standard")
+    mode = str(eff.get("threatIntelMode") or props.get("threatIntelMode") or "Alert")
+    return eff, tier, mode, inherited, [p.get("name") for p in chain]
 
 
 def _collect(state: dict, fw: dict):
@@ -183,11 +299,21 @@ def evaluate(state: dict, firewall_id: str, req: dict) -> dict:
     port = int(port) if str(port).isdigit() else None
     colls, notes = _collect(state, fw)
     colls.sort(key=lambda x: (x[0][0], x[0][1], x[2].get("priority", 65000)))
-    pp, tier, ti_mode = _fw_props(state, fw)
+    pp, tier, ti_mode, inherited, chain_names = _fw_props(state, fw)
     alerts: list = []
+    fw_private = None
+    for ic in (fw.get("properties") or {}).get("ipConfigurations") or []:
+        fw_private = (ic.get("properties") or {}).get("privateIPAddress") or fw_private
 
     def done(action, group, coll, rule, typ, **kw):
-        return {"action": action, "ruleType": typ, "ruleCollectionGroup": group, "ruleCollection": coll, "rule": rule, "notes": notes, "alerts": alerts, **kw}
+        out = {"action": action, "ruleType": typ, "ruleCollectionGroup": group, "ruleCollection": coll, "rule": rule, "notes": notes, "alerts": alerts,
+               "policyChain": chain_names, "inheritedFrom": inherited, **kw}
+        if action in ("Allow", "Dnat") and typ not in ("ThreatIntel",):
+            blocked = _idps(pp, tier, req, proto, dst, src, port, alerts, notes, state)
+            if blocked:
+                out.update(action="Deny", ruleType="IDPS", reason=f"IDPS signature {blocked['id']} ({blocked['name']}) matched in Deny mode", idpsSignature=blocked["id"],
+                           blockedBy={"ruleType": typ, "rule": rule})
+        return out
 
     # 0. threat intelligence runs before every rule
     mode = ti_mode.lower()
@@ -210,7 +336,12 @@ def evaluate(state: dict, firewall_id: str, req: dict) -> dict:
             continue
         for r in c.get("rules") or []:
             if _proto_ok(r.get("ipProtocols"), proto) and _addr_match(r.get("sourceAddresses"), src) and _addr_match(r.get("destinationAddresses"), dst) and _port_match(r.get("destinationPorts"), port):
-                return done("Dnat", g, c.get("name"), r.get("name"), "NatRule", translatedAddress=r.get("translatedAddress"), translatedPort=r.get("translatedPort"))
+                tr = r.get("translatedAddress") or r.get("translatedFqdn")
+                return done("Dnat", g, c.get("name"), r.get("name"), "NatRule", translatedAddress=r.get("translatedAddress"), translatedFqdn=r.get("translatedFqdn"),
+                            translatedPort=r.get("translatedPort"),
+                            translation={"destinationBefore": {"address": dst, "port": port}, "destinationAfter": {"address": tr, "port": int(r["translatedPort"]) if str(r.get("translatedPort") or "").isdigit() else port},
+                                         "sourceBefore": src, "sourceAfter": fw_private or "firewall private IP (SNAT)",
+                                         "implicitNetworkRuleAllow": True, "note": "DNAT traffic is SNAT'ed to the firewall private IP and implicitly allowed"})
     # 2. network rules, 3. application rules
     for want in ("NetworkRule", "ApplicationRule"):
         for _prio, g, c in colls:
@@ -230,14 +361,15 @@ def evaluate(state: dict, firewall_id: str, req: dict) -> dict:
                     elif not _addr_match(list(r.get("destinationAddresses") or []) + _ip_group_addrs(state, r.get("destinationIpGroups")), dst):
                         continue
                     return done(act, g, c.get("name"), r.get("name"), "NetworkRule")
-                if r.get("webCategories"):
-                    notes.append(f"rule {r.get('name')}: web categories / URL filtering are not evaluated; skipped")
+                if r.get("targetUrls"):
+                    notes.append(f"rule {r.get('name')}: URL filtering (targetUrls) is not evaluated; skipped")
                     continue
                 if proto.lower() not in ("http", "https", "mssql") or not _addr_match(srcs, src):
                     continue
                 if not any(str(p.get("protocolType", "")).lower() == proto.lower() and (p.get("port") in (None, port)) for p in r.get("protocols") or []):
                     continue
-                if _fqdn_match(r.get("targetFqdns"), fqdn) or _fqdn_tag_match(r.get("fqdnTags"), fqdn):
+                cat_hit = _web_cat_match(r.get("webCategories"), fqdn, tier, notes, r.get("name"))
+                if _fqdn_match(r.get("targetFqdns"), fqdn) or _fqdn_tag_match(r.get("fqdnTags"), fqdn) or cat_hit:
                     extra = {}
                     if r.get("terminateTLS") and proto.lower() == "https":
                         ca = (pp.get("transportSecurity") or {}).get("certificateAuthority")

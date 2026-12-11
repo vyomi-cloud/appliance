@@ -7,10 +7,11 @@
    "offline": "full"
   },
   "limitations": [
-   "Microsoft.Network/FrontDoorWebApplicationFirewallPolicies, Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies and Microsoft.Cdn/cdnWebApplicationFirewallPolicies are ARM resources stored exactly as sent (policySettings, customRules, managedRules, exclusions); proven with azure-mgmt-frontdoor, azure-mgmt-network and azure-mgmt-cdn. Associating a policy with a Front Door security policy / Application Gateway is stored but has no data-plane effect (no Front Door or Application Gateway data plane is simulated); see azure.waf.customrules.eval for what is evaluated. Managed rule sets (OWASP, Microsoft_DefaultRuleSet, bot manager) are stored only: there is no managed-rule engine."
+   "Microsoft.Network/FrontDoorWebApplicationFirewallPolicies, Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies and Microsoft.Cdn/cdnWebApplicationFirewallPolicies are ARM resources stored exactly as sent (policySettings, customRules, managedRules, exclusions); proven with azure-mgmt-frontdoor, azure-mgmt-network and azure-mgmt-cdn. Associating a policy with a Front Door security policy / Application Gateway is stored but has no data-plane effect (no Front Door or Application Gateway data plane is simulated); see azure.waf.customrules.eval for what is evaluated. managedRules are validated on PUT (ruleSetType OWASP / Microsoft_DefaultRuleSet / DefaultRuleSet / Microsoft_BotManagerRuleSet / BotProtection / Microsoft_HTTPDDoSRuleSet with a version, ruleGroupOverrides, exclusion variable / operator / selector) and evaluated through the simulator action POST .../{policy}/vyomiEvaluate (see azure.waf.managed.eval)."
   ],
   "tests": [
-   "tests/conformance/test_azure_ref_gateway_sdk.py"
+   "tests/conformance/test_azure_ref_gateway_sdk.py",
+   "tests/conformance/test_azure_security_behavior.py"
   ]
  },
  "azure.waf.customrules.eval": {
@@ -21,10 +22,23 @@
   },
   "limitations": [
    "An APIM service whose tag `vyomi-waf-policy` names a WAF policy (resource id or name) has that policy's custom rules evaluated before routing, authentication and policies (a Vyomi association: real APIM sits behind Front Door / Application Gateway, which are not simulated). Rules run in priority order; MatchRule (all conditions) and RateLimitRule (threshold per duration per client IP); variables RemoteAddr/SocketAddr, RequestMethod, QueryString, RequestUri, RequestHeader(s), RequestBody, PostArgs, Cookies; operators Any, IPMatch (address/CIDR), Equal, Contains, BeginsWith, EndsWith, RegEx, Wildcard, Less/Greater(OrEqual); negation and Lowercase/Uppercase/Trim/UrlDecode transforms; both the Front Door/CDN and the Application Gateway rule shapes. Actions Allow (stops evaluation), Block (403 or customBlockResponseStatusCode/Body, header x-vyomi-waf-rule), Log (continue), Redirect (302); AnomalyScoring/JSChallenge/CAPTCHA behave as Log. Detection mode lets the request through and reports x-vyomi-apim-warning: waf-detected:<rule>; a disabled policy is skipped. Client IP is X-Forwarded-For else 127.0.0.1. GeoMatch is not evaluated (no geo database); rate-limit windows are per APIM service in memory.",
-   "Nothing else is evaluated: no managed rule sets, no bot protection, no WAF logs/diagnostics rows."
+   "Managed rule sets are evaluated too (azure.waf.managed.eval), on this gateway path and on the evaluate action; no WAF logs/diagnostics rows."
   ],
   "tests": [
    "tests/conformance/test_azure_ref_gateway_sdk.py"
+  ]
+ },
+ "azure.waf.managed.eval": {
+  "title": "WAF managed rule sets, bot manager and exclusions (evaluate action)",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "POST .../{FrontDoor|ApplicationGateway|cdn}WebApplicationFirewallPolicies/{policy}/vyomiEvaluate with {method, path, query, headers, body, clientIp} runs the policy's custom rules, then its managed rule sets, and returns {action Allow|Block|Log, status, customRule, managed:{matches, score, threshold, notes}, reason}; the same engine runs in front of the APIM gateway (tag vyomi-waf-policy). The rules are a SMALL Vyomi approximation of the CRS (SQLi 942100/942130, XSS 941100, LFI 930100, RCE 932100/932130, scanner 913100, numeric-IP host 920350): the real ids and group names are kept (OWASP group names on Application Gateway, SQLI/XSS/LFI/RCE/PROTOCOL-ENFORCEMENT on Front Door) but the patterns are simplified Vyomi regexes, so this is NOT a substitute for the real rule sets and will miss and over-match differently. Anomaly scoring for OWASP 3.x and Microsoft_DefaultRuleSet 2.x (Critical 5 / Error 4 / Warning 3 / Notice 2, block at 5, rule 949110); DefaultRuleSet 1.x and OWASP 2.x block per rule. ruleGroupOverrides disable a rule or change its action (Log records without scoring); exclusions (policy level, rule-set level, group, rule on Front Door; exclusionManagedRuleSets scoping on Application Gateway) skip headers, cookies and arguments by name with Equals/EqualsAny/Contains/StartsWith/EndsWith; matchVariable ...Values variants are treated like ...Names. Microsoft_BotManagerRuleSet: BadBots (Block), GoodBots (Allow, user agent only - not verified by IP), UnknownBots (Log) with per-rule action overrides. Detection mode logs instead of blocking; a custom Allow rule short-circuits the managed rules. Not modelled: real rule content, rule-set versions' differences, request body JSON inspection limits, sensitivity/paranoia levels, geo-matching, JS challenge / CAPTCHA, WAF logs. Grade C: built from the documented semantics, not differential-tested."
+  ],
+  "tests": [
+   "tests/conformance/test_azure_security_behavior.py"
   ]
  }
 }

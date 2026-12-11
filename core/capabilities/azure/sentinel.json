@@ -14,13 +14,13 @@
   ]
  },
  "azure.sentinel.analytics": {
-  "title": "Analytics rules (scheduled KQL) and the KQL subset",
+  "title": "Analytics rules (scheduled and near-real-time KQL) and the KQL subset",
   "level": {
    "nano": "limited",
    "offline": "limited"
   },
   "limitations": [
-   "alertRules kinds Scheduled / NRT / MicrosoftSecurityIncidentCreation (Fusion/ML/ThreatIntelligence kinds are stored, never run). A rule's query is parsed on PUT by a KQL subset (Table | where | extend | project | summarize count/dcount/sum/min/max/avg/countif by | distinct | sort | take | count, boolean/comparison/string operators, ago/now/datetime and a few scalar functions, _GetWatchlist()); join, union, let, parse, regex, mv-expand, make-series and the rest are rejected with a 400, never ignored. queryFrequency/queryPeriod are ISO-8601 (frequency >= 5 min, period <= 14 days); the query sees only rows inside queryPeriod; the result count is compared with triggerOperator/triggerThreshold. Rules run lazily (when incidents are listed and the rule is due) and on demand via POST .../vyomiRunAnalytics; the same result set never opens a second incident (content digest), suppression windows are honoured and groupingConfiguration folds an alert into an open incident of the same rule. Tables: VyomiAuditEvents/AzureActivity (the simulator's ARM control-plane audit feed), SecurityAlert (the deterministic Defender detector), SecurityIncident, and any table filled with POST .../vyomiIngest. Not modelled: real tenant telemetry, Fusion/ML detection, UEBA, entity mapping, alert details overrides, automation rules and playbooks, hunting queries and bookmarks. Grade C: not differential-tested; KQL semantics are a subset."
+   "alertRules kinds Scheduled / NRT / MicrosoftSecurityIncidentCreation (Fusion/ML/ThreatIntelligence kinds are stored, never run). A rule's query is parsed on PUT by a KQL subset: Table | where | extend | project | project-away/-keep/-rename | summarize count/dcount/sum/min/max/avg/countif by (incl. bin(col, span) and alias = bin()) | distinct | sort/order by | take/limit | top N by | count | parse col with 'lit' name:type ... (kind=simple) | join kind=inner|innerunique|leftouter|leftanti|leftsemi (subquery or table) on simple key columns (on A, B or on $left.A == $right.B) | union T1, T2, (subquery) [withsource=], plus let statements (scalar and tabular), boolean/comparison/string operators, ago/now/datetime and a few scalar functions, _GetWatchlist(). Everything else (mv-expand, make-series, evaluate, render, regex-kind parse, join conditions beyond key equality, rightouter/fullouter joins, let functions with parameters, wildcard unions) is rejected with a 400 that names the operator, never ignored. queryFrequency/queryPeriod are ISO-8601 (frequency >= 5 min, period <= 14 days); the query sees only rows inside queryPeriod. Scheduled rules run lazily (when incidents are listed and the rule is due) and on demand via POST .../vyomiRunAnalytics; NRT rules fire immediately on every security-relevant control-plane call the ARM engine serves (fire-on-event: the audit-feed event is appended, then each enabled NRT rule of every Sentinel-enabled workspace in the subscription runs over the events newer than its previous run, so the action itself opens the incident without polling). The same result set never opens a second incident (content digest), suppression windows are honoured and groupingConfiguration folds an alert into an open incident of the same rule. entityMappings (Account/Host/IP/URL/FileHash/Process/AzureResource/CloudApplication/DNS/File, 1-3 field mappings each, max 10) are validated and produce the alert's entities (audit-feed defaults without mappings). Tables: VyomiAuditEvents/AzureActivity (the simulator's ARM control-plane audit feed), SecurityAlert (the deterministic Defender detector), SecurityIncident, and any table filled with POST .../vyomiIngest. Not modelled: real tenant telemetry, Fusion/ML detection, UEBA, alert details overrides, scheduled rules reacting to events (only NRT does). Grade C: not differential-tested; KQL semantics are a subset."
   ],
   "tests": [
    "tests/conformance/test_azure_security_behavior.py"
@@ -33,7 +33,7 @@
    "offline": "limited"
   },
   "limitations": [
-   "Incidents are created by triggered analytics rules (incidentNumber increments, severity from the rule, status New) or manually by PUT. Update status New/Active/Closed with owner and labels; a Closed incident needs a classification (Undetermined/TruePositive/BenignPositive/FalsePositive) and TruePositive/BenignPositive/FalsePositive need a classificationReason. POST incidents/{id}/alerts lists the alerts behind an incident. No comments, tasks, relations, entities or timeline; incident ids are deterministic from rule and result digest. Grade C: not differential-tested."
+   "Incidents are created by triggered analytics rules (incidentNumber increments, severity from the rule, status New) or manually by PUT. Update status New/Active/Closed with owner and labels; a Closed incident needs a classification (Undetermined/TruePositive/BenignPositive/FalsePositive) and TruePositive/BenignPositive/FalsePositive need a classificationReason. Sub-resources: POST incidents/{id}/alerts, /entities (entities from the alerts' entity mappings + metaData counts) and /bookmarks list; incidents/{id}/comments (message required, <= 30000 chars), /tasks (status New/Active/Completed, <= 100) and /relations (link an existing bookmark) are CRUD, and additionalData.commentsCount/bookmarksCount/tasksCount follow them; deleting an incident deletes them. Incident ids are deterministic from rule and result digest. No timeline / activity log, no incident merge, no Teams collaboration. Grade C: not differential-tested."
   ],
   "tests": [
    "tests/conformance/test_azure_security_behavior.py"
@@ -72,7 +72,20 @@
    "offline": "limited"
   },
   "limitations": [
-   "Workspace picker, Add Microsoft Sentinel, and Incidents (activate / close), Analytics, Watchlists and Data connectors lists over the ARM API. Read-mostly: rule, watchlist and connector authoring wizards are not built (use ARM / az rest); there is no Hunting, Workbooks, Automation or Entity behavior page."
+   "Workspace picker, Add Microsoft Sentinel, Incidents (list, activate / close, and a detail view with comments, tasks, entities, alerts and linked bookmarks, owner assignment), Analytics (rule list, the analytics-rule creation wizard with General / Set rule logic (query + 'View query results' test + entity mapping) / Incident settings / Review, Run now, delete), Automation rules (create dialog, recent automation activity), Hunting (templates and saved searches, Run query, Add bookmark), Bookmarks, Watchlists and Data connectors lists over the ARM API. Not built: watchlist and data-connector authoring wizards (use ARM / az rest), Workbooks, entity behavior pages, content hub, UEBA; the bundle was built but not exercised in a browser in this session."
+  ],
+  "tests": [
+   "tests/conformance/test_azure_security_behavior.py"
+  ]
+ },
+ "azure.sentinel.automation": {
+  "title": "Automation rules, hunting queries and bookmarks",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "automationRules: order 1-1000 unique, triggeringLogic (Incidents Created|Updated, Alerts Created) with Property conditions (IncidentTitle/Description/Severity/Status/Tactics/Label/ProviderName/RelatedAnalyticRuleIds; AlertAnalyticRuleIds/AlertProductNames) and operators Equals/Contains/StartsWith/EndsWith (+Not), expirationTimeUtc honoured; actions ModifyProperties (severity, status, classification, owner, labels) and AddIncidentTask are executed when an incident is created or updated; RunPlaybook is validated and RECORDED (GET .../vyomiAutomationRuns shows logicAppFound) but the Logic App is never executed. Hunting: GET .../vyomiHuntingQueries lists six Vyomi template queries over the audit feed (labelled, not Microsoft content-hub queries) plus workspace saved searches in the 'Hunting Queries' category; POST .../vyomiHuntingQueries/{id}/run runs one. bookmarks (displayName + a query that must parse) can be linked to incidents. Not modelled: Logic App execution, playbook templates, content hub, workbooks, UEBA, threat-intelligence indicators, notebooks. Grade C."
   ],
   "tests": [
    "tests/conformance/test_azure_security_behavior.py"

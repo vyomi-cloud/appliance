@@ -31,7 +31,7 @@ no Fusion/ML detection, no UEBA, no playbooks/automation rules, no hunting queri
 KQL subset: ``Table | where <expr> | extend c = <expr> | project a,b | summarize [n=]count()|dcount(c)|sum|min|max|avg|countif(expr) [by c, bin(c, 5m)] |
 distinct a | sort|order by c [asc|desc] | take|limit N | count``; expressions: and/or/not, ==, !=, =~, !~, <, <=, >, >=, contains, !contains,
 startswith, endswith, has, !has, has_any, in, !in, +,-, literals (strings, numbers, timespans 5m/1h/7d, true/false), ago(), now(), datetime(), tostring(),
-tolower(), toupper(), strlen(), isempty(), isnotempty(), toint(). Everything else (join, union, let, mv-expand, parse, regex, make_series ...) is rejected.
+tolower(), toupper(), strlen(), isempty(), isnotempty(), toint(). Everything else (mv-expand, regex, make_series, render, evaluate ...) is rejected with an explicit "not supported" error.
 """
 from __future__ import annotations
 
@@ -56,6 +56,31 @@ CONNECTOR_KINDS = ("AzureActiveDirectory", "AzureSecurityCenter", "Office365", "
                    "ThreatIntelligence", "AmazonWebServicesCloudTrail", "AmazonWebServicesS3", "Dynamics365", "OfficeATP", "OfficeIRM",
                    "MicrosoftThreatProtection", "MicrosoftThreatIntelligence", "GenericUI", "APIPolling", "IOT")
 OPERATORS = {"GreaterThan": lambda a, b: a > b, "LessThan": lambda a, b: a < b, "Equal": lambda a, b: a == b, "NotEqual": lambda a, b: a != b}
+ENTITY_IDENTIFIERS = {"Account": {"Name", "FullName", "NTDomain", "DnsDomain", "UPNSuffix", "Sid", "AadUserId", "AadTenantId", "ObjectGuid", "PUID", "CloudAppAccountId"},
+                      "Host": {"HostName", "NetBiosName", "AzureID", "OMSAgentID", "NTDomain", "DnsDomain", "FullName"}, "IP": {"Address"}, "URL": {"Url"},
+                      "FileHash": {"Algorithm", "Value"}, "Process": {"ProcessId", "CommandLine"}, "AzureResource": {"ResourceId"},
+                      "CloudApplication": {"AppId", "Name", "InstanceName"}, "DNS": {"DomainName"}, "File": {"Name", "Directory"}}
+ENTITY_KIND = {"IP": "Ip", "DNS": "DnsResolution"}
+AUTOMATION_PROPS = ("IncidentTitle", "IncidentDescription", "IncidentSeverity", "IncidentStatus", "IncidentTactics", "IncidentLabel", "IncidentProviderName",
+                    "IncidentRelatedAnalyticRuleIds", "IncidentUpdatedBySource")
+AUTOMATION_ALERT_PROPS = ("AlertAnalyticRuleIds", "AlertProductNames")
+AUTOMATION_OPS = ("Equals", "NotEquals", "Contains", "NotContains", "StartsWith", "NotStartsWith", "EndsWith", "NotEndsWith")
+TASK_STATUSES = ("New", "Active", "Completed")
+# Vyomi's own hunting-query templates over the ARM audit feed (labelled; not Microsoft's content hub queries)
+HUNTING_TEMPLATES = [
+    {"id": "vyomi-hunt-storage-public", "displayName": "Storage exposed to the public", "tactics": ["Exfiltration"],
+     "query": 'VyomiAuditEvents | where Tags has "storage-public" | project TimeGenerated, Caller, ResourceId, Detail'},
+    {"id": "vyomi-hunt-priv-escalation", "displayName": "Privileged role assignments", "tactics": ["PrivilegeEscalation"],
+     "query": 'VyomiAuditEvents | where Tags has "priv-escalation" | project TimeGenerated, Caller, ResourceId, Detail'},
+    {"id": "vyomi-hunt-audit-disabled", "displayName": "Audit logging switched off", "tactics": ["DefenseEvasion"],
+     "query": 'VyomiAuditEvents | where Tags has "audit-log-disabled" | project TimeGenerated, Caller, ResourceId, Detail'},
+    {"id": "vyomi-hunt-network-exposed", "displayName": "Management ports opened to the internet", "tactics": ["InitialAccess"],
+     "query": 'VyomiAuditEvents | where Tags has "network-exposed" | project TimeGenerated, Caller, ResourceId, Detail'},
+    {"id": "vyomi-hunt-rare-callers", "displayName": "Callers ranked by control-plane activity", "tactics": ["Discovery"],
+     "query": "VyomiAuditEvents | summarize Operations = count() by Caller | sort by Operations asc | take 10"},
+    {"id": "vyomi-hunt-failed-calls", "displayName": "Failed control-plane calls", "tactics": ["CredentialAccess"],
+     "query": "VyomiAuditEvents | where StatusCode >= 400 | project TimeGenerated, Caller, OperationName, ResourceId, StatusCode"},
+]
 INCIDENT_TYPES = {"onboardingstates": "onboardingStates", "alertrules": "alertRules", "incidents": "incidents", "watchlists": "watchlists",
                   "datakonnectors": "dataConnectors", "dataconnectors": "dataConnectors"}
 
@@ -109,11 +134,12 @@ def parse_duration(s) -> float | None:
 # ══════════════════════════════════ KQL subset ══════════════════════════════════
 _TOK = re.compile(r"""\s*(?:
     (?P<str>'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|
+    (?P<dt>datetime\(\s*\d[0-9T:\-.Z+ ]*\))|
     (?P<span>\d+(?:\.\d+)?(?:ms|m|h|d|s)\b)|
     (?P<num>\d+(?:\.\d+)?)|
     (?P<neg>!(?:contains|has|in|startswith|endswith)\b)|
-    (?P<op>==|=~|!=|!~|<>|<=|>=|<|>|=|\(|\)|,|\||\+|-|\*|/)|
-    (?P<id>[A-Za-z_][A-Za-z0-9_.]*))""", re.X)
+    (?P<op>==|=~|!=|!~|<>|<=|>=|<|>|=|\(|\)|,|\||\+|-|\*|/|;|:|\{|\})|
+    (?P<id>[A-Za-z_$][A-Za-z0-9_.$]*))""", re.X)
 _UNITS = {"ms": 0.001, "s": 1, "m": 60, "h": 3600, "d": 86400}
 
 
@@ -127,7 +153,9 @@ def _tokens(q: str):
         i = m.end()
         kind = m.lastgroup
         v = m.group(kind)
-        if kind == "str":
+        if kind == "dt":
+            out.extend([("id", "datetime"), ("op", "("), ("str", v[v.index("(") + 1:-1].strip()), ("op", ")")])
+        elif kind == "str":
             body = v[1:-1]
             out.append(("str", re.sub(r"\\(.)", r"\1", body)))
         elif kind == "span":
@@ -361,43 +389,136 @@ def _cmp(op, a, b):
         return False
 
 
-def parse_query(q: str):
-    """-> (source, stages). Raises _E(400) for anything outside the subset."""
-    toks = _tokens(q or "")
-    if not toks:
-        raise _E(400, "InvalidQuery", "KQL: the query is empty")
-    stages_toks, cur, depth = [], [], 0
+_UNSUPPORTED_OPS = {"mv": "mv-expand", "make": "make-series", "render": "render", "evaluate": "evaluate", "invoke": "invoke", "lookup": "lookup",
+                    "search": "search", "find": "find", "getschema": "getschema", "fork": "fork", "facet": "facet", "scan": "scan", "sample": "sample",
+                    "top": "top-nested", "serialize": "serialize", "as": "as", "materialize": "materialize"}
+_SUPPORTED_OPS = ("where, extend, project, project-away, project-rename, project-keep, summarize, distinct, sort/order by, take/limit, top, count, "
+                  "join (inner/innerunique/leftouter/leftanti/leftsemi), union, let, parse")
+_JOIN_KINDS = ("inner", "innerunique", "leftouter", "leftanti", "leftsemi")
+_TYPES = ("string", "int", "long", "real", "double", "bool", "datetime")
+
+
+def _unsupported(what):
+    return _E(400, "InvalidQuery", f"KQL: {what} is not supported by the Vyomi Sentinel engine (supported: {_SUPPORTED_OPS})")
+
+
+def _split_depth0(toks, sep):
+    out, cur, depth = [], [], 0
     for t in toks:
         if t == ("op", "("):
             depth += 1
         elif t == ("op", ")"):
             depth -= 1
-        if t == ("op", "|") and depth == 0:
-            stages_toks.append(cur)
+        if t == ("op", sep) and depth == 0:
+            out.append(cur)
             cur = []
         else:
             cur.append(t)
-    stages_toks.append(cur)
+    out.append(cur)
+    return out
+
+
+def _subst_scalars(toks, lets):
+    scalars = {k: v[1] for k, v in lets.items() if v[0] == "scalar"}
+    if not scalars:
+        return toks
+    out = []
+    for i, t in enumerate(toks):
+        nxt = toks[i + 1] if i + 1 < len(toks) else (None, None)
+        if t[0] == "id" and t[1].lower() in scalars and nxt != ("op", "("):
+            out.extend([("op", "(")] + list(scalars[t[1].lower()]) + [("op", ")")])
+        else:
+            out.append(t)
+    return out
+
+
+def parse_query(q: str, _lets: dict | None = None):
+    """-> (source, stages). ``let`` statements are resolved (scalar lets substituted, tabular lets become sub-queries). Raises _E(400) for anything outside the subset."""
+    toks = _tokens(q or "")
+    if not toks:
+        raise _E(400, "InvalidQuery", "KQL: the query is empty")
+    stmts = [s_ for s_ in _split_depth0(toks, ";")]
+    while len(stmts) > 1 and not stmts[-1]:
+        stmts.pop()
+    lets = dict(_lets or {})
+    for st in stmts[:-1]:
+        if not st or st[0][0] != "id" or st[0][1].lower() != "let":
+            raise _E(400, "InvalidQuery", "KQL: only 'let' statements may precede the query")
+        if len(st) < 4 or st[1][0] != "id" or st[2] != ("op", "="):
+            raise _E(400, "InvalidQuery", "KQL: malformed let statement (expected: let name = value;)")
+        name, body = st[1][1].lower(), st[3:]
+        if body[0] == ("op", "(") and len(body) > 2 and body[1][0] == "id" and body[2] == ("op", ":"):
+            raise _unsupported("let functions with parameters")
+        if body[0][0] == "id" and body[0][1].lower() in ("dynamic", "datatable", "externaldata"):
+            raise _unsupported(f"'{body[0][1]}' in let")
+        tabular = len(_split_depth0(body, "|")) > 1 or (len(body) == 1 and body[0][0] == "id" and body[0][1].lower() not in ("true", "false"))
+        if tabular:
+            lets[name] = ("table", _parse_tokens(_subst_scalars(body, lets), lets))
+        else:
+            lets[name] = ("scalar", _subst_scalars(body, lets))
+    last = stmts[-1]
+    if last and last[0][0] == "id" and last[0][1].lower() == "let":
+        raise _E(400, "InvalidQuery", "KQL: a query must end with a tabular expression, not a let statement")
+    return _parse_tokens(_subst_scalars(last, lets), lets)
+
+
+def _sub_query(toks, lets):
+    """A parenthesised sub-query or a bare table / tabular-let name."""
+    if toks and toks[0] == ("op", "(") and toks[-1] == ("op", ")"):
+        return _parse_tokens(_subst_scalars(toks[1:-1], lets), lets)
+    if len(toks) == 1 and toks[0][0] == "id":
+        return _parse_tokens(toks, lets)
+    raise _E(400, "InvalidQuery", "KQL: expected a table name or a parenthesised sub-query")
+
+
+def _parse_tokens(toks, lets):
+    stages_toks = _split_depth0(toks, "|")
     head = _P(stages_toks[0])
     k, v = head.next()
     if k != "id":
         raise _E(400, "InvalidQuery", "KQL: the query must start with a table name")
-    if v.lower() == "_getwatchlist":
+    low = v.lower()
+    if low == "_getwatchlist":
         head.expect("op", "(")
         kk, alias = head.next()
         head.expect("op", ")")
         source = ("watchlist", str(alias))
+    elif low == "union":
+        rest = stages_toks[0][1:]
+        withsource = None
+        while len(rest) >= 3 and rest[0][0] == "id" and rest[1] == ("op", "=") and rest[0][1].lower() in ("kind", "withsource", "isfuzzy"):
+            if rest[0][1].lower() == "withsource":
+                withsource = rest[2][1]
+            elif rest[0][1].lower() == "kind" and str(rest[2][1]).lower() not in ("inner", "outer"):
+                raise _E(400, "InvalidQuery", "KQL: union kind must be inner or outer")
+            rest = rest[3:]
+        items = [x for x in _split_depth0(rest, ",") if x]
+        if len(items) < 2:
+            raise _E(400, "InvalidQuery", "KQL: union needs at least two tables or sub-queries")
+        for it in items:
+            if any(t == ("op", "*") for t in it):
+                raise _unsupported("union with wildcard table names")
+        source = ("union", [(_sub_query(it, lets), it[0][1] if it[0][0] == "id" else "subquery") for it in items], withsource)
+        head = _P([])
+    elif low in lets and lets[low][0] == "table":
+        source = ("sub", lets[low][1])
+    elif low in ("datatable", "print", "range", "externaldata", "search", "find", "let"):
+        raise _unsupported(f"'{v}'")
     else:
-        if v.lower() in ("let", "union", "join", "datatable", "print", "range", "externaldata", "search", "find"):
-            raise _E(400, "InvalidQuery", f"KQL: '{v}' is not supported by the Vyomi Sentinel engine")
         source = ("table", v)
     if head.peek()[0] is not None:
         raise _E(400, "InvalidQuery", "KQL: unexpected tokens after the table name")
     stages = []
     for st in stages_toks[1:]:
+        if not st:
+            raise _E(400, "InvalidQuery", "KQL: empty operator after '|'")
         p = _P(st)
         _, name = p.next()
         name = str(name).lower()
+        if name == "project" and p.peek() == ("op", "-"):
+            p.next()
+            _, sub = p.next()
+            name = "project-" + str(sub).lower()
         if name == "where":
             stages.append(("where", _p_or(p)))
         elif name == "extend":
@@ -422,9 +543,29 @@ def parse_query(q: str):
                 if not p.accept("op", ","):
                     break
             stages.append(("project", items))
+        elif name in ("project-away", "project-keep"):
+            cols = []
+            while True:
+                kk, cn = p.next()
+                if kk != "id":
+                    raise _E(400, "InvalidQuery", f"KQL: {name} expects column names")
+                cols.append(cn + "*" if p.accept("op", "*") else cn)
+                if not p.accept("op", ","):
+                    break
+            stages.append((name, cols))
+        elif name == "project-rename":
+            pairs = []
+            while True:
+                _, new = p.next()
+                p.expect("op", "=")
+                _, old = p.next()
+                pairs.append((new, old))
+                if not p.accept("op", ","):
+                    break
+            stages.append(("project-rename", pairs))
         elif name == "summarize":
             aggs, by = [], []
-            while True:
+            while p.peek()[0] is not None and not (p.peek()[0] == "id" and str(p.peek()[1]).lower() == "by"):
                 alias = None
                 if p.peek(1) == ("op", "=") and p.peek()[0] == "id":
                     alias = p.next()[1]
@@ -437,13 +578,36 @@ def parse_query(q: str):
                     break
             if p.accept("id", "by"):
                 while True:
+                    alias = None
+                    if p.peek(1) == ("op", "=") and p.peek()[0] == "id":
+                        alias = p.next()[1]
+                        p.next()
                     e = _p_or(p)
-                    by.append((e[1] if e[0] == "col" else "bin_" + (e[2][0][1] if e[2] and e[2][0][0] == "col" else "x"), e))
+                    if alias:
+                        nm = alias
+                    elif e[0] == "col":
+                        nm = e[1]
+                    elif e[0] == "fn" and e[1] == "bin" and e[2] and e[2][0][0] == "col":
+                        nm = e[2][0][1]                      # bin(TimeGenerated, 5m) is named TimeGenerated, like KQL
+                    else:
+                        nm = f"Column{len(by) + 1}"
+                    by.append((nm, e))
                     if not p.accept("op", ","):
                         break
+            if not aggs and not by:
+                raise _E(400, "InvalidQuery", "KQL: summarize needs an aggregation or a by clause")
             stages.append(("summarize", aggs, by))
         elif name in ("take", "limit"):
             stages.append(("take", int(p.next()[1])))
+        elif name == "top":
+            n = int(p.next()[1])
+            p.expect("id", "by")
+            col = p.next()[1]
+            desc = not p.accept("id", "asc")
+            if desc:
+                p.accept("id", "desc")
+            stages.append(("sort", [(col, desc)]))
+            stages.append(("take", n))
         elif name == "count":
             stages.append(("count",))
         elif name == "distinct":
@@ -465,8 +629,77 @@ def parse_query(q: str):
                 if not p.accept("op", ","):
                     break
             stages.append(("sort", keys))
+        elif name == "join":
+            kind = "innerunique"
+            if p.peek()[0] == "id" and str(p.peek()[1]).lower() == "kind":
+                p.next()
+                p.expect("op", "=")
+                kind = str(p.next()[1]).lower()
+                if kind not in _JOIN_KINDS:
+                    raise _unsupported(f"join kind '{kind}'")
+            rest = st[p.i:]
+            if rest and rest[0] == ("op", "("):
+                depth, j = 0, 0
+                for j, t in enumerate(rest):
+                    depth += (t == ("op", "(")) - (t == ("op", ")"))
+                    if depth == 0:
+                        break
+                sub, after = _sub_query(rest[: j + 1], lets), rest[j + 1:]
+            elif rest and rest[0][0] == "id":
+                sub, after = _sub_query(rest[:1], lets), rest[1:]
+            else:
+                raise _E(400, "InvalidQuery", "KQL: join needs a right-hand table or (sub-query)")
+            if not after or after[0][0] != "id" or str(after[0][1]).lower() != "on":
+                raise _E(400, "InvalidQuery", "KQL: join needs an 'on' clause with simple key columns (e.g. on Caller  or  on $left.A == $right.B)")
+            keys, cur = [], after[1:]
+            for part in _split_depth0(cur, ","):
+                if len(part) == 1 and part[0][0] == "id" and not part[0][1].startswith("$"):
+                    keys.append((part[0][1], part[0][1]))
+                elif (len(part) == 3 and part[1] == ("op", "==") and part[0][0] == "id" and part[2][0] == "id"
+                      and part[0][1].lower().startswith("$left.") and part[2][1].lower().startswith("$right.")):
+                    keys.append((part[0][1][6:], part[2][1][7:]))
+                else:
+                    raise _unsupported("join conditions other than simple key columns (on A, B  or  on $left.A == $right.B)")
+            if not keys:
+                raise _E(400, "InvalidQuery", "KQL: join needs at least one key column")
+            stages.append(("join", kind, sub, keys))
+            continue
+        elif name == "parse":
+            if p.peek()[0] == "id" and str(p.peek()[1]).lower() == "kind":
+                p.next()
+                p.expect("op", "=")
+                if str(p.next()[1]).lower() != "simple":
+                    raise _unsupported("parse kind other than simple")
+            _, col = p.next()
+            p.expect("id", "with")
+            pat, caps = [], []
+            while p.peek()[0] is not None:
+                k, v = p.next()
+                if k == "str":
+                    pat.append(("lit", v))
+                elif k == "op" and v == "*":
+                    pat.append(("any", None))
+                elif k == "id":
+                    typ = "string"
+                    if p.accept("op", ":"):
+                        typ = str(p.next()[1]).lower()
+                        if typ not in _TYPES:
+                            raise _E(400, "InvalidQuery", f"KQL: parse column type '{typ}' is not supported")
+                    pat.append(("cap", v, typ))
+                    caps.append(v)
+                else:
+                    raise _E(400, "InvalidQuery", "KQL: parse pattern may contain string literals, *, and name[:type] captures")
+            for a_, b_ in zip(pat, pat[1:]):
+                if a_[0] == "cap" and b_[0] == "cap":
+                    raise _E(400, "InvalidQuery", "KQL: two parse captures need a literal between them")
+            if not caps:
+                raise _E(400, "InvalidQuery", "KQL: parse needs at least one column to extract")
+            stages.append(("parse", col, pat))
+            continue
         else:
-            raise _E(400, "InvalidQuery", f"KQL: operator '{name}' is not supported by the Vyomi Sentinel engine")
+            if name in _UNSUPPORTED_OPS:
+                raise _unsupported(f"operator '{_UNSUPPORTED_OPS[name]}'")
+            raise _unsupported(f"operator '{name}'")
         if p.peek()[0] is not None:
             raise _E(400, "InvalidQuery", f"KQL: unexpected tokens in the '{name}' operator")
     return source, stages
@@ -490,18 +723,64 @@ def _agg(name, args, rows, env):
     return (sum(nums) / len(nums)) if nums else None
 
 
-def run_query(query: str, tables: dict, now=None, watchlists: dict | None = None, min_time=None) -> dict:
-    """Run the KQL subset over ``tables`` ({name_lower: [row dicts]}) -> {columns, rows}. ``min_time`` restricts TimeGenerated (the rule's queryPeriod)."""
-    source, stages = parse_query(query)
-    env = {"now": now or _now_dt()}
+def _cast(v, typ):
+    if v is None:
+        return None
+    try:
+        if typ in ("int", "long"):
+            return int(float(v))
+        if typ in ("real", "double"):
+            return float(v)
+        if typ == "bool":
+            return str(v).lower() == "true"
+        if typ == "datetime":
+            return _iso(_parse_dt(v)) if _parse_dt(v) else None
+    except (TypeError, ValueError):
+        return None
+    return str(v)
+
+
+def _parse_regex(pat):
+    parts = ["(?s)"]
+    for i, it in enumerate(pat):
+        nxt = pat[i + 1] if i + 1 < len(pat) else None
+        if it[0] == "lit":
+            parts.append(re.escape(it[1]))
+        elif it[0] == "any":
+            parts.append(".*?")
+        else:
+            parts.append("(.*?)" if nxt is not None else "(.*)")
+    return re.compile("".join(parts))
+
+
+def _key(r, cols):
+    return tuple(json.dumps(r.get(c), default=str) for c in cols)
+
+
+def _run_parsed(source, stages, ctx):
+    env = ctx["env"]
+    tables = ctx["tables"]
     if source[0] == "watchlist":
-        rows = [dict(r) for r in (watchlists or {}).get(source[1].lower(), [])]
+        rows = [dict(r) for r in (ctx["watchlists"] or {}).get(source[1].lower(), [])]
+    elif source[0] == "sub":
+        rows = _run_parsed(source[1][0], source[1][1], ctx)
+    elif source[0] == "union":
+        rows = []
+        for (sq, label) in source[1]:
+            part = _run_parsed(sq[0], sq[1], ctx)
+            if source[2]:
+                part = [dict(r, **{source[2]: label}) for r in part]
+            rows.extend(part)
     else:
-        rows = [dict(r) for r in tables.get(source[1].lower(), [])]
         if source[1].lower() not in tables:
             raise _E(400, "SemanticError", f"KQL: failed to resolve table or column expression named '{source[1]}'")
-    if min_time is not None:
-        rows = [r for r in rows if (_parse_dt(r.get("TimeGenerated")) or min_time) >= min_time]
+        rows = [dict(r) for r in tables[source[1].lower()]]
+        mt = ctx["min_time"]
+        if mt is not None:
+            rows = [r for r in rows if (_parse_dt(r.get("TimeGenerated")) or mt) >= mt]
+    ctx["budget"] = ctx.get("budget", 0) + 1
+    if ctx["budget"] > 40:
+        raise _E(400, "InvalidQuery", "KQL: the query nests too many sub-queries")
     for st in stages:
         if st[0] == "where":
             rows = [r for r in rows if _eval(st[1], r, env)]
@@ -511,6 +790,56 @@ def run_query(query: str, tables: dict, now=None, watchlists: dict | None = None
                     r[name] = _eval(e, r, env)
         elif st[0] == "project":
             rows = [{(n or f"Column{i + 1}"): _eval(e, r, env) for i, (n, e) in enumerate(st[1])} for r in rows]
+        elif st[0] in ("project-away", "project-keep"):
+            def hit(c, pats=st[1]):
+                return any(c.startswith(x[:-1]) if x.endswith("*") else c == x for x in pats)
+            rows = [{c: v for c, v in r.items() if hit(c) == (st[0] == "project-keep")} for r in rows]
+        elif st[0] == "project-rename":
+            ren = {old: new for new, old in st[1]}
+            rows = [{ren.get(c, c): v for c, v in r.items()} for r in rows]
+        elif st[0] == "parse":
+            rx = _parse_regex(st[2])
+            caps = [(it[1], it[2]) for it in st[2] if it[0] == "cap"]
+            for r in rows:
+                m = rx.search(_s(r.get(st[1])))
+                for i, (cn, typ) in enumerate(caps):
+                    r[cn] = _cast(m.group(i + 1), typ) if m else None
+        elif st[0] == "join":
+            kind, (rsrc, rstages), keys = st[1], st[2], st[3]
+            right = _run_parsed(rsrc, rstages, dict(ctx, budget=ctx["budget"]))
+            lcols, rcols = [k[0] for k in keys], [k[1] for k in keys]
+            idx: dict = {}
+            for rr in right:
+                idx.setdefault(_key(rr, rcols), []).append(rr)
+            rnames = []
+            for rr in right:
+                for c in rr:
+                    if c not in rnames:
+                        rnames.append(c)
+            out, seen_keys = [], set()
+            for lr in rows:
+                k = _key(lr, lcols)
+                matches = idx.get(k, [])
+                if kind == "leftanti":
+                    if not matches:
+                        out.append(lr)
+                    continue
+                if kind == "leftsemi":
+                    if matches:
+                        out.append(lr)
+                    continue
+                if kind == "innerunique":
+                    if k in seen_keys:
+                        continue
+                    seen_keys.add(k)
+                if not matches and kind == "leftouter":
+                    matches = [{}]
+                for rr in matches:
+                    o = dict(lr)
+                    for c in rnames:
+                        o[c + "1" if c in lr else c] = rr.get(c)
+                    out.append(o)
+            rows = out
         elif st[0] == "summarize":
             groups: dict = {}
             for r in rows:
@@ -543,6 +872,14 @@ def run_query(query: str, tables: dict, now=None, watchlists: dict | None = None
         elif st[0] == "sort":
             for col, desc in reversed(st[1]):
                 rows.sort(key=lambda r: (r.get(col) is None, _s(r.get(col)) if not isinstance(r.get(col), (int, float)) else r.get(col)), reverse=desc)
+    return rows
+
+
+def run_query(query: str, tables: dict, now=None, watchlists: dict | None = None, min_time=None) -> dict:
+    """Run the KQL subset over ``tables`` ({name_lower: [row dicts]}) -> {columns, rows}. ``min_time`` restricts TimeGenerated (the rule's queryPeriod)."""
+    source, stages = parse_query(query)
+    ctx = {"env": {"now": now or _now_dt()}, "tables": tables, "watchlists": watchlists, "min_time": min_time}
+    rows = _run_parsed(source, stages, ctx)
     cols = []
     for r in rows:
         for c in r:
@@ -667,7 +1004,11 @@ def _rule_due(rule, now) -> bool:
 def _run_rule(state, sub, rg, ws, rule, tables, wl, onboard, now) -> dict:
     p = rule["properties"]
     period = parse_duration(p.get("queryPeriod")) or 3600.0
-    res = run_query(p.get("query") or "", tables, now=now, watchlists=wl, min_time=now - datetime.timedelta(seconds=period))
+    min_time = now - datetime.timedelta(seconds=period)
+    prev = _parse_dt(rule.get("_last_run"))
+    if rule.get("kind") == "NRT" and prev is not None and prev > min_time:
+        min_time = prev                      # near-real-time: each run only sees events since the previous run
+    res = run_query(p.get("query") or "", tables, now=now, watchlists=wl, min_time=min_time)
     rule["_last_run"] = _iso(now)
     n = len(res["rows"])
     op = OPERATORS.get(p.get("triggerOperator") or "GreaterThan")
@@ -691,7 +1032,8 @@ def _run_rule(state, sub, rg, ws, rule, tables, wl, onboard, now) -> dict:
     alert = {"systemAlertId": str(uuid.uuid5(_UUID_NS, rule["id"].lower() + "|" + digest)), "alertDisplayName": p.get("displayName") or rule["name"],
              "severity": p.get("severity") or "Medium", "timeGenerated": _iso(now), "productName": "Azure Sentinel", "vendorName": "Vyomi",
              "description": p.get("description") or "", "resultCount": n, "tactics": p.get("tactics") or [], "ruleId": rule["id"],
-             "sampleRows": res["rows"][:5]}
+             "sampleRows": res["rows"][:5], "ruleName": rule["name"], "entities": _extract_entities(res["rows"], p.get("entityMappings"), alert_scope=rule["id"])}
+    _automation_on_alert(state, sub, rg, ws, alert, onboard, now)
     cfg = p.get("incidentConfiguration") or {"createIncident": True}
     if not cfg.get("createIncident", True):
         onboard.setdefault("_alerts", []).append(dict(alert, incidentId=None))
@@ -720,6 +1062,7 @@ def _run_rule(state, sub, rg, ws, rule, tables, wl, onboard, now) -> dict:
         onboard.setdefault("_alerts", []).append(dict(alert, incidentId=target["name"]))
         out["incident"] = target["name"]
         out["grouped"] = True
+        _apply_automation(state, sub, rg, ws, target, "Updated", onboard, now)
         return out
     onboard["_next_incident"] = int(onboard.get("_next_incident", 0)) + 1
     num = onboard["_next_incident"]
@@ -735,10 +1078,11 @@ def _run_rule(state, sub, rg, ws, rule, tables, wl, onboard, now) -> dict:
     _put_rec(state, rid, "incidents", name, props, {"_alerts": [alert["systemAlertId"]]})
     onboard.setdefault("_alerts", []).append(dict(alert, incidentId=name))
     out["incident"] = name
+    _apply_automation(state, sub, rg, ws, state[rid.lower()], "Created", onboard, now)
     return out
 
 
-def run_analytics(state: dict, sub: str, rg: str, ws: str, events=None, now=None, force=False, only: str | None = None) -> list:
+def run_analytics(state: dict, sub: str, rg: str, ws: str, events=None, now=None, force=False, only: str | None = None, kinds=None) -> list:
     """Evaluate the workspace's analytics rules; returns one result dict per rule that ran."""
     onboard = _onboard(state, sub, rg, ws)
     now = now or _now_dt()
@@ -748,12 +1092,180 @@ def run_analytics(state: dict, sub: str, rg: str, ws: str, events=None, now=None
     for rule in _children(state, sub, rg, ws, "alertrules"):
         if only and rule["name"].lower() != only.lower():
             continue
+        if kinds is not None:
+            if rule.get("kind") not in kinds or not rule["properties"].get("enabled", True):
+                continue
+            force = True
         if force and rule["properties"].get("enabled", True) and rule.get("kind") in ("Scheduled", "NRT") or _rule_due(rule, now):
             try:
                 out.append(_run_rule(state, sub, rg, ws, rule, tables, wl, onboard, now))
             except _E as e:
                 out.append({"rule": rule["name"], "error": e.msg})
             tables["securityincident"] = _incident_rows(state, sub, rg, ws)
+    return out
+
+
+# ══════════════════════════════════ entities / automation / hunting ══════════════════════════════════
+def _camel(x):
+    return x[:1].lower() + x[1:]
+
+
+def _extract_entities(rows, mappings, alert_scope=""):
+    """Entities for an alert from its result rows: the rule's ``entityMappings`` or, without mappings, the audit-feed defaults."""
+    if not mappings:
+        mappings = [{"entityType": "Account", "fieldMappings": [{"identifier": "FullName", "columnName": "UserPrincipalName"}]},
+                    {"entityType": "Account", "fieldMappings": [{"identifier": "Name", "columnName": "Caller"}]},
+                    {"entityType": "AzureResource", "fieldMappings": [{"identifier": "ResourceId", "columnName": "ResourceId"}]},
+                    {"entityType": "AzureResource", "fieldMappings": [{"identifier": "ResourceId", "columnName": "CompromisedEntity"}]},
+                    {"entityType": "IP", "fieldMappings": [{"identifier": "Address", "columnName": "IPAddress"}]}]
+    out, seen = [], set()
+    for row in rows[:50]:
+        for m in mappings:
+            vals = {fm["identifier"]: row.get(fm["columnName"]) for fm in m.get("fieldMappings") or []}
+            vals = {k: str(v) for k, v in vals.items() if v not in (None, "")}
+            if not vals:
+                continue
+            kind = ENTITY_KIND.get(m["entityType"], m["entityType"])
+            key = (kind, tuple(sorted(vals.items())))
+            if key in seen:
+                continue
+            seen.add(key)
+            eid = str(uuid.uuid5(_UUID_NS, alert_scope + "|" + json.dumps(key, default=str)))
+            props = {"friendlyName": next(iter(vals.values()))}
+            props.update({_camel(k): v for k, v in vals.items()})
+            out.append({"name": eid, "type": "Microsoft.SecurityInsights/Entities", "kind": kind, "properties": props})
+    return out
+
+
+def _cond_match(op, actual, wanted):
+    vals = actual if isinstance(actual, list) else [actual]
+    vals = [str(v or "").lower() for v in vals]
+    wanted = [str(w).lower() for w in wanted or []]
+    base = op[3:] if op.startswith("Not") else op
+    base = base.lower()
+    if base == "equals":
+        hit = any(v == w for v in vals for w in wanted)
+    elif base == "contains":
+        hit = any(w in v for v in vals for w in wanted)
+    elif base == "startswith":
+        hit = any(v.startswith(w) for v in vals for w in wanted)
+    else:
+        hit = any(v.endswith(w) for v in vals for w in wanted)
+    return (not hit) if op.startswith("Not") else hit
+
+
+def _incident_prop(inc, name):
+    p = inc["properties"]
+    return {"IncidentTitle": p.get("title"), "IncidentDescription": p.get("description"), "IncidentSeverity": p.get("severity"), "IncidentStatus": p.get("status"),
+            "IncidentTactics": (p.get("additionalData") or {}).get("tactics") or [], "IncidentLabel": [lb.get("labelName") for lb in p.get("labels") or []],
+            "IncidentProviderName": p.get("providerName"), "IncidentRelatedAnalyticRuleIds": p.get("relatedAnalyticRuleIds") or [],
+            "IncidentUpdatedBySource": ""}.get(name)
+
+
+def _conds_ok(conds, getter):
+    for c in conds or []:
+        cp = c.get("conditionProperties") or {}
+        if not _cond_match(cp.get("operator"), getter(cp.get("propertyName")), cp.get("propertyValues")):
+            return False
+    return True
+
+
+def _automation_rules(state, sub, rg, ws):
+    return sorted(_children(state, sub, rg, ws, "automationrules"), key=lambda r: int(r["properties"].get("order", 1000)))
+
+
+def _active(rule, now):
+    tl = rule["properties"].get("triggeringLogic") or {}
+    exp = _parse_dt(tl.get("expirationTimeUtc"))
+    return bool(tl.get("isEnabled", True)) and not (exp and exp <= now)
+
+
+def _apply_automation(state, sub, rg, ws, inc, when, onboard, now):
+    for rule in _automation_rules(state, sub, rg, ws):
+        tl = rule["properties"].get("triggeringLogic") or {}
+        if tl.get("triggersOn") != "Incidents" or tl.get("triggersWhen") != when or not _active(rule, now):
+            continue
+        if not _conds_ok(tl.get("conditions"), lambda n: _incident_prop(inc, n)):
+            continue
+        for act in sorted(rule["properties"].get("actions") or [], key=lambda a: int(a.get("order", 1))):
+            cfg = act.get("actionConfiguration") or {}
+            ip = inc["properties"]
+            run = {"time": _iso(now), "automationRule": rule["name"], "trigger": f"Incidents/{when}", "incident": inc["name"], "action": act.get("actionType")}
+            if act.get("actionType") == "ModifyProperties":
+                for k in ("severity", "status", "classification", "classificationReason", "classificationComment"):
+                    if cfg.get(k) is not None:
+                        ip[k] = cfg[k]
+                if cfg.get("owner"):
+                    ip["owner"] = dict(ip.get("owner") or {}, **cfg["owner"])
+                if cfg.get("labels"):
+                    have = {lb.get("labelName") for lb in ip.get("labels") or []}
+                    ip["labels"] = list(ip.get("labels") or []) + [{"labelName": lb["labelName"], "labelType": "AutoAssigned"} for lb in cfg["labels"] if lb["labelName"] not in have]
+                if ip.get("status") != "Closed":
+                    ip.pop("classificationReason", None)
+                run["result"] = "properties modified"
+            elif act.get("actionType") == "AddIncidentTask":
+                _add_task(state, inc, {"title": cfg.get("title"), "description": cfg.get("description"), "status": "New", "createdBy": {"name": f"automation rule {rule['name']}"}}, now)
+                run["result"] = "task added"
+            elif act.get("actionType") == "RunPlaybook":
+                la = cfg.get("logicAppResourceId") or ""
+                run.update(logicAppResourceId=la, logicAppFound=state.get(la.lower()) is not None,
+                           result="recorded: the playbook (Logic App) is not executed by the simulator")
+            ip["lastModifiedTimeUtc"] = _iso(now)
+            inc["etag"] = _etag()
+            onboard.setdefault("_automation_runs", []).append(run)
+
+
+def _automation_on_alert(state, sub, rg, ws, alert, onboard, now):
+    for rule in _automation_rules(state, sub, rg, ws):
+        tl = rule["properties"].get("triggeringLogic") or {}
+        if tl.get("triggersOn") != "Alerts" or tl.get("triggersWhen") != "Created" or not _active(rule, now):
+            continue
+        if not _conds_ok(tl.get("conditions"), lambda n: [alert["ruleId"]] if n == "AlertAnalyticRuleIds" else [alert["productName"]]):
+            continue
+        for act in rule["properties"].get("actions") or []:
+            la = (act.get("actionConfiguration") or {}).get("logicAppResourceId") or ""
+            onboard.setdefault("_automation_runs", []).append({"time": _iso(now), "automationRule": rule["name"], "trigger": "Alerts/Created", "alert": alert["systemAlertId"],
+                                                               "action": act.get("actionType"), "logicAppResourceId": la, "logicAppFound": state.get(la.lower()) is not None,
+                                                               "result": "recorded: the playbook (Logic App) is not executed by the simulator"})
+
+
+def _add_task(state, inc, props, now):
+    tid = str(uuid.uuid5(_UUID_NS, inc["id"].lower() + "|task|" + str(props.get("title")) + "|" + str(len(_sub_children(state, inc["id"], "tasks")))))
+    p = {"title": props.get("title"), "description": props.get("description"), "status": props.get("status") or "New", "createdBy": props.get("createdBy") or {},
+         "createdTimeUtc": _iso(now), "lastModifiedTimeUtc": _iso(now)}
+    return _put_rec(state, f"{inc['id']}/tasks/{tid}", "incidents/tasks", tid, p)
+
+
+def _sub_children(state, parent_id, kind):
+    pre = parent_id.lower() + "/" + kind.lower() + "/"
+    return sorted((r for k, r in state.items() if k.startswith(pre) and "/" not in k[len(pre):] and isinstance(r, dict)), key=lambda r: r["properties"].get("createdTimeUtc") or r["name"])
+
+
+def on_event(state: dict, sub: str, events=None, now=None) -> list:
+    """Fire-on-event: called by the ARM engine after a security-relevant control-plane call has been appended to the audit feed. Runs every enabled
+    NRT (near-real-time) analytics rule of every Sentinel-enabled workspace in the subscription right away, over the events newer than its last run."""
+    out = []
+    pre = f"/subscriptions/{sub}/resourcegroups/".lower()
+    for k in [k for k in state if k.startswith(pre) and k.endswith("/providers/microsoft.securityinsights/onboardingstates/default")]:
+        m = re.match(r"/subscriptions/([^/]+)/resourcegroups/([^/]+)/providers/microsoft\.operationalinsights/workspaces/([^/]+)/", k)
+        if not m:
+            continue
+        rec = state[k]
+        sub_, rg, ws = rec.get("_sub") or sub, rec.get("_rg") or m.group(2), re.search(r"/workspaces/([^/]+)/", rec["id"]).group(1)
+        for res in run_analytics(state, sub_, rg, ws, events, now, kinds=("NRT",)):
+            out.append(dict(res, workspace=ws))
+    return out
+
+
+def _hunting_queries(state, sub, rg, ws):
+    out = [{"id": h["id"], "name": h["id"], "properties": {"displayName": h["displayName"], "category": "Hunting Queries", "query": h["query"], "tactics": h["tactics"],
+                                                          "source": "Vyomi template"}} for h in HUNTING_TEMPLATES]
+    wsrec = state.get(_ws_id(sub, rg, ws).lower()) or {}
+    for key, ss in sorted((wsrec.get("_saved") or {}).items()):
+        sp = ss.get("properties") or {}
+        if str(sp.get("category", "")).lower() == "hunting queries":
+            out.append({"id": ss.get("id") or key, "name": ss.get("name") or key, "properties": {"displayName": sp.get("displayName"), "category": "Hunting Queries",
+                                                                                              "query": sp.get("query"), "tactics": [], "source": "workspace saved search"}})
     return out
 
 
@@ -767,6 +1279,20 @@ def _validate_rule(kind, props):
         if props.get("severity") not in SEVERITIES:
             raise _E(400, "InvalidRequestContent", f"properties.severity must be one of {', '.join(SEVERITIES)}.")
         parse_query(props.get("query") or "")
+        ems = props.get("entityMappings")
+        if ems is not None:
+            if not isinstance(ems, list) or len(ems) > 10:
+                raise _E(400, "InvalidRequestContent", "properties.entityMappings must be a list of at most 10 mappings.")
+            for m in ems:
+                et = (m or {}).get("entityType")
+                if et not in ENTITY_IDENTIFIERS:
+                    raise _E(400, "InvalidRequestContent", f"entityMappings entityType must be one of {', '.join(ENTITY_IDENTIFIERS)}.")
+                fms = m.get("fieldMappings") or []
+                if not 1 <= len(fms) <= 3:
+                    raise _E(400, "InvalidRequestContent", f"entityMappings for {et} need 1 to 3 fieldMappings.")
+                for fm in fms:
+                    if fm.get("identifier") not in ENTITY_IDENTIFIERS[et] or not fm.get("columnName"):
+                        raise _E(400, "InvalidRequestContent", f"fieldMappings identifier for {et} must be one of {', '.join(sorted(ENTITY_IDENTIFIERS[et]))} with a columnName.")
         if "enabled" not in props:
             raise _E(400, "InvalidRequestContent", "properties.enabled is required.")
     if kind == "Scheduled":
@@ -833,6 +1359,14 @@ def dispatch(state, method, sub, rg, chain, payload=None, query=None, events=Non
             return _ok(res)
         if typ == "vyomirunanalytics" and method == "POST":
             return _ok({"results": run_analytics(state, sub, rg, ws, events, now, force=True, only=payload.get("rule"))})
+        if typ == "vyomihuntingqueries":
+            return _hunting(state, method, sub, rg, ws, rest, events, now)
+        if typ == "vyomiautomationruns" and method == "GET":
+            return _ok({"value": list(onboard.get("_automation_runs", []))})
+        if typ == "automationrules":
+            return _automation(state, method, sub, rg, ws, rest, payload)
+        if typ == "bookmarks":
+            return _bookmarks(state, method, sub, rg, ws, rest, payload)
         if typ == "alertrules":
             return _rules(state, method, sub, rg, ws, rest, payload)
         if typ == "incidents":
@@ -909,15 +1443,10 @@ def _incidents(state, method, sub, rg, ws, rest, payload, events, now):
     name = rest[1]
     rid = _rid(sub, rg, ws, "incidents", name)
     rec = state.get(rid.lower())
-    if len(rest) == 3 and rest[2].lower() == "alerts" and method == "POST":
+    if len(rest) >= 3:
         if rec is None:
             raise _E(404, "ResourceNotFound", f"Incident '{name}' was not found.")
-        al = [a for a in _onboard(state, sub, rg, ws).get("_alerts", []) if a.get("incidentId") == name]
-        return _ok({"value": [{"id": f"{rid}/alerts/{a['systemAlertId']}", "name": a["systemAlertId"], "type": "Microsoft.SecurityInsights/Entities",
-                               "kind": "SecurityAlert", "properties": {k: v for k, v in a.items() if k not in ("incidentId", "systemAlertId")} | {"systemAlertId": a["systemAlertId"]}}
-                              for a in al]})
-    if len(rest) != 2:
-        raise _E(404, "ResourceTypeNotSupported", f"incidents/{'/'.join(rest[2:])} is not simulated.")
+        return _incident_sub(state, method, sub, rg, ws, rec, rest, payload, now)
     if method == "GET":
         if rec is None:
             raise _E(404, "ResourceNotFound", f"Incident '{name}' was not found.")
@@ -936,6 +1465,7 @@ def _incidents(state, method, sub, rg, ws, rest, payload, events, now):
                 merged["classification"] = None if "classification" not in props else merged.get("classification")
             merged["lastModifiedTimeUtc"] = now_s
             rec["properties"], rec["etag"] = merged, _etag()
+            _apply_automation(state, sub, rg, ws, rec, "Updated", _onboard(state, sub, rg, ws), now or _now_dt())
             return _ok(_view(rec))
         onboard = _onboard(state, sub, rg, ws)
         onboard["_next_incident"] = int(onboard.get("_next_incident", 0)) + 1
@@ -946,11 +1476,221 @@ def _incidents(state, method, sub, rg, ws, rest, payload, events, now):
         props.setdefault("owner", {"assignedTo": None})
         props.setdefault("labels", [])
         new = _put_rec(state, rid, "incidents", name, props, {"_alerts": []})
+        _apply_automation(state, sub, rg, ws, new, "Created", onboard, now or _now_dt())
         return _ok(_view(new), 201)
     if method == "DELETE":
+        for k in [k for k in state if k.startswith(rid.lower() + "/")]:
+            state.pop(k, None)
         state.pop(rid.lower(), None)
         return _ok({}, 200 if rec else 204)
     raise _E(405, "MethodNotAllowed", "Unsupported method.")
+
+
+def _incident_sub(state, method, sub, rg, ws, inc, rest, payload, now):
+    """incidents/{id}/alerts|entities|bookmarks (POST lists), comments, tasks, relations (CRUD)."""
+    kind = rest[2].lower()
+    rid = inc["id"]
+    onboard = _onboard(state, sub, rg, ws)
+    now_s = _iso(now or _now_dt())
+    ad = inc["properties"].setdefault("additionalData", {})
+    if kind in ("alerts", "entities", "bookmarks"):
+        if method != "POST" or len(rest) != 3:
+            raise _E(405, "MethodNotAllowed", f"incidents/{rest[2]} supports POST (list) only.")
+        al = [a for a in onboard.get("_alerts", []) if a.get("incidentId") == inc["name"]]
+        if kind == "alerts":
+            return _ok({"value": [{"id": f"{rid}/alerts/{a['systemAlertId']}", "name": a["systemAlertId"], "type": "Microsoft.SecurityInsights/Entities", "kind": "SecurityAlert",
+                                   "properties": {k: v for k, v in a.items() if k not in ("incidentId", "systemAlertId")} | {"systemAlertId": a["systemAlertId"]}} for a in al]})
+        if kind == "entities":
+            ents, seen = [], set()
+            for a in al:
+                for e in a.get("entities") or []:
+                    if e["name"] not in seen:
+                        seen.add(e["name"])
+                        ents.append(dict(e, id=f"{rid}/entities/{e['name']}"))
+            counts: dict = {}
+            for e in ents:
+                counts[e["kind"]] = counts.get(e["kind"], 0) + 1
+            return _ok({"entities": ents, "metaData": [{"entityKind": k, "count": n} for k, n in sorted(counts.items())]})
+        bms = []
+        for rel in _sub_children(state, rid, "relations"):
+            b = state.get((rel["properties"].get("relatedResourceId") or "").lower())
+            if b is not None:
+                bms.append(_view(b))
+        return _ok({"value": bms})
+    if kind not in ("comments", "tasks", "relations"):
+        raise _E(404, "ResourceTypeNotSupported", f"incidents/{rest[2]} is not simulated.")
+    if len(rest) == 3:
+        if method != "GET":
+            raise _E(405, "MethodNotAllowed", "Collection supports GET only.")
+        return _ok({"value": [_view(r) for r in _sub_children(state, rid, kind)]})
+    cid = rest[3]
+    crid = f"{rid}/{rest[2]}/{cid}"
+    cur = state.get(crid.lower())
+    if method == "GET":
+        if cur is None:
+            raise _E(404, "ResourceNotFound", f"{rest[2]}/{cid} was not found on incident '{inc['name']}'.")
+        return _ok(_view(cur))
+    if method == "DELETE":
+        state.pop(crid.lower(), None)
+        _recount(state, inc)
+        return _ok({}, 200 if cur else 204)
+    if method != "PUT":
+        raise _E(405, "MethodNotAllowed", "Unsupported method.")
+    props = dict(payload.get("properties") or {})
+    if kind == "comments":
+        msg = props.get("message")
+        if not isinstance(msg, str) or not msg.strip():
+            raise _E(400, "InvalidRequestContent", "properties.message is required.")
+        if len(msg) > 30000:
+            raise _E(400, "InvalidRequestContent", "A comment can be at most 30000 characters.")
+        np_ = {"message": msg, "author": props.get("author") or {"name": "Vyomi console", "userPrincipalName": "console@vyomi.local"},
+               "createdTimeUtc": (cur or {}).get("properties", {}).get("createdTimeUtc") or now_s}
+        new = _put_rec(state, crid, "incidents/comments", cid, np_)
+    elif kind == "tasks":
+        if not props.get("title"):
+            raise _E(400, "InvalidRequestContent", "properties.title is required.")
+        st = props.get("status") or "New"
+        if st not in TASK_STATUSES:
+            raise _E(400, "InvalidRequestContent", f"properties.status must be one of {', '.join(TASK_STATUSES)}.")
+        if cur is None and len(_sub_children(state, rid, "tasks")) >= 100:
+            raise _E(400, "InvalidRequestContent", "An incident can have at most 100 tasks.")
+        np_ = {"title": props["title"], "description": props.get("description"), "status": st, "createdBy": (cur or {}).get("properties", {}).get("createdBy") or {"name": "Vyomi console"},
+               "createdTimeUtc": (cur or {}).get("properties", {}).get("createdTimeUtc") or now_s, "lastModifiedTimeUtc": now_s}
+        new = _put_rec(state, crid, "incidents/tasks", cid, np_)
+    else:
+        target = state.get(str(props.get("relatedResourceId") or "").lower())
+        if target is None or target.get("_type") != TYPE_PREFIX + "bookmarks":
+            raise _E(400, "InvalidRequestContent", "properties.relatedResourceId must be the id of an existing Sentinel bookmark.")
+        np_ = {"relatedResourceId": target["id"], "relatedResourceName": target["name"], "relatedResourceType": "Microsoft.SecurityInsights/Bookmarks", "relatedResourceKind": "Bookmark"}
+        new = _put_rec(state, crid, "incidents/relations", cid, np_)
+    _recount(state, inc)
+    return _ok(_view(new), 200 if cur else 201)
+
+
+def _recount(state, inc):
+    ad = inc["properties"].setdefault("additionalData", {})
+    ad["commentsCount"] = len(_sub_children(state, inc["id"], "comments"))
+    ad["bookmarksCount"] = len(_sub_children(state, inc["id"], "relations"))
+    ad["tasksCount"] = len(_sub_children(state, inc["id"], "tasks"))
+
+
+def _automation(state, method, sub, rg, ws, rest, payload):
+    if len(rest) == 1:
+        return _ok({"value": [_view(r) for r in _automation_rules(state, sub, rg, ws)]})
+    name = rest[1]
+    rid = _rid(sub, rg, ws, "automationRules", name)
+    rec = state.get(rid.lower())
+    if method == "GET":
+        if rec is None:
+            raise _E(404, "ResourceNotFound", f"Automation rule '{name}' was not found.")
+        return _ok(_view(rec))
+    if method == "DELETE":
+        state.pop(rid.lower(), None)
+        return _ok({}, 200 if rec else 204)
+    if method != "PUT":
+        raise _E(405, "MethodNotAllowed", "Unsupported method.")
+    p = dict(payload.get("properties") or {})
+    if not p.get("displayName"):
+        raise _E(400, "InvalidRequestContent", "properties.displayName is required.")
+    order = p.get("order")
+    if not isinstance(order, int) or not 1 <= order <= 1000:
+        raise _E(400, "InvalidRequestContent", "properties.order must be an integer between 1 and 1000.")
+    for o in _children(state, sub, rg, ws, "automationrules"):
+        if o["name"].lower() != name.lower() and o["properties"].get("order") == order:
+            raise _E(400, "InvalidRequestContent", f"Another automation rule already uses order {order}.")
+    tl = p.get("triggeringLogic") or {}
+    if tl.get("triggersOn") not in ("Incidents", "Alerts") or tl.get("triggersWhen") not in ("Created", "Updated") or (tl["triggersOn"] == "Alerts" and tl["triggersWhen"] != "Created"):
+        raise _E(400, "InvalidRequestContent", "triggeringLogic.triggersOn must be Incidents (Created|Updated) or Alerts (Created).")
+    if "isEnabled" not in tl:
+        raise _E(400, "InvalidRequestContent", "triggeringLogic.isEnabled is required.")
+    if tl.get("expirationTimeUtc") and _parse_dt(tl["expirationTimeUtc"]) is None:
+        raise _E(400, "InvalidRequestContent", "triggeringLogic.expirationTimeUtc must be an ISO-8601 time.")
+    allowed = AUTOMATION_PROPS if tl["triggersOn"] == "Incidents" else AUTOMATION_ALERT_PROPS
+    for c in tl.get("conditions") or []:
+        cp = (c or {}).get("conditionProperties") or {}
+        if (c or {}).get("conditionType") != "Property" or cp.get("propertyName") not in allowed or cp.get("operator") not in AUTOMATION_OPS or not cp.get("propertyValues"):
+            raise _E(400, "InvalidRequestContent", f"Each condition needs conditionType Property, a propertyName ({', '.join(allowed)}), an operator ({', '.join(AUTOMATION_OPS)}) and propertyValues.")
+    acts = p.get("actions") or []
+    if not acts or len(acts) > 20:
+        raise _E(400, "InvalidRequestContent", "properties.actions must hold 1 to 20 actions.")
+    orders = set()
+    for a in acts:
+        t, cfg = a.get("actionType"), a.get("actionConfiguration") or {}
+        if not isinstance(a.get("order"), int) or a["order"] in orders:
+            raise _E(400, "InvalidRequestContent", "Each action needs a unique integer order.")
+        orders.add(a["order"])
+        if t == "ModifyProperties":
+            if tl["triggersOn"] != "Incidents":
+                raise _E(400, "InvalidRequestContent", "ModifyProperties applies to incident triggers only.")
+            if cfg.get("severity") is not None and cfg["severity"] not in SEVERITIES:
+                raise _E(400, "InvalidRequestContent", f"severity must be one of {', '.join(SEVERITIES)}.")
+            if cfg.get("status") is not None and cfg["status"] not in STATUSES:
+                raise _E(400, "InvalidRequestContent", f"status must be one of {', '.join(STATUSES)}.")
+            if cfg.get("status") == "Closed" and cfg.get("classification") not in CLASSIFICATIONS:
+                raise _E(400, "InvalidRequestContent", "Closing an incident needs a classification.")
+            if not any(cfg.get(k) is not None for k in ("severity", "status", "owner", "labels", "classification")):
+                raise _E(400, "InvalidRequestContent", "ModifyProperties must change at least one property.")
+        elif t == "RunPlaybook":
+            if not cfg.get("logicAppResourceId"):
+                raise _E(400, "InvalidRequestContent", "RunPlaybook needs actionConfiguration.logicAppResourceId.")
+        elif t == "AddIncidentTask":
+            if tl["triggersOn"] != "Incidents" or not cfg.get("title"):
+                raise _E(400, "InvalidRequestContent", "AddIncidentTask needs an incident trigger and actionConfiguration.title.")
+        else:
+            raise _E(400, "InvalidRequestContent", "actionType must be ModifyProperties, RunPlaybook or AddIncidentTask.")
+    p["lastModifiedTimeUtc"] = _iso(_now_dt())
+    p.setdefault("createdTimeUtc", p["lastModifiedTimeUtc"])
+    new = _put_rec(state, rid, "automationRules", name, p, prev=rec)
+    return _ok(_view(new), 200 if rec else 201)
+
+
+def _bookmarks(state, method, sub, rg, ws, rest, payload):
+    if len(rest) == 1:
+        return _ok({"value": [_view(r) for r in _children(state, sub, rg, ws, "bookmarks")]})
+    name = rest[1]
+    rid = _rid(sub, rg, ws, "bookmarks", name)
+    rec = state.get(rid.lower())
+    if method == "GET":
+        if rec is None:
+            raise _E(404, "ResourceNotFound", f"Bookmark '{name}' was not found.")
+        return _ok(_view(rec))
+    if method == "DELETE":
+        for k in [k for k, v in state.items() if isinstance(v, dict) and v.get("_type") == TYPE_PREFIX + "incidents/relations"
+                  and str((v.get("properties") or {}).get("relatedResourceId", "")).lower() == rid.lower()]:
+            inc = state.get(k.rsplit("/relations/", 1)[0])
+            state.pop(k, None)
+            if inc:
+                _recount(state, inc)
+        state.pop(rid.lower(), None)
+        return _ok({}, 200 if rec else 204)
+    if method != "PUT":
+        raise _E(405, "MethodNotAllowed", "Unsupported method.")
+    p = dict(payload.get("properties") or {})
+    if not p.get("displayName") or not p.get("query"):
+        raise _E(400, "InvalidRequestContent", "properties.displayName and properties.query are required.")
+    parse_query(p["query"])
+    now_s = _iso(_now_dt())
+    p.setdefault("labels", [])
+    p["created"] = (rec or {}).get("properties", {}).get("created") or now_s
+    p["updated"] = now_s
+    new = _put_rec(state, rid, "bookmarks", name, p, prev=rec)
+    return _ok(_view(new), 200 if rec else 201)
+
+
+def _hunting(state, method, sub, rg, ws, rest, events, now):
+    onboard = _onboard(state, sub, rg, ws)
+    qs = _hunting_queries(state, sub, rg, ws)
+    if len(rest) == 1 and method == "GET":
+        return _ok({"value": qs})
+    q = next((x for x in qs if x["name"].lower() == rest[1].lower()), None) if len(rest) >= 2 else None
+    if q is None:
+        raise _E(404, "ResourceNotFound", f"Hunting query '{rest[1] if len(rest) > 1 else ''}' was not found.")
+    if len(rest) == 2 and method == "GET":
+        return _ok(q)
+    if len(rest) == 3 and rest[2].lower() == "run" and method == "POST":
+        res = run_query(q["properties"]["query"], _tables(state, sub, rg, ws, events, onboard), now=now or _now_dt(), watchlists=_watchlist_rows(state, sub, rg, ws))
+        return _ok(dict(res, resultCount=len(res["rows"]), huntingQuery=q["name"]))
+    raise _E(405, "MethodNotAllowed", "Hunting queries support GET and POST .../run.")
 
 
 def _watchlists(state, method, sub, rg, ws, rest, payload):
