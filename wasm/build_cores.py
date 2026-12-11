@@ -56,7 +56,7 @@ CORES = [
     "gcp_wif_core.py",                              # GCP: workload/workforce identity federation (providers, mapping, STS exchange)
     "gcp_trace_core.py",                            # GCP: Cloud Trace spans, Trace scopes, Log scopes
     "gcp_apphub_core.py", "gcp_clouddeploy_core.py", "gcp_backupdr_core.py", "gcp_cloudbuild_core.py", "gcp_binauthz_core.py", "gcp_bigquery_core.py",                           # GCP: App Hub applications (Application monitoring)
-    "gcp_capacity_core.py", "gcp_commit_core.py", "gcp_servicehealth_core.py", "gcp_computesim_core.py", "gcp_enrich_core.py",                   # GCP: simulated zonal capacity pools + Capacity advisor; CUDs, Migrate to VMs, Cloud TPU
+    "gcp_capacity_core.py", "gcp_commit_core.py", "gcp_servicehealth_core.py", "gcp_dlp_core.py", "gcp_computesim_core.py", "gcp_enrich_core.py",                   # GCP: simulated zonal capacity pools + Capacity advisor; CUDs, Migrate to VMs, Cloud TPU
     "gcp_osconfig_core.py",                         # GCP: VM Manager (OS Config patch jobs/deployments, OS policy assignments, VM extension policies)
     "gcp_hybrid_core.py",                           # GCP: BYOIP prefixes + Interconnect / VLAN attachments (control plane)
     "function_shims.py",                            # flask / functions_framework / azure.functions shims + request plumbing for function code
@@ -72,7 +72,7 @@ CORES = [
     "azure_netaccess.py", "azure_diag_pipeline.py", "azure_blob_core.py",                           # Azure: Blob REST (native azure-storage-blob)
     "azure_cosmos_core.py",                         # Azure: Cosmos DB SQL/Core API (native azure-cosmos)
     "azure_keyvault_secrets_core.py",               # Azure: Key Vault secrets (native azure-keyvault-secrets)
-    "azure_keyvault_keys_core.py",                  # Azure: Key Vault keys (native azure-keyvault-keys)
+    "azure_keyvault_keys_core.py", "azure_managedhsm_core.py",                  # Azure: Key Vault keys (native azure-keyvault-keys)
     "azure_keyvault_certificates_core.py",          # Azure: Key Vault certificates (native azure-keyvault-certificates)
     "scheduler_core.py",                            # AWS: EventBridge Scheduler (schedules, schedule groups) — the router imports it
     "azure_queue_core.py",                          # Azure: Storage Queue (native azure-storage-queue)

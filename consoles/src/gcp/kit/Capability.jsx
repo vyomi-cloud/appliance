@@ -16,6 +16,7 @@ import cap_artifacts from "../../../../core/capabilities/gcp/artifacts.json";
 import cap_backupdr from "../../../../core/capabilities/gcp/backupdr.json";
 import cap_clouddeploy from "../../../../core/capabilities/gcp/clouddeploy.json";
 import cap_cloudbuild from "../../../../core/capabilities/gcp/cloudbuild.json";
+import cap_dlp from "../../../../core/capabilities/gcp/dlp.json";
 import cap_securitycenter from "../../../../core/capabilities/gcp/securitycenter.json";
 import cap_cloudscheduler from "../../../../core/capabilities/gcp/cloudscheduler.json";
 import cap_compute from "../../../../core/capabilities/gcp/compute.json";
@@ -42,7 +43,7 @@ import BACKENDS from "vyomi-backends:gcp";
 const REGISTRY = { ...cap_artifacts, ...cap_cloudscheduler, ...cap_compute, ...cap_firestore, ...cap_functions, ...cap_iam_admin, ...cap_kms, ...cap_kubernetes, ...cap_logs, ...cap_memorystore, ...cap_monitoring, ...cap_networking, ...cap_pubsub, ...cap_resource_manager, ...cap_run, ...cap_secret_manager, ...cap_sql, ...cap_storage, ...cap_vertex_ai, ...cap_eventarc, ...cap_clouddeploy, ...cap_backupdr, ...cap_cloudbuild, ...cap_securitycenter };
 
 /** Per-service registry files (service id == file name), incl. services the REGISTRY above does not spread. */
-const BY_SERVICE = { "artifacts": cap_artifacts, "backupdr": cap_backupdr, "cloudbuild": cap_cloudbuild, "clouddeploy": cap_clouddeploy, "cloudscheduler": cap_cloudscheduler, "compute": cap_compute, "eventarc": cap_eventarc, "firestore": cap_firestore, "functions": cap_functions, "hub": bk_hub, "iam-admin": cap_iam_admin, "kms": cap_kms, "kubernetes": cap_kubernetes, "logs": cap_logs, "memorystore": cap_memorystore, "monitoring": cap_monitoring, "networking": cap_networking, "pubsub": cap_pubsub, "resource-manager": cap_resource_manager, "run": cap_run, "secret-manager": cap_secret_manager, "securitycenter": cap_securitycenter, "sql": cap_sql, "storage": cap_storage, "vertex-ai": cap_vertex_ai };
+const BY_SERVICE = { "artifacts": cap_artifacts, "backupdr": cap_backupdr, "cloudbuild": cap_cloudbuild, "clouddeploy": cap_clouddeploy, "cloudscheduler": cap_cloudscheduler, "compute": cap_compute, "eventarc": cap_eventarc, "firestore": cap_firestore, "functions": cap_functions, "hub": bk_hub, "iam-admin": cap_iam_admin, "kms": cap_kms, "kubernetes": cap_kubernetes, "logs": cap_logs, "memorystore": cap_memorystore, "monitoring": cap_monitoring, "networking": cap_networking, "pubsub": cap_pubsub, "resource-manager": cap_resource_manager, "run": cap_run, "secret-manager": cap_secret_manager, "dlp": cap_dlp, "securitycenter": cap_securitycenter, "sql": cap_sql, "storage": cap_storage, "vertex-ai": cap_vertex_ai };
 
 export const SUBSTRATE = (typeof document !== "undefined" && document.querySelector('meta[name="vyomi-substrate"]')?.content) || "offline";
 

@@ -1790,6 +1790,26 @@
      "status": "v4"
     },
     {
+     "capabilities": 4,
+     "id": "managed-hsm",
+     "level_counts": {
+      "nano": {
+       "limited": 4
+      },
+      "offline": {
+       "limited": 4
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "managed-hsm",
+     "pro_capabilities": 4,
+     "status": "v4",
+     "tier": "pro"
+    },
+    {
      "capabilities": 1,
      "id": "managedidentity",
      "level_counts": {
@@ -2619,6 +2639,26 @@
      },
      "name": "Cloud Deploy",
      "status": "v4"
+    },
+    {
+     "capabilities": 4,
+     "id": "dlp",
+     "level_counts": {
+      "nano": {
+       "limited": 4
+      },
+      "offline": {
+       "limited": 4
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "dlp",
+     "pro_capabilities": 4,
+     "status": "v4",
+     "tier": "pro"
     },
     {
      "capabilities": 2,

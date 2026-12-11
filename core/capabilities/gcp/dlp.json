@@ -1,0 +1,89 @@
+{
+ "$doc": "Vyomi capability registry \u2014 Sensitive Data Protection / Cloud DLP v2 (core/gcp_dlp_core.py). See aws/s3.json for the contract.",
+ "gcp.dlp.inspect": {
+  "tier": "pro",
+  "title": "Sensitive Data Protection \u2014 content.inspect with built-in infoTypes (email, credit card with Luhn, phone, US SSN, GCP credentials and API key, AWS key, JWT, PEM key, IP, IBAN, MAC), custom regex/dictionary infoTypes, likelihood, includeQuote, limits, table items, infoTypes.list",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Regex + validator + hotword engine, not Google's ML detectors: no person name, street address, date of birth, medical or other context-model infoTypes. No ruleSets (hotwordRule/exclusionRule), storedInfoTypes or surrogate custom types."
+  ],
+  "api": [
+   "content.inspect",
+   "infoTypes.list"
+  ],
+  "tests": [
+   "tests/conformance/test_gcp_dlp_core.py"
+  ]
+ },
+ "gcp.dlp.deidentify": {
+  "tier": "pro",
+  "title": "Sensitive Data Protection \u2014 content.deidentify / reidentify: replace, replaceWithInfoType, redact, characterMask, cryptoHash (HMAC-SHA256), format-preserving crypto replace with surrogate + reidentify, table field transformations, deidentify templates",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Format-preserving encryption is a Feistel construction over the chosen alphabet, reversible and deterministic per key, but NOT NIST FF1 and not ciphertext-compatible with Google. KMS-wrapped keys, dateShift, bucketing and time-part transformations are refused with 400."
+  ],
+  "api": [
+   "content.deidentify",
+   "content.reidentify",
+   "deidentifyTemplates.create",
+   "deidentifyTemplates.get",
+   "deidentifyTemplates.list",
+   "deidentifyTemplates.patch",
+   "deidentifyTemplates.delete"
+  ],
+  "tests": [
+   "tests/conformance/test_gcp_dlp_core.py"
+  ]
+ },
+ "gcp.dlp.templates": {
+  "tier": "pro",
+  "title": "Sensitive Data Protection \u2014 inspect templates (create/get/list/patch/delete) used by inspect, deidentify and jobs",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [],
+  "api": [
+   "inspectTemplates.create",
+   "inspectTemplates.get",
+   "inspectTemplates.list",
+   "inspectTemplates.patch",
+   "inspectTemplates.delete"
+  ],
+  "tests": [
+   "tests/conformance/test_gcp_dlp_core.py"
+  ]
+ },
+ "gcp.dlp.jobs": {
+  "tier": "pro",
+  "title": "Sensitive Data Protection \u2014 inspection jobs and job triggers over Cloud Storage objects in the simulator (dlpJobs create/get/list/delete, jobTriggers CRUD + activate), per-infoType stats and per-object findings",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Cloud Storage sources only (fileSet url or regexFileSet); BigQuery, Datastore and hybrid sources and risk-analysis jobs are refused. Jobs finish synchronously (state DONE on create) and triggers do not fire on their schedule: a trigger runs when :activate is called. Findings are read through the Vyomi extension GET dlpJobs/{id}/vyomiFindings; saveFindings/Pub/Sub actions are not executed."
+  ],
+  "api": [
+   "dlpJobs.create",
+   "dlpJobs.get",
+   "dlpJobs.list",
+   "dlpJobs.delete",
+   "jobTriggers.create",
+   "jobTriggers.get",
+   "jobTriggers.list",
+   "jobTriggers.patch",
+   "jobTriggers.delete",
+   "jobTriggers.activate"
+  ],
+  "tests": [
+   "tests/conformance/test_gcp_dlp_core.py"
+  ]
+ }
+}

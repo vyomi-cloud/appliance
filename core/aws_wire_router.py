@@ -107,6 +107,9 @@ _SCHED_RUN_JOB_RE = re.compile(r"/v2/projects/([^/]+)/locations/([^/]+)/jobs/([^
 def _gcp_service(path):
     """Route a GCP request by URL path (GCP carries no SigV4; each google-cloud-*
     client is pointed at the relay and the path is the service discriminator)."""
+    from core import gcp_dlp_core as _dlp
+    if _dlp.PATH_RE.match(path.split("?", 1)[0]):
+        return "gcp-dlp"   # Sensitive Data Protection (Cloud DLP v2): inspect/deidentify/reidentify, templates, job triggers, Cloud Storage jobs (core/gcp_dlp_core)
     if gcp_im.handles(path):
         return "gcp-inframanager"   # Infrastructure Manager API v1: deployments / revisions / previews / operations (core/gcp_inframanager_core)
     if gcp_enrich.PATH_RE.match(path.split("?", 1)[0]):
@@ -377,6 +380,9 @@ def _azure_service(path, lheaders, query):
     if path.startswith("/v1.0/") or path.startswith("/beta/"):
         return "az-graph"
     p0 = path.split("?", 1)[0]
+    from core import azure_managedhsm_core as _mhsm
+    if _mhsm.hsm_of(path, lheaders):
+        return "az-mhsm"   # Managed HSM data plane: security domain, local RBAC, HSM-backed keys (core/azure_managedhsm_core)
     if re.match(r"^/api/projects/[^/]+(/|$)", p0):
         return "az-openai"   # Foundry project endpoint (azure-ai-projects / azure-ai-agents) -> core/azure_openai_agents_core
     if path.split("?", 1)[0].startswith("/contentsafety/"):
@@ -2698,6 +2704,7 @@ class AwsWireRouter:
                 "gcp-osconfig": (gcp_osconfig, self.gcp_compute_vm),
                 "gcp-commit": (gcp_commit, self.gcp_compute_vm),
                 "gcp-servicehealth": (gcp_svchealth, self.gcp_compute_vm),
+                "gcp-dlp": (__import__("core.gcp_dlp_core", fromlist=["x"]), self.gcp_mon),
                 "gcp-computesim": (gcp_compsim, self.gcp_compute_vm),
                 "gcp-enrich": (gcp_enrich, self.gcs),
                 "gcp-apphub": (gcp_apphub, self.gcp_mon),
@@ -2779,6 +2786,8 @@ class AwsWireRouter:
                 r = mod.dispatch(store, method, path, query or {}, headers or {}, bytes(body),
                                   resolver=lambda ref: gcp_ar.resolve_image_digest(self.gcp_ar, ref),
                                   vuln=self._ca_vuln_occurrences)
+            elif svc == "gcp-dlp":   # Cloud Storage inspection jobs read the simulator's GCS objects
+                r = mod.dispatch(store, method, path, query or {}, headers or {}, bytes(body), gcs=self.gcs)
             elif svc == "gcp-enrich":   # rules are stored on the GCS store; :run reads/patches real objects
                 r = mod.dispatch(self, method, path, query or {}, headers or {}, bytes(body))
             elif svc == "gcp-run":   # real mutations + Eventarc deliveries -> real Cloud Logging entries
@@ -2816,6 +2825,10 @@ class AwsWireRouter:
                 hdrs["content-type"] = media
             out_body = r.get("body")
             return {"status": r["status"], "headers": hdrs, "body": b"" if out_body is None else json.dumps(out_body).encode()}
+
+        if svc == "az-mhsm":
+            from core import azure_managedhsm_core as _mh
+            return _mh.dispatch(self.az_arm.state, self.az_kvkeys, method, path, query or {}, headers or {}, bytes(body))
 
         if svc and svc.startswith("az-"):   # Azure data plane — native azure-* SDK wire
             _az_core = {
