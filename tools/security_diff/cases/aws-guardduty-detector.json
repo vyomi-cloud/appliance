@@ -1,0 +1,66 @@
+{
+  "cloud": "aws",
+  "service": "guardduty",
+  "signing_name": "guardduty",
+  "protocol": "rest-json",
+  "detection": true,
+  "id": "aws-guardduty-detector",
+  "description": "Detector create/get/list/delete. Account-wide toggle on a real account (needs VYOMI_DIFF_ALLOW_ACCOUNT_WIDE=1). Findings content is Vyomi rules, so capped at C.",
+  "real": {
+    "mode": "lifecycle"
+  },
+  "steps": [
+    {
+      "name": "create",
+      "op": "CreateDetector",
+      "method": "POST",
+      "path": "/detector",
+      "params": {
+        "Enable": true,
+        "FindingPublishingFrequency": "SIX_HOURS"
+      },
+      "capture": {
+        "det": "$.DetectorId"
+      },
+      "cleanup": {
+        "op": "DeleteDetector",
+        "method": "DELETE",
+        "path": "/detector/{det}"
+      },
+      "observe": [
+        "$.DetectorId"
+      ],
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "get",
+      "op": "GetDetector",
+      "method": "GET",
+      "path": "/detector/{det}",
+      "observe": [
+        "$.Status",
+        "$.FindingPublishingFrequency"
+      ],
+      "expect": {
+        "status": 200,
+        "fields": {
+          "$.Status": "ENABLED"
+        }
+      }
+    },
+    {
+      "name": "list",
+      "op": "ListDetectors",
+      "method": "GET",
+      "path": "/detector",
+      "observe": [
+        "$.DetectorIds"
+      ],
+      "expect": {
+        "status": 200
+      }
+    }
+  ]
+}

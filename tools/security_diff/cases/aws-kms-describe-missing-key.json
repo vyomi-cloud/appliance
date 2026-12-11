@@ -1,0 +1,26 @@
+{
+  "cloud": "aws",
+  "service": "kms",
+  "signing_name": "kms",
+  "protocol": "json",
+  "json_version": "1.1",
+  "target_prefix": "TrentService",
+  "id": "aws-kms-describe-missing-key",
+  "description": "Read-only: error shape for an unknown key id",
+  "real": {
+    "mode": "readonly"
+  },
+  "steps": [
+    {
+      "name": "describe",
+      "op": "DescribeKey",
+      "params": {
+        "KeyId": "11111111-2222-3333-4444-555555555555"
+      },
+      "expect": {
+        "status": 400,
+        "error": "NotFoundException"
+      }
+    }
+  ]
+}

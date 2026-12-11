@@ -1,0 +1,43 @@
+{
+  "cloud": "aws",
+  "service": "securityhub",
+  "signing_name": "securityhub",
+  "protocol": "rest-json",
+  "id": "aws-securityhub-enable-describe",
+  "description": "Enable, describe, disable Security Hub (account-wide on a real account; needs VYOMI_DIFF_ALLOW_ACCOUNT_WIDE=1)",
+  "real": {
+    "mode": "lifecycle"
+  },
+  "steps": [
+    {
+      "name": "enable",
+      "op": "EnableSecurityHub",
+      "method": "POST",
+      "path": "/accounts",
+      "params": {
+        "EnableDefaultStandards": false
+      },
+      "cleanup": {
+        "op": "DisableSecurityHub",
+        "method": "DELETE",
+        "path": "/accounts"
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "describe",
+      "op": "DescribeHub",
+      "method": "GET",
+      "path": "/accounts",
+      "observe": [
+        "$.HubArn",
+        "$.AutoEnableControls"
+      ],
+      "expect": {
+        "status": 200
+      }
+    }
+  ]
+}
