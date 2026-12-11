@@ -1944,15 +1944,32 @@ class AwsWireRouter:
                 pass
         if svc == "macie2":
             from core import macie_core
-            return macie_core.dispatch(self.s3, method, path, body, inventory=self.secscan_inventory, persist=persist)
+            return macie_core.dispatch(self.s3, method, path, body, inventory=self.secscan_inventory, persist=persist, query=query)
         if svc == "detective":
             from core import detective_core
-            return detective_core.dispatch(self.s3, method, path, body, threats=self.secscan_threats, persist=persist)
+            return detective_core.dispatch(self.s3, method, path, body, threats=self.secscan_threats, persist=persist, query=query)
         if svc == "auditmanager":
             from core import auditmanager_core
-            return auditmanager_core.dispatch(self.s3, method, path, body, query=query, inventory=self.secscan_inventory, persist=persist)
+
+            def config_eval(ident):
+                """AWS Config core bridge (branch v4/security-aws-config): evaluate the managed rule `ident` over its inventory; None when that core is absent."""
+                try:
+                    from core import aws_config_core as cc
+                    inv = self.config_inventory()
+                    return cc.evaluate_rule({"Source": {"Owner": "AWS", "SourceIdentifier": ident}}, inv) if ident in cc.MANAGED_RULES else None
+                except Exception:
+                    return None
+            return auditmanager_core.dispatch(self.s3, method, path, body, query=query, inventory=self.secscan_inventory, persist=persist,
+                                              config_eval=config_eval if hasattr(self, "config_inventory") else None)
+
+        def lambda_cscs():
+            try:
+                from core import lambda_core as _lc
+                return [_lc._csc_view(c) for c in _lc._code_signing_configs(self.lam).values()]
+            except Exception:
+                return []
         from core import signer_core
-        return signer_core.dispatch(self.s3, method, path, body, query=query, persist=persist)
+        return signer_core.dispatch(self.s3, method, path, body, query=query, persist=persist, lambda_cscs=lambda_cscs)
 
     def secscan_serve(self, svc, method, path, body: bytes) -> dict:
         from core import secscan_core as _sc

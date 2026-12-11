@@ -675,14 +675,14 @@
    },
    "v4_services": [
     {
-     "capabilities": 4,
+     "capabilities": 6,
      "id": "auditmanager",
      "level_counts": {
       "nano": {
-       "limited": 4
+       "limited": 6
       },
       "offline": {
-       "limited": 4
+       "limited": 6
       }
      },
      "levels": {
@@ -754,14 +754,14 @@
      "tier": "pro"
     },
     {
-     "capabilities": 2,
+     "capabilities": 3,
      "id": "detective",
      "level_counts": {
       "nano": {
-       "limited": 2
+       "limited": 3
       },
       "offline": {
-       "limited": 2
+       "limited": 3
       }
      },
      "levels": {
@@ -833,14 +833,14 @@
      "status": "v4"
     },
     {
-     "capabilities": 5,
+     "capabilities": 8,
      "id": "macie",
      "level_counts": {
       "nano": {
-       "limited": 5
+       "limited": 8
       },
       "offline": {
-       "limited": 5
+       "limited": 8
       }
      },
      "levels": {
@@ -925,14 +925,14 @@
      "status": "v4"
     },
     {
-     "capabilities": 3,
+     "capabilities": 5,
      "id": "signer",
      "level_counts": {
       "nano": {
-       "limited": 3
+       "limited": 5
       },
       "offline": {
-       "limited": 3
+       "limited": 5
       }
      },
      "levels": {

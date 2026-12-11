@@ -1598,7 +1598,7 @@
       "tech": [
         "core/macie_core.py (regex + Luhn rules)"
       ],
-      "notes": "Jobs run synchronously over text objects up to 8 MiB; policy findings follow current bucket posture."
+      "notes": "Jobs are asynchronous (RUNNING until the Vyomi clock advances); text, CSV, JSON, zip, tar and gzip objects up to 8 MiB; automated discovery and sensitivity scores follow the same clock; policy findings follow current bucket posture."
     },
     "nano": {
       "kind": "inhouse",
@@ -1609,11 +1609,11 @@
     },
     "differs": [
       "7 managed data identifiers, not Macie's 100+; no ML or keyword context.",
-      "No automated discovery, findings filters, suppression rules or multi-account administration."
+      "Sensitivity score is a Vyomi formula; no multi-account administration."
     ],
     "notInScope": [
       "Real Macie managed identifiers and ML",
-      "Archive, PDF and Office parsing"
+      "PDF and Office parsing"
     ],
     "sources": [
       "core/macie_core.py",
@@ -1641,7 +1641,7 @@
       "notes": "Same core in the tab."
     },
     "differs": [
-      "No entity profiles, ML baselines, flagged-IP or geolocation indicators.",
+      "Entity profiles, finding groups and IP/ARN investigations are Vyomi extension endpoints; no ML baselines, flagged-IP or geolocation indicators.",
       "Invited members stay INVITED."
     ],
     "notInScope": [
@@ -1655,7 +1655,7 @@
   },
   "auditmanager": {
     "title": "AWS Audit Manager",
-    "summary": "Vyomi evaluates a small set of controls over the simulator's own resources; frameworks are subsets and reports are metadata.",
+    "summary": "Vyomi evaluates a small set of controls over the simulator's own resources; frameworks are Vyomi subsets and reports are a real PDF/HTML summary written to simulator S3.",
     "wire": [
       "Audit Manager REST + JSON"
     ],
@@ -1674,12 +1674,12 @@
       "notes": "Same core in the tab."
     },
     "differs": [
-      "CIS and NIST frameworks are Vyomi subsets of 8 automated checks.",
-      "No AWS Config / Security Hub / CloudTrail evidence sources, manual evidence or PDF reports."
+      "CIS, NIST, PCI DSS, HIPAA and SOC 2 frameworks are Vyomi subsets over 14 checks named after AWS Config managed rules.",
+      "Evidence comes from Vyomi rules (or the AWS Config core when present); no Security Hub / CloudTrail evidence sources; report layout is not AWS's."
     ],
     "notInScope": [
-      "Full CIS, NIST, PCI, SOC 2, HIPAA frameworks",
-      "Manual evidence upload and delegations"
+      "Full CIS, NIST, PCI DSS, SOC 2, HIPAA frameworks",
+      "Delegate notification workflow and framework sharing"
     ],
     "sources": [
       "core/auditmanager_core.py",
@@ -1688,16 +1688,16 @@
   },
   "signer": {
     "title": "AWS Signer",
-    "summary": "Vyomi signs S3 objects with an HMAC stand-in that is clearly labelled, not a certificate-backed signature.",
+    "summary": "Vyomi signs S3 objects with real ECDSA/RSA keys when cryptography is available (no certificate chain), else a clearly labelled HMAC stand-in.",
     "wire": [
       "Signer REST + JSON"
     ],
     "offline": {
       "kind": "inhouse",
       "tech": [
-        "core/signer_core.py (HMAC-SHA256 stand-in)"
+        "core/signer_core.py (cryptography ECDSA/RSA; HMAC-SHA256 fallback)"
       ],
-      "notes": "The signature scheme is vyomi-hmac-sha256-standin and verifies only inside the simulator."
+      "notes": "Scheme vyomi-ecdsa-p384-sha384 (etc.) verifies with the profile public key; the vyomi-hmac-sha256-standin fallback verifies only inside the simulator."
     },
     "nano": {
       "kind": "inhouse",
@@ -1707,11 +1707,11 @@
       "notes": "Same core in the tab."
     },
     "differs": [
-      "Not a PKI signature: it will not verify with real devices, Lambda code signing or Notation.",
-      "No ACM certificate, profile permissions or Lambda code-signing integration."
+      "No certificate chain: it will not verify with real devices, Lambda code signing or Notation.",
+      "No ACM certificate; cross-account behaviour is driven by an extension field; Lambda code signing only checks the profile version ARN."
     ],
     "notInScope": [
-      "Certificate-backed ECDSA/RSA signing",
+      "Certificate-backed (ACM/PKI) signing",
       "Real platform image formats"
     ],
     "sources": [

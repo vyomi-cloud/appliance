@@ -20,7 +20,7 @@ import { useNotify } from "../../../common/notify.jsx";
 import { follow, useRoute } from "../../../common/router.js";
 import * as api from "./api.js";
 
-const NOTE = "Vyomi has no behavior graph, entity profiles or ML baselines. An investigation joins the findings of the Vyomi rule engine (detector vyomi-rules, grade C) for the IAM user or role.";
+const NOTE = "Vyomi has no behavior graph or ML baselines. An investigation joins the findings of the Vyomi rule engine (detector vyomi-rules, grade C) for the IAM user or role; enter an IP address or any ARN to investigate it through the Vyomi extension (a text match, the rule engine records no source IPs). Tactics are fixed Vyomi labels.";
 const sev = (s) => <StatusIndicator type={s === "CRITICAL" || s === "HIGH" ? "error" : s === "MEDIUM" ? "warning" : "info"}>{s}</StatusIndicator>;
 
 function useGraph() {
@@ -87,9 +87,9 @@ function InvBody({ graph }) {
         actions={<Button variant="primary" onClick={() => { setErr(null); setOpen(true); }}>Run investigation</Button>} />
       <Modal visible={open} onDismiss={() => setOpen(false)} header="Run investigation"
         footer={<Box float="right"><SpaceBetween direction="horizontal" size="xs"><Button variant="link" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button variant="primary" onClick={async () => { try { await api.startInvestigation(graph.Arn, arn); notify.success("Investigation completed."); setOpen(false); t.reload(); } catch (e) { setErr(e); } }}>Run</Button></SpaceBetween></Box>}>
+          <Button variant="primary" onClick={async () => { try { if (/^\d+\.\d+\.\d+\.\d+$/.test(arn)) await api.investigate(graph.Arn, { IpAddress: arn }); else if (/^arn:aws:iam::\d{12}:(user|role)\//.test(arn)) await api.startInvestigation(graph.Arn, arn); else await api.investigate(graph.Arn, { EntityArn: arn }); notify.success("Investigation completed."); setOpen(false); t.reload(); } catch (e) { setErr(e); } }}>Run</Button></SpaceBetween></Box>}>
         <SpaceBetween size="m"><ErrorAlert error={err} />
-          <FormField label="IAM user or role ARN"><Input value={arn} onChange={({ detail }) => setArn(detail.value)} /></FormField></SpaceBetween>
+          <FormField label="IAM user or role ARN, other ARN, or IPv4 address"><Input value={arn} onChange={({ detail }) => setArn(detail.value)} /></FormField></SpaceBetween>
       </Modal>
     </>
   );
@@ -111,10 +111,26 @@ function InvDetail({ graph, id, notify }) {
     <ContentLayout header={<Header variant="h1" actions={x && <Button onClick={async () => { await api.setState(graph.Arn, id, x.State === "ACTIVE" ? "ARCHIVED" : "ACTIVE"); notify.success("Updated."); i.reload(); }}>{x.State === "ACTIVE" ? "Archive" : "Reactivate"}</Button>}>Investigation {id}</Header>}>
       <SpaceBetween size="l"><ErrorAlert error={i.error} />
         {x && <KeyValue title="Details" items={[["Entity", x.EntityArn], ["Entity type", x.EntityType], ["Severity", sev(x.Severity)], ["Status", x.Status], ["State", x.State], ["Created", fmtDate(x.CreatedTime)]]} />}
-        <ResourceTable resourceName="Indicators" items={ind.data || []} loading={ind.loading} error={ind.error} trackBy="IndicatorType" empty={{ title: "No indicators of compromise" }}
-          columns={[{ id: "t", header: "Indicator type", isRowHeader: true, cell: (x) => x.IndicatorType }, { id: "a", header: "Related finding", cell: (x) => x.IndicatorDetail?.RelatedFindingDetail?.Type }, { id: "arn", header: "Finding ARN", cell: (x) => x.IndicatorDetail?.RelatedFindingDetail?.Arn }]} />
+        <ResourceTable resourceName="Indicators" items={ind.data || []} loading={ind.loading} error={ind.error} trackBy={(x) => JSON.stringify(x)} empty={{ title: "No indicators of compromise" }}
+          columns={[{ id: "t", header: "Indicator type", isRowHeader: true, cell: (x) => x.IndicatorType }, { id: "a", header: "Related finding / tactic", cell: (x) => x.IndicatorDetail?.RelatedFindingDetail?.Type || (x.IndicatorDetail?.TTPsObservedDetail ? `${x.IndicatorDetail.TTPsObservedDetail.Tactic}: ${x.IndicatorDetail.TTPsObservedDetail.Technique}` : x.IndicatorDetail?.RelatedFindingGroupDetail?.Id) }, { id: "arn", header: "Finding ARN", cell: (x) => x.IndicatorDetail?.RelatedFindingDetail?.Arn }]} />
       </SpaceBetween>
     </ContentLayout>
+  );
+}
+
+export function FindingGroups() {
+  const g = useGraph();
+  return <Gate g={g}>{(graph) => <GroupsBody graph={graph} />}</Gate>;
+}
+function GroupsBody({ graph }) {
+  const t = useAsync(() => api.findingGroups(graph.Arn), [graph.Arn]);
+  return (
+    <>
+      <Alert type="info">Finding groups (a Vyomi extension): the rule-engine findings grouped by actor, with the fixed MITRE tactic labels. Not an AWS API.</Alert>
+      <ResourceTable resourceName="Finding groups" items={t.data || []} loading={t.loading} error={t.error} onRefresh={t.reload} trackBy="GroupId" empty={{ title: "No findings" }}
+        columns={[{ id: "a", header: "Actor", isRowHeader: true, cell: (x) => x.Actor }, { id: "s", header: "Severity", cell: (x) => sev(x.Severity) }, { id: "n", header: "Findings", cell: (x) => x.FindingCount },
+          { id: "t", header: "Tactics", cell: (x) => x.Tactics.join(", ") }, { id: "l", header: "Last seen", cell: (x) => fmtDate(x.LastSeen) }]} />
+    </>
   );
 }
 

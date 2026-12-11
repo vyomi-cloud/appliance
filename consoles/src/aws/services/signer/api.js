@@ -14,3 +14,7 @@ export const listJobs = () => R("GET", "/signing-jobs").then((r) => r.jobs || []
 export const getJob = (id) => R("GET", `/signing-jobs/${enc(id)}`);
 export const startJob = (b) => R("POST", "/signing-jobs", { body: { clientRequestToken: `console-${Date.now()}`, ...b } });
 export const revokeJob = (id, reason) => R("PUT", `/signing-jobs/${enc(id)}/revoke`, { body: { reason } });
+export const listPermissions = (n) => R("GET", `/signing-profiles/${enc(n)}/permissions`);
+export const addPermission = (n, b) => R("POST", `/signing-profiles/${enc(n)}/permissions`, { body: b });
+export const removePermission = (n, id, revisionId) => R("DELETE", `/signing-profiles/${enc(n)}/permissions/${enc(id)}`, { query: { revisionId } });
+export const codeSigningConfigs = (n) => R("GET", `/vyomi/signing-profiles/${enc(n)}/code-signing-configs`);

@@ -21,13 +21,13 @@
   ]
  },
  "auditmanager.frameworks": {
-  "title": "Standard frameworks (CIS and NIST SP 800-53 subsets), custom frameworks and controls",
+  "title": "Standard frameworks (CIS, NIST SP 800-53, PCI DSS, HIPAA, SOC 2 - all small Vyomi subsets), custom controls and frameworks, Update* operations",
   "level": {
    "nano": "limited",
    "offline": "limited"
   },
   "limitations": [
-   "The two standard frameworks are small Vyomi subsets (8 automated checks), not the full CIS or NIST catalogues, and the other AWS-provided frameworks (PCI DSS, SOC 2, HIPAA, ...) are not present. Update operations for custom frameworks and controls are not built."
+   "The five standard frameworks are small Vyomi subsets over 14 checks named after AWS Config managed rules; they are NOT the full CIS / NIST / PCI DSS / HIPAA / SOC 2 catalogues and certify nothing. Four checks (root access key, EBS encryption, KMS deletion, KMS rotation) have evidence only when the AWS Config core (branch v4/security-aws-config) is wired in. Control mapping sources use the Config rule identifier as keyword."
   ],
   "api": [
    "ListAssessmentFrameworks",
@@ -37,7 +37,9 @@
    "ListControls",
    "GetControl",
    "CreateControl",
-   "DeleteControl"
+   "DeleteControl",
+   "UpdateControl",
+   "UpdateAssessmentFramework"
   ],
   "tests": [
    "tests/conformance/test_aws_data_governance_core.py"
@@ -62,27 +64,75 @@
    "UpdateAssessmentControl",
    "GetEvidenceFoldersByAssessment",
    "GetEvidenceFoldersByAssessmentControl",
-   "GetEvidenceByEvidenceFolder"
+   "GetEvidenceByEvidenceFolder",
+   "UpdateAssessment",
+   "UpdateAssessmentControl",
+   "UpdateAssessmentControlSetStatus",
+   "GetEvidence",
+   "GetEvidenceFolder",
+   "UpdateSettings",
+   "TagResource",
+   "UntagResource",
+   "ListTagsForResource"
   ],
   "tests": [
    "tests/conformance/test_aws_data_governance_core.py"
   ]
  },
  "auditmanager.reports": {
-  "title": "Assessment reports (metadata)",
+  "title": "Assessment reports: a real PDF and HTML twin written to the report destination bucket in the simulator S3",
   "level": {
    "nano": "limited",
    "offline": "limited"
   },
   "limitations": [
-   "Report metadata only: no PDF is rendered and nothing is written to the destination S3 bucket; GetAssessmentReportUrl is not built."
+   "The PDF/HTML is a Vyomi summary of the assessment evidence (hand-rendered, Helvetica text), not AWS's report format, with no evidence-selection or integrity hash file; the destination bucket must exist in the simulator S3 or the report is FAILED. GetAssessmentReportUrl returns a simulator S3 path, not a presigned URL."
   ],
   "api": [
    "CreateAssessmentReport",
-   "ListAssessmentReports"
+   "ListAssessmentReports",
+   "GetAssessmentReportUrl",
+   "DeleteAssessmentReport"
   ],
   "tests": [
    "tests/conformance/test_aws_data_governance_core.py"
+  ]
+ },
+ "auditmanager.delegations": {
+  "title": "Delegations (BatchCreateDelegationByAssessment, BatchDeleteDelegationByAssessment, GetDelegations)",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Delegations are records on the assessment: there is no delegate workflow, notification or role assumption, and the status stays IN_PROGRESS."
+  ],
+  "api": [
+   "BatchCreateDelegationByAssessment",
+   "BatchDeleteDelegationByAssessment",
+   "GetDelegations"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py",
+   "tests/conformance/test_aws_data_governance_wave2.py"
+  ]
+ },
+ "auditmanager.manual-evidence": {
+  "title": "Manual evidence: text responses or simulator S3 objects, GetEvidenceFileUploadUrl",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "GetEvidenceFileUploadUrl returns a simulator S3 path (not a presigned URL); put the file there, then import it by s3ResourcePath. Evidence is not scanned or hashed."
+  ],
+  "api": [
+   "BatchImportEvidenceToAssessmentControl",
+   "GetEvidenceFileUploadUrl"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py",
+   "tests/conformance/test_aws_data_governance_wave2.py"
   ]
  }
 }

@@ -7,7 +7,7 @@
    "offline": "limited"
   },
   "limitations": [
-   "There is no behavior graph, entity profile or log ingestion: a graph is a record. Invited members stay INVITED (there is no second account to accept); the owner account is ENABLED."
+   "There is no behavior graph or log ingestion: a graph is a record. Invited members stay INVITED (there is no second account to accept)."
   ],
   "api": [
    "CreateGraph",
@@ -17,7 +17,10 @@
    "GetMembers",
    "ListMembers",
    "DeleteMembers",
-   "ListDatasourcePackages"
+   "ListDatasourcePackages",
+   "TagResource",
+   "UntagResource",
+   "ListTagsForResource"
   ],
   "tests": [
    "tests/conformance/test_aws_data_governance_core.py"
@@ -30,7 +33,8 @@
    "offline": "limited"
   },
   "limitations": [
-   "An investigation is a deterministic join over the Vyomi rule-engine findings (detector=vyomi-rules, grade C) for that actor: each match is a RELATED_FINDING indicator and the highest finding severity is the investigation severity. No flagged IPs, new geolocation/user-agent/ASO indicators, finding groups or ML baselines. UntagResource is not built."
+   "An investigation is a deterministic join over the Vyomi rule-engine findings (detector=vyomi-rules, grade C) for that actor: each match is a RELATED_FINDING indicator and the highest finding severity is the investigation severity. No flagged IPs, new geolocation/user-agent/ASO indicators, finding groups or ML baselines. UntagResource is not built.",
+   "Indicators: every finding becomes a RELATED_FINDING plus a TTP_OBSERVED indicator whose tactic/technique is a fixed Vyomi rule-to-MITRE label (not a detection model); RELATED_FINDING_GROUP appears when an actor has two or more findings. No IMPOSSIBLE_TRAVEL, FLAGGED_IP_ADDRESS, NEW_GEOLOCATION, NEW_ASO or NEW_USER_AGENT indicators (the rule engine records no source IPs, geolocation or user agents)."
   ],
   "api": [
    "StartInvestigation",
@@ -41,6 +45,25 @@
   ],
   "tests": [
    "tests/conformance/test_aws_data_governance_core.py"
+  ]
+ },
+ "detective.extensions": {
+  "title": "Vyomi extensions: finding groups, entity profile, investigate by ARN or IP (not AWS APIs)",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "POST /vyomi/finding-groups, /vyomi/entity-profile and /vyomi/investigate are Vyomi extensions with no AWS equivalent (no IAM action; under enforce mode they need allowUnmapped). They are joins over the same rule-engine findings: an IP 'matches' only when a finding's text mentions it, and an entity profile has no behaviour baseline."
+  ],
+  "api": [
+   "POST /vyomi/finding-groups",
+   "POST /vyomi/entity-profile",
+   "POST /vyomi/investigate"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py",
+   "tests/conformance/test_aws_data_governance_wave2.py"
   ]
  }
 }

@@ -23,13 +23,13 @@
   ]
  },
  "signer.jobs": {
-  "title": "StartSigningJob over an S3 object, DescribeSigningJob, ListSigningJobs, SignPayload",
+  "title": "StartSigningJob over an S3 object, SignPayload, DescribeSigningJob, ListSigningJobs (real ECDSA/RSA signatures when cryptography is available, labelled HMAC stand-in otherwise)",
   "level": {
    "nano": "limited",
    "offline": "limited"
   },
   "limitations": [
-   "THE SIGNATURE IS A STAND-IN: HMAC-SHA256 with a random per-profile secret (signatureScheme vyomi-hmac-sha256-standin), not a certificate-backed ECDSA/RSA signature. It proves integrity and profile attribution inside the simulator only and will not verify with a real device, Lambda code-signing config or Notation. The signed object is the payload behind a labelled Vyomi envelope, not the platform's real image format. Jobs complete synchronously. Lambda code-signing configurations do not consult Signer."
+   "With the cryptography library (Docker appliance) each new profile has a real key pair: ECDSA P-384/SHA-384, ECDSA P-256/SHA-256 or RSA-2048/SHA-256 over the payload, verifiable outside the simulator with the profile public key (GET /vyomi/signing-profiles/{name}/public-key, an extension). There is NO certificate chain: the key is not an ACM certificate, Lambda and IoT do not verify it, and the TI-CC3220SF platform uses SHA-256 not SHA-1. Without the library (Nano unless Pyodide ships it) and for profiles created earlier the signature is HMAC-SHA256 with a per-profile secret, signatureScheme `vyomi-hmac-sha256-standin`: integrity and attribution inside the simulator only. Every job/response states its scheme."
   ],
   "api": [
    "StartSigningJob",
@@ -56,6 +56,44 @@
   ],
   "tests": [
    "tests/conformance/test_aws_data_governance_core.py"
+  ]
+ },
+ "signer.permissions": {
+  "title": "Profile permissions: AddProfilePermission, RemoveProfilePermission, ListProfilePermissions, cross-account principals",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Only account 123456789012 exists, so cross-account behaviour is driven by the Vyomi extension field vyomiCallerAccount on StartSigningJob/SignPayload/GetSigningProfile (an AWS SDK never sends it): a caller other than the owner needs a matching statement (principal = its 12-digit account or '*'), else AccessDeniedException. profileOwner naming another account returns 404. Revision ids are enforced (409 on a stale revision)."
+  ],
+  "api": [
+   "AddProfilePermission",
+   "RemoveProfilePermission",
+   "ListProfilePermissions"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py",
+   "tests/conformance/test_aws_data_governance_wave2.py"
+  ]
+ },
+ "signer.lambda-link": {
+  "title": "Lambda code signing configuration link (extension)",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "GET /vyomi/signing-profiles/{name}/code-signing-configs lists the Lambda code signing configs (core/lambda_core) whose AllowedPublishers contain the profile version ARN. Lambda only checks that a deployment declares an allowed profile version ARN; it does not verify the signature bytes. POST /vyomi/verify verifies a signed object in S3."
+  ],
+  "api": [
+   "GET /vyomi/signing-profiles/{name}/code-signing-configs",
+   "GET /vyomi/signing-profiles/{name}/public-key",
+   "POST /vyomi/verify"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py",
+   "tests/conformance/test_aws_data_governance_wave2.py"
   ]
  }
 }

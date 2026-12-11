@@ -14,3 +14,6 @@ export const startInvestigation = (GraphArn, EntityArn) => R("POST", "/investiga
 export const getInvestigation = (GraphArn, InvestigationId) => R("POST", "/investigations/getInvestigation", { body: { GraphArn, InvestigationId } });
 export const listIndicators = (GraphArn, InvestigationId) => R("POST", "/investigations/listIndicators", { body: { GraphArn, InvestigationId } }).then((r) => r.Indicators || []);
 export const setState = (GraphArn, InvestigationId, State) => R("POST", "/investigations/updateInvestigationState", { body: { GraphArn, InvestigationId, State } });
+export const findingGroups = (GraphArn) => R("POST", "/vyomi/finding-groups", { body: { GraphArn } }).then((r) => r.FindingGroups || []);
+export const entityProfile = (GraphArn, EntityArn) => R("POST", "/vyomi/entity-profile", { body: { GraphArn, EntityArn } });
+export const investigate = (GraphArn, b) => R("POST", "/vyomi/investigate", { body: { GraphArn, ...b } });

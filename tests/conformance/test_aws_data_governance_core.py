@@ -56,6 +56,11 @@ def main():
     st, j = call(r, "macie2", "POST", "/jobs", {"jobType": "ONE_TIME", "name": "scan", "customDataIdentifierIds": [cdi["customDataIdentifierId"]],
                                                 "s3JobDefinition": {"bucketDefinitions": [{"accountId": "123456789012", "buckets": ["data-lake"]}]}})
     _check("create job", st == 200 and j["jobId"])
+    _check("job is RUNNING until the clock advances", call(r, "macie2", "GET", f"/jobs/{j['jobId']}")[1]["jobStatus"] == "RUNNING")
+    call(r, "macie2", "POST", "/vyomi/clock/advance", {"seconds": 10})
+    _check("still RUNNING after 10s", call(r, "macie2", "GET", f"/jobs/{j['jobId']}")[1]["jobStatus"] == "RUNNING")
+    _check("no findings before completion", call(r, "macie2", "POST", "/findings", {"findingCriteria": {"criterion": {"category": {"eq": ["CLASSIFICATION"]}}}})[1]["findingIds"] == [])
+    call(r, "macie2", "POST", "/vyomi/clock/advance", {"seconds": 30})
     st, d = call(r, "macie2", "GET", f"/jobs/{j['jobId']}")
     _check("job complete w/ 4 objects", d["jobStatus"] == "COMPLETE" and d["statistics"]["approximateNumberOfObjectsToProcess"] == 4.0)
     _check("list jobs", call(r, "macie2", "POST", "/jobs/list", {})[1]["items"][0]["jobId"] == j["jobId"])
@@ -87,6 +92,7 @@ def main():
     st, j2 = call(r, "macie2", "POST", "/jobs", {"jobType": "ONE_TIME", "name": "scoped", "managedDataIdentifierSelector": "INCLUDE", "managedDataIdentifierIds": ["EMAIL_ADDRESS"],
                                                  "s3JobDefinition": {"bucketDefinitions": [{"accountId": "1", "buckets": ["data-lake"]}],
                                                                      "scoping": {"includes": {"and": [{"simpleScopeTerm": {"comparator": "EQ", "key": "OBJECT_EXTENSION", "values": ["csv"]}}]}}}})
+    call(r, "macie2", "POST", "/vyomi/clock/advance", {"seconds": 60})
     _check("scoped job 1 object", call(r, "macie2", "GET", f"/jobs/{j2['jobId']}")[1]["statistics"]["approximateNumberOfObjectsToProcess"] == 1.0)
     _check("sample findings", call(r, "macie2", "POST", "/findings/sample", {})[0] == 200)
     _check("managed list", len(call(r, "macie2", "POST", "/managed-data-identifiers/list", {})[1]["items"]) >= 7)
@@ -112,9 +118,9 @@ def main():
     _check("start job", st == 200 and job["jobId"])
     _check("idempotent token", call(r, "signer", "POST", "/signing-jobs", body)[1]["jobId"] == job["jobId"])
     st, dj = call(r, "signer", "GET", f"/signing-jobs/{job['jobId']}")
-    _check("describe job", dj["status"] == "Succeeded" and dj["signedObject"]["s3"]["key"] == "out/" + job["jobId"] and dj["signatureScheme"] == signer_core.SCHEME)
+    _check("describe job", dj["status"] == "Succeeded" and dj["signedObject"]["s3"]["key"] == "out/" + job["jobId"] and dj["signatureScheme"] == call(r, "signer", "GET", "/signing-profiles/lambda_prof")[1]["vyomiSignatureScheme"] == ("vyomi-ecdsa-p384-sha384" if signer_core.HAVE_CRYPTO else signer_core.SCHEME))
     signed = call(r, "s3", "GET", f"/signed/out/{job['jobId']}")[1]
-    _check("signed object has payload + stand-in envelope", isinstance(signed, bytes) and signed.endswith(b"PK-fake-zip-bytes") and b"stand-in" in signed)
+    _check("signed object has payload + stand-in envelope", isinstance(signed, bytes) and signed.endswith(b"PK-fake-zip-bytes") and (b"stand-in" in signed or b"no certificate chain" in signed))
     _check("verify ok", signer_core.verify_signed_object(r.s3, signed)["valid"])
     _check("tamper detected", not signer_core.verify_signed_object(r.s3, signed.replace(b"PK-fake", b"PK-evil"))["valid"])
     _check("missing source 404", call(r, "signer", "POST", "/signing-jobs", {**body, "source": {"s3": {"bucketName": "code", "key": "no"}}, "clientRequestToken": "t2"})[0] == 404)
@@ -156,10 +162,10 @@ def main():
     _check("status inactive", call(r, "auditmanager", "GET", "/account/status")[1]["status"] == "INACTIVE")
     _check("register", call(r, "auditmanager", "POST", "/account/registerAccount", {})[1]["status"] == "ACTIVE")
     fw = call(r, "auditmanager", "GET", "/assessmentFrameworks?frameworkType=Standard")[1]["frameworkMetadataList"]
-    _check("two standard frameworks", len(fw) == 2 and all(f["controlsCount"] > 0 for f in fw))
+    _check("five standard frameworks", len(fw) == 5 and all(f["controlsCount"] > 0 for f in fw))
     cis = next(f for f in fw if f["complianceType"] == "CIS")
     _check("get framework", len(call(r, "auditmanager", "GET", f"/assessmentFrameworks/{cis['id']}")[1]["framework"]["controlSets"]) == 5)
-    _check("standard controls", len(call(r, "auditmanager", "GET", "/controls?controlType=Standard")[1]["controlMetadataList"]) == 8)
+    _check("standard controls", len(call(r, "auditmanager", "GET", "/controls?controlType=Standard")[1]["controlMetadataList"]) == 14)
     st, ctl = call(r, "auditmanager", "POST", "/controls", {"name": "custom", "controlMappingSources": [{"sourceName": "s", "sourceSetUpOption": "Procedural_Controls_Mapping", "sourceType": "MANUAL"}]})
     _check("custom control", st == 200 and ctl["control"]["type"] == "Custom")
     st, cf = call(r, "auditmanager", "POST", "/assessmentFrameworks", {"name": "mine", "controlSets": [{"name": "set", "controls": [{"id": ctl["control"]["id"]}]}]})
@@ -179,8 +185,9 @@ def main():
     folders2 = call(r, "auditmanager", "GET", f"/assessments/{aid}/evidenceFolders")[1]["evidenceFolders"]
     ev2 = call(r, "auditmanager", "GET", f"/assessments/{aid}/controlSets/{f0['controlSetId']}/evidenceFolders/{f0['id']}/evidence")[1]["evidence"]
     _check("change recorded as new evidence", len(ev2) == len(ev) + 1 and any(e["complianceCheck"] == "COMPLIANT" for e in ev2))
+    call(r, "s3", "PUT", "/reports")
     st, rep = call(r, "auditmanager", "POST", f"/assessments/{aid}/reports", {"name": "rep1"})
-    _check("report metadata", st == 200 and rep["assessmentReport"]["status"] == "COMPLETE")
+    _check("report generated", st == 200 and rep["assessmentReport"]["status"] == "COMPLETE")
     _check("list reports", len(call(r, "auditmanager", "GET", "/assessmentReports")[1]["assessmentReports"]) == 1)
     _check("deactivate", call(r, "auditmanager", "PUT", f"/assessments/{aid}/status", {"status": "INACTIVE"})[0] == 200)
     _check("delete assessment", call(r, "auditmanager", "DELETE", f"/assessments/{aid}")[0] == 200)

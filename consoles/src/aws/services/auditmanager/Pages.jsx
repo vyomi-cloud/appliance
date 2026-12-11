@@ -24,7 +24,7 @@ import { useNotify } from "../../../common/notify.jsx";
 import { follow, navigate, useRoute } from "../../../common/router.js";
 import * as api from "./api.js";
 
-const NOTE = "The standard frameworks are small Vyomi subsets and evidence is collected by Vyomi rules over the simulator's own resources (grade C). There is no AWS Config, Security Hub or CloudTrail evidence source and reports are metadata only.";
+const NOTE = "The standard frameworks are small Vyomi subsets and evidence is collected by Vyomi rules over the simulator's own resources (grade C). There is no Security Hub or CloudTrail evidence source; reports are a Vyomi PDF/HTML summary written to the report destination bucket in the simulator S3.";
 const epoch = (n) => (n ? fmtDate(new Date(n * 1000).toISOString()) : "-");
 const astat = (s) => <StatusIndicator type={s === "ACTIVE" ? "success" : "stopped"}>{s}</StatusIndicator>;
 
@@ -130,14 +130,15 @@ function DetailBody() {
   return (
     <ContentLayout header={<Header variant="h1" actions={x && <SpaceBetween direction="horizontal" size="xs">
       <Button onClick={reload}>Refresh evidence</Button>
-      <Button onClick={async () => { await api.createReport(x.metadata.id, `${x.metadata.name} report`); notify.success("Report created (metadata only)."); }}>Generate assessment report</Button>
+      <Button onClick={async () => { const r = await api.createReport(x.metadata.id, `${x.metadata.name} report`); notify[r.status === "COMPLETE" ? "success" : "error"](r.status === "COMPLETE" ? `Report written: ${r.vyomiObjects.pdf}` : r.vyomiNote); }}>Generate assessment report</Button>
       <Button onClick={async () => { await api.setAssessmentStatus(x.metadata.id, x.metadata.status === "ACTIVE" ? "INACTIVE" : "ACTIVE"); a.reload(); }}>{x.metadata.status === "ACTIVE" ? "Mark inactive" : "Mark active"}</Button></SpaceBetween>}>{x?.metadata.name || "Assessment"}</Header>}>
       <SpaceBetween size="l"><ErrorAlert error={a.error} /><Alert type="info">{NOTE}</Alert>
         {x && <KeyValue title="Assessment details" items={[["Status", astat(x.metadata.status)], ["Framework", x.framework.metadata.name], ["Compliance type", x.metadata.complianceType], ["Created", epoch(x.metadata.creationTime)]]} />}
         <Tabs tabs={[
           { id: "controls", label: "Controls", content: <SpaceBetween size="s">{(x?.framework.controlSets || []).map((cs) => (
             <ExpandableSection key={cs.id} headerText={`${cs.name} (${cs.controls.length})`} defaultExpanded>
-              {cs.controls.map((c) => <Box key={c.id}>{c.name} - {c.status} - {c.evidenceCount} evidence</Box>)}</ExpandableSection>))}</SpaceBetween> },
+              {cs.controls.map((c) => <SpaceBetween key={c.id} direction="horizontal" size="s"><Box>{c.name} - {c.status} - {c.evidenceCount} evidence</Box>
+                <Button variant="inline-link" onClick={async () => { const t = window.prompt("Manual evidence (text response)"); if (t) { await api.importManualEvidence(x.metadata.id, cs.id, c.id, [{ textResponse: t }]); notify.success("Evidence added."); reload(); } }}>Add manual evidence</Button></SpaceBetween>)}</ExpandableSection>))}</SpaceBetween> },
           { id: "evidence", label: "Evidence folders", content: <ResourceTable resourceName="Evidence folders" items={fo.data || []} loading={fo.loading} error={fo.error} trackBy="id" empty={{ title: "No evidence" }}
             columns={[{ id: "c", header: "Control", isRowHeader: true, cell: (f) => <Link onFollow={() => setOpen(f)}>{f.controlName}</Link> }, { id: "d", header: "Date", cell: (f) => f.name },
               { id: "t", header: "Compliance checks", cell: (f) => f.evidenceByTypeComplianceCheckCount }, { id: "i", header: "Issues", cell: (f) => f.evidenceByTypeComplianceCheckIssuesCount }]} /> },
@@ -188,7 +189,7 @@ function ReportsBody() {
   const t = useAsync(() => api.listReports(), []);
   return (
     <>
-      <Alert type="info">Reports are metadata records: no PDF is rendered and nothing is written to the S3 destination.</Alert>
+      <Alert type="info">Each report is a real PDF and HTML file written to the assessment report destination bucket in the simulator S3 (a Vyomi summary, not AWS's report format). Generate one from an assessment page.</Alert>
       <ResourceTable resourceName="Assessment reports" items={t.data || []} loading={t.loading} error={t.error} onRefresh={t.reload} trackBy="id" empty={{ title: "No reports" }}
         columns={[{ id: "n", header: "Name", isRowHeader: true, cell: (r) => r.name }, { id: "a", header: "Assessment", cell: (r) => r.assessmentName }, { id: "s", header: "Status", cell: (r) => r.status }, { id: "c", header: "Created", cell: (r) => epoch(r.creationTime) }]} />
     </>
