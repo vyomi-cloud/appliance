@@ -10,13 +10,20 @@ State lives in ``store.account["shield"]`` of the S3 ObjectStore (persisted with
   * Protections: Create/Describe/List/DeleteProtection with the real ARN-per-type validation (CloudFront distribution, Route 53 hosted
     zone, Elastic IP, classic/application load balancer, Global Accelerator), one protection per resource, health check association,
     application-layer automatic response toggles. Protection groups (ALL / ARBITRARY / BY_RESOURCE_TYPE; SUM/MEAN/MAX).
-  * Attacks: there is no traffic, so ListAttacks / DescribeAttackStatistics honestly return empty/zero data and DescribeAttack of any id is
-    ResourceNotFoundException.
+  * Attacks: there is no real traffic and no detection. Without a simulated attack ListAttacks / DescribeAttackStatistics return empty/zero
+    data and DescribeAttack of an unknown id is AccessDeniedException (the model has no not-found code: AWS reports an unknown or foreign
+    AttackId as AccessDenied). The Vyomi-only VyomiSimulateAttack op (needs a subscription and a protected resource) records an attack
+    event - clearly labelled simulated: documentation-range (RFC 5737) source addresses, private-use ASNs, a VyomiSimulatedMitigation - and
+    ListAttacks / DescribeAttack / DescribeAttackStatistics then return the real structured shapes for it (summaries with vectors,
+    SubResources, SummarizedCounters, AttackProperties with TopContributors, AttackVolume maxima). VyomiClearAttacks removes them.
   * DRT / proactive engagement: Associate/DisassociateDRTRole and DRTLogBucket, DescribeDRTAccess, emergency contacts, Enable/Disable
     ProactiveEngagement (needs contacts), all gated on an active subscription like the real service.
   * Tags on protections and protection groups.
 
-Honest limits: protected resource ARNs are format-checked, not looked up in the other service models; no DDoS mitigation, attack
+Error codes are checked against the botocore service model (test_acm_shield_core.py, run where botocore is installed): every code a
+real operation can return is in that operation's modeled error list.
+
+Honest limits: counter names/units of simulated attacks follow the documented shapes but their exact AWS strings are unverified; protected resource ARNs are format-checked, not looked up in the other service models; no DDoS mitigation, attack
 detection, cost protection credits, or SRT human engagement is simulated; the DRT role is checked for ARN shape only.
 NO fastapi/boto3.
 """
@@ -65,6 +72,7 @@ def _st(store) -> dict:
     s.setdefault("contacts", [])
     s.setdefault("drt", {"RoleArn": None, "LogBucketList": []})
     s.setdefault("offset", 0)
+    s.setdefault("attacks", [])
     return s
 
 
@@ -83,8 +91,14 @@ def _sub(st):
     return s
 
 
-def _need_sub(st):
+# Operations whose modeled errors do not include InvalidOperationException: without a subscription they answer ResourceNotFoundException.
+_NO_INVALID_OP = {"CreateProtectionGroup", "UpdateSubscription"}
+
+
+def _need_sub(st, op=None):
     if not _sub(st):
+        if op in _NO_INVALID_OP:
+            raise _Err("ResourceNotFoundException", "The subscription does not exist.")
         raise _Err("InvalidOperationException", "Operation not allowed: this account has no active Shield Advanced subscription.")
 
 
@@ -96,6 +110,14 @@ def _rtype(arn):
         if rx.match(arn):
             return t
     raise _Err("InvalidResourceException", f"Resource {arn} is not a supported Shield Advanced resource type.")
+
+
+def _members_ok(mem):
+    for m in mem:
+        try:
+            _rtype(m)
+        except _Err:
+            raise _Err("InvalidParameterException", f"Member {m} is not a supported Shield Advanced resource type.")
 
 
 def _tag_in(raw):
@@ -139,10 +161,12 @@ def _group_view(g):
     return d
 
 
-def _paginate(items, p):
+def _paginate(items, p, bad_max_code="InvalidPaginationTokenException"):
+    """The List* models allow InvalidParameterException only on ListAttacks; elsewhere an out-of-range MaxResults is reported with the
+    pagination error (real servers validate it before the call, SDKs refuse it client-side)."""
     n = p.get("MaxResults") or 20
     if not isinstance(n, int) or not 1 <= n <= 10000:
-        raise _Err("InvalidParameterException", "MaxResults must be between 1 and 10000.")
+        raise _Err(bad_max_code, "MaxResults must be between 1 and 10000.")
     try:
         start = int(p.get("NextToken") or 0)
     except ValueError:
@@ -172,6 +196,97 @@ def _arn_target(st, arn):
     raise _Err("ResourceNotFoundException", f"Resource {arn} does not exist.")
 
 
+# ── simulated attacks (Vyomi-only hook; no traffic exists) ──────────────────────────
+_NET_VECTORS = ["SYN_FLOOD", "UDP_TRAFFIC", "UDP_FRAGMENT", "GENERIC_UDP_REFLECTION", "DNS_REFLECTION", "NTP_REFLECTION", "SSDP_REFLECTION"]
+_APP_VECTORS = ["HTTP_REQUEST_FLOOD"]
+
+
+def _attack_tick(st, a):
+    if a.get("Ongoing") and _now(st) >= a["_endsAt"]:
+        a["Ongoing"] = False
+        a["EndTime"] = a["_endsAt"]
+    return a
+
+
+def _simulate_attack(st, p, now):
+    _need_sub(st)
+    arn = p.get("ResourceArn")
+    if not isinstance(arn, str):
+        raise _Err("InvalidParameterException", "ResourceArn is required.")
+    pr = next((x for x in st["prot"].values() if x["ResourceArn"] == arn), None)
+    if not pr:
+        raise _Err("ResourceNotFoundException", "Shield Advanced reports attacks only for protected resources: the resource is not protected.")
+    rtype = _rtype(arn)
+    app_layer = rtype in ("CLOUDFRONT_DISTRIBUTION", "APPLICATION_LOAD_BALANCER")
+    vec = p.get("Vector") or ("HTTP_REQUEST_FLOOD" if app_layer else "SYN_FLOOD")
+    if vec not in _NET_VECTORS + _APP_VECTORS or (vec in _APP_VECTORS and not app_layer):
+        raise _Err("InvalidParameterException", f"Vector {vec} is not valid for {rtype}.")
+    dur = p.get("DurationSeconds", 1800)
+    if not isinstance(dur, (int, float)) or dur < 0:
+        raise _Err("InvalidParameterException", "DurationSeconds must be a non-negative number.")
+    ongoing = bool(p.get("Ongoing"))
+    start = p.get("StartTime") if isinstance(p.get("StartTime"), (int, float)) else (now - 120 if ongoing else now - dur - 60)
+    peaks = {"bps": float(p.get("PeakBitsPerSecond", 0 if vec in _APP_VECTORS else 2.4e9)),
+             "pps": float(p.get("PeakPacketsPerSecond", 0 if vec in _APP_VECTORS else 1.2e6)),
+             "rps": float(p.get("PeakRequestsPerSecond", 52000 if vec in _APP_VECTORS else 0))}
+    if any(v < 0 for v in peaks.values()):
+        raise _Err("InvalidParameterException", "Peak values must be non-negative.")
+    aid = str(uuid.uuid4())
+    seed = int(uuid.UUID(aid).int % 200) + 1
+    a = {"AttackId": aid, "ResourceArn": arn, "ResourceType": rtype, "Vector": vec, "StartTime": start, "Peak": peaks, "Ongoing": ongoing,
+         "Layer": "APPLICATION" if vec in _APP_VECTORS else "NETWORK", "Seed": seed, "Duration": dur, "Simulated": True}
+    if ongoing:
+        a["_endsAt"] = start + max(dur, 1)
+        if a["_endsAt"] <= now:
+            a["_endsAt"] = now + 600
+    else:
+        a["EndTime"] = start + dur
+    st["attacks"].append(a)
+    del st["attacks"][:-500]
+    return {"AttackId": aid, "Simulated": True, "Note": "Vyomi-simulated attack event: no traffic was observed or mitigated."}
+
+
+def _attack_summary(a):
+    d = {"AttackId": a["AttackId"], "ResourceArn": a["ResourceArn"], "StartTime": a["StartTime"], "AttackVectors": [{"VectorType": a["Vector"]}]}
+    if a.get("EndTime") is not None and not a.get("Ongoing"):
+        d["EndTime"] = a["EndTime"]
+    return d
+
+
+def _counter(name, unit, peak, n=24):
+    return {"Name": name, "Max": peak, "Average": round(peak * 0.62, 2), "Sum": round(peak * 0.62 * n, 2), "N": n, "Unit": unit}
+
+
+def _attack_detail(a):
+    pk, seed = a["Peak"], a["Seed"]
+    counters = []
+    if pk["bps"]:
+        counters.append(_counter("ATTACK_BPS", "BPS", pk["bps"]))
+    if pk["pps"]:
+        counters.append(_counter("ATTACK_PPS", "PPS", pk["pps"]))
+    if pk["rps"]:
+        counters.append(_counter("ATTACK_REQUESTS_PER_SECOND", "RPS", pk["rps"]))
+    srcs = [{"Name": f"192.0.2.{(seed + i) % 250 + 1}", "Value": 40 - i * 7} for i in range(3)] + [{"Name": f"198.51.100.{(seed * 3 + i) % 250 + 1}", "Value": 9 - i} for i in range(2)]
+    props = [{"AttackLayer": a["Layer"], "AttackPropertyIdentifier": "SOURCE_IP_ADDRESS", "TopContributors": srcs,
+              "Unit": "REQUESTS" if a["Layer"] == "APPLICATION" else "PACKETS", "Total": int(sum(c["Value"] for c in srcs) * 1000)},
+             {"AttackLayer": a["Layer"], "AttackPropertyIdentifier": "SOURCE_ASN",
+              "TopContributors": [{"Name": str(64496 + (seed + i) % 16), "Value": 50 - i * 15} for i in range(3)],
+              "Unit": "REQUESTS" if a["Layer"] == "APPLICATION" else "PACKETS", "Total": 100000}]
+    if a["Layer"] == "APPLICATION":
+        props += [{"AttackLayer": "APPLICATION", "AttackPropertyIdentifier": "DESTINATION_URL", "TopContributors": [{"Name": "/", "Value": 80}, {"Name": "/login", "Value": 20}],
+                   "Unit": "REQUESTS", "Total": 100000},
+                  {"AttackLayer": "APPLICATION", "AttackPropertyIdentifier": "SOURCE_USER_AGENT", "TopContributors": [{"Name": "vyomi-simulated-agent/1.0", "Value": 100}],
+                   "Unit": "REQUESTS", "Total": 100000}]
+        sub = {"Type": "URL", "Id": "/", "AttackVectors": [{"VectorType": a["Vector"], "VectorCounters": [c for c in counters]}], "Counters": counters}
+    else:
+        sub = {"Type": "IP", "Id": f"203.0.113.{seed}", "AttackVectors": [{"VectorType": a["Vector"], "VectorCounters": [c for c in counters]}], "Counters": counters}
+    d = {"AttackId": a["AttackId"], "ResourceArn": a["ResourceArn"], "SubResources": [sub], "StartTime": a["StartTime"], "AttackCounters": counters,
+         "AttackProperties": props, "Mitigations": [{"MitigationName": "VyomiSimulatedMitigation"}]}
+    if a.get("EndTime") is not None and not a.get("Ongoing"):
+        d["EndTime"] = a["EndTime"]
+    return d
+
+
 def handle_op(st, op, p):
     now = _now(st)
     if op == "GetSubscriptionState":
@@ -188,7 +303,7 @@ def handle_op(st, op, p):
             raise _Err("ResourceNotFoundException", "The subscription does not exist.")
         return {"Subscription": _sub_view(st, s)}
     if op == "UpdateSubscription":
-        _need_sub(st)
+        _need_sub(st, op)
         ar = p.get("AutoRenew")
         if ar is not None:
             if ar not in ("ENABLED", "DISABLED"):
@@ -279,8 +394,10 @@ def handle_op(st, op, p):
         if not pr:
             raise _Err("ResourceNotFoundException", "The resource is not protected.")
         if _rtype(arn) not in ("CLOUDFRONT_DISTRIBUTION", "APPLICATION_LOAD_BALANCER"):
-            raise _Err("InvalidResourceException", "Automatic application layer response needs a CloudFront distribution or application load balancer.")
+            raise _Err("InvalidOperationException", "Automatic application layer response needs a CloudFront distribution or application load balancer.")
         if op.startswith("Disable"):
+            if not pr.get("AppLayer"):
+                raise _Err("InvalidOperationException", "Automatic application layer response is not enabled for the resource.")
             pr.pop("AppLayer", None)
         else:
             act = (p.get("Action") or {})
@@ -291,7 +408,7 @@ def handle_op(st, op, p):
             pr["AppLayer"] = {"Status": "ENABLED", "Action": act}
         return {}
     if op == "CreateProtectionGroup":
-        _need_sub(st)
+        _need_sub(st, op)
         gid, agg, pat = p.get("ProtectionGroupId"), p.get("Aggregation"), p.get("Pattern")
         if not isinstance(gid, str) or not re.match(r"^[\w-]{1,36}$", gid):
             raise _Err("InvalidParameterException", "ProtectionGroupId must be 1-36 word characters or dashes.")
@@ -307,8 +424,7 @@ def handle_op(st, op, p):
             raise _Err("InvalidParameterException", "Members is required for ARBITRARY.")
         if pat != "ARBITRARY" and mem:
             raise _Err("InvalidParameterException", "Members is only valid for ARBITRARY.")
-        for m in mem:
-            _rtype(m)
+        _members_ok(mem)
         st["groups"][gid] = {"ProtectionGroupId": gid, "Aggregation": agg, "Pattern": pat, "Members": mem, **({"ResourceType": rt} if pat == "BY_RESOURCE_TYPE" else {})}
         tags = _tag_in(p.get("Tags"))
         if tags:
@@ -334,7 +450,15 @@ def handle_op(st, op, p):
         agg, pat = p.get("Aggregation"), p.get("Pattern")
         if agg not in ("SUM", "MEAN", "MAX") or pat not in ("ALL", "ARBITRARY", "BY_RESOURCE_TYPE"):
             raise _Err("InvalidParameterException", "Aggregation and Pattern are required.")
-        g.update({"Aggregation": agg, "Pattern": pat, "Members": list(p.get("Members") or [])})
+        mem = list(p.get("Members") or [])
+        if pat == "BY_RESOURCE_TYPE" and p.get("ResourceType") not in [t for t, _ in _RES_TYPES]:
+            raise _Err("InvalidParameterException", "ResourceType is required for BY_RESOURCE_TYPE.")
+        if pat == "ARBITRARY" and not mem:
+            raise _Err("InvalidParameterException", "Members is required for ARBITRARY.")
+        if pat != "ARBITRARY" and mem:
+            raise _Err("InvalidParameterException", "Members is only valid for ARBITRARY.")
+        _members_ok(mem)
+        g.update({"Aggregation": agg, "Pattern": pat, "Members": mem})
         if pat == "BY_RESOURCE_TYPE":
             g["ResourceType"] = p.get("ResourceType")
         else:
@@ -352,13 +476,36 @@ def handle_op(st, op, p):
         page, nxt = _paginate(items, p)
         return {"ProtectionGroups": [_group_view(g) for g in page], **({"NextToken": nxt} if nxt else {})}
     if op == "ListAttacks":
-        return {"AttackSummaries": []}
+        f_res = p.get("ResourceArns") or []
+        items = sorted((_attack_tick(st, a) for a in st["attacks"]), key=lambda a: -a["StartTime"])
+        if f_res:
+            items = [a for a in items if a["ResourceArn"] in f_res]
+        for fld, key in (("StartTime", "StartTime"), ("EndTime", "EndTime")):
+            r = p.get(fld) or {}
+            if r.get("FromInclusive") is not None:
+                items = [a for a in items if a.get(key) is not None and a[key] >= r["FromInclusive"]]
+            if r.get("ToExclusive") is not None:
+                items = [a for a in items if a.get(key) is not None and a[key] < r["ToExclusive"]]
+        page, nxt = _paginate(items, p, "InvalidParameterException")
+        return {"AttackSummaries": [_attack_summary(a) for a in page], **({"NextToken": nxt} if nxt else {})}
     if op == "DescribeAttack":
-        if not p.get("AttackId"):
-            raise _Err("InvalidParameterException", "AttackId is required.")
-        raise _Err("ResourceNotFoundException", f"Attack {p['AttackId']} does not exist.")
+        a = next((x for x in st["attacks"] if x["AttackId"] == p.get("AttackId")), None)
+        if not a:
+            raise _Err("AccessDeniedException", f"Attack {p.get('AttackId')} does not exist or you do not have access to it.")
+        return {"Attack": _attack_detail(_attack_tick(st, a))}
     if op == "DescribeAttackStatistics":
-        return {"TimeRange": {"FromInclusive": now - 365 * _DAY, "ToExclusive": now}, "DataItems": [{"AttackVolume": {}, "AttackCount": 0}]}
+        items = [_attack_tick(st, a) for a in st["attacks"]]
+        vol = {"BitsPerSecond": {"Max": max([a["Peak"]["bps"] for a in items], default=0.0)},
+               "PacketsPerSecond": {"Max": max([a["Peak"]["pps"] for a in items], default=0.0)},
+               "RequestsPerSecond": {"Max": max([a["Peak"]["rps"] for a in items], default=0.0)}}
+        return {"TimeRange": {"FromInclusive": now - 365 * _DAY, "ToExclusive": now},
+                "DataItems": [{"AttackVolume": vol, "AttackCount": len(items)}]}
+    if op == "VyomiSimulateAttack":
+        return _simulate_attack(st, p, now)
+    if op == "VyomiClearAttacks":
+        n = len(st["attacks"])
+        st["attacks"] = []
+        return {"Removed": n}
     if op == "AssociateDRTRole":
         _need_sub(st)
         if not isinstance(p.get("RoleArn"), str) or not _ROLE_RE.match(p["RoleArn"]):
@@ -371,6 +518,8 @@ def handle_op(st, op, p):
         return {}
     if op == "AssociateDRTLogBucket":
         _need_sub(st)
+        if not st["drt"]["RoleArn"]:
+            raise _Err("NoAssociatedRoleException", "Associate a DRT role before associating log buckets.")
         b = p.get("LogBucket")
         if not isinstance(b, str) or not re.match(r"^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$", b):
             raise _Err("InvalidParameterException", "LogBucket must be a valid S3 bucket name.")
@@ -381,6 +530,8 @@ def handle_op(st, op, p):
         return {}
     if op == "DisassociateDRTLogBucket":
         _need_sub(st)
+        if not st["drt"]["RoleArn"]:
+            raise _Err("NoAssociatedRoleException", "There is no DRT role associated with the account.")
         b = p.get("LogBucket")
         if b not in st["drt"]["LogBucketList"]:
             raise _Err("ResourceNotFoundException", "The log bucket is not associated.")
@@ -425,7 +576,7 @@ def handle_op(st, op, p):
             for k in p.get("TagKeys") or []:
                 st["tags"].get(arn, {}).pop(k, None)
         return {}
-    raise _Err("InvalidOperationException", f"Unknown operation {op}.")
+    raise _Err("UnknownOperationException", f"Unknown operation {op}.")
 
 
 def handle(store, target: str, body: bytes):
@@ -435,7 +586,7 @@ def handle(store, target: str, body: bytes):
         if not isinstance(p, dict):
             raise ValueError
     except ValueError:
-        return _fail("InvalidParameterException", "The request body must be a JSON object.")
+        return _fail("SerializationException", "The request body must be a JSON object.")
     st = _st(store)
     try:
         out = handle_op(st, op, p)

@@ -358,7 +358,36 @@ def _validate_dist(st, el, self_id=None):
         for a in aliases:
             if a in d["aliases"]:
                 raise _Err(409, "CNAMEAlreadyExists", f"One or more of the CNAMEs you provided are already associated with a different resource ({a}).")
+    cert = _txt(el, "ViewerCertificate/ACMCertificateArn")
+    if cert and _ACM["s3"] is not None:
+        acm = _acm()
+        try:       # CloudFront only takes ISSUED certificates from us-east-1 that cover every alternate domain name
+            acm.validate_certificate(cert, store=_ACM["s3"], region="us-east-1", hosts=aliases)
+        except acm.CertError as e:
+            raise _Err(400, "InvalidViewerCertificate", e.msg)
     return aliases
+
+
+_ACM = {"s3": None}     # the S3 store of the request being served (set by dispatch): ACM certificate lookup + InUseBy
+
+
+def _acm():
+    try:
+        from core import acm_core
+    except ImportError:      # pragma: no cover - Pyodide flat layout
+        import acm_core      # type: ignore
+    return acm_core
+
+
+def _acm_sync(did, el_or_cfg):
+    """InUseBy of the ACM certificate follows the distribution's ViewerCertificate."""
+    if _ACM["s3"] is None:
+        return
+    cert = None
+    if el_or_cfg is not None:
+        root = ET.fromstring("<r>" + el_or_cfg + "</r>") if isinstance(el_or_cfg, str) else el_or_cfg
+        cert = _txt(root, "ViewerCertificate/ACMCertificateArn")
+    _acm().sync_usage(did, f"arn:aws:cloudfront::{ACCOUNT}:distribution/{did}", [cert] if cert else [], store=_ACM["s3"])
 
 
 def _domain(d):
@@ -446,6 +475,7 @@ def _new_dist(st, el, staging=False):
     d = {"id": did, "caller": cr, "cfg": _cfg_inner(el), "aliases": aliases, "status": "Deployed", "modified": time.time(), "etag": _etag(),
          "domain": f"d{secrets.token_hex(7)[:13]}.cloudfront.net", "staging": staging}
     st["dists"][did] = d
+    _acm_sync(did, d["cfg"])
     return d, True
 
 
@@ -478,6 +508,7 @@ def dist_update(st, did, h, body):
         raise _Err(400, "IllegalUpdate", "CallerReference cannot be changed.")
     d["aliases"] = _validate_dist(st, el, did)
     d["cfg"], d["modified"], d["etag"] = _cfg_inner(el), time.time(), _etag()
+    _acm_sync(did, d["cfg"])
     return _out(200, _doc("Distribution", _dist_xml(d)), d["etag"])
 
 
@@ -487,6 +518,7 @@ def dist_delete(st, did, h):
     if _txt(ET.fromstring("<r>" + d["cfg"] + "</r>"), "Enabled") == "true":
         raise _Err(409, "DistributionNotDisabled", "The distribution you are trying to delete has not been disabled.")
     del st["dists"][did]
+    _acm_sync(did, None)
     st["invals"].pop(did, None)
     st["monitor"].pop(did, None)
     st["tags"].pop(f"arn:aws:cloudfront::{ACCOUNT}:distribution/{did}", None)
@@ -762,6 +794,7 @@ def dispatch(s3_store, method, path, query, h, body):
     if not seg or seg[0] != "2020-05-31":
         return None
     seg = seg[1:]
+    _ACM["s3"] = s3_store
     try:
         r = _route(st, method, seg, query, h, body)
     except _Err as e:

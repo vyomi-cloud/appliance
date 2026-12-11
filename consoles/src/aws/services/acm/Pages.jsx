@@ -60,7 +60,7 @@ export function Dashboard() {
     <ContentLayout header={<Header variant="h1" info={<Link variant="info">Info</Link>}>Dashboard</Header>}>
       <SpaceBetween size="l">
         <ErrorAlert error={t.error} />
-        <Alert type="info" header="Get notified instead of checking">Create an Amazon EventBridge rule for ACM's certificate expiration events, so your team is alerted as soon as a certificate nears expiry. (Vyomi stores the expiration-events setting; it does not emit EventBridge events.)</Alert>
+        <Alert type="info" header="Get notified instead of checking">Create an Amazon EventBridge rule for the "ACM Certificate Approaching Expiration" event (source aws.acm), so your team is alerted as soon as a certificate nears expiry. Vyomi publishes it to the default event bus once per simulated day, starting at the days-before-expiry set under Settings.</Alert>
         <Container header={<Header variant="h2" description="Certificates by how long until they expire.">Expiration timeline</Header>}>
           {certs.length === 0 ? <Box textAlign="center" color="inherit"><b>No certificates</b><Box variant="p" color="inherit">Certificates appear here after ACM issues them or you import them in this Region.</Box></Box> :
             <Table variant="embedded" items={BUCKETS.map(([label, f]) => ({ label, n: certs.filter((c) => f(days(c))).length }))} columnDefinitions={[{ id: "l", header: "Time until expiration", cell: (r) => r.label }, { id: "n", header: "Certificates", cell: (r) => r.n }]} />}
@@ -138,6 +138,64 @@ export function Certificates() {
   );
 }
 
+/* ── Private CAs ─────────────────────────────────────────────────────────── */
+const CA_ALGS = [["RSA_2048", "SHA256WITHRSA"], ["RSA_4096", "SHA512WITHRSA"], ["EC_prime256v1", "SHA256WITHECDSA"], ["EC_secp384r1", "SHA384WITHECDSA"]];
+const CA_STATUS = { ACTIVE: "success", PENDING_CERTIFICATE: "pending", DISABLED: "stopped", DELETED: "stopped", EXPIRED: "error", FAILED: "error", CREATING: "in-progress" };
+
+function CreateCaDlg({ visible, onDismiss, done }) {
+  const [f, setF] = useState({ cn: "", org: "", alg: "RSA_2048", years: "10", bucket: "" });
+  return (
+    <Dlg title="Create and activate a root CA" cta="Create CA" size="large" visible={visible} onDismiss={onDismiss} onSubmit={async () => {
+      if (!f.cn.trim()) throw new Error("Common name is required.");
+      const arn = await api.createAndActivateRoot({ cn: f.cn.trim(), org: f.org.trim(), alg: f.alg, sig: CA_ALGS.find((a) => a[0] === f.alg)[1], years: Number(f.years) || 10, crlBucket: f.bucket.trim() });
+      done(`Created root CA ${certId(arn)}.`); }}>
+      <Alert type="info">Vyomi runs the AWS bootstrap in one step: create the CA (pending certificate), read its CSR, issue the root certificate with the RootCACertificate template and import it. Subordinate CAs, other templates and revocation are available through the ACM PCA API and CLI.</Alert>
+      <FormField label="Common name (CN)"><Input ariaLabel="Common name" value={f.cn} onChange={({ detail }) => setF({ ...f, cn: detail.value })} /></FormField>
+      <FormField label="Organization (O) - optional"><Input ariaLabel="Organization" value={f.org} onChange={({ detail }) => setF({ ...f, org: detail.value })} /></FormField>
+      <FormField label="Key algorithm"><Select ariaLabel="Key algorithm" selectedOption={{ value: f.alg, label: f.alg }} options={CA_ALGS.map(([v]) => ({ value: v, label: v }))} onChange={({ detail }) => setF({ ...f, alg: detail.selectedOption.value })} /></FormField>
+      <FormField label="Validity (years)"><Input ariaLabel="Validity in years" inputMode="numeric" value={f.years} onChange={({ detail }) => setF({ ...f, years: detail.value })} /></FormField>
+      <FormField label="CRL S3 bucket - optional" description="An existing simulator S3 bucket. The CRL is written to crl/<ca-id>.crl on activation and on every revocation."><Input ariaLabel="CRL bucket" value={f.bucket} onChange={({ detail }) => setF({ ...f, bucket: detail.value })} /></FormField>
+    </Dlg>
+  );
+}
+
+export function CertificateAuthorities() {
+  const notify = useNotify();
+  const t = useAsync(() => api.listCAs(), []);
+  const [sel, setSel] = useState([]);
+  const [create, setCreate] = useState(false);
+  const [del, setDel] = useState(false);
+  const [view, setView] = useState(null);
+  const ca = sel[0];
+  const act = async (fn, msg) => { try { await fn(); notify.success(msg); setSel([]); t.reload(); } catch (e) { notify.error(e.message); } };
+  const detail = useAsync(() => (view ? Promise.all([api.describeCA(view), api.caCert(view)]) : Promise.resolve(null)), [view]);
+  return (
+    <>
+      <ResourceTable resourceName="Private certificate authorities" items={t.data || []} loading={t.loading} error={t.error} onRefresh={t.reload} trackBy="Arn" selectionType="single" selectedItems={sel} onSelectionChange={setSel}
+        filterPlaceholder="Find private CAs" empty={{ title: "No private certificate authorities", description: "Create a root CA to issue private certificates and sign ACM private certificates." }}
+        columns={[
+          { id: "n", header: "Subject", isRowHeader: true, cell: (c) => <Button variant="inline-link" onClick={() => setView(c.Arn)}>{c.CertificateAuthorityConfiguration?.Subject?.CommonName || certId(c.Arn)}</Button> },
+          { id: "s", header: "Status", cell: (c) => <StatusIndicator type={CA_STATUS[c.Status] || "info"}>{c.Status}</StatusIndicator> }, { id: "t", header: "Type", cell: (c) => c.Type },
+          { id: "k", header: "Key algorithm", cell: (c) => c.CertificateAuthorityConfiguration?.KeyAlgorithm }, { id: "na", header: "Not after", cell: (c) => when(c.NotAfter) }, { id: "id", header: "CA ID", cell: (c) => certId(c.Arn) }]}
+        actions={<SpaceBetween direction="horizontal" size="xs">
+          <Button disabled={!ca || ca.Status !== "ACTIVE"} onClick={() => act(() => api.updateCA({ CertificateAuthorityArn: ca.Arn, CertificateAuthorityStatus: "DISABLED" }), "Disabled the CA.")}>Disable</Button>
+          <Button disabled={!ca || ca.Status !== "DISABLED"} onClick={() => act(() => api.updateCA({ CertificateAuthorityArn: ca.Arn, CertificateAuthorityStatus: "ACTIVE" }), "Enabled the CA.")}>Enable</Button>
+          <Button disabled={!ca || ca.Status !== "DELETED"} onClick={() => act(() => api.restoreCA(ca.Arn), "Restored the CA.")}>Restore</Button>
+          <Button disabled={!ca || !["DISABLED", "PENDING_CERTIFICATE"].includes(ca.Status)} onClick={() => setDel(true)}>Delete</Button>
+          <Button variant="primary" onClick={() => setCreate(true)}>Create CA</Button></SpaceBetween>} />
+      <CreateCaDlg visible={create} onDismiss={() => setCreate(false)} done={(m) => { notify.success(m); setCreate(false); t.reload(); }} />
+      <DeleteModal visible={del} onDismiss={() => setDel(false)} resourceType="certificate authority" names={sel.map((c) => c.CertificateAuthorityConfiguration?.Subject?.CommonName || certId(c.Arn))}
+        onConfirm={async () => { await api.deleteCA(ca.Arn, 7); notify.success("Scheduled the CA for deletion (restorable for 7 days)."); setSel([]); t.reload(); }} />
+      <Modal visible={!!view} onDismiss={() => setView(null)} size="large" header="Certificate authority" footer={<Box float="right"><Button onClick={() => setView(null)}>Close</Button></Box>}>
+        <SpaceBetween size="m"><ErrorAlert error={detail.error} />
+          {detail.data && detail.data[0] && <KeyValue title="Details" columns={3} items={[["ARN", detail.data[0].Arn], ["Type", detail.data[0].Type], ["Status", detail.data[0].Status], ["Serial", detail.data[0].Serial || "-"], ["Not before", when(detail.data[0].NotBefore)], ["Not after", when(detail.data[0].NotAfter)],
+            ["CRL", detail.data[0].RevocationConfiguration?.CrlConfiguration?.Enabled ? `Enabled (s3://${detail.data[0].RevocationConfiguration.CrlConfiguration.S3BucketName})` : "Disabled"], ["OCSP", detail.data[0].RevocationConfiguration?.OcspConfiguration?.Enabled ? "Enabled" : "Disabled"], ["Key storage", detail.data[0].KeyStorageSecurityStandard]]} />}
+          {detail.data && detail.data[1]?.Certificate && <FormField label="CA certificate"><Textarea ariaLabel="CA certificate" readOnly rows={8} value={detail.data[1].Certificate} /></FormField>}
+        </SpaceBetween></Modal>
+    </>
+  );
+}
+
 export function CertificateDetail() {
   const { query } = useRoute();
   const notify = useNotify();
@@ -188,7 +246,7 @@ export function Settings() {
         <ErrorAlert error={cfg.error} />
         <KeyValue title="Expiration events" columns={3} actions={<Button onClick={() => { setDays(String(cur ?? 45)); setEdit(true); }}>Edit</Button>}
           items={[["Days before expiry", cur === undefined ? "-" : `${cur} days`], ["Frequency", "Daily, until the certificate is renewed, reimported, or expires"], ["Region", "US East (N. Virginia) (us-east-1)"]]} />
-        <Alert type="info">Lifecycle management across an AWS Organization, ACME endpoints and AWS Private CA are not simulated.</Alert>
+        <Alert type="info">Lifecycle management across an AWS Organization and ACME endpoints are not simulated. AWS Private CA is under Private CAs.</Alert>
       </SpaceBetween>
       <Dlg title="Edit expiration events" cta="Save" visible={edit} onDismiss={() => setEdit(false)} onSubmit={async () => { await api.putConfig(Number(days)); notify.success("Saved expiration events."); setEdit(false); cfg.reload(); }}>
         <FormField label="Days before expiry" description="1 to 45 days."><Input ariaLabel="Days before expiry" inputMode="numeric" value={days} onChange={({ detail }) => setDays(detail.value)} /></FormField>

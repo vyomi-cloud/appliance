@@ -409,12 +409,55 @@ def _get_stage(api, name):
 
 
 # ── DomainName / ApiMapping / VpcLink ────────────────────────────────────────
+def _acm():
+    try:
+        from core import acm_core
+    except ImportError:      # pragma: no cover - Pyodide flat layout
+        import acm_core      # type: ignore
+    return acm_core
+
+
+def _domain_cert_arns(configs):
+    return [c.get("certificateArn") for c in configs or [] if isinstance(c, dict) and c.get("certificateArn")]
+
+
+def _acm_check_domain(name, configs):
+    """ACM certificates on a custom domain must exist in this Region, be ISSUED and cover the domain name."""
+    acm = _acm()
+    for arn in _domain_cert_arns(configs):
+        try:
+            acm.validate_certificate(arn, region=REGION, hosts=[name])
+        except acm.CertError as e:
+            raise BadRequest(e.msg)
+
+
+def _acm_sync_domain(d, released=False):
+    _acm().sync_usage(f"apigwv2:{d['domainName']}", d["domainNameArn"], [] if released else _domain_cert_arns(d.get("domainNameConfigurations")))
+
+
+def _patch_domain(store, name, b):
+    d = _domain(store, name)
+    if "domainNameConfigurations" in b:
+        _acm_check_domain(name, b["domainNameConfigurations"])
+    _merge(d, b, {"domainName", "domainNameArn"})
+    _acm_sync_domain(d)
+    return _json(200, _out(d))
+
+
+def _delete_domain(store, name):
+    d = _domain(store, name)
+    _acm_sync_domain(d, released=True)
+    store.domains.pop(name)
+    return _json(204)
+
+
 def _create_domain(store, b):
     _require(b, ["domainName"])
     name = b["domainName"]
     if name in store.domains:
         raise Conflict(f"The domain name resource already exists: {name}")
     configs = b.get("domainNameConfigurations") or []
+    _acm_check_domain(name, configs)
     for c in configs:
         c.setdefault("endpointType", "REGIONAL")
         c.setdefault("domainNameStatus", "AVAILABLE")
@@ -426,6 +469,7 @@ def _create_domain(store, b):
          "mutualTlsAuthentication": b.get("mutualTlsAuthentication"), "routingMode": b.get("routingMode", "API_MAPPING_ONLY"),
          "tags": dict(b.get("tags") or {}), "_mappings": {}}
     store.domains[name] = d
+    _acm_sync_domain(d)
     return _json(201, _out(d))
 
 
@@ -712,10 +756,8 @@ def _routes():
     add("POST", r"domainnames", lambda s, q, b: _create_domain(s, b))
     add("GET", r"domainnames", lambda s, q, b: _json(200, _page(list(s.domains.values()), q)))
     add("GET", r"domainnames/([^/]+)", lambda s, q, b, n: _json(200, _out(_domain(s, unquote(n)))))
-    add("PATCH", r"domainnames/([^/]+)",
-        lambda s, q, b, n: (_merge(_domain(s, unquote(n)), b, {"domainName", "domainNameArn"}),
-                            _json(200, _out(_domain(s, unquote(n)))))[1])
-    add("DELETE", r"domainnames/([^/]+)", lambda s, q, b, n: (_domain(s, unquote(n)), s.domains.pop(unquote(n)), _json(204))[2])
+    add("PATCH", r"domainnames/([^/]+)", lambda s, q, b, n: _patch_domain(s, unquote(n), b))
+    add("DELETE", r"domainnames/([^/]+)", lambda s, q, b, n: _delete_domain(s, unquote(n)))
     add("POST", r"domainnames/([^/]+)/apimappings", lambda s, q, b, n: _create_mapping(s, unquote(n), b))
     add("GET", r"domainnames/([^/]+)/apimappings",
         lambda s, q, b, n: _json(200, _page(list(_domain(s, unquote(n))["_mappings"].values()), q)))
