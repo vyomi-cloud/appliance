@@ -9,17 +9,29 @@ Native wire (dlp.googleapis.com v2; `google-cloud-dlp` points at the relay):
   CRUD   /v2/projects/{p}[/locations/{l}]/deidentifyTemplates[/{id}]
   CRUD   /v2/projects/{p}[/locations/{l}]/jobTriggers[/{id}]  + POST .../jobTriggers/{id}:activate
   POST/GET/DELETE /v2/projects/{p}[/locations/{l}]/dlpJobs[/{id}]  + :cancel, :finish; list ?filter=state=DONE
-  GET    .../dlpJobs/{id}/vyomiFindings     (Vyomi extension: the findings a job's saveFindings action would write to BigQuery)
+  GET    .../dlpJobs/{id}/vyomiFindings     (Vyomi extension: the findings of a job as JSON; saveFindings to BigQuery also works)
+  POST   .../jobTriggers/{id}:hybridInspect | .../dlpJobs/{id}:hybridInspect | .../dlpJobs/{id}:finish           (hybrid inspection)
+  CRUD   /v2/projects/{p}/locations/{l}/discoveryConfigs[/{id}];  GET/DELETE .../{tableDataProfiles|columnDataProfiles|fileStoreDataProfiles}[/{id}]
 
 State lives in `store.ext["dlp"]` (the Monitoring store: persists with the space). The detection engine is a real
 local engine: regex + validators (Luhn, IBAN mod-97, SSN area/group/serial rules, IPv4 octets) + hotword context
 that moves a finding's likelihood. Inspection of Cloud Storage reads the simulator's GCS objects through the GCS core.
 
+Wave 2 additions: dlpJobs over BigQuery tables (storageConfig.bigQueryOptions, read from the BigQuery core on the same store; saveFindings
+writes a flat Vyomi table), date shift / fixed-size bucketing / bucketing / time part transformations, KMS-wrapped crypto keys (the wrapped key is
+unwrapped through the GCP KMS core), risk analysis jobs (riskJob: k-anonymity and l-diversity over a BigQuery table), discovery configs that
+generate table / column / Cloud Storage bucket data profiles (synchronously, when a RUNNING config is created or updated), and hybrid inspection
+(job triggers / jobs with storageConfig.hybridOptions + :hybridInspect + :finish).
+
 Honest limits (nothing here claims Google's ML detectors): no name / address / date-of-birth / medical detectors
-(they need Google's models), no hotwordRule/exclusionRule rule sets, no BigQuery/Datastore/hybrid storage sources,
-no scheduled firing of job triggers (a trigger runs when `:activate` is called), jobs finish synchronously (DONE on create),
-no KMS-wrapped crypto keys, no date-shift or bucketing transformations. FPE is a Feistel construction over the chosen
-alphabet (reversible, format-preserving) and is NOT NIST FF1 / Google ciphertext compatible.
+(they need Google's models), no hotwordRule/exclusionRule rule sets, no Datastore storage source, no scheduled firing of job triggers or discovery
+configs (a trigger runs when `:activate` is called; profiles are generated when a RUNNING config is created or updated), jobs finish synchronously
+(DONE on create; hybrid jobs stay ACTIVE until `:finish`), no cryptoDeterministicConfig (AES-SIV). FPE is a Feistel construction over the chosen
+alphabet (reversible, format-preserving) and is NOT NIST FF1 / Google ciphertext compatible. Risk analysis supports kAnonymityConfig and
+lDiversityConfig only (bucket boundaries, l = distinct sensitive values per class: unverified against Google); numerical / categorical stats,
+k-map and delta-presence are refused. Data profiles are Vyomi heuristics: a column's predicted infoType needs >= 50% of non-null values to match,
+sensitivity comes from the infoType, visibility is always RESOURCE_VISIBILITY_RESTRICTED, no org / folder profiles, no project data profile.
+Bucket label formats ("10-20", "-10", "89+") follow the documentation text and are unverified against a real call.
 """
 from __future__ import annotations
 
@@ -34,7 +46,8 @@ from datetime import datetime, timezone
 
 _LOCK = threading.RLock()
 PATH_RE = re.compile(r"^/v2/(projects/[^/]+/)?(locations/[^/]+/)?"
-                     r"(content:(inspect|deidentify|reidentify)|inspectTemplates|deidentifyTemplates|jobTriggers|dlpJobs|infoTypes)([/:?]|$)")
+                     r"(content:(inspect|deidentify|reidentify)|inspectTemplates|deidentifyTemplates|jobTriggers|dlpJobs|infoTypes|discoveryConfigs|"
+                     r"tableDataProfiles|columnDataProfiles|fileStoreDataProfiles)([/:?]|$)")
 
 LIKELIHOODS = ["VERY_UNLIKELY", "UNLIKELY", "POSSIBLE", "LIKELY", "VERY_LIKELY"]
 _LK = {n: i + 1 for i, n in enumerate(LIKELIHOODS)}
@@ -347,7 +360,21 @@ def _key_bytes(ck, ctx):
         nm = (ck["transient"] or {}).get("name") or "transient"
         return ctx.setdefault("transient", {}).setdefault(nm, uuid.uuid4().bytes)
     if "kmsWrapped" in ck:
-        raise _bad("cryptoKey.kmsWrapped is not supported by Vyomi; use `unwrapped` or `transient`.")
+        kw = ck["kmsWrapped"] or {}
+        if not kw.get("cryptoKeyName") or not kw.get("wrappedKey"):
+            raise _bad("cryptoKey.kmsWrapped needs wrappedKey and cryptoKeyName.")
+        kms = ctx.get("_kms")
+        if kms is None:
+            raise _E(400, "FAILED_PRECONDITION", "Cloud KMS is not attached to this project.")
+        try:
+            k = kms(kw["cryptoKeyName"], kw["wrappedKey"])
+        except _E:
+            raise
+        except Exception as e:
+            raise _E(400, "INVALID_ARGUMENT", "Failed to unwrap cryptoKey.kmsWrapped with %s: %s" % (kw["cryptoKeyName"], e))
+        if len(k) not in (16, 24, 32):
+            raise _bad("The unwrapped KMS key must be 16, 24 or 32 bytes (got %d)." % len(k))
+        return k
     raise _bad("A cryptoKey (unwrapped or transient) is required.")
 
 
@@ -445,13 +472,170 @@ def _primitive(prim, value, itype, ctx):
         ct = _fpe(k, value, alpha, True, (c.get("context") or {}).get("name", "").encode())
         s = (c.get("surrogateInfoType") or {}).get("name")
         return ("%s(%d):%s" % (s, len(ct), ct)) if s else ct, "cryptoReplaceFfxFpeConfig"
-    for k in ("dateShiftConfig", "fixedSizeBucketingConfig", "bucketingConfig", "timePartConfig", "cryptoDeterministicConfig"):
+    if "cryptoDeterministicConfig" in prim:
+        raise _bad("cryptoDeterministicConfig (AES-SIV) is not supported by Vyomi's Sensitive Data Protection.")
+    for k in _TYPED:
         if k in prim:
-            raise _bad("%s is not supported by Vyomi's Sensitive Data Protection." % k)
+            cell = {"stringValue": value}
+            _typed(prim, cell, None, ctx)
+            if "stringValue" in cell:
+                return cell["stringValue"], k
+            return str(next(iter(cell.values()))), k
     raise _bad("primitiveTransformation must set one transformation.")
 
 
-_TYPES = {"replaceConfig": "REPLACE_VALUE", "replaceWithInfoTypeConfig": "REPLACE_WITH_INFO_TYPE", "redactConfig": "REDACT",
+_TYPED = ("dateShiftConfig", "fixedSizeBucketingConfig", "bucketingConfig", "timePartConfig")
+_VKINDS = ("integerValue", "floatValue", "stringValue", "booleanValue", "timestampValue", "dateValue", "timeValue")
+
+
+def _cell_kind(cell):
+    for k in _VKINDS:
+        if k in cell:
+            return k
+    return None
+
+
+def _cell_date(cell):
+    """A Value -> datetime, or None. dateValue {year,month,day}, timestampValue RFC 3339, stringValue ISO date (Vyomi)."""
+    from datetime import date as _d
+    k = _cell_kind(cell)
+    try:
+        if k == "dateValue":
+            d = cell["dateValue"]
+            return datetime(int(d["year"]), int(d["month"]), int(d["day"]), tzinfo=timezone.utc)
+        if k == "timestampValue":
+            return datetime.fromisoformat(str(cell["timestampValue"]).replace("Z", "+00:00"))
+        if k == "stringValue":
+            m = re.match(r"^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}):(\d{2}))?", str(cell["stringValue"]))
+            if m:
+                return datetime(*[int(x or 0) for x in m.groups()], tzinfo=timezone.utc)
+    except (ValueError, KeyError, TypeError):
+        return None
+    return None
+
+
+def _cell_num(v):
+    if not isinstance(v, dict):
+        return None
+    for k in ("integerValue", "floatValue"):
+        if k in v:
+            try:
+                return float(v[k])
+            except (TypeError, ValueError):
+                return None
+    return None
+
+
+def _fmt(x):
+    return str(int(x)) if float(x).is_integer() else repr(float(x))
+
+
+def _typed(prim, cell, row, ctx):
+    """dateShift / bucketing / timePart on one table cell (`row` = {header: cell}), in place."""
+    from datetime import timedelta
+    if "dateShiftConfig" in prim:
+        c = prim["dateShiftConfig"] or {}
+        lo, hi = c.get("lowerBoundDays"), c.get("upperBoundDays")
+        if lo is None or hi is None:
+            raise _bad("dateShiftConfig needs lowerBoundDays and upperBoundDays.")
+        lo, hi = int(lo), int(hi)
+        if lo > hi or max(abs(lo), abs(hi)) > 365250:
+            raise _bad("dateShiftConfig bounds must satisfy lowerBoundDays <= upperBoundDays and stay within 365250 days.")
+        if bool(c.get("context")) != bool(c.get("cryptoKey")):
+            raise _bad("dateShiftConfig: context and cryptoKey must be set together.")
+        dt = _cell_date(cell)
+        if dt is None:
+            raise _bad("dateShiftConfig applies to date, timestamp or ISO-date string values.")
+        span = hi - lo + 1
+        if c.get("cryptoKey"):
+            cname = (c["context"] or {}).get("name", "")
+            ctxv = _cell_str((row or {}).get(cname)) if row is not None else ""
+            if row is not None and cname not in row:
+                raise _bad("dateShiftConfig.context field '%s' is not a field of the record." % cname)
+            h = hmac.new(_key_bytes(c["cryptoKey"], ctx), (cname + "|" + ctxv).encode(), hashlib.sha256).digest()
+            shift = lo + int.from_bytes(h[:8], "big") % span
+        else:
+            shift = lo + uuid.uuid4().int % span
+        out = dt + timedelta(days=shift)
+        k = _cell_kind(cell)
+        if k == "dateValue":
+            cell["dateValue"] = {"year": out.year, "month": out.month, "day": out.day}
+        elif k == "timestampValue":
+            cell["timestampValue"] = out.strftime("%Y-%m-%dT%H:%M:%SZ")
+        else:
+            cell["stringValue"] = out.strftime("%Y-%m-%d" if len(str(cell["stringValue"])) <= 10 else "%Y-%m-%dT%H:%M:%S")
+        return "dateShiftConfig"
+    if "timePartConfig" in prim:
+        part = (prim["timePartConfig"] or {}).get("partToExtract")
+        dt = _cell_date(cell)
+        if dt is None:
+            raise _bad("timePartConfig applies to date, timestamp or ISO-date string values.")
+        f = {"YEAR": lambda d: d.year, "MONTH": lambda d: d.month, "DAY_OF_MONTH": lambda d: d.day, "DAY_OF_WEEK": lambda d: d.isoweekday(),
+             "WEEK_OF_YEAR": lambda d: d.isocalendar()[1], "HOUR_OF_DAY": lambda d: d.hour}.get(part)
+        if f is None:
+            raise _bad("timePartConfig.partToExtract must be YEAR, MONTH, DAY_OF_MONTH, DAY_OF_WEEK, WEEK_OF_YEAR or HOUR_OF_DAY.")
+        for k in _VKINDS:
+            cell.pop(k, None)
+        cell["integerValue"] = str(f(dt))
+        return "timePartConfig"
+    if "fixedSizeBucketingConfig" in prim:
+        c = prim["fixedSizeBucketingConfig"] or {}
+        lo, hi, size = _cell_num(c.get("lowerBound")), _cell_num(c.get("upperBound")), c.get("bucketSize")
+        if lo is None or hi is None or size is None or float(size) <= 0 or lo >= hi:
+            raise _bad("fixedSizeBucketingConfig needs numeric lowerBound < upperBound and bucketSize > 0.")
+        x = _cell_num(cell) if _cell_kind(cell) in ("integerValue", "floatValue") else None
+        if x is None and _cell_kind(cell) == "stringValue":
+            try:
+                x = float(cell["stringValue"])
+            except ValueError:
+                x = None
+        if x is None:
+            raise _bad("fixedSizeBucketingConfig applies to numeric values.")
+        size = float(size)
+        if x < lo:
+            label = "-" + _fmt(lo)
+        elif x > hi:
+            label = _fmt(hi) + "+"
+        else:
+            b = lo + int((x - lo) // size) * size
+            label = "%s-%s" % (_fmt(b), _fmt(min(b + size, hi)))
+        for k in _VKINDS:
+            cell.pop(k, None)
+        cell["stringValue"] = label
+        return "fixedSizeBucketingConfig"
+    c = prim["bucketingConfig"] or {}
+    bs = c.get("buckets") or []
+    if not bs:
+        raise _bad("bucketingConfig needs at least one bucket.")
+    x = _cell_num(cell) if _cell_kind(cell) in ("integerValue", "floatValue") else None
+    if x is None:
+        raise _bad("bucketingConfig applies to numeric values.")
+    spans = sorted((_cell_num(b.get("min")) if b.get("min") else float("-inf"), _cell_num(b.get("max")) if b.get("max") else float("inf")) for b in bs)
+    if any(spans[i][1] > spans[i + 1][0] for i in range(len(spans) - 1)):
+        raise _bad("bucketingConfig buckets must not overlap.")
+    for b in bs:
+        mn = _cell_num(b["min"]) if b.get("min") else float("-inf")
+        mx = _cell_num(b["max"]) if b.get("max") else float("inf")
+        if not b.get("replacementValue"):
+            raise _bad("bucketingConfig buckets need replacementValue.")
+        if mn <= x < mx:
+            for k in _VKINDS:
+                cell.pop(k, None)
+            cell.update(json.loads(json.dumps(b["replacementValue"])))
+            break
+    return "bucketingConfig"
+
+
+def _cell_str(cell):
+    k = _cell_kind(cell or {})
+    if k is None:
+        return ""
+    v = cell[k]
+    return json.dumps(v, sort_keys=True) if isinstance(v, dict) else str(v)
+
+
+_TYPES = {"dateShiftConfig": "DATE_SHIFT", "fixedSizeBucketingConfig": "FIXED_SIZE_BUCKETING", "bucketingConfig": "BUCKETING", "timePartConfig": "TIME_PART",
+          "replaceConfig": "REPLACE_VALUE", "replaceWithInfoTypeConfig": "REPLACE_WITH_INFO_TYPE", "redactConfig": "REDACT",
           "characterMaskConfig": "CHARACTER_MASK", "cryptoHashConfig": "CRYPTO_HASH", "cryptoReplaceFfxFpeConfig": "CRYPTO_REPLACE_FFX_FPE"}
 
 
@@ -479,23 +663,32 @@ def _deid_text(text, cfg, deid, ctx, summary):
     return "".join(out), nb
 
 
-def _deidentify(p, templates):
+def _deidentify(p, templates, kms=None):
     item = p.get("item") or {}
     cfg = _merge_config(_tpl_cfg(templates, "inspect", p.get("inspectTemplateName")), p.get("inspectConfig") or {})
     deid = p.get("deidentifyConfig") or _tpl_cfg(templates, "deid", p.get("deidentifyTemplateName"), "deidentifyConfig")
     if not deid:
         raise _bad("deidentifyConfig or deidentifyTemplateName is required.")
-    ctx, summary, total = {}, {}, 0
+    ctx, summary, total = {"_kms": kms}, {}, 0
     if "table" in item:
         t = json.loads(json.dumps(item["table"]))
         heads = [(h or {}).get("name", "") for h in t.get("headers") or []]
         rts = ((deid.get("recordTransformations") or {}).get("fieldTransformations")) or []
         for row in t.get("rows") or []:
+            byname = {heads[i]: c for i, c in enumerate(row.get("values") or []) if i < len(heads)}
+            original = json.loads(json.dumps(byname))
             for ci, cell in enumerate(row.get("values") or []):
                 nm = heads[ci] if ci < len(heads) else ""
                 fts = [x for x in rts if any(fl.get("name") == nm for fl in x.get("fields") or [])]
                 val = (cell or {}).get("stringValue", "")
-                if fts and "primitiveTransformation" in fts[0]:
+                if fts and any(k in fts[0].get("primitiveTransformation", {}) for k in _TYPED):
+                    prim = fts[0]["primitiveTransformation"]
+                    kind = _typed(prim, cell, original, ctx)
+                    s = summary.setdefault((nm, kind), {"count": 0, "bytes": 0})
+                    s["count"] += 1
+                    s["bytes"] += len(_cell_str(original.get(nm)).encode())
+                    total += len(_cell_str(original.get(nm)).encode())
+                elif fts and "primitiveTransformation" in fts[0]:
                     new, kind = _primitive(fts[0]["primitiveTransformation"], val, nm, ctx)
                     s = summary.setdefault((nm, kind), {"count": 0, "bytes": 0})
                     s["count"] += 1
@@ -516,11 +709,11 @@ def _deidentify(p, templates):
     return {"item": out_item, "overview": ov}
 
 
-def _reidentify(p, templates):
+def _reidentify(p, templates, kms=None):
     item = p.get("item") or {}
     cfg = p.get("reidentifyConfig") or _tpl_cfg(templates, "deid", p.get("reidentifyTemplateName"), "deidentifyConfig")
     trs = ((cfg.get("infoTypeTransformations") or {}).get("transformations")) or []
-    ctx, count = {}, 0
+    ctx, count = {"_kms": kms}, 0
     text = item.get("value", "")
     for tr in trs:
         c = (tr.get("primitiveTransformation") or {}).get("cryptoReplaceFfxFpeConfig")
@@ -551,7 +744,7 @@ def _st(store):
     if getattr(store, "ext", None) is None:
         store.ext = {}
     d = store.ext.setdefault("dlp", {})
-    for k in ("inspect", "deid", "triggers", "jobs", "findings"):
+    for k in ("inspect", "deid", "triggers", "jobs", "findings", "discovery", "tprofiles", "cprofiles", "fprofiles"):
         d.setdefault(k, {})
     return d
 
@@ -676,39 +869,166 @@ def _gcs_objects(gcs, spec):
     return out
 
 
+def _bq():
+    try:
+        from core import gcp_bigquery_core as b
+    except ImportError:   # pragma: no cover
+        import gcp_bigquery_core as b  # type: ignore
+    return b
+
+
+def _bq_table(gcs, ref, what="Table"):
+    ref = ref or {}
+    pid, did, tid = ref.get("projectId"), ref.get("datasetId"), ref.get("tableId")
+    if not (pid and did and tid):
+        raise _bad("%s reference needs projectId, datasetId and tableId." % what)
+    if gcs is None:
+        raise _E(400, "FAILED_PRECONDITION", "BigQuery is not attached to this project.")
+    ds = _bq().state(gcs)["datasets"].get("%s:%s" % (pid, did))
+    t = (ds or {}).get("tables", {}).get(tid)
+    if t is None:
+        raise _E(404, "NOT_FOUND", "Not found: Table %s:%s.%s" % (pid, did, tid))
+    return ds, t
+
+
+def _bq_rows(t, opts):
+    """Rows selected by BigQueryOptions (rowsLimit / rowsLimitPercent / sampleMethod), field filters applied."""
+    rows = t["rows"]
+    lim = int(opts.get("rowsLimit") or 0)
+    pct = int(opts.get("rowsLimitPercent") or 0)
+    if lim and pct:
+        raise _bad("Only one of rowsLimit and rowsLimitPercent may be set.")
+    if pct:
+        if not 1 <= pct <= 100:
+            raise _bad("rowsLimitPercent must be between 1 and 100.")
+        lim = max(1, len(rows) * pct // 100)
+    if lim and lim < len(rows):
+        method = opts.get("sampleMethod") or "TOP"
+        if method not in ("TOP", "RANDOM_START", "SAMPLE_METHOD_UNSPECIFIED"):
+            raise _bad("Invalid sampleMethod %s." % method)
+        start = (int(hashlib.sha256(t["id"].encode()).hexdigest(), 16) % (len(rows) - lim + 1)) if method == "RANDOM_START" else 0
+        rows = rows[start:start + lim]
+        offset = start
+    else:
+        offset = 0
+    inc = {f.get("name") for f in opts.get("includedFields") or []}
+    exc = {f.get("name") for f in opts.get("excludedFields") or []}
+    cols = [f["name"] for f in t["schema"] if (not inc or f["name"] in inc) and f["name"] not in exc]
+    return rows, cols, offset
+
+
+def _inspect_bq(st, cfg, mn, opts, gcs, findings, stats):
+    ref = (opts or {}).get("tableReference") or {}
+    ds, t = _bq_table(gcs, ref)
+    rows, cols, offset = _bq_rows(t, opts)
+    ids = [f.get("name") for f in opts.get("identifyingFields") or []]
+    processed = 0
+    for ri, row in enumerate(rows):
+        for c in cols:
+            v = row.get(c)
+            if v is None:
+                continue
+            text = str(v)
+            processed += len(text.encode())
+            for f in _scan(text, cfg):
+                if _LK[f["likelihood"]] < mn:
+                    continue
+                stats[f["infoType"]] = stats.get(f["infoType"], 0) + 1
+                fd = {"infoType": {"name": f["infoType"]}, "likelihood": f["likelihood"],
+                      "location": {"byteRange": {"start": str(len(text[:f["start"]].encode())), "end": str(len(text[:f["end"]].encode()))},
+                                   "contentLocations": [{"containerName": "%s.%s.%s" % (ref["projectId"], ref["datasetId"], ref["tableId"]),
+                                                         "recordLocation": {"recordKey": {"bigQueryKey": {"tableReference": ref, "rowNumber": str(offset + ri)},
+                                                                                          **({"idValues": [str(row.get(i)) for i in ids]} if ids else {})},
+                                                                            "fieldId": {"name": c}, "tableLocation": {"rowIndex": str(offset + ri)}}}]},
+                      "resourceName": "projects/%s/datasets/%s/tables/%s" % (ref["projectId"], ref["datasetId"], ref["tableId"]), "createTime": _iso()}
+                if cfg.get("includeQuote"):
+                    fd["quote"] = text[f["start"]:f["end"]]
+                findings.append(fd)
+    return processed, sum(len(str(v).encode()) for r_ in t["rows"] for v in r_.values() if v is not None)
+
+
+def _save_findings(gcs, actions, name, findings):
+    """actions[].saveFindings.outputConfig.table -> a flat Vyomi table (the real output schema is nested; this one is flat)."""
+    for a in actions or []:
+        sf = (a or {}).get("saveFindings")
+        if not sf:
+            continue
+        ref = ((sf.get("outputConfig") or {}).get("table")) or {}
+        if not (ref.get("projectId") and ref.get("datasetId")):
+            raise _bad("saveFindings.outputConfig.table needs projectId and datasetId.")
+        tid = ref.get("tableId") or "dlp_googleapis_" + datetime.now(timezone.utc).strftime("%Y_%m_%d_%H%M%S")
+        schema = [{"name": n, "type": "STRING"} for n in ("job_name", "info_type", "likelihood", "quote", "byte_start", "byte_end", "resource_name", "field_name", "row_index", "create_time")]
+        b = _bq()
+        ds = _bq().state(gcs)["datasets"].get("%s:%s" % (ref["projectId"], ref["datasetId"]))
+        old = ((ds or {}).get("tables", {}).get(tid) or {}).get("rows", [])
+        rows = list(old)
+        for f in findings:
+            cl = ((f.get("location") or {}).get("contentLocations") or [{}])[0].get("recordLocation") or {}
+            rows.append({"job_name": name, "info_type": f["infoType"]["name"], "likelihood": f["likelihood"], "quote": f.get("quote"),
+                         "byte_start": f["location"]["byteRange"]["start"], "byte_end": f["location"]["byteRange"]["end"], "resource_name": f.get("resourceName"),
+                         "field_name": (cl.get("fieldId") or {}).get("name"), "row_index": (cl.get("tableLocation") or {}).get("rowIndex"), "create_time": f["createTime"]})
+        b.put_table(gcs, ref["projectId"], ref["datasetId"], tid, schema, rows)
+
+
+def _hybrid_cfg(ij):
+    return ((ij or {}).get("storageConfig") or {}).get("hybridOptions")
+
+
+def _job_obj(name, job_cfg, state, cfg=None):
+    now = _iso()
+    return {"name": name, "type": "INSPECT_JOB", "state": state, "inspectDetails": {
+        "requestedOptions": {"jobConfig": job_cfg.get("inspectJob") or {}},
+        "result": {"processedBytes": "0", "totalEstimatedBytes": "0", "infoTypeStats": []}},
+        "createTime": now, "startTime": now}
+
+
 def _run_job(st, name, job_cfg, gcs, trigger=None):
     ij = job_cfg.get("inspectJob") or {}
     cfg = _merge_config(_tpl_cfg(st, "inspect", ij.get("inspectTemplateName")), ij.get("inspectConfig") or {})
     mn = _min_lk(cfg)
     storage = ij.get("storageConfig") or {}
-    if "cloudStorageOptions" not in storage:
-        raise _bad("Vyomi inspects Cloud Storage (storageConfig.cloudStorageOptions) only; BigQuery, Datastore and hybrid sources are not supported.")
-    objs = _gcs_objects(gcs, storage["cloudStorageOptions"])
-    stats, findings, processed = {}, [], 0
-    for bucket, oname, data, skip in objs:
-        if skip:
-            continue
-        processed += len(data)
-        text = data.decode("utf-8", "replace")
-        for f in _scan(text, cfg):
-            if _LK[f["likelihood"]] < mn:
+    kinds = [k for k in ("cloudStorageOptions", "bigQueryOptions", "hybridOptions", "datastoreOptions") if k in storage]
+    if len(kinds) != 1:
+        raise _bad("storageConfig needs exactly one of cloudStorageOptions, bigQueryOptions or hybridOptions.")
+    if kinds[0] == "datastoreOptions":
+        raise _bad("Datastore is not supported by Vyomi; use cloudStorageOptions, bigQueryOptions or hybridOptions.")
+    if kinds[0] == "hybridOptions":
+        job = _job_obj(name, job_cfg, "ACTIVE")
+        job["inspectDetails"]["result"]["hybridStats"] = {"processedCount": "0", "abortedCount": "0", "pendingCount": "0"}
+        if trigger:
+            job["jobTriggerName"] = trigger
+        st["jobs"][name] = job
+        st["findings"][name] = []
+        return job
+    stats, findings, processed, total = {}, [], 0, 0
+    if kinds[0] == "bigQueryOptions":
+        processed, total = _inspect_bq(st, cfg, mn, storage["bigQueryOptions"], gcs, findings, stats)
+    else:
+        objs = _gcs_objects(gcs, storage["cloudStorageOptions"])
+        total = sum(len(o[2]) for o in objs)
+        for bucket, oname, data, skip in objs:
+            if skip:
                 continue
-            stats[f["infoType"]] = stats.get(f["infoType"], 0) + 1
-            fd = {"infoType": {"name": f["infoType"]}, "likelihood": f["likelihood"],
-                  "location": {"byteRange": {"start": str(len(text[:f["start"]].encode())), "end": str(len(text[:f["end"]].encode()))}},
-                  "resourceName": "gs://%s/%s" % (bucket, oname), "createTime": _iso()}
-            if cfg.get("includeQuote"):
-                fd["quote"] = text[f["start"]:f["end"]]
-            findings.append(fd)
+            processed += len(data)
+            text = data.decode("utf-8", "replace")
+            for f in _scan(text, cfg):
+                if _LK[f["likelihood"]] < mn:
+                    continue
+                stats[f["infoType"]] = stats.get(f["infoType"], 0) + 1
+                fd = {"infoType": {"name": f["infoType"]}, "likelihood": f["likelihood"],
+                      "location": {"byteRange": {"start": str(len(text[:f["start"]].encode())), "end": str(len(text[:f["end"]].encode()))}},
+                      "resourceName": "gs://%s/%s" % (bucket, oname), "createTime": _iso()}
+                if cfg.get("includeQuote"):
+                    fd["quote"] = text[f["start"]:f["end"]]
+                findings.append(fd)
     cap = int((cfg.get("limits") or {}).get("maxFindingsPerRequest") or 0)
     if cap:
         findings = findings[:cap]
-    now = _iso()
-    job = {"name": name, "type": "INSPECT_JOB", "state": "DONE", "inspectDetails": {
-        "requestedOptions": {"jobConfig": job_cfg.get("inspectJob") or {}},
-        "result": {"processedBytes": str(processed), "totalEstimatedBytes": str(sum(len(o[2]) for o in objs)),
-                   "infoTypeStats": [{"infoType": {"name": k}, "count": str(v)} for k, v in sorted(stats.items())]}},
-        "createTime": now, "startTime": now, "endTime": now}
+    _save_findings(gcs, ij.get("actions"), name, findings)
+    job = _job_obj(name, job_cfg, "DONE")
+    job["inspectDetails"]["result"] = {"processedBytes": str(processed), "totalEstimatedBytes": str(total),
+                                       "infoTypeStats": [{"infoType": {"name": k}, "count": str(v)} for k, v in sorted(stats.items())]}
+    job["endTime"] = job["createTime"]
     if trigger:
         job["jobTriggerName"] = trigger
     st["jobs"][name] = job
@@ -716,17 +1036,136 @@ def _run_job(st, name, job_cfg, gcs, trigger=None):
     return job
 
 
+# ───────────────────────────── hybrid inspection ─────────────────────────────
+def _hybrid_inspect(st, job_name, payload):
+    job = st["jobs"][job_name]
+    if job["state"] != "ACTIVE" or not _hybrid_cfg((job["inspectDetails"]["requestedOptions"] or {}).get("jobConfig")) and "hybridStats" not in job["inspectDetails"]["result"]:
+        raise _E(400, "FAILED_PRECONDITION", "Job %s is not an active hybrid job." % job_name)
+    hybrid = _hybrid_cfg(job["inspectDetails"]["requestedOptions"]["jobConfig"]) or {}
+    hi = payload.get("hybridItem") or {}
+    item, fd = hi.get("item") or {}, hi.get("findingDetails") or {}
+    if not item:
+        raise _bad("hybridItem.item is required.")
+    labels = {**(hybrid.get("labels") or {}), **(fd.get("labels") or {})}
+    for k in hybrid.get("requiredFindingLabelKeys") or []:
+        if k not in labels:
+            raise _bad("The finding labels must contain the required key '%s'." % k)
+    cfg = _merge_config(_tpl_cfg(st, "inspect", ((job["inspectDetails"]["requestedOptions"]["jobConfig"]) or {}).get("inspectTemplateName")),
+                        ((job["inspectDetails"]["requestedOptions"]["jobConfig"]) or {}).get("inspectConfig") or {})
+    cd = fd.get("containerDetails") or {}
+    fs = _findings_for_item(item, cfg)
+    for f in fs:
+        f["location"]["container"] = cd
+        f["labels"] = labels
+        f["resourceName"] = cd.get("fullPath") or cd.get("relativePath") or ""
+        if fd.get("rowOffset") is not None:
+            f["location"]["rowOffset"] = fd["rowOffset"]
+    st["findings"][job_name].extend(fs)
+    r = job["inspectDetails"]["result"]
+    counts = {x["infoType"]["name"]: int(x["count"]) for x in r["infoTypeStats"]}
+    for f in fs:
+        counts[f["infoType"]["name"]] = counts.get(f["infoType"]["name"], 0) + 1
+    r["infoTypeStats"] = [{"infoType": {"name": k}, "count": str(v)} for k, v in sorted(counts.items())]
+    r["processedBytes"] = str(int(r["processedBytes"]) + len((item.get("value") or json.dumps(item.get("table") or {})).encode()))
+    r["hybridStats"]["processedCount"] = str(int(r["hybridStats"]["processedCount"]) + 1)
+    return {}
+
+
+# ───────────────────────────── risk analysis ─────────────────────────────
+_RISK_BUCKETS = [(1, 1), (2, 2), (3, 3), (4, 4), (5, 5), (6, 10), (11, 20), (21, 50), (51, 100), (101, 500), (501, 1000), (1001, 5000), (5001, None)]
+
+
+def _rv(v):
+    if v is None:
+        return {}
+    if isinstance(v, bool):
+        return {"booleanValue": v}
+    if isinstance(v, int):
+        return {"integerValue": str(v)}
+    if isinstance(v, float):
+        return {"floatValue": v}
+    return {"stringValue": str(v)}
+
+
+def _bucket_of(size):
+    for i, (lo, hi) in enumerate(_RISK_BUCKETS):
+        if size >= lo and (hi is None or size <= hi):
+            return i
+    return len(_RISK_BUCKETS) - 1
+
+
+def _run_risk(st, name, job_cfg, gcs):
+    rj = job_cfg.get("riskJob") or {}
+    pm = rj.get("privacyMetric") or {}
+    kinds = [k for k in pm if k.endswith("Config")]
+    if len(kinds) != 1:
+        raise _bad("riskJob.privacyMetric needs exactly one metric config.")
+    kind = kinds[0]
+    if kind not in ("kAnonymityConfig", "lDiversityConfig"):
+        raise _bad("%s is not supported by Vyomi (supported: kAnonymityConfig, lDiversityConfig)." % kind)
+    mc = pm[kind] or {}
+    quasi = [(q or {}).get("name") for q in mc.get("quasiIds") or []]
+    if not quasi or not all(quasi):
+        raise _bad("%s.quasiIds needs at least one field." % kind)
+    ds, t = _bq_table(gcs, rj.get("sourceTable"), "sourceTable")
+    cols = {f["name"] for f in t["schema"]}
+    sens = None
+    if kind == "lDiversityConfig":
+        sens = (mc.get("sensitiveAttribute") or {}).get("name")
+        if not sens:
+            raise _bad("lDiversityConfig.sensitiveAttribute is required.")
+    for f in quasi + ([sens] if sens else []):
+        if f not in cols:
+            raise _bad("Field '%s' was not found in table %s." % (f, t["id"]))
+    classes = {}
+    for row in t["rows"]:
+        classes.setdefault(tuple(row.get(q) for q in quasi), []).append(row)
+    buckets = {}
+    for key, rows in sorted(classes.items(), key=lambda kv: (-len(kv[1]), [str(x) for x in kv[0]])):
+        size = len(rows)
+        entry = {"quasiIdsValues": [_rv(v) for v in key], "equivalenceClassSize": str(size)}
+        if kind == "lDiversityConfig":
+            freq = {}
+            for r_ in rows:
+                freq[r_.get(sens)] = freq.get(r_.get(sens), 0) + 1
+            entry["topSensitiveValues"] = [{"value": _rv(v), "count": str(c)} for v, c in sorted(freq.items(), key=lambda kv: (-kv[1], str(kv[0])))[:10]]
+            entry["numDistinctSensitiveValues"] = str(len(freq))
+            bi = _bucket_of(len(freq))
+        else:
+            bi = _bucket_of(size)
+        b = buckets.setdefault(bi, {"records": 0, "values": [], "classes": 0})
+        b["records"] += size
+        b["classes"] += 1
+        if len(b["values"]) < 100:
+            b["values"].append(entry)
+    out = []
+    for bi in sorted(buckets):
+        lo, hi = _RISK_BUCKETS[bi]
+        b = buckets[bi]
+        lk, hk = ("equivalenceClassSizeLowerBound", "equivalenceClassSizeUpperBound") if kind == "kAnonymityConfig" else ("sensitiveValueFrequencyLowerBound", "sensitiveValueFrequencyUpperBound")
+        out.append({lk: str(lo), **({hk: str(hi)} if hi is not None else {}), "bucketSize": str(b["records"]), "bucketValues": b["values"], "bucketValueCount": str(b["classes"])})
+    res = {"kAnonymityResult": {"equivalenceClassHistogramBuckets": out}} if kind == "kAnonymityConfig" else {"lDiversityResult": {"sensitiveValueFrequencyHistogramBuckets": out}}
+    now = _iso()
+    job = {"name": name, "type": "RISK_ANALYSIS_JOB", "state": "DONE", "createTime": now, "startTime": now, "endTime": now,
+           "riskDetails": {"requestedPrivacyMetric": pm, "requestedSourceTable": rj["sourceTable"], "requestedOptions": {"jobConfig": rj}, **res}}
+    st["jobs"][name] = job
+    st["findings"][name] = []
+    return job
+
+
 def _jobs(st, store_gcs, parent, method, rest, verb, payload, q):
     if not rest:
         if method == "POST":
             if not payload.get("inspectJob") and not payload.get("riskJob"):
-                raise _bad("inspectJob is required.")
-            if payload.get("riskJob"):
-                raise _bad("riskJob (risk analysis) is not supported by Vyomi.")
-            jid = _mk_id(payload.get("jobId")) if payload.get("jobId") else "i-" + uuid.uuid4().hex[:16]
+                raise _bad("inspectJob or riskJob is required.")
+            if payload.get("inspectJob") and payload.get("riskJob"):
+                raise _bad("Only one of inspectJob and riskJob may be set.")
+            jid = _mk_id(payload.get("jobId")) if payload.get("jobId") else ("r-" if payload.get("riskJob") else "i-") + uuid.uuid4().hex[:16]
             name = "%s/dlpJobs/%s" % (parent, jid)
             if name in st["jobs"]:
                 raise _E(409, "ALREADY_EXISTS", "Job already exists: %s" % name)
+            if payload.get("riskJob"):
+                return _run_risk(st, name, payload, store_gcs)
             if payload.get("inspectTemplateName") and not payload.get("inspectJob", {}).get("inspectTemplateName"):
                 payload["inspectJob"]["inspectTemplateName"] = payload["inspectTemplateName"]
             return _run_job(st, name, payload, store_gcs)
@@ -739,17 +1178,33 @@ def _jobs(st, store_gcs, parent, method, rest, verb, payload, q):
             m = re.search(r"trigger_name\s*=\s*([^\s]+)", flt)
             if m:
                 items = [j for j in items if j.get("jobTriggerName") == m.group(1).strip('"')]
+            m = re.search(r"type\s*=\s*(\w+)", q.get("type") or "") if q.get("type") else None
+            if q.get("type"):
+                items = [j for j in items if j["type"] == q["type"]]
             return _page(sorted(items, key=lambda j: j["createTime"]), q, "jobs")
         raise _E(405, "UNIMPLEMENTED", "Method %s not allowed." % method)
     name = "%s/dlpJobs/%s" % (parent, rest[0])
     if name not in st["jobs"]:
         raise _E(404, "NOT_FOUND", "Job not found: %s" % name)
+    job = st["jobs"][name]
     if len(rest) == 2 and rest[1] == "vyomiFindings" and method == "GET":
         return _page(st["findings"].get(name, []), q, "findings")
-    if verb in ("cancel", "finish") and method == "POST":
+    if verb == "hybridInspect" and method == "POST":
+        return _hybrid_inspect(st, name, payload)
+    if verb == "finish" and method == "POST":
+        if "hybridStats" not in (job.get("inspectDetails") or {}).get("result", {}):
+            raise _E(400, "FAILED_PRECONDITION", "Only hybrid jobs can be finished.")
+        if job["state"] == "ACTIVE":
+            job["state"] = "DONE"
+            job["endTime"] = _iso()
+        return {}
+    if verb == "cancel" and method == "POST":
+        if job["state"] in ("ACTIVE", "RUNNING", "PENDING"):
+            job["state"] = "CANCELED"
+            job["endTime"] = _iso()
         return {}
     if method == "GET":
-        return st["jobs"][name]
+        return job
     if method == "DELETE":
         st["jobs"].pop(name)
         st["findings"].pop(name, None)
@@ -765,6 +1220,9 @@ def _triggers(st, gcs, parent, method, rest, verb, payload, q):
                 raise _bad("jobTrigger.inspectJob is required.")
             if not jt.get("triggers"):
                 raise _bad("jobTrigger.triggers must hold at least one trigger (schedule or manual).")
+            hy = _hybrid_cfg(jt["inspectJob"])
+            if hy is not None and len((jt["inspectJob"].get("storageConfig") or {})) != 1:
+                raise _bad("A hybrid job trigger's storageConfig holds only hybridOptions.")
             tid = payload.get("triggerId") or ("t-" + uuid.uuid4().hex[:16])
             if not _ID_RE.match(tid):
                 raise _bad("The id must match [a-zA-Z\\d-_]+ and be at most 100 characters.")
@@ -787,6 +1245,13 @@ def _triggers(st, gcs, parent, method, rest, verb, payload, q):
             raise _E(400, "FAILED_PRECONDITION", "Trigger is cancelled.")
         jname = "%s/dlpJobs/%s" % (parent, payload.get("jobId") or ("i-" + uuid.uuid4().hex[:16]))
         return _run_job(st, jname, {"inspectJob": t["inspectJob"]}, gcs, trigger=name)
+    if verb == "hybridInspect" and method == "POST":
+        if _hybrid_cfg(t["inspectJob"]) is None:
+            raise _E(400, "FAILED_PRECONDITION", "Trigger %s is not a hybrid job trigger." % name)
+        job = next((j for j in st["jobs"].values() if j.get("jobTriggerName") == name and j["state"] == "ACTIVE"), None)
+        if job is None:      # a hybrid trigger starts its job on the first hybridInspect
+            job = _run_job(st, "%s/dlpJobs/i-%s" % (parent, uuid.uuid4().hex[:16]), {"inspectJob": t["inspectJob"]}, gcs, trigger=name)
+        return _hybrid_inspect(st, job["name"], payload)
     if method == "GET":
         return t
     if method == "PATCH":
@@ -803,7 +1268,243 @@ def _triggers(st, gcs, parent, method, rest, verb, payload, q):
     raise _E(405, "UNIMPLEMENTED", "Method %s not allowed." % method)
 
 
-def dispatch(store, method, path, query=None, headers=None, body=b"", gcs=None):
+# ───────────────────────────── discovery configs + data profiles ─────────────────────────────
+_SENS = {"GCP_CREDENTIALS": 3, "AWS_CREDENTIALS": 3, "GCP_API_KEY": 3, "US_SOCIAL_SECURITY_NUMBER": 3, "CREDIT_CARD_NUMBER": 3, "EMAIL_ADDRESS": 2,
+         "PHONE_NUMBER": 2, "IP_ADDRESS": 2}
+_SENS_NAME = {1: "SENSITIVITY_LOW", 2: "SENSITIVITY_MODERATE", 3: "SENSITIVITY_HIGH"}
+_RISK_NAME = {1: "RISK_LOW", 2: "RISK_MODERATE", 3: "RISK_HIGH"}
+PROFILE_MIN_SHARE = 0.5
+
+
+def _score(n):
+    return {"score": _SENS_NAME[n]}, {"score": _RISK_NAME[n]}
+
+
+def _pid(res):
+    return hashlib.sha256(res.encode()).hexdigest()[:24]
+
+
+def _classify_values(values, cfg):
+    """-> (best infoType | None, prevalence%, {infoType: count}) over a column's non-null values."""
+    counts, n = {}, 0
+    for v in values:
+        if v is None:
+            continue
+        n += 1
+        seen = {f["infoType"] for f in _scan(str(v), cfg)}
+        for t in seen:
+            counts[t] = counts.get(t, 0) + 1
+    if not n or not counts:
+        return None, 0, counts, n
+    t, c = max(sorted(counts.items()), key=lambda kv: kv[1])
+    return (t if c / n >= PROFILE_MIN_SHARE else None), int(round(100 * c / n)), counts, n
+
+
+def _rx_ok(rx, text):
+    return True if not rx else re.fullmatch(rx, text) is not None
+
+
+def _bq_targets(gcs, target):
+    f = (target or {}).get("filter") or {}
+    pats = ((f.get("tables") or {}).get("includeRegexes") or {}).get("patterns")
+    out = []
+    for key, ds in _bq().state(gcs)["datasets"].items():
+        for tid in ds["tables"]:
+            if pats is None or any((not x.get("projectId") or x["projectId"] == ds["project"]) and _rx_ok(x.get("datasetIdRegex"), ds["id"])
+                                   and _rx_ok(x.get("tableIdRegex"), tid) for x in pats):
+                out.append((ds, ds["tables"][tid]))
+    return out
+
+
+def _gcs_buckets(gcs, target):
+    f = (target or {}).get("filter") or {}
+    ref = f.get("cloudStorageResourceReference")
+    pats = ((f.get("collection") or {}).get("includeRegexes") or {}).get("patterns")
+    names = []
+    try:
+        from core import gcp_storage_core as g
+    except ImportError:   # pragma: no cover
+        import gcp_storage_core as g  # type: ignore
+    allb = [b["name"] for b in (json.loads(g.dispatch(gcs, "GET", "/storage/v1/b", {"project": "_"}, {}, b"").body).get("items") or [])] if gcs else []
+    for b in allb:
+        if ref:
+            if ref.get("bucketName") == b:
+                names.append(b)
+        elif pats is None or any(_rx_ok(((x.get("cloudStorageRegex") or {}).get("bucketNameRegex")), b) for x in pats):
+            names.append(b)
+    return names
+
+
+def _profile_table(st, gcs, parent, project, ds, t, cfg_name):
+    cfg = {"minLikelihood": "POSSIBLE"}
+    now = _iso()
+    res = "//bigquery.googleapis.com/projects/%s/datasets/%s/tables/%s" % (ds["project"], ds["id"], t["id"])
+    tname = "%s/tableDataProfiles/%s" % (parent, _pid(res))
+    top, found = 0, {}
+    cols = []
+    for f in t["schema"]:
+        it, prev, counts, n = _classify_values([r.get(f["name"]) for r in t["rows"]], cfg)
+        sens = _SENS.get(it, 1) if it else 1
+        top = max(top, sens if it else 0)
+        if it:
+            found[it] = max(found.get(it, 0), prev)
+        nulls = sum(1 for r in t["rows"] if r.get(f["name"]) is None)
+        vals = [r.get(f["name"]) for r in t["rows"] if r.get(f["name"]) is not None]
+        ss, rs = _score(sens)
+        cn = "%s/columnDataProfiles/%s" % (parent, _pid(res + "#" + f["name"]))
+        cols.append({"name": cn, "tableDataProfile": tname, "tableFullResource": res, "state": "DONE", "profileStatus": {"status": {}, "timestamp": now},
+                     "profileLastGenerated": now, "column": f["name"], "datasetProject": ds["project"], "datasetLocation": ds["location"],
+                     "datasetId": ds["id"], "tableId": t["id"], "sensitivityScore": ss, "dataRiskLevel": rs, "columnType": "COLUMN_" + {"INTEGER": "INT64", "FLOAT": "FLOAT64"}.get(f["type"], f["type"]),
+                     "policyState": "COLUMN_POLICY_STATE_UNSPECIFIED", "estimatedNullPercentage": "NULL_PERCENTAGE_LEVEL_UNSPECIFIED" if not t["rows"] else
+                     ("NULL_PERCENTAGE_VERY_LOW" if nulls * 100 // len(t["rows"]) < 5 else "NULL_PERCENTAGE_LOW" if nulls * 100 // len(t["rows"]) < 20 else
+                      "NULL_PERCENTAGE_MEDIUM" if nulls * 100 // len(t["rows"]) < 60 else "NULL_PERCENTAGE_HIGH"),
+                     "estimatedUniquenessScore": "UNIQUENESS_SCORE_UNSPECIFIED" if not vals else ("UNIQUENESS_SCORE_HIGH" if len(set(map(str, vals))) * 100 // len(vals) >= 95 else
+                                                                                                  "UNIQUENESS_SCORE_MEDIUM" if len(set(map(str, vals))) * 100 // len(vals) >= 50 else "UNIQUENESS_SCORE_LOW"),
+                     **({"columnInfoType": {"infoType": {"name": it}, "estimatedPrevalence": prev}} if it else {}),
+                     "otherMatches": [{"infoType": {"name": k}, "estimatedPrevalence": int(100 * v / max(n, 1))} for k, v in sorted(counts.items()) if k != it]})
+    for c in cols:
+        st["cprofiles"][c["name"]] = c
+    ss, rs = _score(top or 1)
+    st["tprofiles"][tname] = {"name": tname, "projectDataProfile": "%s/projectDataProfiles/%s" % ("/".join(parent.split("/")[:2]), project), "datasetProject": ds["project"],
+                              "datasetLocation": ds["location"], "datasetId": ds["id"], "tableId": t["id"], "fullResource": res, "profileStatus": {"status": {}, "timestamp": now},
+                              "state": "DONE", "sensitivityScore": ss, "dataRiskLevel": rs,
+                              "predictedInfoTypes": [{"infoType": {"name": k}, "estimatedPrevalence": v} for k, v in sorted(found.items())], "otherInfoTypes": [],
+                              "configSnapshot": {"discoveryConfig": cfg_name}, "lastModifiedTime": str(t.get("lastModifiedTime")), "createTime": str(t.get("creationTime")),
+                              "expirationTime": None, "scannedColumnCount": str(len(t["schema"])), "failedColumnCount": "0",
+                              "tableSizeBytes": str(len(json.dumps(t["rows"]))), "rowCount": str(len(t["rows"])), "encryptionStatus": "ENCRYPTION_STATUS_UNSPECIFIED",
+                              "resourceVisibility": "RESOURCE_VISIBILITY_RESTRICTED", "profileLastGenerated": now, "resourceLabels": dict(t.get("labels") or {}),
+                              "datasetLocationLabels": None}
+    for k in ("expirationTime", "datasetLocationLabels"):
+        st["tprofiles"][tname].pop(k)
+
+
+def _profile_bucket(st, gcs, parent, project, bucket, cfg_name):
+    objs = _gcs_objects(gcs, {"fileSet": {"url": "gs://%s/*" % bucket}})
+    now = _iso()
+    res = "//storage.googleapis.com/projects/_/buckets/%s" % bucket
+    found, top = {}, 0
+    for b, n, data, skip in objs:
+        if skip:
+            continue
+        for f in _scan(data.decode("utf-8", "replace"), {"minLikelihood": "POSSIBLE"}):
+            found[f["infoType"]] = found.get(f["infoType"], 0) + 1
+    for t in found:
+        top = max(top, _SENS.get(t, 1))
+    ss, rs = _score(top or 1)
+    fname = "%s/fileStoreDataProfiles/%s" % (parent, _pid(res))
+    st["fprofiles"][fname] = {"name": fname, "dataSourceType": {"dataSource": "google/storage/bucket"}, "projectDataProfile": "%s/projectDataProfiles/%s" % ("/".join(parent.split("/")[:2]), project),
+                              "projectId": project, "fileStoreLocation": "global", "dataStorageLocations": ["global"], "locationType": "REGION", "fileStorePath": "gs://" + bucket,
+                              "fullResource": res, "configSnapshot": {"discoveryConfig": cfg_name}, "profileStatus": {"status": {}, "timestamp": now}, "state": "DONE",
+                              "profileLastGenerated": now, "resourceVisibility": "RESOURCE_VISIBILITY_RESTRICTED", "sensitivityScore": ss, "dataRiskLevel": rs,
+                              "createTime": now, "lastModifiedTime": now, "fileClusterSummaries": [], "resourceAttributes": {}, "resourceLabels": {},
+                              "fileStoreInfoTypeSummaries": [{"infoType": {"name": k}} for k in sorted(found)],
+                              "fileStoreIsEmpty": not objs, "fileCount": str(len(objs))}
+
+
+def _run_discovery(st, gcs, cfg):
+    parent = cfg["name"].rsplit("/discoveryConfigs/", 1)[0]
+    project = parent.split("/")[1]
+    n = 0
+    for tg in cfg.get("targets") or []:
+        if "bigQueryTarget" in tg:
+            for ds, t in _bq_targets(gcs, tg["bigQueryTarget"]):
+                _profile_table(st, gcs, parent, project, ds, t, cfg["name"])
+                n += 1
+        elif "cloudStorageTarget" in tg:
+            for b in _gcs_buckets(gcs, tg["cloudStorageTarget"]):
+                _profile_bucket(st, gcs, parent, project, b, cfg["name"])
+                n += 1
+    cfg["lastRunTime"] = _iso()
+    return n
+
+
+def _discovery(st, gcs, parent, method, rest, verb, payload, q):
+    if not parent.startswith("projects/") or "/locations/" not in parent:
+        raise _bad("Discovery configs and profiles need a projects/{p}/locations/{l} parent.")
+    if not rest:
+        if method == "POST":
+            c = json.loads(json.dumps(payload.get("discoveryConfig") or {}))
+            if not c.get("targets"):
+                raise _bad("discoveryConfig.targets must hold at least one target.")
+            for tg in c["targets"]:
+                if not any(k in tg for k in ("bigQueryTarget", "cloudStorageTarget")):
+                    raise _bad("A discovery target must set bigQueryTarget or cloudStorageTarget (Vyomi supports these two).")
+            if c.get("status") not in (None, "RUNNING", "PAUSED"):
+                raise _bad("discoveryConfig.status must be RUNNING or PAUSED.")
+            cid = payload.get("configId") or ("c-" + uuid.uuid4().hex[:12])
+            if not _ID_RE.match(cid):
+                raise _bad("The id must match [a-zA-Z\\d-_]+ and be at most 100 characters.")
+            name = "%s/discoveryConfigs/%s" % (parent, cid)
+            if name in st["discovery"]:
+                raise _E(409, "ALREADY_EXISTS", "Discovery config already exists: %s" % name)
+            now = _iso()
+            c.update(name=name, status=c.get("status") or "RUNNING", createTime=now, updateTime=now, errors=[])
+            st["discovery"][name] = c
+            if c["status"] == "RUNNING":
+                _run_discovery(st, gcs, c)
+            return c
+        if method == "GET":
+            return _page(sorted((c for n, c in st["discovery"].items() if n.startswith(parent + "/discoveryConfigs/")), key=lambda c: c["createTime"]), q, "discoveryConfigs")
+        raise _E(405, "UNIMPLEMENTED", "Method %s not allowed." % method)
+    name = "%s/discoveryConfigs/%s" % (parent, rest[0])
+    if name not in st["discovery"]:
+        raise _E(404, "NOT_FOUND", "Discovery config not found: %s" % name)
+    c = st["discovery"][name]
+    if method == "GET":
+        return c
+    if method == "PATCH":
+        upd = payload.get("discoveryConfig") or {}
+        mask = [m.strip() for m in (payload.get("updateMask") or "").split(",") if m.strip()]
+        for k in (mask or list(upd)):
+            if k in upd and k not in ("name", "createTime"):
+                c[k] = upd[k]
+        if c["status"] not in ("RUNNING", "PAUSED"):
+            raise _bad("discoveryConfig.status must be RUNNING or PAUSED.")
+        c["updateTime"] = _iso()
+        if c["status"] == "RUNNING":
+            _run_discovery(st, gcs, c)
+        return c
+    if method == "DELETE":
+        st["discovery"].pop(name)
+        return {}
+    raise _E(405, "UNIMPLEMENTED", "Method %s not allowed." % method)
+
+
+def _profiles(st, coll, parent, method, rest, q):
+    store = st[{"tableDataProfiles": "tprofiles", "columnDataProfiles": "cprofiles", "fileStoreDataProfiles": "fprofiles"}[coll]]
+    key = {"tableDataProfiles": "tableDataProfiles", "columnDataProfiles": "columnDataProfiles", "fileStoreDataProfiles": "fileStoreDataProfiles"}[coll]
+    if not rest:
+        if method != "GET":
+            raise _E(405, "UNIMPLEMENTED", "Method %s not allowed." % method)
+        items = [v for n, v in store.items() if n.startswith(parent + "/%s/" % coll)]
+        flt = q.get("filter") or ""
+        for fld, k in (("table_id", "tableId"), ("dataset_id", "datasetId"), ("column", "column"), ("state", "state")):
+            m = re.search(r"\b%s\s*=\s*\"?([^\s\"]+)\"?" % fld, flt)
+            if m:
+                items = [v for v in items if v.get(k) == m.group(1)]
+        m = re.search(r"sensitivity_level\s*=\s*(\w+)", flt)
+        if m:
+            items = [v for v in items if (v.get("sensitivityScore") or {}).get("score") == m.group(1)]
+        order = q.get("orderBy") or ""
+        if order.startswith("sensitivity_level"):
+            rank = {"SENSITIVITY_HIGH": 3, "SENSITIVITY_MODERATE": 2, "SENSITIVITY_LOW": 1}
+            items.sort(key=lambda v: (-rank.get((v.get("sensitivityScore") or {}).get("score"), 0)), reverse=order.endswith("asc") is False and False)
+        return _page(items, q, key)
+    name = "%s/%s/%s" % (parent, coll, rest[0])
+    if name not in store:
+        raise _E(404, "NOT_FOUND", "Profile not found: %s" % name)
+    if method == "GET":
+        return store[name]
+    if method == "DELETE":
+        v = store.pop(name)
+        if coll == "tableDataProfiles":
+            for cn in [n for n, c in st["cprofiles"].items() if c["tableDataProfile"] == name]:
+                del st["cprofiles"][cn]
+        return {}
+    raise _E(405, "UNIMPLEMENTED", "Method %s not allowed." % method)
+
+
+def dispatch(store, method, path, query=None, headers=None, body=b"", gcs=None, kms=None):
     query, method = query or {}, method.upper()
     try:
         p = path.split("?", 1)[0].strip("/")
@@ -844,10 +1545,10 @@ def dispatch(store, method, path, query=None, headers=None, body=b"", gcs=None):
                 if verb == "deidentify":
                     if not payload.get("item"):
                         raise _bad("item is required.")
-                    return Resp(200, _deidentify(payload, st))
+                    return Resp(200, _deidentify(payload, st, kms))
                 if not payload.get("item"):
                     raise _bad("item is required.")
-                return Resp(200, _reidentify(payload, st))
+                return Resp(200, _reidentify(payload, st, kms))
             if coll == "inspectTemplates":
                 return Resp(200, _template_crud(st, "inspect", "inspectTemplate", coll, parent_s, method, rest, verb, payload, query))
             if coll == "deidentifyTemplates":
@@ -856,6 +1557,10 @@ def dispatch(store, method, path, query=None, headers=None, body=b"", gcs=None):
                 return Resp(200, _triggers(st, gcs, parent_s, method, rest, verb, payload, query))
             if coll == "dlpJobs":
                 return Resp(200, _jobs(st, gcs, parent_s, method, rest, verb, payload, query))
+            if coll == "discoveryConfigs":
+                return Resp(200, _discovery(st, gcs, parent_s, method, rest, verb, payload, query))
+            if coll in ("tableDataProfiles", "columnDataProfiles", "fileStoreDataProfiles"):
+                return Resp(200, _profiles(st, coll, parent_s, method, rest, query))
             raise _E(404, "NOT_FOUND", "Unknown path: %s" % path)
     except _E as e:
         return _err(e)

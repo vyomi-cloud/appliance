@@ -76,6 +76,7 @@ PRIVATE_LINK = {
     "microsoft.cognitiveservices/accounts": {"account": "privatelink.cognitiveservices.azure.com"},
     "microsoft.web/sites": {"sites": "privatelink.azurewebsites.net"},
     "microsoft.containerservice/managedclusters": {"management": "privatelink.eastus.azmk8s.io"},
+    "microsoft.keyvault/managedhsms": {"managedhsm": "privatelink.managedhsm.azure.net"},
 }
 # resource types whose own engine owns the privateEndpointConnections list (not mirrored as flat children here)
 OWN_ENGINE_PEC: set = set()
@@ -1050,4 +1051,4 @@ def pec_request(state: dict, method: str, sub: str, rg: str, chain: list, payloa
     return _err(405, "MethodNotAllowed", f"{method} not allowed.")
 
 
-OWN_ENGINE_TARGETS = {"microsoft.appconfiguration/configurationstores", "microsoft.cognitiveservices/accounts"}
+OWN_ENGINE_TARGETS = {"microsoft.appconfiguration/configurationstores", "microsoft.cognitiveservices/accounts", "microsoft.keyvault/managedhsms"}

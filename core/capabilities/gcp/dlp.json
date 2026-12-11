@@ -20,13 +20,13 @@
  },
  "gcp.dlp.deidentify": {
   "tier": "pro",
-  "title": "Sensitive Data Protection \u2014 content.deidentify / reidentify: replace, replaceWithInfoType, redact, characterMask, cryptoHash (HMAC-SHA256), format-preserving crypto replace with surrogate + reidentify, table field transformations, deidentify templates",
+  "title": "Sensitive Data Protection \u2014 content.deidentify / reidentify: replace, replaceWithInfoType, redact, characterMask, cryptoHash (HMAC-SHA256), format-preserving crypto replace with surrogate + reidentify, table field transformations, dateShift (fixed or context-keyed), fixed-size and custom bucketing, time part, KMS-wrapped keys, deidentify templates",
   "level": {
    "nano": "limited",
    "offline": "limited"
   },
   "limitations": [
-   "Format-preserving encryption is a Feistel construction over the chosen alphabet, reversible and deterministic per key, but NOT NIST FF1 and not ciphertext-compatible with Google. KMS-wrapped keys, dateShift, bucketing and time-part transformations are refused with 400."
+   "Format-preserving encryption is a Feistel construction over the chosen alphabet, reversible and deterministic per key, but NOT NIST FF1 and not ciphertext-compatible with Google. KMS-wrapped keys are unwrapped through the simulator's Cloud KMS (decrypt of the wrapped data key). cryptoDeterministicConfig (AES-SIV) is refused with 400. Bucket labels ('10-20', '-10', '89+') follow the documentation text and are unverified against a real call."
   ],
   "api": [
    "content.deidentify",
@@ -38,7 +38,8 @@
    "deidentifyTemplates.delete"
   ],
   "tests": [
-   "tests/conformance/test_gcp_dlp_core.py"
+   "tests/conformance/test_gcp_dlp_core.py",
+   "tests/conformance/test_gcp_dlp_wave2.py"
   ]
  },
  "gcp.dlp.templates": {
@@ -62,13 +63,13 @@
  },
  "gcp.dlp.jobs": {
   "tier": "pro",
-  "title": "Sensitive Data Protection \u2014 inspection jobs and job triggers over Cloud Storage objects in the simulator (dlpJobs create/get/list/delete, jobTriggers CRUD + activate), per-infoType stats and per-object findings",
+  "title": "Sensitive Data Protection \u2014 inspection jobs over Cloud Storage objects and BigQuery tables, risk analysis jobs (k-anonymity, l-diversity), hybrid jobs, job triggers (dlpJobs create/get/list/delete/finish/hybridInspect, jobTriggers CRUD + activate + hybridInspect), saveFindings to a BigQuery table",
   "level": {
    "nano": "limited",
    "offline": "limited"
   },
   "limitations": [
-   "Cloud Storage sources only (fileSet url or regexFileSet); BigQuery, Datastore and hybrid sources and risk-analysis jobs are refused. Jobs finish synchronously (state DONE on create) and triggers do not fire on their schedule: a trigger runs when :activate is called. Findings are read through the Vyomi extension GET dlpJobs/{id}/vyomiFindings; saveFindings/Pub/Sub actions are not executed."
+   "Cloud Storage, BigQuery and hybrid sources; Datastore is refused. Jobs finish synchronously (DONE on create); hybrid jobs stay ACTIVE until :finish. Triggers do not fire on their schedule: a trigger runs when :activate is called. saveFindings writes a flat Vyomi table (not Google's nested output schema); Pub/Sub and other actions are not executed. Risk analysis supports kAnonymityConfig and lDiversityConfig only, with bucket boundaries from the documentation; l-diversity counts distinct sensitive values per class. Findings are read through the Vyomi extension GET dlpJobs/{id}/vyomiFindings."
   ],
   "api": [
    "dlpJobs.create",
@@ -80,10 +81,43 @@
    "jobTriggers.list",
    "jobTriggers.patch",
    "jobTriggers.delete",
-   "jobTriggers.activate"
+   "jobTriggers.activate",
+   "dlpJobs.finish",
+   "dlpJobs.hybridInspect",
+   "jobTriggers.hybridInspect"
   ],
   "tests": [
-   "tests/conformance/test_gcp_dlp_core.py"
+   "tests/conformance/test_gcp_dlp_core.py",
+   "tests/conformance/test_gcp_dlp_wave2.py"
+  ]
+ },
+ "gcp.dlp.profiles": {
+  "tier": "pro",
+  "title": "Sensitive Data Protection \u2014 discovery configurations (BigQuery and Cloud Storage targets) that generate table, column and Cloud Storage bucket data profiles with predicted infoTypes, sensitivity and data risk",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Vyomi heuristics, not Google's profiler: a column's predicted infoType needs at least 50% of its non-null values to match a built-in detector; sensitivity comes from the infoType; no scheduling (profiles are generated when a RUNNING configuration is created, updated or resumed); no org or folder parents, project data profiles or cadence conditions; visibility is always RESOURCE_VISIBILITY_RESTRICTED. Deleting a configuration keeps its profiles."
+  ],
+  "api": [
+   "discoveryConfigs.create",
+   "discoveryConfigs.get",
+   "discoveryConfigs.list",
+   "discoveryConfigs.patch",
+   "discoveryConfigs.delete",
+   "tableDataProfiles.get",
+   "tableDataProfiles.list",
+   "tableDataProfiles.delete",
+   "columnDataProfiles.get",
+   "columnDataProfiles.list",
+   "fileStoreDataProfiles.get",
+   "fileStoreDataProfiles.list",
+   "fileStoreDataProfiles.delete"
+  ],
+  "tests": [
+   "tests/conformance/test_gcp_dlp_wave2.py"
   ]
  }
 }
