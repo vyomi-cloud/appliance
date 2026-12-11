@@ -249,8 +249,8 @@ def _field(entry, path):
         return (entry.get("resource") or {}).get("labels", {}).get(path.split(".", 2)[2])
     if path.startswith("labels."):
         return entry.get("labels", {}).get(path.split(".", 1)[1])
-    if path.startswith("jsonPayload."):
-        cur = entry.get("jsonPayload")
+    if path.startswith(("jsonPayload.", "protoPayload.", "httpRequest.")):
+        cur = entry.get(path.split(".", 1)[0])
         for part in path.split(".")[1:]:
             if isinstance(cur, dict):
                 cur = cur.get(part)

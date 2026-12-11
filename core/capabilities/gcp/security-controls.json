@@ -1,33 +1,83 @@
 {
  "$doc": "Vyomi capability registry — Cloud Armor, VPC Service Controls and Identity-Aware Proxy. See aws/s3.json for the contract. Core: core/gcp_security_core.py (+ core/gcp_cel_core.py). Deterministic Vyomi rule engines, not Google's managed services (grade C: unit-tested offline, not differential-tested against the real services).",
  "gcp.security-controls.cloud-armor": {
-  "title": "Cloud Armor security policies — rules with priorities, CEL match expressions, preset WAF signature sets, allow/deny/throttle/rate_based_ban, preview mode, and a sample-request evaluator",
-  "level": { "nano": "limited", "offline": "limited" },
+  "title": "Cloud Armor security policies — rules with priorities, CEL match expressions, preset WAF signature sets, allow/deny/throttle/rate_based_ban, preview mode, attachable to backend services and enforced on the Vyomi load-balancer request path",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
   "limitations": [
-   "Rules are evaluated by Vyomi's engine when you call the evaluate extension (POST .../securityPolicies/{name}/evaluate) with a sample request; live traffic through a load balancer, Cloud CDN or Cloud Run is not filtered by the policy.",
+   "Policies attached to a backend service (setSecurityPolicy) are enforced on requests sent to the Vyomi load-balancer path (/_gclb/{project}/{backendService}/... or POST /v1/vyomi/lb/projects/{p}/backendServices/{n}:request) and logged to the HTTP load balancer `requests` log; Vyomi has no GCP load-balancer data plane, so traffic to a Cloud Run URL, Cloud CDN or a real forwarding-rule IP is not filtered. The evaluate extension still tests a stored policy against a sample request.",
    "Preconfigured WAF sets (sqli, xss, lfi, rce, rfi, scannerdetection, protocolattack, php, java, cve-canary) are Vyomi pattern checks modelled on the OWASP CRS families Cloud Armor names, not Google's signatures: expect different false-positive and false-negative behavior.",
    "Throttle and rate-based-ban counters keep per-key request times in Vyomi's own state, driven by the requests you submit to evaluate; no reCAPTCHA, adaptive protection, bot management, named IP lists, geo or edge policies."
   ],
-  "tests": ["tests/conformance/test_gcp_security_core.py"]
+  "tests": [
+   "tests/conformance/test_gcp_security_core.py",
+   "tests/conformance/test_gcp_security_wave2.py"
+  ]
  },
  "gcp.security-controls.vpc-service-controls": {
-  "title": "VPC Service Controls — Access Context Manager policies, access levels (basic and custom CEL), regular and bridge perimeters, ingress/egress rules, dry-run versus enforced, commit, and a perimeter evaluator",
-  "level": { "nano": "limited", "offline": "limited" },
+  "title": "VPC Service Controls — Access Context Manager policies, access levels (basic and custom CEL), regular and bridge perimeters, ingress/egress rules, dry-run versus enforced, commit; enforced on Cloud Storage, BigQuery, Cloud KMS and Secret Manager calls with violations written to Cloud Audit Logs",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
   "limitations": [
-   "Perimeters decide only through the evaluate extension (POST /v1/accessPolicies/{id}:evaluateAccess), which returns allow or a VPC_SERVICE_CONTROLS violation; calls other Vyomi services receive are not blocked by a perimeter.",
-   "Vyomi's rule engine covers resources, restricted services, access levels, ingress and egress rules and bridges; it has no device-policy attestation (a level with devicePolicy is satisfied only when the sample call says the device is compliant), no org-level scopes beyond one organization record, no external-resource egress, and no violation logs in Cloud Audit Logs.",
-   "Access level IP conditions apply to the IP you supply in the sample call; Vyomi does not read the caller's address from live traffic."
+   "Enforcement covers calls to Cloud Storage, BigQuery, Cloud KMS and Secret Manager; every other Vyomi service ignores perimeters (use the evaluate extension POST /v1/accessPolicies/{id}:evaluateAccess to test them).",
+   "A call carries no Google identity or network origin, so Vyomi reads them from headers: x-vyomi-principal (identity, default admin@vyomi.local), x-vyomi-source-ip or x-forwarded-for (access-level IP conditions), x-vyomi-source-project and x-vyomi-source-network (caller inside a perimeter), x-vyomi-source-region. With none of them a call looks like it comes from outside every perimeter and is denied once a perimeter restricts the service.",
+   "Violations are written to cloudaudit.googleapis.com/policy (VpcServiceControlAuditMetadata, severity ERROR, status 7; dry-run entries have dryRun true and an empty status) and surface as Security Command Center findings VPC_SERVICE_CONTROLS_VIOLATION (HIGH) and VPC_SERVICE_CONTROLS_DRY_RUN_VIOLATION (LOW).",
+   "No device-policy attestation (a level with devicePolicy is satisfied only when the sample call says the device is compliant), no org-level scopes beyond one organization record, no external-resource egress and no BigQuery table-level method selectors."
   ],
-  "tests": ["tests/conformance/test_gcp_security_core.py"]
+  "tests": [
+   "tests/conformance/test_gcp_security_core.py",
+   "tests/conformance/test_gcp_security_wave2.py"
+  ]
  },
  "gcp.security-controls.iap": {
-  "title": "Identity-Aware Proxy — iapSettings, OAuth brands and clients, roles/iap.httpsResourceAccessor from the IAM policy, access-level conditions, and a request evaluator that issues signed JWT headers",
-  "level": { "nano": "limited", "offline": "limited" },
+  "title": "Identity-Aware Proxy — iapSettings, OAuth brands and clients, roles/iap.httpsResourceAccessor from the IAM policy, access-level conditions, signed JWT headers, enforced on Vyomi backend services that have IAP enabled",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
   "limitations": [
-   "Vyomi runs no reverse proxy in front of your app: the evaluate extension returns the allow or deny decision and the headers (x-goog-iap-jwt-assertion and x-goog-authenticated-user-*) IAP would inject, for you to test your app's header verification.",
+   "IAP is enforced in front of a backend service with iap.enabled on the Vyomi load-balancer request path (after Cloud Armor): an anonymous request is redirected to Google sign-in (302), an identity without roles/iap.httpsResourceAccessor gets the 403 page, an allowed one reaches an echo backend with x-goog-iap-jwt-assertion and x-goog-authenticated-user-* headers. Vyomi runs no reverse proxy in front of your own app; the identity comes from the x-vyomi-principal header and decisions are logged as iap.googleapis.com AuthorizeUser entries in cloudaudit.googleapis.com/data_access.",
    "The JWT is signed with a key Vyomi generates (ES256 when the cryptography module is present, otherwise HS256) and published at /v1/vyomi/iap/jwks; it is not Google's key, so verify against that endpoint, not Google's public key set.",
    "Brands and OAuth clients are stored records with generated ids and secrets; no consent screen or sign-in flow runs. Group membership comes from the groups you pass in the sample request."
   ],
-  "tests": ["tests/conformance/test_gcp_security_core.py"]
+  "tests": [
+   "tests/conformance/test_gcp_security_core.py",
+   "tests/conformance/test_gcp_security_wave2.py"
+  ]
+ },
+ "gcp.security-controls.enforcement": {
+  "title": "Live enforcement and audit output — VPC Service Controls gate on Storage, BigQuery, KMS and Secret Manager, Cloud Armor then IAP on the load-balancer request path, Cloud Audit Logs and Security Command Center findings",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "The gate runs on Vyomi's own wire router; a client reaching a service some other way (a direct container port, a gRPC-only path) is not checked.",
+   "Load-balancer traffic goes through Vyomi's test path with an echo backend, not through a forwarding rule or a real backend: no health checks, URL maps, TLS termination or Cloud CDN.",
+   "Log entries use the documented names and payload shapes (cloudaudit.googleapis.com/policy, data_access, requests with enforcedSecurityPolicy and previewSecurityPolicy) but carry only the fields Vyomi's engines know; findings go to the source 'Vyomi Security Controls', not to Google's Event Threat Detection or Cloud IDS sources."
+  ],
+  "tests": [
+   "tests/conformance/test_gcp_security_wave2.py"
+  ]
+ },
+ "gcp.security-controls.private-ca": {
+  "title": "Certificate Authority Service — CA pools (ENTERPRISE and DEVOPS), self-signed and subordinate CAs, certificates from a CSR or a public key as real X.509, revocation and signed CRLs, certificate templates",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Certificates, CA certificates and CRLs are real DER X.509 that openssl verifies; CA private keys are kept in Vyomi's state, not in Cloud KMS or an HSM, so keySpec is an algorithm choice only (no cloudKmsKeyVersion).",
+   "EC P-256 works everywhere; RSA and EC P-384 keys need the cryptography module (offline appliance, not always in the browser runtime) and otherwise return 400.",
+   "Certificate templates are stored and listed but not merged into issuance; pool IAM conditions, CMEK, CA import/export bundles and the 24 h CRL refresh schedule are not modelled (a CRL is rebuilt when a CA is enabled or a certificate revoked).",
+   "CA and CRL URLs are served by Vyomi at /_privateca/{project}/{pool}/{ca}/ca.crt and crl.crl, not at Google storage URLs."
+  ],
+  "tests": [
+   "tests/conformance/test_gcp_security_wave2.py"
+  ]
  }
 }

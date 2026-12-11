@@ -97,6 +97,7 @@ from core import gcp_clouddeploy_core as gcp_clouddeploy
 from core import gcp_backupdr_core as gcp_backupdr
 from core import gcp_cloudbuild_core as gcp_cloudbuild
 from core import gcp_posture_core as gcp_posture
+from core import gcp_security_enforce   # VPC-SC enforcement gate, Cloud Armor + IAP on the LB request path, policy audit logs, SCC findings
 from core import gcp_security_core as gcp_security   # Cloud Armor rules + evaluate, Access Context Manager / VPC-SC perimeters, IAP settings + evaluator
 from core import gcp_wire_ext   # GCP wire gap-filler: Functions v1/v2, Cloud DNS, SCC v1 + schema-driven store for the rest
 
@@ -2721,7 +2722,11 @@ class AwsWireRouter:
                 "gcp-bigquery": (gcp_bigquery, self.gcs),
             }[svc]
             mod, store = _gcp_core
-            if svc in ("gcp-gcs",):         # Organization Policy request gate (core/gcp_orgpolicy_core.py): constraints with an engine hook
+            if svc in gcp_security_enforce.SERVICE_OF_SVC:   # VPC Service Controls: enforced perimeters deny (403 VPC_SERVICE_CONTROLS), dry-run ones only log (core/gcp_security_enforce.py)
+                _vp = gcp_security_enforce.gate(self, svc, method, path, query or {}, headers or {}, bytes(body))
+                if _vp is not None:
+                    return _vp
+            if svc in ("gcp-gcs", "gcp-compute-vm", "gcp-cloudsql"):         # Organization Policy request gate (core/gcp_orgpolicy_core.py): constraints with an engine hook
                 try:
                     from core import gcp_orgpolicy_core as _orgp
                 except Exception:        # a bundle without the module must not break the call (the except clause below names _orgp)

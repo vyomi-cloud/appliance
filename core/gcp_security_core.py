@@ -557,7 +557,7 @@ def _op_ok(ops, call):
         if op.get("serviceName") not in ("*", svc):
             continue
         sel = op.get("methodSelectors") or []
-        if not sel or any(x.get("method") in ("*", meth) or (x.get("permission") and x.get("permission") == perm) for x in sel):
+        if not sel or any(x.get("method") in ("*", meth, "google." + meth) or (x.get("permission") and x.get("permission") == perm) for x in sel):
             return True
     return False
 
@@ -1187,10 +1187,31 @@ def _client(st, method, num, brand, client, verb, data):
 # ═════════════════════════════════════════════════════════════════════════════════════════
 # router hook
 # ═════════════════════════════════════════════════════════════════════════════════════════
+_LB = re.compile(r"^/v1/vyomi/lb/projects/([^/]+)/backendServices/([^/:]+):request$")
+_LB_REAL = re.compile(r"^/_gclb/([^/]+)/([^/]+)(/.*)?$")           # real HTTP shape: any method, path after the backend service name is the request path
+_PCA_FILE = re.compile(r"^/_privateca/([^/]+)/([^/]+)/([^/]+)/(ca\.crt|crl\.crl)$")
+
+
+def _pca():
+    try:
+        from core import gcp_privateca_core as m
+    except ImportError:  # pragma: no cover
+        import gcp_privateca_core as m  # type: ignore
+    return m
+
+
+def _enf():
+    try:
+        from core import gcp_security_enforce as m
+    except ImportError:  # pragma: no cover
+        import gcp_security_enforce as m  # type: ignore
+    return m
+
+
 def handles(path):
     p = path.split("?", 1)[0]
     return bool(_ARMOR_RE.match(p) or p.startswith("/v1/operations/accessPolicies/") or _ACM_RE.match(p) or _ACM_COLL.match(p) or re.match(r"^/v1/accessPolicies/[^/:]+:evaluateAccess$", p)
-                or _IAP_RES.match(p) or _BRAND.match(p) or p == "/v1/vyomi/iap/jwks")
+                or _IAP_RES.match(p) or _BRAND.match(p) or p == "/v1/vyomi/iap/jwks" or _LB.match(p) or _LB_REAL.match(p) or _PCA_FILE.match(p) or _pca().handles(p))
 
 
 def pre(router, method, path, query, headers, body):
@@ -1202,6 +1223,23 @@ def pre(router, method, path, query, headers, body):
         op = _state(router.s3.account)["ops"].get(p[4:])
         return _resp(200, op) if op and method.upper() == "GET" else None   # else another API's operation
     method = method.upper()
+    mreal = _LB_REAL.match(p)
+    mfile = _PCA_FILE.match(p)
+    if mfile:
+        pem, crl = _pca().ca_public_files(router.s3.account, mfile.group(1), mfile.group(2), mfile.group(3))
+        blob = pem.encode() if mfile.group(4) == "ca.crt" and pem else crl if mfile.group(4) == "crl.crl" else None
+        if blob is None:
+            return _error(404, "NOT_FOUND", "No published %s for this CA." % mfile.group(4))
+        return {"status": 200, "headers": {"content-type": "application/pkix-cert" if mfile.group(4) == "ca.crt" else "application/pkix-crl"}, "body": blob}
+    if mreal:
+        from urllib.parse import urlencode
+        h = {str(k).lower(): v for k, v in (headers or {}).items()}
+        req = {"method": method, "path": mreal.group(3) or "/", "headers": h, "query": urlencode({k: (v[0] if isinstance(v, list) else v) for k, v in (query or {}).items()}),
+               "clientIp": h.get("x-vyomi-source-ip") or h.get("x-forwarded-for", "").split(",")[0].strip(), "host": h.get("host", ""),
+               "identity": h.get("x-vyomi-principal", ""), "regionCode": h.get("x-vyomi-source-region", ""), "body": bytes(body).decode("utf-8", "replace")}
+        status, rh, rb, trace = _enf().lb_request(router, mreal.group(1), mreal.group(2), req)
+        rh = dict(rh, **{"x-vyomi-lb-trace": json.dumps(trace)[:900]})
+        return {"status": status, "headers": rh, "body": rb}
     try:
         data = json.loads(bytes(body).decode("utf-8")) if body else {}
     except ValueError:
@@ -1211,10 +1249,31 @@ def pre(router, method, path, query, headers, body):
     bag = router.s3.account
     try:
         g = _gx()
-        pn = g._norm(router, p) if _ARMOR_RE.match(p) or _IAP_RES.match(p) or _BRAND.match(p) else p
-        qn = g._normq(router, p, query) if pn != p or _ARMOR_RE.match(p) else query
+        pn = g._norm(router, p) if _ARMOR_RE.match(p) or _IAP_RES.match(p) or _BRAND.match(p) or _pca().handles(p) else p
+        qn = g._normq(router, p, query) if pn != p or _ARMOR_RE.match(p) or _pca().handles(p) else query
     except Exception:
         pn, qn = p, query
+    ml = _LB.match(p)
+    if ml:
+        if method != "POST":
+            return _error(405, "UNIMPLEMENTED", "POST only")
+        rq = dict(data.get("request") or data)
+        status, rh, rb, trace = _enf().lb_request(router, ml.group(1), ml.group(2), rq)
+        try:
+            payload = json.loads(rb.decode("utf-8"))
+        except ValueError:
+            payload = rb.decode("utf-8", "replace")
+        return _resp(200, {"status": status, "headers": rh, "body": payload, "trace": trace,
+                           "note": "Vyomi extension: serves one request through the backend service (Cloud Armor, then IAP, then an echo backend); not a Google API."})
+    if _pca().handles(p):
+        base = _gx()._base(headers)
+        r = _pca().dispatch(bag, method, pn, qn, data, base)
+        if r is not None:
+            try:
+                router.s3.persist()
+            except Exception:
+                pass
+        return r
     if _ARMOR_RE.match(pn):
         r = _armor(router, bag, method, pn, qn, data)
     elif _ACM_RE.match(pn) or _ACM_COLL.match(pn) or re.match(r"^/v1/accessPolicies/[^/:]+:evaluateAccess$", pn):
