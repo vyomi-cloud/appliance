@@ -28,14 +28,20 @@ function Account({ rg, name }) {
   const [tab, setTab] = useState("collections");
   const [err, setErr] = useState(null);
   const [c, setC] = useState({ name: "", friendly: "", parent: name });
-  const [ds, setDs] = useState({ name: "", kind: "AzureStorage", resourceId: "", collection: name });
-  const [sc, setSc] = useState({ source: "", name: "", ruleset: "AzureStorage" });
+  const [ds, setDs] = useState({ name: "", kind: "AzureStorage", resourceId: "", collection: name, serverEndpoint: "" });
+  const [sc, setSc] = useState({ source: "", kind: "AzureStorage", name: "", ruleset: "AzureStorage", database: "" });
   const [scans, setScans] = useState([]);
   const [rl, setRl] = useState({ name: "", classification: "", pattern: "" });
   const [rs, setRs] = useState({ name: "", rules: "" });
   const [tm, setTm] = useState({ name: "", description: "" });
   const [q, setQ] = useState({ keywords: "", classification: "" });
   const [hits, setHits] = useState(null);
+  const [ln, setLn] = useState({ name: "", qn: "", type: "azure_blob_path", inputs: "", outputs: "", base: "" });
+  const [lineage, setLineage] = useState(null);
+  const [ents, setEnts] = useState([]);
+  const [rep, setRep] = useState({ report: "summary", data: null });
+  const [pols, setPols] = useState([]);
+  const [pecs, setPecs] = useState([]);
   const run = async (fn) => { setErr(null); try { await fn(); } catch (e) { setErr(e); } colls.reload(); sources.reload(); rules.reload(); rulesets.reload(); terms.reload(); };
   const loadScans = async (src) => setScans(src ? (await Promise.all((await api.listScans(name, src)).map(async (s) => ({ ...s, runs: await api.listRuns(name, src, s.name) })))) : []);
   const p = acct.data?.properties;
@@ -46,7 +52,7 @@ function Account({ rg, name }) {
       {acct.loading && !acct.data ? <Loading /> : p && <>
         <p>Catalog endpoint: <code>{p.endpoints?.catalog}</code> | Managed resource group: <code>{p.managedResourceGroupName}</code></p>
         <TabList selectedValue={tab} onTabSelect={(_, d) => setTab(d.value)}>
-          <Tab value="collections">Collections</Tab><Tab value="sources">Data sources and scans</Tab><Tab value="rules">Classification rules</Tab><Tab value="glossary">Glossary</Tab><Tab value="search">Catalog search</Tab>
+          <Tab value="collections">Collections</Tab><Tab value="sources">Data sources and scans</Tab><Tab value="rules">Classification rules</Tab><Tab value="glossary">Glossary</Tab><Tab value="search">Catalog search</Tab><Tab value="lineage">Lineage</Tab><Tab value="insights">Insights</Tab><Tab value="policies">Access policies</Tab><Tab value="private">Private access</Tab>
         </TabList>
         {tab === "collections" && (
           <CapabilityContainer id="azure.purview.collections" title="Collections">
@@ -63,19 +69,21 @@ function Account({ rg, name }) {
           <CapabilityContainer id="azure.purview.datasources" title="Data sources and scans">
             <div style={row}>
               <Field label="Name"><Input value={ds.name} onChange={(_, d) => setDs({ ...ds, name: d.value })} aria-label="Data source name" /></Field>
-              <Field label="Kind"><Select value={ds.kind} onChange={(_, d) => setDs({ ...ds, kind: d.value })} aria-label="Data source kind"><option>AzureStorage</option><option>AdlsGen2</option><option>AzureSqlDatabase</option></Select></Field>
+              <Field label="Kind"><Select value={ds.kind} onChange={(_, d) => setDs({ ...ds, kind: d.value })} aria-label="Data source kind"><option>AzureStorage</option><option>AdlsGen2</option><option>AzureSqlDatabase</option><option>AzurePostgreSql</option></Select></Field>
+              {ds.kind.startsWith("Azure") && ds.kind !== "AzureStorage" && <Field label="Server endpoint"><Input value={ds.serverEndpoint} onChange={(_, d) => setDs({ ...ds, serverEndpoint: d.value })} aria-label="Server endpoint" placeholder="server.database.windows.net" /></Field>}
               <Field label="Resource id"><Input value={ds.resourceId} onChange={(_, d) => setDs({ ...ds, resourceId: d.value })} aria-label="Resource id" style={{ minWidth: 320 }} /></Field>
               <Field label="Collection"><Select value={ds.collection} onChange={(_, d) => setDs({ ...ds, collection: d.value })} aria-label="Collection">{(colls.data || []).map((x) => <option key={x.name}>{x.name}</option>)}</Select></Field>
-              <Button appearance="primary" disabled={!ds.name} onClick={() => run(() => api.putSource(name, ds.name, ds.kind, ds.resourceId, ds.collection))}>Register</Button>
+              <Button appearance="primary" disabled={!ds.name} onClick={() => run(() => api.putSource(name, ds.name, ds.kind, ds.resourceId, ds.collection, ds.serverEndpoint))}>Register</Button>
             </div>
             <Table head={["Name", "Kind", "Collection", ""]} empty="No data sources." rows={sources_.map((s) => [s.name, s.kind, s.properties?.collection?.referenceName,
-              <><Button size="small" onClick={() => { setSc({ ...sc, source: s.name }); loadScans(s.name); }}>Scans</Button>{" "}<Button size="small" onClick={() => run(() => api.deleteSource(name, s.name))}>Delete</Button></>])} />
+              <><Button size="small" onClick={() => { setSc({ ...sc, source: s.name, kind: s.kind, ruleset: ["AzureSqlDatabase", "AzurePostgreSql"].includes(s.kind) ? s.kind : "AzureStorage" }); loadScans(s.name); }}>Scans</Button>{" "}<Button size="small" onClick={() => run(() => api.deleteSource(name, s.name))}>Delete</Button></>])} />
             {sc.source && <>
               <h4>Scans of {sc.source}</h4>
               <div style={row}>
                 <Field label="Scan name"><Input value={sc.name} onChange={(_, d) => setSc({ ...sc, name: d.value })} aria-label="Scan name" /></Field>
-                <Field label="Ruleset"><Select value={sc.ruleset} onChange={(_, d) => setSc({ ...sc, ruleset: d.value })} aria-label="Scan ruleset"><option value="AzureStorage">System: AzureStorage</option>{(rulesets.data || []).map((r) => <option key={r.name} value={"custom:" + r.name}>Custom: {r.name}</option>)}</Select></Field>
-                <Button appearance="primary" disabled={!sc.name} onClick={() => run(async () => { const cu = sc.ruleset.startsWith("custom:"); await api.putScan(name, sc.source, sc.name, cu ? sc.ruleset.slice(7) : sc.ruleset, cu ? "Custom" : "System"); await loadScans(sc.source); })}>Add scan</Button>
+                <Field label="Ruleset"><Select value={sc.ruleset} onChange={(_, d) => setSc({ ...sc, ruleset: d.value })} aria-label="Scan ruleset"><option value={sc.kind}>System: {sc.kind}</option>{(rulesets.data || []).map((r) => <option key={r.name} value={"custom:" + r.name}>Custom: {r.name}</option>)}</Select></Field>
+                {sc.kind !== "AzureStorage" && sc.kind !== "AdlsGen2" && <Field label="Database"><Input value={sc.database} onChange={(_, d) => setSc({ ...sc, database: d.value })} aria-label="Database name" /></Field>}
+                <Button appearance="primary" disabled={!sc.name} onClick={() => run(async () => { const cu = sc.ruleset.startsWith("custom:"); await api.putScan(name, sc.source, sc.name, cu ? sc.ruleset.slice(7) : sc.ruleset, cu ? "Custom" : "System", sc.kind === "AzureStorage" || sc.kind === "AdlsGen2" ? undefined : sc.database); await loadScans(sc.source); })}>Add scan</Button>
               </div>
               <Table head={["Scan", "Ruleset", "Last run", ""]} empty="No scans." rows={scans.map((s) => [s.name, s.properties?.scanRulesetName, s.runs[0] ? <Badge color={s.runs[0].status === "Succeeded" ? "success" : "danger"}>{s.runs[0].status} ({s.runs[0].assets?.classified}/{s.runs[0].assets?.discovered})</Badge> : "never",
                 <Button size="small" onClick={() => run(async () => { await api.runScan(name, sc.source, s.name); await loadScans(sc.source); })}>Run scan</Button>])} />
@@ -115,6 +123,49 @@ function Account({ rg, name }) {
               <Button appearance="primary" onClick={() => run(async () => setHits((await api.search(name, q.keywords, q.classification)).value))}>Search</Button>
             </div>
             {hits && <Table head={["Asset", "Qualified name", "Classifications"]} empty="No scanned assets match." rows={hits.map((h) => [h.name, h.qualifiedName, (h.classification || []).join(", ")])} />}
+          </CapabilityContainer>)}
+        {tab === "lineage" && (
+          <CapabilityContainer id="azure.purview.lineage" title="Lineage">
+            <div style={row}>
+              <Field label="Entity name"><Input value={ln.name} onChange={(_, d) => setLn({ ...ln, name: d.value })} aria-label="Entity name" /></Field>
+              <Field label="Qualified name"><Input value={ln.qn} onChange={(_, d) => setLn({ ...ln, qn: d.value })} aria-label="Qualified name" style={{ minWidth: 280 }} /></Field>
+              <Field label="Type"><Select value={ln.type} onChange={(_, d) => setLn({ ...ln, type: d.value })} aria-label="Entity type"><option>azure_blob_path</option><option>azure_sql_table</option><option>azure_postgresql_table</option><option>Process</option></Select></Field>
+              {ln.type === "Process" && <>
+                <Field label="Input guids (comma)"><Input value={ln.inputs} onChange={(_, d) => setLn({ ...ln, inputs: d.value })} aria-label="Process inputs" /></Field>
+                <Field label="Output guids (comma)"><Input value={ln.outputs} onChange={(_, d) => setLn({ ...ln, outputs: d.value })} aria-label="Process outputs" /></Field></>}
+              <Button appearance="primary" disabled={!ln.name || !ln.qn} onClick={() => run(async () => {
+                const list = (x) => x.split(",").map((g) => g.trim()).filter(Boolean);
+                await (ln.type === "Process" ? api.putProcess(name, ln.name, ln.qn, list(ln.inputs), list(ln.outputs)) : api.putEntity(name, ln.type, ln.name, ln.qn));
+                setEnts(await api.listEntities(name)); })}>Save entity</Button>
+              <Button onClick={() => run(async () => setEnts(await api.listEntities(name)))}>Refresh</Button>
+            </div>
+            <Table head={["Entity", "Type", "Guid", ""]} empty="No entities. Scan a source or create one." rows={ents.map((e) => [e.name, e.entityType, <code>{e.id}</code>,
+              <><Button size="small" onClick={() => run(async () => { setLn({ ...ln, base: e.id }); setLineage(await api.getLineage(name, e.id)); })}>Lineage</Button>{" "}<Button size="small" onClick={() => run(async () => { await api.deleteEntity(name, e.id); setEnts(await api.listEntities(name)); })}>Delete</Button></>])} />
+            {lineage && <>
+              <h4>Lineage of {lineage.guidEntityMap?.[lineage.baseEntityGuid]?.displayText}</h4>
+              <Table head={["From", "To"]} empty="No lineage edges." rows={(lineage.relations || []).map((r) => [lineage.guidEntityMap[r.fromEntityId]?.displayText, lineage.guidEntityMap[r.toEntityId]?.displayText])} />
+            </>}
+          </CapabilityContainer>)}
+        {tab === "insights" && (
+          <CapabilityContainer id="azure.purview.insights" title="Insights">
+            <div style={row}>
+              <Field label="Report"><Select value={rep.report} onChange={(_, d) => setRep({ report: d.value, data: null })} aria-label="Insights report">{["summary", "assets", "classifications", "scans", "glossary", "sources", "lineage"].map((x) => <option key={x}>{x}</option>)}</Select></Field>
+              <Button appearance="primary" onClick={() => run(async () => setRep({ ...rep, data: await api.insights(name, rep.report) }))}>Run</Button>
+            </div>
+            {rep.data && <pre style={{ maxHeight: 360, overflow: "auto" }}>{JSON.stringify(rep.data, null, 2)}</pre>}
+          </CapabilityContainer>)}
+        {tab === "policies" && (
+          <CapabilityContainer id="azure.purview.policies" title="Access policies (metadata policies)">
+            <div style={row}><Button onClick={() => run(async () => setPols(await api.listPolicies(name)))}>Load policies</Button></div>
+            <Table head={["Policy", "Collection", "Version", "Decision rules"]} empty="No policies loaded." rows={pols.map((x) => [x.name, x.properties.collection?.referenceName, x.version, (x.properties.decisionRules || []).length])} />
+            <p style={{ opacity: 0.7 }}>Stored and validated, not enforced.</p>
+          </CapabilityContainer>)}
+        {tab === "private" && (
+          <CapabilityContainer id="azure.purview.accounts" title="Private endpoint connections">
+            <div style={row}><Button onClick={() => run(async () => setPecs(await api.listPrivateConnections(rg, name)))}>Load connections</Button></div>
+            <Table head={["Connection", "Private endpoint", "State", ""]} empty="No private endpoint connections loaded." rows={pecs.map((c) => [c.name, (c.properties.privateEndpoint?.id || "").split("/").pop(), c.properties.privateLinkServiceConnectionState?.status,
+              <><Button size="small" onClick={() => run(async () => { await api.setPrivateConnection(rg, name, c.name, "Approved", "Approved in the console"); setPecs(await api.listPrivateConnections(rg, name)); })}>Approve</Button>{" "}
+                <Button size="small" onClick={() => run(async () => { await api.setPrivateConnection(rg, name, c.name, "Rejected", "Rejected in the console"); setPecs(await api.listPrivateConnections(rg, name)); })}>Reject</Button></>])} />
           </CapabilityContainer>)}
       </>}
     </>

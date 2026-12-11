@@ -1828,14 +1828,14 @@
      "tier": "pro"
     },
     {
-     "capabilities": 6,
+     "capabilities": 9,
      "id": "purview",
      "level_counts": {
       "nano": {
-       "limited": 6
+       "limited": 9
       },
       "offline": {
-       "limited": 6
+       "limited": 9
       }
      },
      "levels": {
@@ -1843,7 +1843,7 @@
       "offline": "limited"
      },
      "name": "purview",
-     "pro_capabilities": 6,
+     "pro_capabilities": 9,
      "status": "v4",
      "tier": "pro"
     },

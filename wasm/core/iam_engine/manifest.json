@@ -59,6 +59,7 @@
    "Microsoft.Management",
    "Microsoft.Network",
    "Microsoft.OperationalInsights",
+   "Microsoft.Purview",
    "Microsoft.RecoveryServices",
    "Microsoft.Resources",
    "Microsoft.Search",
@@ -444,7 +445,7 @@
   "iam_resource_policies.py",
   "iam_governance.py"
  ],
- "digest": "8512d6fddc2efbc6",
+ "digest": "754475ef601a7fad",
  "engine": [
   "__init__.py",
   "access_analyzer.py",

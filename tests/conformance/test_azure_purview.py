@@ -41,14 +41,19 @@ check(arm0("POST", f"/subscriptions/{SUB}/providers/Microsoft.Purview/checkNameA
 check(arm0("POST", f"/subscriptions/{SUB}/providers/Microsoft.Purview/checkNameAvailability", {"name": "pv-free"})[1]["nameAvailable"] is True, "name free")
 
 
-def dp(method, path, body=None, acct="pv1", host=None):
-    h = {"host": host or f"{acct}.purview.azure.com", "authorization": "Bearer x"}
+def dp(method, path, body=None, acct="pv1", host=None, extra=None):
+    h = {"host": host or f"{acct}.purview.azure.com", "authorization": "Bearer x", **(extra or {})}
     out = r.handle(method, path, {"api-version": "2022-07-01-preview"}, h, json.dumps(body).encode() if body is not None else b"")
     try:
         return out["status"], json.loads(out["body"] or b"null")
     except ValueError:
         return out["status"], out["body"]
 
+
+# ---- public network access: Disabled blocks the data plane; Enabled again for the rest of the run
+s0 = dp("GET", "/account/collections")
+check(s0[0] == 403, "publicNetworkAccess=Disabled blocks the data plane: %s" % (s0,))
+check(arm0("PATCH", f"{AB}/pv1", {"properties": {"publicNetworkAccess": "Enabled"}})[0] == 200, "re-enable public access")
 
 # ---- routing variants
 check(dp("GET", "/account/collections", host="pv1.catalog.purview.azure.com")[0] == 200, "catalog host routes")
@@ -103,7 +108,7 @@ check(s == 201 and b["properties"]["collection"]["referenceName"] == "pay", "reg
 check(dp("PUT", "/datasources/sqlsrc", {"kind": "AzureSqlDatabase", "properties": {"serverEndpoint": "s.database.windows.net"}})[0] == 201, "register sql")
 check(len(dp("GET", "/datasources")[1]["value"]) == 2, "list data sources")
 check(dp("DELETE", "/account/collections/pay")[0] == 409, "collection with data source refused")
-check(dp("GET", "/systemscanrulesets")[1]["count"] == 2, "system rulesets")
+check(dp("GET", "/systemscanrulesets")[1]["count"] == 4, "system rulesets")
 check(dp("PUT", "/classificationrules/bad", {"kind": "Custom", "properties": {"classificationName": "X", "dataPatterns": [{"kind": "Regex", "pattern": "("}]}})[0] == 400, "bad regex rejected")
 check(dp("PUT", "/classificationrules/bad", {"kind": "Custom", "properties": {"dataPatterns": [{"pattern": "a"}]}})[0] == 400, "classificationName required")
 check(dp("PUT", "/classificationrules/proj", {"kind": "Custom", "properties": {"classificationName": "Project Codename", "classificationAction": "Keep",
@@ -169,7 +174,12 @@ check(dp("DELETE", "/classificationrules/emp")[0] == 409, "emp still referenced"
 check(dp("PUT", "/datasources/sqlsrc/scans/q", {"kind": "AzureSqlDatabaseMsi"})[0] == 201, "sql scan created")
 dp("PUT", "/datasources/sqlsrc/scans/q/runs/qr")
 sr = dp("GET", "/datasources/sqlsrc/scans/q/runs/qr")[1]
-check(sr["status"] == "Failed" and sr["error"]["code"] == "UnsupportedDataSource", "sql scan honest failure")
+check(sr["status"] == "Failed" and sr["error"]["code"] == "DatabaseNotFound", "sql scan of a server with no simulator database fails honestly: %s" % (sr,))
+check(dp("PUT", "/datasources/other", {"kind": "Snowflake", "properties": {}})[0] == 201, "other kinds register")
+dp("PUT", "/datasources/other/scans/z", {"kind": "SnowflakeCred"})
+dp("PUT", "/datasources/other/scans/z/runs/zr")
+check(dp("GET", "/datasources/other/scans/z/runs/zr")[1]["error"]["code"] == "UnsupportedDataSource", "unsupported kind fails honestly")
+dp("DELETE", "/datasources/other")
 
 # ---- glossary
 g = dp("GET", "/catalog/api/atlas/v2/glossary")[1]

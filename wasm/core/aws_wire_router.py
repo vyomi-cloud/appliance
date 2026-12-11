@@ -2824,7 +2824,7 @@ class AwsWireRouter:
 
         if svc == "az-purview":
             from core import azure_purview_core as _pvd
-            return _pvd.dispatch(self.az_arm.state, self.az_blob, method, path, query or {}, headers or {}, bytes(body))
+            return _pvd.dispatch(self.az_arm.state, self.az_blob, method, path, query or {}, headers or {}, bytes(body), sql_store=self.rds)
 
         if svc and svc.startswith("az-"):   # Azure data plane — native azure-* SDK wire
             _az_core = {
