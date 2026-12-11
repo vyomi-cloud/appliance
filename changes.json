@@ -1,133 +1,163 @@
 {
- "at": "2026-12-11T17:44:03+00:00",
+ "at": "2026-12-11T18:44:11+00:00",
  "baseline": false,
  "changes": [
   {
    "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:63a10597dbdb",
-   "title": "Google Kubernetes Engine: Change (December 10, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_10_2026",
-   "detail": "(2026-R53) Version updates GKE cluster versions have been updated. New versions available for upgrades and new clusters. The following versions are now available for new GKE clusters, and for manual control plane upgrades and node upgrades for existing clusters. For more information about versioning and upgrades, see GKE versioning and support and About GKE cluster upgrades .",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.delete:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed",
+   "detail": {
+    "params": [
+     "certificateBundle",
+     "instance",
+     "project"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "DELETE",
+    "deprecated": false
+   },
    "actionable": false
   },
   {
    "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:9a1b772983c9",
-   "title": "Google Kubernetes Engine: Rapid channel (December 10, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_10_2026",
-   "detail": "Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. Version 1.37.3-gke.1094000 is now the default version for cluster creation in the Rapid channel. The following versions are now available in the Rapid channel: 1.34.13-gke.1334000 1.35.11-gke.1143000 1.36.6-gke.1558000 1.37.3-gke.1303000 Alpha version 1.38.0-gke.6087000+preview is now available for GKE alpha clusters in the Rapid channel. The following versions are no longer available in the Rapid",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.list:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.list removed",
+   "detail": {
+    "params": [
+     "instance",
+     "project"
+    ],
+    "request": "",
+    "response": "ListCustomerManagedCertificatesResponse",
+    "http": "GET",
+    "deprecated": false
+   },
    "actionable": false
   },
   {
    "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "lifecycle",
-   "key": "feed:gcp:6e6f4b826220",
-   "title": "Google Kubernetes Engine: Regular channel (December 10, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_10_2026",
-   "detail": "Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. Version 1.36.6-gke.1146000 is now the default version for cluster creation in the Regular channel. The following versions are now available in the Regular channel: 1.34.13-gke.1125000 1.35.10-gke.1204000 1.36.6-gke.1258000 1.37.2-gke.1803000 The following versions are no longer available in the Regular channel: 1.34.12-gke.1209001 is deprecated in the Regular channel. This version will be removed ",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.update:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.update removed",
+   "detail": {
+    "params": [
+     "certificateBundle",
+     "instance",
+     "project"
+    ],
+    "request": "UpdateCustomerManagedCertificateRequest",
+    "response": "Operation",
+    "http": "PATCH",
+    "deprecated": false
+   },
+   "actionable": false
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.executeSqlReadOnly:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed",
+   "detail": {
+    "params": [
+     "instance",
+     "location",
+     "project"
+    ],
+    "request": "ExecuteSqlReadOnlyPayload",
+    "response": "SqlInstancesExecuteSqlReadOnlyResponse",
+    "http": "POST",
+    "deprecated": false
+   },
    "actionable": true
   },
   {
    "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "lifecycle",
-   "key": "feed:gcp:1258ddb4bad7",
-   "title": "Google Kubernetes Engine: Stable channel (December 10, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_10_2026",
-   "detail": "Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. Version 1.35.9-gke.1673001 is now the default version for cluster creation in the Stable channel. The following versions are now available in the Stable channel: 1.34.12-gke.1776001 1.36.5-gke.2370002 The following versions are no longer available in the Stable channel: 1.34.12-gke.1011001 is deprecated in the Stable channel. This version will be removed in 90 days, or at the end of support, if so",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.start:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.instances.start removed",
+   "detail": {
+    "params": [
+     "instance",
+     "location",
+     "project"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
    "actionable": true
   },
   {
    "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:6cab9d0e83f0",
-   "title": "Google Kubernetes Engine: Extended channel (December 10, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_10_2026",
-   "detail": "Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. Version 1.36.6-gke.1146000 is now the default version for cluster creation in the Extended channel. The following versions are now available in the Extended channel: 1.32.13-gke.3254000 1.32.13-gke.3447000 1.33.13-gke.2551000 1.33.13-gke.2735000 1.34.13-gke.1125000 1.35.10-gke.1204000 1.36.6-gke.1258000 1.37.2-gke.1803000 The following versions are no longer available in the Extended channel: 1.32",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "lifecycle",
-   "key": "feed:gcp:654d9e9b22ed",
-   "title": "Google Kubernetes Engine: No channel (deprecated) (December 10, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_10_2026",
-   "detail": "Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. Version 1.36.6-gke.1146000 is now the default version for cluster creation. The following versions are now available: 1.34.13-gke.1334000 1.35.11-gke.1143000 1.36.6-gke.1558000 1.37.3-gke.1303000 The following node versions are now available: 1.32.13-gke.3447000 1.33.13-gke.2735000 1.34.13-gke.1334000 1.35.11-gke.1143000 1.36.6-gke.1558000 1.37.3-gke.1303000 The following versions are no longer av",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.stop:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.instances.stop removed",
+   "detail": {
+    "params": [
+     "instance",
+     "location",
+     "project"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
    "actionable": true
   },
   {
    "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:6a4e7785e953",
-   "title": "Google Kubernetes Engine: Security (December 10, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_10_2026",
-   "detail": "(2026-R53) Security updates This release includes new GKE versions that use updated Container-Optimized OS images. These updated images are cumulative, incorporating security fixes from all Container-Optimized OS versions released since the previous GKE release. To identify the specific vulnerabilities that were resolved in each updated Container-Optimized OS image, see the Security release notes for that image. The following table includes links to the release notes for each updated Container-Optimized OS image: GKE version Container-Optimized OS version Details 1.32.13-gke.3447000 cos-121-18",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "lifecycle",
-   "key": "feed:gcp:4f676d3da0f9",
-   "title": "Google Kubernetes Engine: Change (December 10, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_10_2026",
-   "detail": "(2026-R53) Version updates Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. Version 1.35.9-gke.1673001 is now the default version for cluster creation in the Stable channel. The following versions are now available in the Stable channel: 1.34.12-gke.1776001 1.36.5-gke.2370002 The following versions are no longer available in the Stable channel: 1.34.12-gke.1011001 is deprecated in the Stable channel. This version will be removed in 90 days, or a",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.projects.instances.reconcileNetworking:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed",
+   "detail": {
+    "params": [
+     "instance",
+     "project"
+    ],
+    "request": "SqlInstancesReconcileNetworkingRequest",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
    "actionable": true
   },
   {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "lifecycle",
-   "key": "feed:gcp:e43456786120",
-   "title": "Google Kubernetes Engine: Change (December 10, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_10_2026",
-   "detail": "(2026-R53) Version updates Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. Version 1.36.6-gke.1146000 is now the default version for cluster creation in the Regular channel. The following versions are now available in the Regular channel: 1.34.13-gke.1125000 1.35.10-gke.1204000 1.36.6-gke.1258000 1.37.2-gke.1803000 The following versions are no longer available in the Regular channel: 1.34.12-gke.1209001 is deprecated in the Regular channel. Th",
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
+   "cloud": "aws",
+   "service": "Amazon RDS",
    "kind": "announcement",
-   "key": "feed:gcp:5267341fd813",
-   "title": "Google Kubernetes Engine: Change (December 10, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_10_2026",
-   "detail": "(2026-R53) Version updates Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. Version 1.37.3-gke.1094000 is now the default version for cluster creation in the Rapid channel. The following versions are now available in the Rapid channel: 1.34.13-gke.1334000 1.35.11-gke.1143000 1.36.6-gke.1558000 1.37.3-gke.1303000 Alpha version 1.38.0-gke.6087000+preview is now available for GKE alpha clusters in the Rapid channel. The following versions are no lo",
+   "key": "feed:aws:6fe242bd110c",
+   "title": "Amazon RDS for SQL Server and Oracle now support cross-Region automated backups on additional storage volumes",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-additional-storage-volumes-cross-region-automated-backup/",
+   "detail": "Amazon RDS for SQL Server and Amazon RDS for Oracle now support cross-Region automated backups for DB instances that use additional storage volumes . Cross-Region automated backups provide an additional mechanism for disaster recovery on Amazon RDS databases. Additional storage volumes allow you to add up to three additional volumes to increase your storage capacity up to 256 TiB. With cross-Region automated backup, you set up backup replication between your source and target AWS Region with a few steps. RDS then copies your automated snapshots and transaction logs to the target Region as soon",
    "actionable": false
   },
   {
    "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
+   "service": "Compute Engine",
    "kind": "announcement",
-   "key": "feed:gcp:e5eeb2908f0e",
-   "title": "Google Kubernetes Engine: Change (December 10, 2026)",
+   "key": "feed:gcp:0f8f356f2e85",
+   "title": "Compute Engine: Feature (December 10, 2026)",
    "link": "https://docs.cloud.google.com/release-notes#December_10_2026",
-   "detail": "(2026-R53) Version updates Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. Version 1.36.6-gke.1146000 is now the default version for cluster creation. The following versions are now available: 1.34.13-gke.1334000 1.35.11-gke.1143000 1.36.6-gke.1558000 1.37.3-gke.1303000 The following node versions are now available: 1.32.13-gke.3447000 1.33.13-gke.2735000 1.34.13-gke.1334000 1.35.11-gke.1143000 1.36.6-gke.1558000 1.37.3-gke.1303000 The followin",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:7e16513b3e67",
-   "title": "Google Kubernetes Engine: Change (December 10, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_10_2026",
-   "detail": "(2026-R53) Version updates Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. Version 1.36.6-gke.1146000 is now the default version for cluster creation in the Extended channel. The following versions are now available in the Extended channel: 1.32.13-gke.3254000 1.32.13-gke.3447000 1.33.13-gke.2551000 1.33.13-gke.2735000 1.34.13-gke.1125000 1.35.10-gke.1204000 1.36.6-gke.1258000 1.37.2-gke.1803000 The following versions are no longer available in",
+   "detail": "Compute Engine supports TPU v5e. You can create and manage TPU v5e instances and multi-host slices by using Compute Engine APIs, including support for Flex-start, calendar mode reservations, custom OS images, and Hyperdisk ML. For more information, see TPU machines in accelerator-optimized machine family .",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/software.amazon.awssdk:sqs: The read operation timed out",
-  "maven/com.azure:azure-cosmos: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
+  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
+  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
+  "maven/com.azure:azure-data-appconfiguration: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
  ]
 }
