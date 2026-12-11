@@ -113,6 +113,12 @@ def register(app: FastAPI) -> None:
             lb, targets = elb.forward_targets(STORE, name)
         except elb.Elbv2Error:
             return 404, b'{"message":"load balancer not found"}', {}
+        # AWS WAFv2: a web ACL associated with this ALB (AssociateWebACL) is enforced on the local forward path (core/waf_core)
+        from core import waf_core
+        _w = waf_core.check_resource(lb["LoadBalancerArn"], method, "/" + path, query, headers, body,
+                                     (headers.get("x-forwarded-for") or "127.0.0.1").split(",")[0].strip())
+        if _w:
+            return _w["status"], _w["body"], {k: v for k, v in _w["headers"].items()}
         if not targets:
             return 503, b'{"message":"no registered targets (register targets and add a listener with a forward action)"}', {}
         _rr["n"] += 1

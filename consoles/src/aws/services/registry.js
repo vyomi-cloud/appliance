@@ -42,6 +42,8 @@ export const SERVICES = [
   { id: "verifiedpermissions", icon: "iam", title: "Verified Permissions", description: "Fine-grained authorization with Cedar policy stores", category: "Security, Identity, & Compliance", load: () => import("./verifiedpermissions/index.jsx") },
   { id: "securitylake", icon: "iam", title: "Security Lake", description: "Centralize security data in OCSF format in your own data lake", category: "Security, Identity, & Compliance", load: () => import("./securitylake/index.jsx") },
   { id: "fms", icon: "iam", title: "Firewall Manager", description: "Centrally configure and manage firewall rules across your accounts", category: "Security, Identity, & Compliance", load: () => import("./fms/index.jsx") },
+  { id: "wafv2", icon: "iam", title: "WAF", description: "Protect web applications and APIs with web ACLs, rule groups, managed rules and IP sets", category: "Security, Identity, & Compliance", load: () => import("./wafv2/index.jsx") },
+  { id: "securityir", icon: "iam", title: "Security Incident Response", description: "Prepare for, respond to and recover from security events with cases and memberships", category: "Security, Identity, & Compliance", load: () => import("./securityir/index.jsx") },
   { id: "backup", icon: "ssm", title: "AWS Backup", description: "Centralized backup across AWS services", category: "Storage", load: () => import("./backup/index.jsx") },
 ];
 

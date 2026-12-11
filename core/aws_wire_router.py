@@ -526,6 +526,7 @@ _SIGNING = {
     "acm": "acm", "acm-pca": "acm-pca", "shield": "shield",   # AWS Certificate Manager + AWS Shield (JSON 1.1) -> core/acm_core, core/shield_core over the S3 account bag
     "macie2": "macie2", "detective": "detective", "auditmanager": "auditmanager", "signer": "signer",   # Macie2 / Detective / Audit Manager / Signer (rest-json) -> core/{macie,detective,auditmanager,signer}_core over the S3 account bag (+ the secscan inventory/findings)
     "verifiedpermissions": "verifiedpermissions", "securitylake": "securitylake", "fms": "fms",   # Verified Permissions (JSON 1.0) + Security Lake (rest-json) + Firewall Manager (JSON 1.1 / rpc-v2-cbor) -> core/verifiedpermissions_core, securitylake_core, fms_core over the S3 account bag
+    "security-ir": "security-ir",   # AWS Security Incident Response (rest-json /v1/...) -> core/securityir_core over the S3 account bag
     "budgetservice": "budgets", "resource-groups": "resource-groups",   # AWS Budgets (JSON 1.1) + Resource Groups (rest-json) -> core/aws_governance_core over the S3 account bag (endurance F204/F205)
     "config": "config",   # AWS Config (JSON 1.1, StarlingDoveService.*): recorder/channel, rules, conformance packs -> core/aws_config_core over the S3 account bag + every store it evaluates
     "backup": "backup",   # AWS Backup subset (region settings + DynamoDB copy jobs) -> core/backup_core over the DynamoDB + S3 stores
@@ -987,6 +988,8 @@ class AwsWireRouter:
         from core import acm_core as _acm_core
         _acm_core.bind(self.s3, lambda entries: events.dispatch(
             self.events, "AWSEvents.PutEvents", {"Entries": entries}, lam_store=self.lam, kinesis_store=self.kinesis, sfn_store=self.sfn))
+        from core import waf_core as _waf_core   # WAFv2 state + S3 log delivery live in the S3 account bag
+        _waf_core.bind(self.s3)
         self.trail_events = []   # CloudTrail LookupEvents ring (never persisted)
         self.sfn = s.get("sfn") or sfn.StepFunctionsStore()   # Step Functions (state machines + executions)
         self.sfn.logs_store = self.logs           # Step Functions loggingConfiguration -> CloudWatch Logs
@@ -2400,7 +2403,15 @@ class AwsWireRouter:
             r = s3files_core.fsx_dispatch(self.s3, self.vpc, lheaders.get("x-amz-target", ""), bytes(body))
             return {"status": r.status, "headers": dict(r.headers or {}), "body": r.body or b""}
 
-        if svc in ("cognito-idp", "cognito-identity", "wafv2"):   # moto cognitoidp/cognitoidentity/wafv2 engines (core/identity_core)
+        if svc == "wafv2":   # AWS WAFv2: one engine for the appliance and Nano (core/waf_core over the S3 account bag)
+            from core import waf_core
+            return waf_core.handle(self.s3, lheaders, bytes(body))
+
+        if svc == "security-ir":   # AWS Security Incident Response (rest-json /v1/...) -> core/securityir_core over the S3 account bag
+            from core import securityir_core
+            return securityir_core.dispatch(self.s3, method, path, query or {}, lheaders, bytes(body))
+
+        if svc in ("cognito-idp", "cognito-identity"):   # moto cognitoidp/cognitoidentity engines, or core/identity_native (core/identity_core)
             from core import identity_core
             return identity_core.dispatch(svc, method, path, query or {}, lheaders, bytes(body))
 

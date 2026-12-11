@@ -1,0 +1,70 @@
+{
+ "$doc": "Vyomi capability registry \u2014 AWS Security Incident Response (core/securityir_core.py via AwsWireRouter, rest-json /v1, signing name security-ir; state in the S3 account bag). See s3.json for the contract.",
+ "securityir.membership": {
+  "title": "Membership \u2014 Create/Get/List/Update/CancelMembership (undo cancellation), BatchGetMemberAccountDetails, GetFindingMetrics, tags",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "One active membership per account and Region. There are no AWS responders, no Organizations integration and no finding ingestion: member account details cover the caller account only and GetFindingMetrics is all zero."
+  ],
+  "api": [
+   "CreateMembership",
+   "GetMembership",
+   "ListMemberships",
+   "UpdateMembership",
+   "CancelMembership",
+   "BatchGetMemberAccountDetails",
+   "GetFindingMetrics"
+  ],
+  "tests": [
+   "tests/conformance/test_securityir_core.py"
+  ]
+ },
+ "securityir.cases": {
+  "title": "Cases \u2014 Create/Get/List/Update/CloseCase, UpdateCaseStatus with the self-managed transition rules, UpdateResolverType, tags; every case operation needs an active membership",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Vyomi has no AWS incident responders: a case with resolverType AWS stays Submitted until the Vyomi-only POST /v1/vyomi/cases/{caseId}/acknowledge records a labelled simulated acknowledgement. Every case carries caseMetadata vyomi:simulated=true. ListInvestigations is always empty and SendFeedback answers ResourceNotFoundException (no investigation engine)."
+  ],
+  "api": [
+   "CreateCase",
+   "GetCase",
+   "ListCases",
+   "UpdateCase",
+   "UpdateCaseStatus",
+   "CloseCase",
+   "UpdateResolverType"
+  ],
+  "tests": [
+   "tests/conformance/test_securityir_core.py"
+  ]
+ },
+ "securityir.collaboration": {
+  "title": "Comments, attachments and activity log \u2014 CreateCaseComment, UpdateCaseComment, ListComments, GetCaseAttachmentUploadUrl / DownloadUrl, ListCaseEdits (case edit history), ListInvestigations, SendFeedback",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Attachments are metadata only: the file name and size are recorded (Verified at once) and a placeholder presigned URL is issued; no bytes are stored."
+  ],
+  "api": [
+   "CreateCaseComment",
+   "UpdateCaseComment",
+   "ListComments",
+   "GetCaseAttachmentUploadUrl",
+   "GetCaseAttachmentDownloadUrl",
+   "ListCaseEdits",
+   "ListInvestigations",
+   "SendFeedback"
+  ],
+  "tests": [
+   "tests/conformance/test_securityir_core.py"
+  ]
+ }
+}

@@ -1,0 +1,120 @@
+{
+ "$doc": "Vyomi capability registry \u2014 AWS WAFv2 (core/waf_core.py via AwsWireRouter, JSON 1.1, signing name wafv2; state in the S3 account bag). ONE engine for the appliance and Nano (moto and core/identity_native no longer serve wafv2). See s3.json for the contract.",
+ "wafv2.webacls": {
+  "title": "Web ACLs \u2014 Create/Get/List/Update/DeleteWebACL with lock tokens, rule validation (priorities, names, actions, rate limits, referenced resources), custom response bodies, captcha/challenge config, CheckCapacity (WCU), tags",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Rule statements: byte match, geo match, IP set reference (+forwarded IP), size constraint, SQLi, XSS, regex, regex pattern set, label match, rate-based (IP / forwarded IP / constant / custom keys, scope-down), And/Or/Not, managed rule group and rule group reference. ASN, JA3/JA4, bot control, ATP and ACFP statements are accepted but never match. WCU costs follow the documented base costs per statement (+10 per text transformation); they are an approximation, the 5000 WCU web ACL limit is enforced."
+  ],
+  "api": [
+   "CreateWebACL",
+   "GetWebACL",
+   "ListWebACLs",
+   "UpdateWebACL",
+   "DeleteWebACL",
+   "CheckCapacity",
+   "TagResource",
+   "ListTagsForResource"
+  ],
+  "tests": [
+   "tests/conformance/test_waf_core.py"
+  ]
+ },
+ "wafv2.sets": {
+  "title": "IP sets, regex pattern sets and rule groups \u2014 full CRUD with lock tokens, CIDR / regex validation, rule group capacity enforcement, labels, permission policies",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Rule group capacity is fixed at creation and enforced against the rules' WCU. Permission policies are stored and validated (Allow + Principal) but cross-account sharing is not simulated. FirewallManager-managed groups are not simulated (DeleteFirewallManagerRuleGroups only rotates the lock token)."
+  ],
+  "api": [
+   "CreateIPSet",
+   "GetIPSet",
+   "UpdateIPSet",
+   "DeleteIPSet",
+   "CreateRegexPatternSet",
+   "UpdateRegexPatternSet",
+   "CreateRuleGroup",
+   "GetRuleGroup",
+   "UpdateRuleGroup",
+   "DeleteRuleGroup",
+   "PutPermissionPolicy",
+   "GetPermissionPolicy",
+   "DeletePermissionPolicy"
+  ],
+  "tests": [
+   "tests/conformance/test_waf_core.py"
+  ]
+ },
+ "wafv2.evaluation": {
+  "title": "Rule evaluation and enforcement \u2014 priority order, Allow/Block/Count/CAPTCHA/Challenge, labels and label match, rule group overrides, custom responses; enforced on API Gateway stage invokes and the local ALB forward path; Vyomi VyomiEvaluateRequest returns the terminating rule, action and labels for a sample request",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "AWS managed rule groups (Common, SQLi, KnownBadInputs, AdminProtection, Linux, AmazonIpReputationList, AnonymousIpList) are Vyomi signature APPROXIMATIONS carrying the real label names, not the AWS rule sets; the IP reputation group only matches the RFC 5737 documentation ranges and AnonymousIpList never matches. CAPTCHA/Challenge treat a request with an aws-waf-token cookie or header starting 'vyomi-' as having solved it. CloudFront-scope ACLs are associated via the distribution's WebACLId (read from the CloudFront store) and evaluated with VyomiEvaluateRequest, not enforced on traffic. ALB enforcement applies to the local /elb/<name>/ forward path, not the *.elb.amazonaws.com name. CloudWatch metrics are not emitted."
+  ],
+  "api": [
+   "VyomiEvaluateRequest",
+   "DescribeManagedRuleGroup",
+   "ListAvailableManagedRuleGroups",
+   "ListAvailableManagedRuleGroupVersions",
+   "DescribeAllManagedProducts"
+  ],
+  "tests": [
+   "tests/conformance/test_waf_core.py",
+   "tests/conformance/test_identity_core.py"
+  ]
+ },
+ "wafv2.associations": {
+  "title": "Associations \u2014 AssociateWebACL / DisassociateWebACL / GetWebACLForResource / ListResourcesForWebACL for ALB, API Gateway stages, AppSync, Cognito user pools, App Runner, Verified Access, Amplify (ARN-shape validated)",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "The resource ARN is format-checked, not looked up in the other service models. Only API Gateway stages and the local ALB path enforce the ACL."
+  ],
+  "api": [
+   "AssociateWebACL",
+   "DisassociateWebACL",
+   "GetWebACLForResource",
+   "ListResourcesForWebACL"
+  ],
+  "tests": [
+   "tests/conformance/test_waf_core.py"
+  ]
+ },
+ "wafv2.logging": {
+  "title": "Logging, sampled requests and API keys \u2014 Put/Get/Delete/ListLoggingConfiguration (S3 / CloudWatch Logs / Firehose destination naming rules, redacted fields, logging filter), GetSampledRequests, GetRateBasedStatementManagedKeys, GetTopPathStatisticsByTraffic, Create/List/GetDecrypted/DeleteAPIKey, mobile SDK releases",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Log records are delivered to an S3 destination (one object per request; real WAF batches and gzips) and kept in a recent ring for the other destinations; sampled requests and rate-based managed keys are in memory and are not persisted. Managed rule sets (marketplace sellers), API-security events, revenue and settlement operations answer the real shapes with empty data."
+  ],
+  "api": [
+   "PutLoggingConfiguration",
+   "GetLoggingConfiguration",
+   "DeleteLoggingConfiguration",
+   "ListLoggingConfigurations",
+   "GetSampledRequests",
+   "GetRateBasedStatementManagedKeys",
+   "CreateAPIKey",
+   "ListAPIKeys",
+   "GetDecryptedAPIKey",
+   "DeleteAPIKey",
+   "ListMobileSdkReleases"
+  ],
+  "tests": [
+   "tests/conformance/test_waf_core.py"
+  ]
+ }
+}
