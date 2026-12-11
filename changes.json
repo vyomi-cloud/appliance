@@ -1,13 +1,13 @@
 {
- "at": "2026-12-11T18:44:11+00:00",
+ "at": "2026-12-11T19:44:11+00:00",
  "baseline": false,
  "changes": [
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.delete:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.delete:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.delete",
    "detail": {
     "params": [
      "certificateBundle",
@@ -19,14 +19,14 @@
     "http": "DELETE",
     "deprecated": false
    },
-   "actionable": false
+   "actionable": true
   },
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.list:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.list removed",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.list:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.list",
    "detail": {
     "params": [
      "instance",
@@ -37,14 +37,14 @@
     "http": "GET",
     "deprecated": false
    },
-   "actionable": false
+   "actionable": true
   },
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.update:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.update removed",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.update:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.update",
    "detail": {
     "params": [
      "certificateBundle",
@@ -56,14 +56,14 @@
     "http": "PATCH",
     "deprecated": false
    },
-   "actionable": false
+   "actionable": true
   },
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.executeSqlReadOnly:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.executeSqlReadOnly:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.instances.executeSqlReadOnly",
    "detail": {
     "params": [
      "instance",
@@ -80,9 +80,9 @@
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.start:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.instances.start removed",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.start:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.instances.start",
    "detail": {
     "params": [
      "instance",
@@ -99,9 +99,9 @@
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.stop:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.instances.stop removed",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.stop:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.instances.stop",
    "detail": {
     "params": [
      "instance",
@@ -118,9 +118,9 @@
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.projects.instances.reconcileNetworking:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.projects.instances.reconcileNetworking:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.projects.instances.reconcileNetworking",
    "detail": {
     "params": [
      "instance",
@@ -135,29 +135,30 @@
   },
   {
    "cloud": "aws",
-   "service": "Amazon RDS",
+   "service": "Amazon S3",
    "kind": "announcement",
-   "key": "feed:aws:6fe242bd110c",
-   "title": "Amazon RDS for SQL Server and Oracle now support cross-Region automated backups on additional storage volumes",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-additional-storage-volumes-cross-region-automated-backup/",
-   "detail": "Amazon RDS for SQL Server and Amazon RDS for Oracle now support cross-Region automated backups for DB instances that use additional storage volumes . Cross-Region automated backups provide an additional mechanism for disaster recovery on Amazon RDS databases. Additional storage volumes allow you to add up to three additional volumes to increase your storage capacity up to 256 TiB. With cross-Region automated backup, you set up backup replication between your source and target AWS Region with a few steps. RDS then copies your automated snapshots and transaction logs to the target Region as soon",
+   "key": "feed:aws:3bda904c64af",
+   "title": "Amazon S3 Vectors now supports server access logging",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-s3-vectors-server-access-logging/",
+   "detail": "Amazon S3 Vectors now supports server access logging, providing you detailed records of the requests made to your vector buckets. You can track requests to your vector buckets and indexes, including vector writes and queries, to support security audits, access analysis, and cost attribution. Log delivery is available at no additional cost, and you pay only for the storage of the log files. When you enable server access logging on a vector bucket, S3 delivers logs for requests to all vector indexes in that bucket to a general purpose bucket in the same account and AWS Region. Each record captur",
    "actionable": false
   },
   {
-   "cloud": "gcp",
-   "service": "Compute Engine",
+   "cloud": "aws",
+   "service": "Secrets Manager",
    "kind": "announcement",
-   "key": "feed:gcp:0f8f356f2e85",
-   "title": "Compute Engine: Feature (December 10, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_10_2026",
-   "detail": "Compute Engine supports TPU v5e. You can create and manage TPU v5e instances and multi-host slices by using Compute Engine APIs, including support for Flex-start, calendar mode reservations, custom OS images, and Hyperdisk ML. For more information, see TPU machines in accelerator-optimized machine family .",
+   "key": "feed:aws:aa146a96fcee",
+   "title": "AWS Network Load Balancer now supports QUIC Connection ID Encryption",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/nlb-supports-quic-cid-encryption/",
+   "detail": "AWS Network Load Balancer (NLB) now supports QUIC Connection ID (CID) Encryption, which protects session privacy by encrypting the routing information carried in QUIC Connection IDs. This capability builds on NLB's QUIC passthrough support and prevents external observers from tracking connections or mapping your backend infrastructure. When you enable CID Encryption, NLB generates encryption keys, and stores them in an ELB-managed secret in AWS Secrets Manager. Your targets use these keys to encrypt the Connection ID following the IETF QUIC-LB specification, so only NLB can decode the routing ",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
-  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
+  "maven/software.amazon.awssdk:sqs: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
   "maven/com.azure:azure-data-appconfiguration: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out",
   "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
  ]
 }
