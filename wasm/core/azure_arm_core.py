@@ -1400,6 +1400,12 @@ class AzureArm:
             _r = _mgc.handle(self.state, method, path, query, body)
             if _r is not None:
                 return _r
+        if "/providers/microsoft.keyvault/" in path.split("?", 1)[0].lower():        # Managed HSM pools (core/azure_managedhsm_core.py)
+            from core import azure_managedhsm_core as _mhc
+            if _mhc.handles_arm(path):
+                _r = _mhc.handle_arm(self.state, method, path, query, body, base=self._base or "")
+                if _r is not None:
+                    return _r
         bare = path.split("?", 1)[0].rstrip("/")
         # Only the TOP-LEVEL account listings: a child collection named "subscriptions" (API Management
         # service/{n}/subscriptions) or "tenants" under a resource must reach its own engine.

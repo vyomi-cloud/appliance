@@ -53,6 +53,7 @@ export const PRODUCTS = [
   { id: "backupdr", title: "Backup and DR", description: "Backup vaults, plans and restore for Compute Engine", category: "Storage", icon: BucketIcon, load: () => import("./backupdr/index.jsx") },
   { id: "cloudbuild", title: "Cloud Build", description: "Build, test and push images on every commit", category: "CI/CD", icon: ArtifactIcon, load: () => import("./cloudbuild/index.jsx") },
   { id: "security/binauthz", title: "Binary Authorization", description: "Deploy-time image policy, attestors and attestations", category: "Security", icon: KeyIcon, load: () => import("./security/binauthz/index.jsx") },
+  { id: "security/dlp", title: "Sensitive Data Protection", description: "Discover, classify and de-identify sensitive data", category: "Security", icon: KeyIcon, load: () => import("./security/dlp/index.jsx") },
   { id: "security/scc", title: "Security Command Center", description: "Findings, sources and mute rules", category: "Security", icon: KeyIcon, load: () => import("./security/scc/index.jsx") },
   { id: "security/controls", title: "Security controls", description: "Cloud Armor, VPC Service Controls and Identity-Aware Proxy: policies and a request evaluator", category: "Security", icon: KeyIcon, load: () => import("./security/controls/index.jsx") },
   { id: "vertex-ai", title: "Agent Platform", description: "Vertex AI: Gemini models, Model Garden, agents and generative AI studio", category: "AI and Machine Learning", icon: AiIcon, load: () => import("./vertex-ai/index.jsx") },

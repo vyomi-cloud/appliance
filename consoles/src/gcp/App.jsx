@@ -47,7 +47,7 @@ import InfoOutlinedIcon from "@mui/icons-material/esm/InfoOutlined.js";
 import CloseIcon from "@mui/icons-material/esm/Close.js";
 
 /** GCP product id -> capability/backends file name, where they differ. */
-const SERVICE_FILE = { "security/secret-manager": "secret-manager", "security/kms": "kms", "security/scc": "securitycenter", "security/controls": "security-controls", "cloud-hub": "hub" };
+const SERVICE_FILE = { "security/secret-manager": "secret-manager", "security/kms": "kms", "security/scc": "securitycenter", "security/dlp": "dlp", "security/controls": "security-controls", "cloud-hub": "hub" };
 
 const pref = (k, d) => { try { return localStorage.getItem(`vyomi.v4.${k}`) || d; } catch { return d; } };
 const savePref = (k, v) => { try { localStorage.setItem(`vyomi.v4.${k}`, v); } catch {} };

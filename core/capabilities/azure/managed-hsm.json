@@ -1,0 +1,98 @@
+{
+ "$doc": "Vyomi capability registry \u2014 Azure Key Vault Managed HSM (core/azure_managedhsm_core.py over the Key Vault key engine). See aws/s3.json for the contract.",
+ "azure.managedhsm.arm": {
+  "tier": "pro",
+  "title": "Managed HSM pools \u2014 Microsoft.KeyVault/managedHSMs create/get/list/patch/delete, soft delete, recover, purge (purge protection), name check, NotActivated/Active state",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Records only: no HSM hardware, no FIPS boundary, no private endpoints or diagnostic-settings plumbing for pools; pool SKU is validated but not capacity-modelled."
+  ],
+  "api": [
+   "managedHSMs.createOrUpdate",
+   "managedHSMs.get",
+   "managedHSMs.listByResourceGroup",
+   "managedHSMs.listBySubscription",
+   "managedHSMs.update",
+   "managedHSMs.delete",
+   "deletedManagedHSMs.list",
+   "deletedManagedHSMs.purge",
+   "checkMhsmNameAvailability"
+  ],
+  "tests": [
+   "tests/conformance/test_azure_managedhsm.py"
+  ]
+ },
+ "azure.managedhsm.security_domain": {
+  "tier": "pro",
+  "title": "Managed HSM security domain \u2014 download (3-10 certificates, quorum) activates the pool; upload restores a token; keys are refused until activated",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "The security-domain token is HMAC-signed and records shares and quorum, but it does not wrap the pool's key material: restoring it on another pool does not carry keys over. Real SDK LRO polling for download/upload is unverified."
+  ],
+  "api": [
+   "securitydomain.download",
+   "securitydomain.upload",
+   "securitydomain.transferkey"
+  ],
+  "tests": [
+   "tests/conformance/test_azure_managedhsm.py"
+  ]
+ },
+ "azure.managedhsm.rbac": {
+  "tier": "pro",
+  "title": "Managed HSM local RBAC \u2014 built-in and custom role definitions, role assignments at /, /keys and /keys/{name}, enforced on every key request",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Single simulated caller (header x-vyomi-principal, default 11111111-1111-1111-1111-111111111111): a pool whose initialAdminObjectIds omit it answers 403 until a role assignment grants it. Built-in role GUIDs follow Microsoft's published values and are unverified against a real pool."
+  ],
+  "api": [
+   "roleAssignments.create",
+   "roleAssignments.get",
+   "roleAssignments.list",
+   "roleAssignments.delete",
+   "roleDefinitions.get",
+   "roleDefinitions.list",
+   "roleDefinitions.createOrUpdate",
+   "roleDefinitions.delete"
+  ],
+  "tests": [
+   "tests/conformance/test_azure_managedhsm.py"
+  ]
+ },
+ "azure.managedhsm.keys": {
+  "tier": "pro",
+  "title": "Managed HSM keys \u2014 RSA-HSM / EC-HSM / oct-HSM create, get, list, versions, rotate, encrypt, decrypt, wrap, unwrap, sign, verify, delete, per-pool key namespace",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Same key engine as Key Vault (not hardware-backed); key release, BYOK import transfer and full-HSM backup/restore are not implemented."
+  ],
+  "api": [
+   "keys.create",
+   "keys.get",
+   "keys.list",
+   "keys.encrypt",
+   "keys.decrypt",
+   "keys.wrapKey",
+   "keys.unwrapKey",
+   "keys.sign",
+   "keys.verify",
+   "keys.delete",
+   "keys.rotate"
+  ],
+  "tests": [
+   "tests/conformance/test_azure_managedhsm.py"
+  ]
+ }
+}
