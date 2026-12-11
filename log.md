@@ -1,3 +1,20 @@
+### Upstream watch — 2026-12-11T08:43:52+00:00
+
+Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**7 change(s), 4 actionable.**
+- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed
+- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.start removed
+- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.stop removed
+- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed
+- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed
+- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.list removed
+- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.update removed
+
+Sources that failed this run (7): maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-11T07:43:48+00:00
 
 Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,20 +3015,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 Tracking 4363 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
 **43 change(s), 29 actionable.**
-- 🔧 `operation-added` AWS iam: new operation CreateWorkloadIdentityProvider
-- 🔧 `operation-added` AWS iam: new operation CreateWorkloadIdentityProviderOutboundSigner
-- 🔧 `operation-added` AWS iam: new operation CreateWorkloadIdentityTemplate
-- 🔧 `operation-added` AWS iam: new operation DeleteWorkloadIdentityProvider
-- 🔧 `operation-added` AWS iam: new operation DeleteWorkloadIdentityProviderOutboundSigner
-- 🔧 `operation-added` AWS iam: new operation DeleteWorkloadIdentityProviderResourcePolicy
-- 🔧 `operation-added` AWS iam: new operation DeleteWorkloadIdentityTemplate
-- 🔧 `operation-added` AWS iam: new operation DeleteWorkloadIdentityTemplateAttestationPolicy
-- 🔧 `operation-added` AWS iam: new operation DisableOrganizationLevelResources
-- 🔧 `operation-added` AWS iam: new operation DisableWorkloadIdentityProviderOutboundSigner
-- 🔧 `operation-added` AWS iam: new operation EnableOrganizationLevelResources
-- 🔧 `operation-added` AWS iam: new operation EnableWorkloadIdentityProviderOutboundSigner
-- 🔧 `operation-added` AWS iam: new operation GetWorkloadIdentityProvider
-- 🔧 `operation-added` AWS iam: new operation GetWorkloadIdentityProviderDeletionStatus
-- 🔧 `operation-added` AWS iam: new operation GetWorkloadIdentityProviderResourcePolicy
-- 🔧 `operation-added` AWS iam: new operation GetWorkloadIdentityTemplate
-- 🔧 `operation-added` AWS iam: new operation GetWorkloadIdentityTemplateAttestationPolicy
