@@ -1,167 +1,215 @@
 {
- "at": "2026-12-11T02:43:40+00:00",
+ "at": "2026-12-11T03:43:48+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.delete:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed",
-   "detail": {
-    "params": [
-     "certificateBundle",
-     "instance",
-     "project"
-    ],
-    "request": "",
-    "response": "Operation",
-    "http": "DELETE",
-    "deprecated": false
-   },
+   "cloud": "azure",
+   "service": "storage",
+   "kind": "spec-commit",
+   "key": "azure:storage:9dbb58b1e5",
+   "title": "Azure storage: Enable `@azure-tools/typespec-azure-resource-manager/no-query-in-point-op` linter rule (#48571)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9dbb58b1e5d96ed1fb3e9df7ca3a8defbfea4c3f",
    "actionable": false
   },
   {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.list:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.list removed",
-   "detail": {
-    "params": [
-     "instance",
-     "project"
-    ],
-    "request": "",
-    "response": "ListCustomerManagedCertificatesResponse",
-    "http": "GET",
-    "deprecated": false
-   },
+   "cloud": "azure",
+   "service": "compute",
+   "kind": "spec-commit",
+   "key": "azure:compute:9dbb58b1e5",
+   "title": "Azure compute: Enable `@azure-tools/typespec-azure-resource-manager/no-query-in-point-op` linter rule (#48571)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9dbb58b1e5d96ed1fb3e9df7ca3a8defbfea4c3f",
    "actionable": false
   },
   {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.update:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.update removed",
-   "detail": {
-    "params": [
-     "certificateBundle",
-     "instance",
-     "project"
-    ],
-    "request": "UpdateCustomerManagedCertificateRequest",
-    "response": "Operation",
-    "http": "PATCH",
-    "deprecated": false
-   },
+   "cloud": "azure",
+   "service": "sql",
+   "kind": "spec-commit",
+   "key": "azure:sql:9dbb58b1e5",
+   "title": "Azure sql: Enable `@azure-tools/typespec-azure-resource-manager/no-query-in-point-op` linter rule (#48571)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9dbb58b1e5d96ed1fb3e9df7ca3a8defbfea4c3f",
    "actionable": false
   },
   {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.executeSqlReadOnly:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed",
-   "detail": {
-    "params": [
-     "instance",
-     "location",
-     "project"
-    ],
-    "request": "ExecuteSqlReadOnlyPayload",
-    "response": "SqlInstancesExecuteSqlReadOnlyResponse",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.start:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.instances.start removed",
-   "detail": {
-    "params": [
-     "instance",
-     "location",
-     "project"
-    ],
-    "request": "",
-    "response": "Operation",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.stop:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.instances.stop removed",
-   "detail": {
-    "params": [
-     "instance",
-     "location",
-     "project"
-    ],
-    "request": "",
-    "response": "Operation",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.projects.instances.reconcileNetworking:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed",
-   "detail": {
-    "params": [
-     "instance",
-     "project"
-    ],
-    "request": "SqlInstancesReconcileNetworkingRequest",
-    "response": "Operation",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "aws",
-   "service": "Aurora",
-   "kind": "announcement",
-   "key": "feed:aws:1a21ccfd63ca",
-   "title": "Amazon Aurora DSQL now supports point-in-time recovery",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-point-in-time-recovery/",
-   "detail": "Amazon Aurora DSQL is a serverless, distributed SQL database built for the highest levels of availability and virtually unlimited scale. With point-in-time recovery (PITR), you can now restore your Aurora DSQL cluster to any nanosecond within a configurable retention window of up to 35 days. PITR provides continuous backups with sub-second granularity. Previously, periodic snapshots meant data written between backups could not be recovered, leaving gaps in recovery coverage. Now, customers can recover from unwanted data changes caused by human or application errors by specifying a date and tim",
+   "cloud": "azure",
+   "service": "sql",
+   "kind": "spec-commit",
+   "key": "azure:sql:f7f6e17cb7",
+   "title": "Azure sql: Enable `@azure-tools/typespec-azure-resource-manager/use-resource-path-for-put` linter rule (#48576)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/f7f6e17cb7a1d60e056eb7a7630d71edd3ce1d95",
    "actionable": false
   },
   {
-   "cloud": "gcp",
-   "service": "Virtual Private Cloud",
-   "kind": "announcement",
-   "key": "feed:gcp:252b23bd6858",
-   "title": "Virtual Private Cloud: Feature (December 10, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_10_2026",
-   "detail": "General Availability : Service producers can enable VPC-scoped DNS resolution for Private Service Connect interfaces. Producer workloads can resolve records in Cloud DNS private zones that are visible to the consumer's VPC network and reach internal resources by using their domain names.",
+   "cloud": "azure",
+   "service": "web",
+   "kind": "spec-commit",
+   "key": "azure:web:9dbb58b1e5",
+   "title": "Azure web: Enable `@azure-tools/typespec-azure-resource-manager/no-query-in-point-op` linter rule (#48571)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9dbb58b1e5d96ed1fb3e9df7ca3a8defbfea4c3f",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "web",
+   "kind": "spec-commit",
+   "key": "azure:web:f7f6e17cb7",
+   "title": "Azure web: Enable `@azure-tools/typespec-azure-resource-manager/use-resource-path-for-put` linter rule (#48576)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/f7f6e17cb7a1d60e056eb7a7630d71edd3ce1d95",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "apimanagement",
+   "kind": "spec-commit",
+   "key": "azure:apimanagement:9dbb58b1e5",
+   "title": "Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/no-query-in-point-op` linter rule (#48571)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9dbb58b1e5d96ed1fb3e9df7ca3a8defbfea4c3f",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "apimanagement",
+   "kind": "spec-commit",
+   "key": "azure:apimanagement:f7f6e17cb7",
+   "title": "Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/use-resource-path-for-put` linter rule (#48576)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/f7f6e17cb7a1d60e056eb7a7630d71edd3ce1d95",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "eventgrid",
+   "kind": "spec-commit",
+   "key": "azure:eventgrid:f7f6e17cb7",
+   "title": "Azure eventgrid: Enable `@azure-tools/typespec-azure-resource-manager/use-resource-path-for-put` linter rule (#48576)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/f7f6e17cb7a1d60e056eb7a7630d71edd3ce1d95",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "network",
+   "kind": "spec-commit",
+   "key": "azure:network:9dbb58b1e5",
+   "title": "Azure network: Enable `@azure-tools/typespec-azure-resource-manager/no-query-in-point-op` linter rule (#48571)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9dbb58b1e5d96ed1fb3e9df7ca3a8defbfea4c3f",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "network",
+   "kind": "spec-commit",
+   "key": "azure:network:f7f6e17cb7",
+   "title": "Azure network: Enable `@azure-tools/typespec-azure-resource-manager/use-resource-path-for-put` linter rule (#48576)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/f7f6e17cb7a1d60e056eb7a7630d71edd3ce1d95",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "authorization",
+   "kind": "spec-commit",
+   "key": "azure:authorization:9dbb58b1e5",
+   "title": "Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/no-query-in-point-op` linter rule (#48571)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9dbb58b1e5d96ed1fb3e9df7ca3a8defbfea4c3f",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "authorization",
+   "kind": "spec-commit",
+   "key": "azure:authorization:f7f6e17cb7",
+   "title": "Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/use-resource-path-for-put` linter rule (#48576)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/f7f6e17cb7a1d60e056eb7a7630d71edd3ce1d95",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "resources",
+   "kind": "spec-commit",
+   "key": "azure:resources:9dbb58b1e5",
+   "title": "Azure resources: Enable `@azure-tools/typespec-azure-resource-manager/no-query-in-point-op` linter rule (#48571)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9dbb58b1e5d96ed1fb3e9df7ca3a8defbfea4c3f",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "resources",
+   "kind": "spec-commit",
+   "key": "azure:resources:f7f6e17cb7",
+   "title": "Azure resources: Enable `@azure-tools/typespec-azure-resource-manager/use-resource-path-for-put` linter rule (#48576)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/f7f6e17cb7a1d60e056eb7a7630d71edd3ce1d95",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "app",
+   "kind": "spec-commit",
+   "key": "azure:app:9dbb58b1e5",
+   "title": "Azure app: Enable `@azure-tools/typespec-azure-resource-manager/no-query-in-point-op` linter rule (#48571)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9dbb58b1e5d96ed1fb3e9df7ca3a8defbfea4c3f",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "cognitiveservices",
+   "kind": "spec-commit",
+   "key": "azure:cognitiveservices:9dbb58b1e5",
+   "title": "Azure cognitiveservices: Enable `@azure-tools/typespec-azure-resource-manager/no-query-in-point-op` linter rule (#48571)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9dbb58b1e5d96ed1fb3e9df7ca3a8defbfea4c3f",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "dns",
+   "kind": "spec-commit",
+   "key": "azure:dns:f7f6e17cb7",
+   "title": "Azure dns: Enable `@azure-tools/typespec-azure-resource-manager/use-resource-path-for-put` linter rule (#48576)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/f7f6e17cb7a1d60e056eb7a7630d71edd3ce1d95",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "operationalinsights",
+   "kind": "spec-commit",
+   "key": "azure:operationalinsights:9dbb58b1e5",
+   "title": "Azure operationalinsights: Enable `@azure-tools/typespec-azure-resource-manager/no-query-in-point-op` linter rule (#48571)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9dbb58b1e5d96ed1fb3e9df7ca3a8defbfea4c3f",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "operationalinsights",
+   "kind": "spec-commit",
+   "key": "azure:operationalinsights:f7f6e17cb7",
+   "title": "Azure operationalinsights: Enable `@azure-tools/typespec-azure-resource-manager/use-resource-path-for-put` linter rule (#48576)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/f7f6e17cb7a1d60e056eb7a7630d71edd3ce1d95",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "monitor",
+   "kind": "spec-commit",
+   "key": "azure:monitor:9dbb58b1e5",
+   "title": "Azure monitor: Enable `@azure-tools/typespec-azure-resource-manager/no-query-in-point-op` linter rule (#48571)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9dbb58b1e5d96ed1fb3e9df7ca3a8defbfea4c3f",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "monitor",
+   "kind": "spec-commit",
+   "key": "azure:monitor:f7f6e17cb7",
+   "title": "Azure monitor: Enable `@azure-tools/typespec-azure-resource-manager/use-resource-path-for-put` linter rule (#48576)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/f7f6e17cb7a1d60e056eb7a7630d71edd3ce1d95",
    "actionable": false
   }
  ],
  "errors": [
   "maven/software.amazon.awssdk:s3: The read operation timed out",
-  "maven/software.amazon.awssdk:sqs: The read operation timed out",
-  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
   "maven/com.azure:azure-cosmos: The read operation timed out",
   "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
   "maven/com.azure:azure-data-appconfiguration: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out",
   "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out",
   "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
  ]
