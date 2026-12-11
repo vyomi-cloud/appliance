@@ -1,16 +1,17 @@
 {
- "$doc": "Vyomi capability registry \u2014 AWS Config (core/aws_config_core.py). See s3.json for the contract.",
+ "$doc": "Vyomi capability registry \u2014 AWS Config (core/aws_config_core.py, aws_config_rules_core.py, aws_config_packs_core.py, aws_config_adv_core.py). See s3.json for the contract.",
  "config.rules": {
-  "title": "AWS Config: PutConfigRule / DescribeConfigRules / DeleteConfigRule, StartConfigRulesEvaluation, live compliance (by rule, by resource, details, summaries), ListDiscoveredResources",
+  "title": "AWS Config: PutConfigRule / DescribeConfigRules / DeleteConfigRule, StartConfigRulesEvaluation, live compliance (by rule, by resource, details, summaries), ListDiscoveredResources, 72 managed rules with parameter validation",
   "level": {
    "nano": "limited",
    "offline": "limited"
   },
   "limitations": [
-   "Vyomi's own deterministic rule engine, not AWS Config's resource-configuration history and not AWS's managed-rule code (grade C: not differential-tested against real AWS Config). Evaluation is live on every read, so there is no evaluation lag; StartConfigRulesEvaluation only updates the last-evaluation time.",
-   "Managed rules evaluated: S3_BUCKET_PUBLIC_READ_PROHIBITED, S3_BUCKET_SERVER_SIDE_ENCRYPTION_ENABLED, S3_BUCKET_VERSIONING_ENABLED, S3_BUCKET_SSL_REQUESTS_ONLY, IAM_ROOT_ACCESS_KEY_CHECK, IAM_USER_MFA_ENABLED, INCOMING_SSH_DISABLED, RESTRICTED_INCOMING_TRAFFIC, ENCRYPTED_VOLUMES, CLOUD_TRAIL_ENABLED, RDS_STORAGE_ENCRYPTED, RDS_INSTANCE_PUBLIC_ACCESS_CHECK, KMS_CMK_NOT_SCHEDULED_FOR_DELETION, CMK_BACKING_KEY_ROTATION_ENABLED, EC2_INSTANCE_NO_PUBLIC_IP. Any other managed identifier and every custom rule (CUSTOM_LAMBDA, CUSTOM_POLICY) is stored and described but never evaluated: it reports INSUFFICIENT_DATA and DescribeConfigRuleEvaluationStatus carries LastErrorCode Vyomi.Unsupported.",
-   "Rules see the resources of the simulated S3, EC2/VPC, RDS, IAM and KMS stores of this account only. S3 default encryption counts only when explicitly configured (as Security Hub S3.4 does here), public read is judged from the bucket policy and Block Public Access (not ACLs), and the simulator has no root access key, so IAM_ROOT_ACCESS_KEY_CHECK is compliant unless an access key is recorded for the root user. IAM user resource IDs are user names, not AIDA IDs.",
-   "Single account and Region; no aggregators, organization rules, remediation actions, rule evaluation events on EventBridge, SNS notifications or retention configuration. Annotation text is Vyomi's. InputParameters supported: blockedPortN for RESTRICTED_INCOMING_TRAFFIC; Scope.ComplianceResourceTypes and ComplianceResourceId narrow evaluation."
+   "Vyomi's own deterministic rule engine, not AWS's managed-rule code (grade C: not differential-tested against real AWS Config). Evaluation is live on every read, so there is no evaluation lag; StartConfigRulesEvaluation updates the last-evaluation time and observes the inventory.",
+   "72 managed rules are evaluated: ACCESS_KEYS_ROTATED, ALB_HTTP_DROP_INVALID_HEADER_ENABLED, ALB_HTTP_TO_HTTPS_REDIRECTION_CHECK, APPROVED_AMIS_BY_ID, CLOUDTRAIL_S3_DATAEVENTS_ENABLED, CLOUD_TRAIL_ENABLED, CLOUD_TRAIL_ENCRYPTION_ENABLED, CLOUD_TRAIL_LOG_FILE_VALIDATION_ENABLED, CMK_BACKING_KEY_ROTATION_ENABLED, DB_INSTANCE_BACKUP_ENABLED, DESIRED_INSTANCE_TYPE, EBS_OPTIMIZED_INSTANCE, EBS_SNAPSHOT_PUBLIC_RESTORABLE_CHECK, EC2_EBS_ENCRYPTION_BY_DEFAULT, EC2_IMDSV2_CHECK, EC2_INSTANCE_DETAILED_MONITORING_ENABLED, EC2_INSTANCE_NO_PUBLIC_IP, EC2_INSTANCE_PROFILE_ATTACHED, EC2_VOLUME_INUSE_CHECK, EIP_ATTACHED, ELB_CROSS_ZONE_LOAD_BALANCING_ENABLED, ELB_DELETION_PROTECTION_ENABLED, ELB_LOGGING_ENABLED, ELB_TLS_HTTPS_LISTENERS_ONLY, ENCRYPTED_VOLUMES, GUARDDUTY_ENABLED_CENTRALIZED, IAM_GROUP_HAS_USERS_CHECK, IAM_NO_INLINE_POLICY_CHECK, IAM_PASSWORD_POLICY, IAM_POLICY_BLACKLISTED_CHECK, IAM_POLICY_NO_STATEMENTS_WITH_ADMIN_ACCESS, IAM_POLICY_NO_STATEMENTS_WITH_FULL_ACCESS, IAM_ROOT_ACCESS_KEY_CHECK, IAM_USER_GROUP_MEMBERSHIP_CHECK, IAM_USER_MFA_ENABLED, IAM_USER_NO_POLICIES_CHECK, IAM_USER_UNUSED_CREDENTIALS_CHECK, INCOMING_SSH_DISABLED, INTERNET_GATEWAY_AUTHORIZED_VPC_ONLY, KMS_CMK_NOT_SCHEDULED_FOR_DELETION, LAMBDA_DLQ_CHECK, LAMBDA_FUNCTION_PUBLIC_ACCESS_PROHIBITED, LAMBDA_FUNCTION_SETTINGS_CHECK, LAMBDA_INSIDE_VPC, MFA_ENABLED_FOR_IAM_CONSOLE_ACCESS, MULTI_REGION_CLOUD_TRAIL_ENABLED, RDS_AUTOMATIC_MINOR_VERSION_UPGRADE_ENABLED, RDS_INSTANCE_DELETION_PROTECTION_ENABLED, RDS_INSTANCE_PUBLIC_ACCESS_CHECK, RDS_MULTI_AZ_SUPPORT, RDS_SNAPSHOT_ENCRYPTED, RDS_STORAGE_ENCRYPTED, RESTRICTED_INCOMING_TRAFFIC, S3_BUCKET_DEFAULT_LOCK_ENABLED, S3_BUCKET_LEVEL_PUBLIC_ACCESS_PROHIBITED, S3_BUCKET_LOGGING_ENABLED, S3_BUCKET_MFA_DELETE_ENABLED, S3_BUCKET_PUBLIC_READ_PROHIBITED, S3_BUCKET_PUBLIC_WRITE_PROHIBITED, S3_BUCKET_REPLICATION_ENABLED, S3_BUCKET_SERVER_SIDE_ENCRYPTION_ENABLED, S3_BUCKET_SSL_REQUESTS_ONLY, S3_BUCKET_VERSIONING_ENABLED, S3_DEFAULT_ENCRYPTION_KMS, S3_EVENT_NOTIFICATIONS_ENABLED, S3_LIFECYCLE_POLICY_CHECK, SECURITYHUB_ENABLED, SNS_ENCRYPTED_KMS, SUBNET_AUTO_ASSIGN_PUBLIC_IP_DISABLED, VPC_DEFAULT_SECURITY_GROUP_CLOSED, VPC_FLOW_LOGS_ENABLED, VPC_SG_OPEN_ONLY_TO_AUTHORIZED_PORTS. Any other managed identifier and every custom rule (CUSTOM_LAMBDA, CUSTOM_POLICY) is stored and described but never evaluated: it reports INSUFFICIENT_DATA and DescribeConfigRuleEvaluationStatus carries LastErrorCode Vyomi.Unsupported. VyomiListManagedRules lists the evaluated set with each rule's parameters.",
+   "Rules with no evaluator because the simulator has no such resource model: ACM_CERTIFICATE_EXPIRATION_CHECK (no ACM service), ROOT_ACCOUNT_MFA_ENABLED (no root MFA device), DynamoDB / EFS / Secrets Manager / CloudWatch-alarm rules, and an SQS-encryption rule (AWS has no managed rule for it that Vyomi could name with confidence). Partial inputs are stated per rule in VyomiListManagedRules (for example IAM_USER_UNUSED_CREDENTIALS_CHECK looks at access keys only, because console password last-sign-in is not tracked).",
+   "Rules see the resources of the simulated S3, EC2/VPC, RDS, IAM, KMS, ELBv2, Lambda, SNS, CloudTrail, GuardDuty and Security Hub stores of this account only. S3 default encryption counts only when explicitly configured, public read/write is judged from the bucket policy and Block Public Access (not ACLs), there is no root access key unless one is recorded for the root user, and IAM user resource IDs are user names.",
+   "InputParameters are validated for type and for required parameters on the rules that take them (IAM_PASSWORD_POLICY, ACCESS_KEYS_ROTATED, IAM_USER_UNUSED_CREDENTIALS_CHECK, DESIRED_INSTANCE_TYPE, APPROVED_AMIS_BY_ID, VPC_SG_OPEN_ONLY_TO_AUTHORIZED_PORTS, DB_INSTANCE_BACKUP_ENABLED, LAMBDA_FUNCTION_SETTINGS_CHECK and others, plus blockedPortN for RESTRICTED_INCOMING_TRAFFIC); Scope.ComplianceResourceTypes and ComplianceResourceId narrow evaluation. Unknown parameter names are ignored. Annotation text is Vyomi's. No SNS notifications; compliance changes go to EventBridge (see config.remediation)."
   ],
   "api": [
    "PutConfigRule",
@@ -31,18 +32,21 @@
   ],
   "tests": [
    "tests/conformance/test_aws_config_core.py",
-   "tests/conformance/test_aws_config_wire.py"
+   "tests/conformance/test_aws_config_wire.py",
+   "tests/conformance/test_aws_config_wave2.py"
   ]
  },
  "config.packs": {
-  "title": "AWS Config conformance packs: PutConformancePack (TemplateBody JSON or YAML subset, TemplateS3Uri), DescribeConformancePacks/Status, GetConformancePackComplianceDetails, DescribeConformancePackCompliance, GetConformancePackComplianceSummary, DeleteConformancePack, two built-in templates",
+  "title": "AWS Config conformance packs: PutConformancePack (TemplateBody JSON or YAML, TemplateS3Uri, Parameters + intrinsic functions), Describe/Status, compliance details/summary, DeleteConformancePack, 6 built-in templates",
   "level": {
    "nano": "limited",
    "offline": "limited"
   },
   "limitations": [
-   "A pack is its AWS::Config::ConfigRule resources only: other CloudFormation resource types, Parameters substitution and intrinsic functions (!Sub, !Ref are kept as literal text) are not interpreted; the YAML reader handles block mappings, block lists, quoted/plain scalars and flow [] {}. Pack rules are named <rule>-conformance-pack-<id> and cannot be changed or deleted individually. No remediation, no delivery of pack results to S3, no organization conformance packs.",
-   "Two Vyomi-written templates ship (Operational-Best-Practices-for-Amazon-S3, CIS-Style-Foundations), each a subset limited to the managed rules this engine evaluates; they are not AWS's certified or sample packs. Read them through the Vyomi-only operations VyomiListConformancePackTemplates / VyomiGetConformancePackTemplate (not part of the AWS API). Custom-rule entries in a pack are created but never evaluated (INSUFFICIENT_DATA).",
+   "A pack is its AWS::Config::ConfigRule resources only; other CloudFormation resource types are ignored. Template Parameters (Type String/Number/CommaDelimitedList, Default, AllowedValues, AllowedPattern, Min/MaxLength, Min/MaxValue), Conditions (Fn::Equals/Not/And/Or) and resource Condition are applied, with ConformancePackInputParameters; Ref, Fn::Sub (string and [string, map]), Fn::Join, Fn::Select, Fn::Split, Fn::If, Fn::FindInMap and the AWS::AccountId / Region / Partition / StackName pseudo parameters are resolved, in JSON and in the YAML subset (short-form !Ref/!Sub/!Join/... tags, flow and block style). Fn::GetAtt, Fn::ImportValue, Fn::Transform and Fn::Base64 are rejected with ConformancePackTemplateValidationException.",
+   "The YAML reader handles block mappings and lists, quoted/plain scalars, flow [] {}, nested `- -` lists and `|`/`>` blocks; it is not a full YAML parser (anchors, multi-document streams and multi-line flow collections are not supported).",
+   "Pack rules are named <rule>-conformance-pack-<id> and cannot be changed or deleted individually. No delivery of pack results to S3.",
+   "Built-in templates (CIS-Style-Foundations, Operational-Best-Practices-for-Amazon-S3, Vyomi-CIS-AWS-Foundations-Subset, Vyomi-NIST-800-53-Subset, Vyomi-PCI-DSS-Subset, Vyomi-Security-Baseline-Parameterized) are Vyomi-written subsets limited to the managed rules this engine evaluates, labelled as such in their descriptions; none is AWS's sample pack or a certified CIS, PCI DSS or NIST pack, and the control mappings in their descriptions are approximate. Read them through the Vyomi-only VyomiListConformancePackTemplates / VyomiGetConformancePackTemplate (not part of the AWS API).",
    "Same rule engine and limits as config.rules (grade C)."
   ],
   "api": [
@@ -56,7 +60,8 @@
   ],
   "tests": [
    "tests/conformance/test_aws_config_core.py",
-   "tests/conformance/test_aws_config_wire.py"
+   "tests/conformance/test_aws_config_wire.py",
+   "tests/conformance/test_aws_config_wave2.py"
   ]
  },
  "config.recorder": {
@@ -66,7 +71,7 @@
    "offline": "limited"
   },
   "limitations": [
-   "Settings and state only: no configuration items, snapshots or history are recorded or delivered to the S3 bucket or SNS topic, and rule evaluation does not depend on the recorder being started. One recorder and one delivery channel (as in AWS); the delivery channel needs an existing bucket; the role ARN is checked for shape, not for existence."
+   "Recorder and delivery-channel state; one recorder and one delivery channel (as in AWS); the delivery channel needs an existing bucket; the role ARN is checked for shape, not for existence. While the recorder is recording, configuration items are captured when a Config API call observes the inventory (see config.history); rule evaluation itself does not depend on the recorder. DeliverConfigSnapshot writes a snapshot JSON of the current configuration items to the delivery bucket; configuration items are NOT streamed to S3 or SNS on every change."
   ],
   "api": [
    "PutConfigurationRecorder",
@@ -78,10 +83,115 @@
    "PutDeliveryChannel",
    "DescribeDeliveryChannels",
    "DescribeDeliveryChannelStatus",
-   "DeleteDeliveryChannel"
+   "DeleteDeliveryChannel",
+   "DeliverConfigSnapshot"
   ],
   "tests": [
-   "tests/conformance/test_aws_config_core.py"
+   "tests/conformance/test_aws_config_core.py",
+   "tests/conformance/test_aws_config_wave2.py"
+  ]
+ },
+ "config.history": {
+  "title": "AWS Config configuration items and queries: GetResourceConfigHistory, BatchGetResourceConfig, GetDiscoveredResourceCounts, SelectResourceConfig (SQL subset), stored queries, retention configuration",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Items are derived from the simulator's stores (S3, IAM, EC2/VPC, RDS, KMS, CloudTrail, Lambda, SNS, SQS, ELBv2), not captured from AWS. History is captured only while a recorder is recording, and only when a Config API call observes the inventory (any compliance, history, select, snapshot or StartConfigRulesEvaluation call, or StartConfigurationRecorder): there is no hook into other services' mutations, so several changes between two calls collapse into one item and a delete-then-recreate between two calls is not seen. Up to 100 items per resource are kept; RetentionPeriodInDays is stored but nothing is purged on it.",
+   "Configuration documents are Vyomi's reading of each resource (camelCase keys such as configuration.versioning, configuration.metadataOptions.httpTokens), not the exact AWS configuration-item schema; tags, relatedEvents and most relationships are empty. Resource types: Account, S3 Bucket, IAM User/Group/Role/Policy, EC2 SecurityGroup/Instance/Volume/VPC/Subnet/InternetGateway/EIP, RDS DBInstance, KMS Key, CloudTrail Trail, Lambda Function, SNS Topic, SQS Queue, ELBv2 LoadBalancer.",
+   "SelectResourceConfig implements a SQL subset: SELECT field list, *, COUNT/SUM/AVG/MIN/MAX [AS]; WHERE with = != <> < <= > >= IN LIKE BETWEEN IS [NOT] NULL, AND/OR/NOT and parentheses; GROUP BY; ORDER BY [ASC|DESC]; LIMIT. No sub-selects, JOIN, functions or CASE; syntax errors return InvalidExpressionException. Fields: resourceId, resourceName, resourceType, accountId, awsRegion, arn, availabilityZone, configuration.*, tags.tag, relationships.*."
+  ],
+  "api": [
+   "GetResourceConfigHistory",
+   "BatchGetResourceConfig",
+   "GetDiscoveredResourceCounts",
+   "SelectResourceConfig",
+   "PutStoredQuery",
+   "GetStoredQuery",
+   "ListStoredQueries",
+   "DeleteStoredQuery",
+   "PutRetentionConfiguration",
+   "DescribeRetentionConfigurations",
+   "DeleteRetentionConfiguration"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_config_wave2.py",
+   "tests/conformance/test_aws_config_wire.py"
+  ]
+ },
+ "config.aggregators": {
+  "title": "AWS Config aggregators and organization rules/packs: Put/Describe/DeleteConfigurationAggregator, aggregate compliance and resource queries, aggregation authorizations, Put/Describe/Delete OrganizationConfigRule and OrganizationConformancePack with status",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Vyomi holds resources for ONE account (123456789012) in ONE Region (us-east-1). An aggregator (account or organization source) lists other accounts and Regions, and DescribeConfigurationAggregatorSourcesStatus reports them as FAILED with LastErrorCode Vyomi.NoData, but only this account contributes compliance and resources; aggregate queries over the others return nothing. Organization aggregators need an organization (organizations_core) with all features enabled; the role ARN is checked for shape only.",
+   "Organization config rules and conformance packs require an organization created in this simulator, the management account, all features, and trusted access for config-multiaccountsetup.amazonaws.com (EnableAWSServiceAccess), else the real error codes (NoOrganizationException, OrganizationAccessDeniedException, OrganizationAllFeaturesNotEnabledException). Deploying creates the rule or pack (named OrgConfigRule-<name>-<id> / OrgConformsPack-<name>-<id>) in this account only, unless the account is in ExcludedAccounts; other member accounts get a CREATE_SUCCESSFUL status record but no rules run there because they have no resources. Delegated administrators are not modelled.",
+   "Aggregate compliance by conformance pack and aggregate summaries are computed from this account's packs and rules."
+  ],
+  "api": [
+   "PutConfigurationAggregator",
+   "DescribeConfigurationAggregators",
+   "DeleteConfigurationAggregator",
+   "DescribeConfigurationAggregatorSourcesStatus",
+   "PutAggregationAuthorization",
+   "DescribeAggregationAuthorizations",
+   "DeleteAggregationAuthorization",
+   "DescribePendingAggregationRequests",
+   "DeletePendingAggregationRequest",
+   "DescribeAggregateComplianceByConfigRules",
+   "GetAggregateComplianceDetailsByConfigRule",
+   "GetAggregateConfigRuleComplianceSummary",
+   "DescribeAggregateComplianceByConformancePacks",
+   "GetAggregateConformancePackComplianceSummary",
+   "GetAggregateDiscoveredResourceCounts",
+   "ListAggregateDiscoveredResources",
+   "GetAggregateResourceConfig",
+   "BatchGetAggregateResourceConfig",
+   "SelectAggregateResourceConfig",
+   "PutOrganizationConfigRule",
+   "DescribeOrganizationConfigRules",
+   "DeleteOrganizationConfigRule",
+   "DescribeOrganizationConfigRuleStatuses",
+   "GetOrganizationConfigRuleDetailedStatus",
+   "GetOrganizationCustomRulePolicy",
+   "PutOrganizationConformancePack",
+   "DescribeOrganizationConformancePacks",
+   "DeleteOrganizationConformancePack",
+   "DescribeOrganizationConformancePackStatuses",
+   "GetOrganizationConformancePackDetailedStatus"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_config_wave2.py",
+   "tests/conformance/test_aws_config_wire.py"
+  ]
+ },
+ "config.remediation": {
+  "title": "AWS Config remediation and events: Put/Describe/DeleteRemediationConfigurations, StartRemediationExecution (+ status), remediation exceptions, automatic remediation, EventBridge compliance-change and configuration-item-change events",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Remediation runs SSM Automation documents the engine implements itself: AWS-ConfigureS3BucketVersioning (BucketName, VersioningState), AWS-EnableS3BucketEncryption (BucketName, SSEAlgorithm) and AWS-DisablePublicAccessForSecurityGroup (GroupId; removes world-open rules covering ports 22 and 3389), each acting on the simulator's own S3 / EC2 store; or a custom Automation document with steps in the simulator's SSM store (executed by the SSM core). Any other document name, including AWS-owned runbooks that ship without a step engine here, ends the execution FAILED with the reason in StepDetails. TargetType must be SSM_DOCUMENT; parameters support ResourceValue (RESOURCE_ID) and StaticValue; TargetId is not checked against the SSM store until execution. The real AWS call that starts remediation is StartRemediationExecution (there is no ExecuteRemediation).",
+   "Only NON_COMPLIANT resources can be remediated; a remediation exception (until its ExpirationTime) blocks both manual and automatic runs. Automatic remediation runs when an observing Config call sees a resource turn NON_COMPLIANT, up to MaximumAutomaticAttempts per rule and resource; RetryAttemptSeconds and ExecutionControls are stored but not honoured, and executions complete synchronously.",
+   "Events go to the default EventBridge bus (source aws.config): `Config Rules Compliance Change` (ComplianceChangeNotification with old and new result) when an observed evaluation flips, and `Config Configuration Item Change` when a recorded item changes. There is no scheduler: events are emitted when a Config API call observes the change, not at the moment the resource changes, and several flips between two observations collapse into one. Notifications are not sent to SNS."
+  ],
+  "api": [
+   "PutRemediationConfigurations",
+   "DescribeRemediationConfigurations",
+   "DeleteRemediationConfiguration",
+   "StartRemediationExecution",
+   "DescribeRemediationExecutionStatus",
+   "PutRemediationExceptions",
+   "DescribeRemediationExceptions",
+   "DeleteRemediationExceptions"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_config_wave2.py",
+   "tests/conformance/test_aws_config_wire.py"
   ]
  }
 }

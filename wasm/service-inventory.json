@@ -7,7 +7,7 @@
    "gcp": 30,
    "azure": 32
   },
-  "features": 1428
+  "features": 1431
  },
  "services": [
   {
@@ -224,7 +224,7 @@
    "title": "AWS Config",
    "category": "Management & Governance",
    "v4": true,
-   "features": 3
+   "features": 6
   },
   {
    "cloud": "aws",

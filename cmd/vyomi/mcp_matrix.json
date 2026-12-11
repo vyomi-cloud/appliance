@@ -716,14 +716,14 @@
      "status": "v4"
     },
     {
-     "capabilities": 3,
+     "capabilities": 6,
      "id": "config",
      "level_counts": {
       "nano": {
-       "limited": 3
+       "limited": 6
       },
       "offline": {
-       "limited": 3
+       "limited": 6
       }
      },
      "levels": {

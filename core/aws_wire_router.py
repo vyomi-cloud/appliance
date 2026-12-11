@@ -1937,7 +1937,22 @@ class AwsWireRouter:
             trails = sum(1 for t in self.s3.account.get("s3ext", {}).get("trails", {}).values() if t.get("_logging", True) and not t.get("_stopped"))
         except Exception:
             pass
-        return cc.collect(s3=self.s3, vpc_model=vm, rds=self.rds, iam=self.iam, kms=self.kms, trails=trails, lam=self.lam)
+        return cc.collect(s3=self.s3, vpc_model=vm, rds=self.rds, iam=self.iam, kms=self.kms, trails=trails, lam=self.lam, elbv2=self.elbv2, msg=self.msg)
+
+    def config_ctx(self) -> dict:
+        """Host seams for AWS Config wave 2: Organizations state, EventBridge emit, remediation targets (S3 / EC2 model / SSM)."""
+        def vpc_model():
+            from core import vpc_core
+            return vpc_core._model(self.vpc)
+
+        def emit(detail_type, resources, detail):
+            events.dispatch(self.events, "AWSEvents.PutEvents", {"Entries": [{"Source": "aws.config", "DetailType": detail_type, "Detail": json.dumps(detail, default=str),
+                                                                               "Resources": list(resources or [])}]}, lam_store=self.lam, kinesis_store=self.kinesis, sfn_store=self.sfn)
+
+        def ssm_call(op, payload):
+            r = ssm.dispatch(self.ssm, "AmazonSSM." + op, payload, kms_store=self.kms)
+            return r.status, (r.body if isinstance(r.body, dict) else {})
+        return {"org": lambda: getattr(self.iam, "extras", {}).get("org"), "emit": emit, "s3": self.s3, "vpc": vpc_model, "ssm_call": ssm_call}
 
     def secscan_inventory(self) -> dict:
         from core import secscan_core as sc
@@ -2369,7 +2384,7 @@ class AwsWireRouter:
         if svc == "config":
             from core import aws_config_core as _cfgc
             return _cfgc.handle(self.s3, lheaders.get("x-amz-target", "") or "", bytes(body), inventory=self.config_inventory,
-                                read_s3=lambda b, k: (self.s3.fetch_bytes(b, k) or self._s3_inline(b, k)))
+                                read_s3=lambda b, k: (self.s3.fetch_bytes(b, k) or self._s3_inline(b, k)), ctx=self.config_ctx())
 
         if svc == "resource-groups":
             from core import aws_governance_core as _gov

@@ -36,7 +36,7 @@ MAX_PACKS = 50
 
 
 # ───────────────────────────── inventory (what the rules look at) ─────────────────────────────
-def collect(s3=None, vpc_model=None, rds=None, iam=None, kms=None, trails=0, lam=None) -> dict:
+def collect(s3=None, vpc_model=None, rds=None, iam=None, kms=None, trails=0, lam=None, elbv2=None, msg=None) -> dict:
     """Inventory = the Security Hub inventory (buckets, SGs, instances, DBs, users) + volumes, KMS keys, root keys and the
     per-bucket facts Config rules need. Every store access is defensive: a substrate that lacks a store reports none."""
     try:
@@ -88,6 +88,7 @@ def collect(s3=None, vpc_model=None, rds=None, iam=None, kms=None, trails=0, lam
     for d in inv["dbs"]:
         d.setdefault("encrypted", False)
     inv["account"] = ACCOUNT
+    _rules_mod().collect_extra(inv, s3=s3, vpc_model=vpc_model, rds=rds, iam=iam, lam=lam, elbv2=elbv2, msg=msg)
     return inv
 
 
@@ -248,69 +249,42 @@ MANAGED_RULES = {
     "EC2_INSTANCE_NO_PUBLIC_IP": ("AWS::EC2::Instance", _ec2_no_public_ip),
 }
 
-# Resource types the inventory can list (ListDiscoveredResources / GetComplianceSummaryByResourceType)
-_RESOURCE_TYPES = ["AWS::S3::Bucket", "AWS::IAM::User", "AWS::EC2::SecurityGroup", "AWS::EC2::Instance", "AWS::EC2::Volume",
-                   "AWS::RDS::DBInstance", "AWS::KMS::Key", "AWS::::Account"]
+def _rules_mod():
+    try:
+        from core import aws_config_rules_core as m
+    except ImportError:                                   # flat layout
+        import aws_config_rules_core as m                 # type: ignore
+    return m
 
+
+def _packs_mod():
+    try:
+        from core import aws_config_packs_core as m
+    except ImportError:
+        import aws_config_packs_core as m                 # type: ignore
+    return m
+
+
+def _adv_mod():
+    try:
+        from core import aws_config_adv_core as m
+    except ImportError:
+        import aws_config_adv_core as m                   # type: ignore
+    return m
+
+
+MANAGED_RULES.update(_rules_mod().RULES)
 
 def _resources(inv, rtype):
-    if rtype == "AWS::S3::Bucket":
-        return sorted(inv["buckets"])
-    if rtype == "AWS::IAM::User":
-        return [u["name"] for u in inv["users"]]
-    if rtype == "AWS::EC2::SecurityGroup":
-        return [s["id"] for s in inv["sgs"]]
-    if rtype == "AWS::EC2::Instance":
-        return [i["id"] for i in inv["instances"]]
-    if rtype == "AWS::EC2::Volume":
-        return [v["id"] for v in inv["volumes"]]
-    if rtype == "AWS::RDS::DBInstance":
-        return [d["id"] for d in inv["dbs"]]
-    if rtype == "AWS::KMS::Key":
-        return [k["id"] for k in inv["keys"]]
-    if rtype == "AWS::::Account":
-        return [inv.get("account", ACCOUNT)]
-    return []
+    return [r["id"] for r in _adv_mod().resources(inv) if r["type"] == rtype]
 
 
 # ───────────────────────────── built-in conformance pack templates ─────────────────────────────
-def _rule(name, ident, desc, params=None, rtypes=None):
-    props = {"ConfigRuleName": name, "Description": desc, "Source": {"Owner": "AWS", "SourceIdentifier": ident}}
-    if params:
-        props["InputParameters"] = params
-    if rtypes:
-        props["Scope"] = {"ComplianceResourceTypes": rtypes}
-    return {"Type": "AWS::Config::ConfigRule", "Properties": props}
-
-
-PACK_TEMPLATES = {
-    "Operational-Best-Practices-for-Amazon-S3": {
-        "description": "Vyomi subset modelled on the AWS 'Operational Best Practices for Amazon S3' sample pack (S3 rules the engine evaluates).",
-        "Resources": {
-            "S3BucketPublicReadProhibited": _rule("s3-bucket-public-read-prohibited", "S3_BUCKET_PUBLIC_READ_PROHIBITED", "Checks that buckets do not allow public read access."),
-            "S3BucketServerSideEncryptionEnabled": _rule("s3-bucket-server-side-encryption-enabled", "S3_BUCKET_SERVER_SIDE_ENCRYPTION_ENABLED", "Checks that buckets have default encryption."),
-            "S3BucketVersioningEnabled": _rule("s3-bucket-versioning-enabled", "S3_BUCKET_VERSIONING_ENABLED", "Checks that buckets have versioning enabled."),
-            "S3BucketSslRequestsOnly": _rule("s3-bucket-ssl-requests-only", "S3_BUCKET_SSL_REQUESTS_ONLY", "Checks that bucket policies deny requests that do not use TLS."),
-        }},
-    "CIS-Style-Foundations": {
-        "description": "Vyomi subset in the spirit of the CIS AWS Foundations benchmark (rules the engine evaluates; not the certified CIS pack).",
-        "Resources": {
-            "IamRootAccessKeyCheck": _rule("iam-root-access-key-check", "IAM_ROOT_ACCESS_KEY_CHECK", "No active root access key (CIS 1.4)."),
-            "IamUserMfaEnabled": _rule("iam-user-mfa-enabled", "IAM_USER_MFA_ENABLED", "Console users have MFA (CIS 1.10)."),
-            "CloudTrailEnabled": _rule("cloudtrail-enabled", "CLOUD_TRAIL_ENABLED", "A trail is enabled (CIS 3.1)."),
-            "RestrictedSsh": _rule("restricted-ssh", "INCOMING_SSH_DISABLED", "Security groups do not allow SSH from 0.0.0.0/0 (CIS 5.2)."),
-            "RestrictedCommonPorts": _rule("restricted-common-ports", "RESTRICTED_INCOMING_TRAFFIC", "Common admin ports are not open to the world (CIS 5.2).", {"blockedPort1": "3389", "blockedPort2": "3306"}),
-            "EncryptedVolumes": _rule("encrypted-volumes", "ENCRYPTED_VOLUMES", "EBS volumes are encrypted."),
-            "RdsStorageEncrypted": _rule("rds-storage-encrypted", "RDS_STORAGE_ENCRYPTED", "RDS storage is encrypted."),
-            "KmsCmkNotScheduledForDeletion": _rule("kms-cmk-not-scheduled-for-deletion", "KMS_CMK_NOT_SCHEDULED_FOR_DELETION", "CMKs are not pending deletion."),
-            "CmkRotation": _rule("cmk-backing-key-rotation-enabled", "CMK_BACKING_KEY_ROTATION_ENABLED", "CMK rotation is enabled (CIS 3.8)."),
-        }},
-}
+PACK_TEMPLATES = _packs_mod().PACK_TEMPLATES
 
 
 def template_body(name: str) -> str:
-    t = PACK_TEMPLATES[name]
-    return json.dumps({"AWSTemplateFormatVersion": "2010-09-09", "Description": t["description"], "Resources": t["Resources"]}, indent=1)
+    return _packs_mod().template_body(name)
 
 
 # ───────────────────────────── YAML subset (AWS sample conformance packs) ─────────────────────────────
@@ -318,15 +292,16 @@ def _scalar(s: str):
     s = s.strip()
     if s == "":
         return None
+    m = re.match(r"^!(\w+(?::\w+)?)\s*(.*)$", s)
+    if m and m.group(1) in _packs_mod()._TAGS:                # !Ref / !Sub / !Join ... -> the long-form mapping
+        return _packs_mod().tag_wrap(m.group(1), _scalar(m.group(2)) if m.group(2) else None)
     if s[0] in "[{":
         try:
-            return json.loads(s)
+            return _packs_mod().flow(s, _scalar)
         except Exception:
-            inner = s[1:-1]
-            return [_scalar(x) for x in inner.split(",")] if s[0] == "[" else {}
+            return [] if s[0] == "[" else {}
     if s[0] in "\"'" and s[-1] == s[0] and len(s) >= 2:
         return s[1:-1]
-    s = re.sub(r"^!\w+(?::\w+)?\s+", "", s)           # !Sub / !Ref tags: keep the literal
     low = s.lower()
     if low in ("true", "false"):
         return low == "true"
@@ -361,13 +336,16 @@ def parse_yaml(text: str):
         return "\n".join(parts)
 
     def kv(item, indent, d):
-        m = re.match(r'^("[^"]*"|\'[^\']*\'|[^:]+?):(?:\s+(.*))?$', item)
+        m = re.match(r'^("[^"]*"|\'[^\']*\'|(?:[^:]|::)+?):(?:\s+(.*))?$', item)
         if not m:
             raise ValueError("unparseable line: " + item)
         key = m.group(1).strip().strip("\"'")
         val = (m.group(2) or "").strip()
         if val in ("|", ">", "|-", ">-"):
             d[key] = blockscalar(indent)
+        elif re.fullmatch(r"!\w+(?::\w+)?", val) and val[1:] in _packs_mod()._TAGS:     # `Key: !Join` followed by a nested block
+            child = block(lines[pos[0]][0]) if pos[0] < len(lines) and (lines[pos[0]][0] > indent or (lines[pos[0]][0] == indent and lines[pos[0]][1].startswith("- "))) else None
+            d[key] = _packs_mod().tag_wrap(val[1:], child)
         elif val == "":
             if pos[0] < len(lines) and (lines[pos[0]][0] > indent or (lines[pos[0]][0] == indent and lines[pos[0]][1].startswith("- "))):
                 d[key] = block(lines[pos[0]][0])
@@ -388,6 +366,10 @@ def parse_yaml(text: str):
         out = []
         while pos[0] < len(lines) and lines[pos[0]][0] == indent and lines[pos[0]][1].startswith("- "):
             item = lines[pos[0]][1][2:].strip()
+            if item.startswith("- "):                  # `- - a` : a nested sequence on the same line
+                lines[pos[0]] = (indent + 2, item)
+                out.append(seq(indent + 2))
+                continue
             if re.match(r'^("[^"]*"|\'[^\']*\'|[^:\s][^:]*?):(\s|$)', item) and not item.startswith(("[", "{", '"', "'")) or \
                     re.match(r'^("[^"]*"|\'[^\']*\'):(\s|$)', item):
                 inner = indent + 2
@@ -636,6 +618,10 @@ def _validate_rule(cfg):
             json.loads(ip) if isinstance(ip, str) else None
         except Exception:
             raise _E("InvalidParameterValueException", "InputParameters is not valid JSON.")
+    if owner == "AWS":
+        bad = _rules_mod().validate_params(src.get("SourceIdentifier"), _params({"InputParameters": ip}))
+        if bad:
+            raise _E("InvalidParameterValueException", bad)
 
 
 def _new_rule(cfg, created_by=None, pack=None) -> dict:
@@ -832,9 +818,10 @@ def _summary_by_type(store, inv, p):
 
 def _list_discovered(inv, p):
     rt = p.get("resourceType")
-    if rt not in _RESOURCE_TYPES:
-        raise _E("ValidationException", f"resourceType must be one of {', '.join(_RESOURCE_TYPES)}.")
-    ids = [{"resourceType": rt, "resourceId": i} for i in _resources(inv, rt)]
+    types = _adv_mod().resource_types()
+    if rt not in types:
+        raise _E("ValidationException", f"resourceType must be one of {', '.join(types)}.")
+    ids = [{"resourceType": rt, "resourceId": r["id"], "resourceName": r["name"]} for r in _adv_mod().resources(inv) if r["type"] == rt]
     if p.get("resourceIds"):
         ids = [x for x in ids if x["resourceId"] in p["resourceIds"]]
     chunk, nxt = _page(ids, {"Limit": p.get("limit"), "NextToken": p.get("nextToken")}, 100)
@@ -875,6 +862,10 @@ def _put_pack(store, p, read_s3=None):
         doc = parse_template(body)
     except Exception as e:
         raise _E("ConformancePackTemplateValidationException", f"Template validation failed: {e}")
+    try:                                                # Parameters, Conditions and Ref / Fn::Sub / Fn::Join / ... are resolved here
+        doc = _packs_mod().resolve_template(doc, p.get("ConformancePackInputParameters"), name)
+    except _packs_mod().TemplateError as e:
+        raise _E("ConformancePackTemplateValidationException", f"Template validation failed: {e}")
     rules = [(lid, r) for lid, r in doc["Resources"].items() if isinstance(r, dict) and r.get("Type") == "AWS::Config::ConfigRule"]
     if not rules:
         raise _E("ConformancePackTemplateValidationException", "The template contains no AWS::Config::ConfigRule resources.")
@@ -883,10 +874,10 @@ def _put_pack(store, p, read_s3=None):
         props = dict(r.get("Properties") or {})
         cfg = {"ConfigRuleName": props.get("ConfigRuleName") or lid, "Source": props.get("Source") or {}}
         if props.get("Description"):
-            cfg["Description"] = props["Description"]
+            cfg["Description"] = str(props["Description"])
         if props.get("InputParameters") is not None:
             ip = props["InputParameters"]
-            cfg["InputParameters"] = ip if isinstance(ip, str) else json.dumps(ip)
+            cfg["InputParameters"] = ip if isinstance(ip, str) else json.dumps({k: (v if isinstance(v, str) else _packs_mod()._to_s(v)) for k, v in ip.items()})
         if props.get("Scope"):
             cfg["Scope"] = props["Scope"]
         if props.get("MaximumExecutionFrequency"):
@@ -1020,6 +1011,9 @@ def _tags(store, p, op):
     g = _st(store)
     arn = p.get("ResourceArn")
     known = {r["ConfigRuleArn"] for r in g["rules"].values()}
+    known |= {a["ConfigurationAggregatorArn"] for a in g.get("aggregators", {}).values()}
+    known |= {a["AggregationAuthorizationArn"] for a in g.get("authorizations", {}).values()}
+    known |= {q["QueryArn"] for q in g.get("stored_queries", {}).values()}
     if arn not in known:
         raise _E("ResourceNotFoundException", f"ResourceArn '{arn}' does not exist.")
     t = g["tags"].setdefault(arn, {})
@@ -1036,7 +1030,7 @@ def _tags(store, p, op):
 
 
 # ───────────────────────────── dispatch ─────────────────────────────
-def handle(store, target: str, body: bytes, inventory=None, read_s3=None) -> dict:
+def handle(store, target: str, body: bytes, inventory=None, read_s3=None, ctx=None) -> dict:
     """`inventory` is a zero-arg callable returning `collect(...)` for the current stores (called only by operations that evaluate)."""
     op = (target or "").split(".")[-1]
     try:
@@ -1047,12 +1041,24 @@ def handle(store, target: str, body: bytes, inventory=None, read_s3=None) -> dic
         return _err("SerializationException", "Invalid JSON body.")
     g = _st(store)
     inv_cache: list = []
+    ctx = dict(ctx or {})
+    ctx.setdefault("read_s3", read_s3)
 
     def inv():
         if not inv_cache:
             inv_cache.append(inventory() if inventory else collect(s3=store))
+            try:                                           # observe: capture configuration items, emit compliance / change events, auto-remediate
+                adv = _adv_mod()
+                adv.record(store, inv_cache[0], ctx)
+                adv.sync_compliance(store, inv_cache[0], ctx)
+            except Exception:
+                pass
         return inv_cache[0]
     try:
+        if op in _adv_mod().OPS:
+            doc = _adv_mod().handle_op(op, store, inv, p, ctx)
+            if doc is not None:
+                return _ok(doc)
         if op == "PutConfigurationRecorder":
             return _ok(_put_recorder(store, p))
         if op == "DescribeConfigurationRecorders":
@@ -1067,7 +1073,10 @@ def handle(store, target: str, body: bytes, inventory=None, read_s3=None) -> dic
                     _require_recorder(g, n)
             return _ok({"ConfigurationRecordersStatus": [_rec_status(g["recorders"][n]) for n in names]})
         if op in ("StartConfigurationRecorder", "StopConfigurationRecorder"):
-            return _ok(_start_stop(store, p, op.startswith("Start")))
+            r = _ok(_start_stop(store, p, op.startswith("Start")))
+            if op.startswith("Start"):
+                inv()                                      # baseline configuration items
+            return r
         if op == "DeleteConfigurationRecorder":
             n = p.get("ConfigurationRecorderName")
             _require_recorder(g, n)
@@ -1104,7 +1113,9 @@ def handle(store, target: str, body: bytes, inventory=None, read_s3=None) -> dic
         if op == "DeleteConfigRule":
             return _ok(_delete_rule(store, p))
         if op == "StartConfigRulesEvaluation":
-            return _ok(_start_eval(store, p))
+            r = _ok(_start_eval(store, p))
+            inv()
+            return r
         if op == "DescribeConfigRuleEvaluationStatus":
             return _ok(_eval_status(store, p))
         if op == "GetComplianceDetailsByConfigRule":
@@ -1138,14 +1149,18 @@ def handle(store, target: str, body: bytes, inventory=None, read_s3=None) -> dic
         if op in ("TagResource", "UntagResource", "ListTagsForResource"):
             return _ok(_tags(store, p, op))
         if op == "VyomiListConformancePackTemplates":      # Vyomi-only: the built-in templates (console + CLI discovery)
-            return _ok({"Templates": [{"Name": n, "Description": t["description"], "RuleCount": len(t["Resources"])} for n, t in sorted(PACK_TEMPLATES.items())]})
+            return _ok({"Templates": [{"Name": n, "Description": t["description"], "RuleCount": len(t["Resources"]),
+                                       "Parameters": _packs_mod().declared_parameters(_packs_mod().template_doc(n))} for n, t in sorted(PACK_TEMPLATES.items())]})
         if op == "VyomiGetConformancePackTemplate":
             n = p.get("Name")
             if n not in PACK_TEMPLATES:
                 raise _E("ResourceNotFoundException", f"No built-in template '{n}'.")
             return _ok({"Name": n, "TemplateBody": template_body(n)})
         if op == "VyomiListManagedRules":                  # Vyomi-only: identifiers this engine evaluates
-            return _ok({"ManagedRules": [{"SourceIdentifier": k, "ResourceType": v[0]} for k, v in sorted(MANAGED_RULES.items())]})
+            rm = _rules_mod()
+            return _ok({"ManagedRules": [{"SourceIdentifier": k, "ResourceType": v[0],
+                                          "Parameters": sorted(rm.PARAM_SCHEMA.get(k, {})) if k in rm.PARAM_SCHEMA else (["blockedPort1..5"] if k == "RESTRICTED_INCOMING_TRAFFIC" else []),
+                                          **({"Note": rm.PARTIAL[k]} if k in rm.PARTIAL else {})} for k, v in sorted(MANAGED_RULES.items())]})
     except _E as e:
         return _err(e.code, e.msg, e.status)
     return _err("UnknownOperationException", f"Operation {op or '(none)'} is not implemented by Vyomi AWS Config.", 400)
