@@ -1828,6 +1828,26 @@
      "tier": "pro"
     },
     {
+     "capabilities": 6,
+     "id": "purview",
+     "level_counts": {
+      "nano": {
+       "limited": 6
+      },
+      "offline": {
+       "limited": 6
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "purview",
+     "pro_capabilities": 6,
+     "status": "v4",
+     "tier": "pro"
+    },
+    {
      "capabilities": 11,
      "id": "resourcegroups",
      "level_counts": {

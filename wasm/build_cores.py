@@ -72,7 +72,7 @@ CORES = [
     "azure_netaccess.py", "azure_diag_pipeline.py", "azure_blob_core.py",                           # Azure: Blob REST (native azure-storage-blob)
     "azure_cosmos_core.py",                         # Azure: Cosmos DB SQL/Core API (native azure-cosmos)
     "azure_keyvault_secrets_core.py",               # Azure: Key Vault secrets (native azure-keyvault-secrets)
-    "azure_keyvault_keys_core.py",                  # Azure: Key Vault keys (native azure-keyvault-keys)
+    "azure_keyvault_keys_core.py", "azure_purview_core.py",                  # Azure: Key Vault keys (native azure-keyvault-keys)
     "azure_keyvault_certificates_core.py",          # Azure: Key Vault certificates (native azure-keyvault-certificates)
     "scheduler_core.py",                            # AWS: EventBridge Scheduler (schedules, schedule groups) — the router imports it
     "azure_queue_core.py",                          # Azure: Storage Queue (native azure-storage-queue)

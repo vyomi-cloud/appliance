@@ -379,6 +379,9 @@ def _azure_service(path, lheaders, query):
     if path.startswith("/v1.0/") or path.startswith("/beta/"):
         return "az-graph"
     p0 = path.split("?", 1)[0]
+    from core import azure_purview_core as _pv
+    if _pv.purview_of(path, lheaders):
+        return "az-purview"   # Purview data plane: collections, data sources, scans, glossary, catalog search (core/azure_purview_core)
     if re.match(r"^/api/projects/[^/]+(/|$)", p0):
         return "az-openai"   # Foundry project endpoint (azure-ai-projects / azure-ai-agents) -> core/azure_openai_agents_core
     if path.split("?", 1)[0].startswith("/contentsafety/"):
@@ -2818,6 +2821,10 @@ class AwsWireRouter:
                 hdrs["content-type"] = media
             out_body = r.get("body")
             return {"status": r["status"], "headers": hdrs, "body": b"" if out_body is None else json.dumps(out_body).encode()}
+
+        if svc == "az-purview":
+            from core import azure_purview_core as _pvd
+            return _pvd.dispatch(self.az_arm.state, self.az_blob, method, path, query or {}, headers or {}, bytes(body))
 
         if svc and svc.startswith("az-"):   # Azure data plane — native azure-* SDK wire
             _az_core = {
