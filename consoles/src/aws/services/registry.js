@@ -33,6 +33,8 @@ export const SERVICES = [
   { id: "ssm", icon: "ssm", title: "Systems Manager", description: "Visibility and control of your infrastructure", category: "Management & Governance", load: () => import("./ssm/index.jsx") },
   { id: "securityhub", icon: "iam", title: "Security Hub & GuardDuty", description: "Security findings, controls and threat detection", category: "Security, Identity, & Compliance", load: () => import("./securityhub/index.jsx") },
   { id: "config", icon: "ssm", title: "AWS Config", description: "Evaluate resource configuration against rules and conformance packs", category: "Management & Governance", load: () => import("./config/index.jsx") },
+  { id: "acm", icon: "kms", title: "Certificate Manager", description: "Provision, manage and deploy public and private TLS certificates", category: "Security, Identity, & Compliance", load: () => import("./acm/index.jsx") },
+  { id: "shield", icon: "iam", title: "Shield", description: "Managed DDoS protection: Shield Standard and Shield Advanced protections", category: "Security, Identity, & Compliance", load: () => import("./shield/index.jsx") },
   { id: "backup", icon: "ssm", title: "AWS Backup", description: "Centralized backup across AWS services", category: "Storage", load: () => import("./backup/index.jsx") },
 ];
 

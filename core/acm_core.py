@@ -1,0 +1,694 @@
+"""AWS Certificate Manager (JSON 1.1, X-Amz-Target ``CertificateManager.*``, SigV4 signing name ``acm``) - substrate-independent.
+
+Certificates live in ``store.account["acm"]`` of the S3 ObjectStore (persisted with the buckets, carried by Nano's generic store
+snapshot). Wire shapes follow the real service: json-1.1, so timestamps are epoch NUMBERS and unset fields are omitted.
+
+What is real here
+  * RequestCertificate (DNS or EMAIL validation, SANs, idempotency token, key algorithm, options, tags, private CA arn) walks the real
+    state machine: PENDING_VALIDATION -> ISSUED (DNS: after the simulated propagation delay or VyomiApproveCertificate; EMAIL: only after
+    VyomiApproveCertificate, i.e. the approver clicking the link) or VALIDATION_TIMED_OUT after 72 hours. DomainValidationOptions carry
+    the real-looking CNAME ResourceRecord (same name/value for the same domain, shared by the apex and its wildcard), ValidationEmails
+    and ValidationDomain.
+  * ISSUED certificates are real X.509 (python ``cryptography``): leaf signed by a per-account simulator CA, SANs, key usage, EKU,
+    13-month validity, serial, and a chain. GetCertificate returns parseable PEM; ExportCertificate returns the private key as an
+    ENCRYPTED PKCS#8 PEM protected with the caller's passphrase (private-CA certs and public certs with Options.Export=ENABLED).
+  * ImportCertificate parses the PEM (key must match the certificate, RSA 1024-4096 and EC P-256/384/521), supports re-import by ARN.
+  * Renewal: ACM-issued/private certs that are in use or exportable are RenewalEligibility ELIGIBLE and renew inside the 60-day window
+    (DNS: automatically, EMAIL: RenewalSummary PENDING_VALIDATION until approved). VyomiAdvanceTime shifts the account clock so expiry,
+    renewal and timeout can be exercised without waiting.
+  * Account configuration (ExpiryEvents.DaysBeforeExpiry 1-45), tags, usage associations (InUseBy; DeleteCertificate on an in-use
+    certificate fails with ResourceInUseException).
+
+Honest limits: the simulator CA is not publicly trusted (Describe reports Issuer "Amazon" like the real service, the X.509 issuer is
+the Vyomi simulator CA); DNS validation does not look up real DNS; no ACM PCA exists behind CertificateAuthorityArn (the ARN is
+format-checked and the certificate is issued by the simulator CA); no EventBridge expiry events. Without the ``cryptography`` package
+(Nano without it) only RSA-2048 certificates are issued - self-signed with the stdlib builder - and Import/Export are refused.
+NO fastapi/boto3.
+"""
+from __future__ import annotations
+
+import base64
+import datetime
+import hashlib
+import json
+import re
+import time
+import uuid
+
+_ACCOUNT = "123456789012"
+_REGION = "us-east-1"
+_DAY = 86400
+_VALIDATION_TIMEOUT = 72 * 3600
+_RENEW_WINDOW = 60 * _DAY
+_PUBLIC_VALIDITY = 395 * _DAY            # 13 months, like public ACM certificates
+_PRIVATE_VALIDITY = 13 * 30 * _DAY
+_AUTO_VALIDATE_SECONDS = 5               # simulated DNS propagation
+_KEY_ALGS = {"RSA_1024": "RSA-1024", "RSA_2048": "RSA-2048", "RSA_3072": "RSA-3072", "RSA_4096": "RSA-4096",
+             "EC_prime256v1": "EC-prime256v1", "EC_secp384r1": "EC-secp384r1", "EC_secp521r1": "EC-secp521r1"}
+_REQ_KEY_ALGS = {"RSA_2048", "RSA_3072", "RSA_4096", "EC_prime256v1", "EC_secp384r1", "EC_secp521r1"}
+_DOMAIN_RE = re.compile(r"^(\*\.)?(?:[A-Za-z0-9_](?:[A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?\.)+[A-Za-z0-9][A-Za-z0-9-]{0,61}[A-Za-z0-9]$")
+_ARN_RE = re.compile(r"^arn:aws:acm:([a-z0-9-]+):(\d{12}):certificate/([0-9a-f-]{36})$")
+_PCA_RE = re.compile(r"^arn:aws:acm-pca:[a-z0-9-]+:\d{12}:certificate-authority/[0-9a-f-]{36}$")
+_MAX_NAMES = 100
+_MAX_TAGS = 50
+
+
+class _Err(Exception):
+    def __init__(self, code, msg, status=400):
+        self.code, self.msg, self.status = code, msg, status
+
+
+def _json(status, doc):
+    return {"status": status, "headers": {"content-type": "application/x-amz-json-1.1", "x-amzn-requestid": "vyomi-acm"},
+            "body": b"" if doc is None else json.dumps(doc).encode()}
+
+
+def _fail(code, msg, status=400):
+    return {"status": status, "headers": {"content-type": "application/x-amz-json-1.1", "x-amzn-errortype": code, "x-amzn-requestid": "vyomi-acm"},
+            "body": json.dumps({"__type": code, "message": msg, "Message": msg}).encode()}
+
+
+def _st(store) -> dict:
+    s = store.account.setdefault("acm", {})
+    s.setdefault("certs", {})
+    s.setdefault("tokens", {})
+    s.setdefault("config", {"ExpiryEvents": {"DaysBeforeExpiry": 45}})
+    s.setdefault("offset", 0)
+    return s
+
+
+def _now(st) -> float:
+    return time.time() + st.get("offset", 0)
+
+
+def _have_crypto() -> bool:
+    try:
+        import cryptography.x509  # noqa: F401
+        return True
+    except Exception:
+        return False
+
+
+# ── X.509 ─────────────────────────────────────────────────────────────────────────────
+def _ca(st):
+    """Per-account simulator root CA (RSA-2048, 10 years). Returns (cert, key) objects."""
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from cryptography.x509.oid import NameOID
+    ca = st.get("ca")
+    if ca:
+        return (x509.load_pem_x509_certificate(ca["cert"].encode()),
+                serialization.load_pem_private_key(ca["key"].encode(), password=None))
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    name = x509.Name([x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Vyomi Simulator"),
+                      x509.NameAttribute(NameOID.COMMON_NAME, "Vyomi Simulated Amazon Root CA")])
+    now = datetime.datetime.now(datetime.timezone.utc)
+    cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
+            .serial_number(x509.random_serial_number()).not_valid_before(now - datetime.timedelta(days=1))
+            .not_valid_after(now + datetime.timedelta(days=3650))
+            .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
+            .sign(key, hashes.SHA256()))
+    st["ca"] = {"cert": cert.public_bytes(serialization.Encoding.PEM).decode(),
+                "key": key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()).decode()}
+    return cert, key
+
+
+def _new_key(alg):
+    from cryptography.hazmat.primitives.asymmetric import ec, rsa
+    if alg.startswith("RSA_"):
+        return rsa.generate_private_key(public_exponent=65537, key_size=int(alg[4:]))
+    return ec.generate_private_key({"EC_prime256v1": ec.SECP256R1, "EC_secp384r1": ec.SECP384R1, "EC_secp521r1": ec.SECP521R1}[alg]())
+
+
+def _issue_material(st, c):
+    """Generate key + certificate for record `c` (fills PEM fields, serial, validity)."""
+    now = _now(st)
+    valid = _PUBLIC_VALIDITY if c["Type"] == "AMAZON_ISSUED" else _PRIVATE_VALIDITY
+    names = c["SubjectAlternativeNames"]
+    if _have_crypto():
+        from cryptography import x509
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import ec, rsa
+        from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
+        ca_cert, ca_key = _ca(st)
+        key = _new_key(c["_alg"])
+        nb = datetime.datetime.fromtimestamp(now - 60, datetime.timezone.utc)
+        na = datetime.datetime.fromtimestamp(now + valid, datetime.timezone.utc)
+        is_rsa = isinstance(key, rsa.RSAPrivateKey)
+        b = (x509.CertificateBuilder().subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, c["DomainName"])]))
+             .issuer_name(ca_cert.subject).public_key(key.public_key()).serial_number(x509.random_serial_number())
+             .not_valid_before(nb).not_valid_after(na)
+             .add_extension(x509.SubjectAlternativeName([x509.DNSName(n) for n in names]), critical=False)
+             .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+             .add_extension(x509.KeyUsage(digital_signature=True, content_commitment=False, key_encipherment=is_rsa, data_encipherment=False,
+                                          key_agreement=False, key_cert_sign=False, crl_sign=False, encipher_only=False, decipher_only=False), critical=True)
+             .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH, ExtendedKeyUsageOID.CLIENT_AUTH]), critical=False))
+        cert = b.sign(ca_key, hashes.SHA256())
+        c["_cert"] = cert.public_bytes(serialization.Encoding.PEM).decode()
+        c["_chain"] = ca_cert.public_bytes(serialization.Encoding.PEM).decode()
+        c["_key"] = key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()).decode()
+        c["Serial"] = _fmt_serial(cert.serial_number)
+        c["SignatureAlgorithm"] = "SHA256WITHRSA"
+        c["KeyUsages"] = ["DIGITAL_SIGNATURE"] + (["KEY_ENCIPHERMENT"] if is_rsa else [])
+        del ec
+    else:
+        if c["_alg"] != "RSA_2048":
+            raise _Err("ValidationException", "This Vyomi substrate has no cryptography package: only RSA_2048 certificates can be issued.")
+        try:
+            from core import azure_keyvault_x509_core as x
+        except ImportError:
+            import azure_keyvault_x509_core as x     # type: ignore
+        k = x.rsa_generate(2048)
+        der, nb, na = x.build_certificate(k, f"CN={c['DomainName']}", names, round(valid / _DAY / 30.44), ["digitalSignature", "keyEncipherment"],
+                                          ["1.3.6.1.5.5.7.3.1", "1.3.6.1.5.5.7.3.2"])
+        c["_cert"] = x._pem("CERTIFICATE", der)
+        c["_chain"] = ""
+        c["_key"] = x._pem("PRIVATE KEY", x._pkcs8(k))
+        c["Serial"] = _fmt_serial(int.from_bytes(hashlib.sha256(der).digest()[:16], "big"))
+        c["SignatureAlgorithm"] = "SHA256WITHRSA"
+        c["KeyUsages"] = ["DIGITAL_SIGNATURE", "KEY_ENCIPHERMENT"]
+    c["NotBefore"] = now - 60
+    c["NotAfter"] = now + valid
+    c["IssuedAt"] = now
+    c["EKU"] = ["TLS_WEB_SERVER_AUTHENTICATION", "TLS_WEB_CLIENT_AUTHENTICATION"]
+
+
+def _fmt_serial(n: int) -> str:
+    h = f"{n:x}"
+    if len(h) % 2:
+        h = "0" + h
+    return ":".join(h[i:i + 2] for i in range(0, len(h), 2))
+
+
+_EKU_OID = {"TLS_WEB_SERVER_AUTHENTICATION": "1.3.6.1.5.5.7.3.1", "TLS_WEB_CLIENT_AUTHENTICATION": "1.3.6.1.5.5.7.3.2",
+            "CODE_SIGNING": "1.3.6.1.5.5.7.3.3", "EMAIL_PROTECTION": "1.3.6.1.5.5.7.3.4", "TIME_STAMPING": "1.3.6.1.5.5.7.3.8",
+            "OCSP_SIGNING": "1.3.6.1.5.5.7.3.9", "IPSEC_END_SYSTEM": "1.3.6.1.5.5.7.3.5", "IPSEC_TUNNEL": "1.3.6.1.5.5.7.3.6",
+            "IPSEC_USER": "1.3.6.1.5.5.7.3.7"}
+
+
+def _parse_import(cert_pem: bytes, key_pem: bytes, chain_pem: bytes):
+    """Validate + extract the fields of an imported certificate. Returns a dict of record fields."""
+    if not _have_crypto():
+        raise _Err("ValidationException", "ImportCertificate needs the cryptography package, which this Vyomi substrate does not have.")
+    from cryptography import x509
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import ec, rsa
+    from cryptography.x509.oid import ExtensionOID, NameOID
+    try:
+        cert = x509.load_pem_x509_certificate(cert_pem)
+    except Exception:
+        raise _Err("ValidationException", "The certificate field contains an invalid PEM-encoded certificate.")
+    try:
+        key = serialization.load_pem_private_key(key_pem, password=None)
+    except TypeError:
+        raise _Err("ValidationException", "The private key must not be encrypted with a passphrase.")
+    except Exception:
+        raise _Err("ValidationException", "The private key field contains an invalid PEM-encoded private key.")
+    if chain_pem:
+        try:
+            if not x509.load_pem_x509_certificates(chain_pem):
+                raise ValueError
+        except Exception:
+            raise _Err("ValidationException", "The certificate chain field contains an invalid PEM-encoded certificate chain.")
+    pub = cert.public_key()
+    fmt = (serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+    if pub.public_bytes(*fmt) != key.public_key().public_bytes(*fmt):
+        raise _Err("ValidationException", "The private key does not match the public key of the certificate.")
+    if isinstance(pub, rsa.RSAPublicKey):
+        if pub.key_size not in (1024, 2048, 3072, 4096):
+            raise _Err("ValidationException", f"RSA-{pub.key_size} keys are not supported by ACM.")
+        alg = f"RSA_{pub.key_size}"
+    elif isinstance(pub, ec.EllipticCurvePublicKey) and pub.curve.name in ("secp256r1", "secp384r1", "secp521r1"):
+        alg = {"secp256r1": "EC_prime256v1", "secp384r1": "EC_secp384r1", "secp521r1": "EC_secp521r1"}[pub.curve.name]
+    else:
+        raise _Err("ValidationException", "The certificate public key algorithm is not supported by ACM.")
+    cn = next((a.value for a in cert.subject.get_attributes_for_oid(NameOID.COMMON_NAME)), None)
+    sans = []
+    try:
+        ext = cert.extensions.get_extension_for_oid(ExtensionOID.SUBJECT_ALTERNATIVE_NAME).value
+        sans = [d for d in ext.get_values_for_type(x509.DNSName)]
+    except x509.ExtensionNotFound:
+        pass
+    domain = cn or (sans[0] if sans else None)
+    if not domain:
+        raise _Err("ValidationException", "The certificate has neither a common name nor a DNS subject alternative name.")
+    names = [domain] + [s for s in sans if s.lower() != domain.lower()]
+    kus, ekus = [], []
+    try:
+        ku = cert.extensions.get_extension_for_oid(ExtensionOID.KEY_USAGE).value
+        for attr, nm in (("digital_signature", "DIGITAL_SIGNATURE"), ("content_commitment", "NON_REPUDIATION"), ("key_encipherment", "KEY_ENCIPHERMENT"),
+                         ("data_encipherment", "DATA_ENCIPHERMENT"), ("key_cert_sign", "KEY_CERTIFICATE_SIGNING"), ("crl_sign", "CRL_SIGNING")):
+            if getattr(ku, attr):
+                kus.append(nm)
+        if ku.key_agreement:
+            kus.append("KEY_AGREEMENT")
+    except x509.ExtensionNotFound:
+        pass
+    try:
+        rev = {v: k for k, v in _EKU_OID.items()}
+        ekus = [rev.get(o.dotted_string, o.dotted_string) for o in cert.extensions.get_extension_for_oid(ExtensionOID.EXTENDED_KEY_USAGE).value]
+    except x509.ExtensionNotFound:
+        pass
+    sig = cert.signature_hash_algorithm.name.upper() if cert.signature_hash_algorithm else "UNKNOWN"
+    sig += "WITHRSA" if isinstance(pub, rsa.RSAPublicKey) else "WITHECDSA"
+    issuer_cn = next((a.value for a in cert.issuer.get_attributes_for_oid(NameOID.COMMON_NAME)), None) or cert.issuer.rfc4514_string()
+    return {"DomainName": domain, "SubjectAlternativeNames": names, "_alg": alg, "NotBefore": cert.not_valid_before_utc.timestamp(),
+            "NotAfter": cert.not_valid_after_utc.timestamp(), "Serial": _fmt_serial(cert.serial_number), "SignatureAlgorithm": sig,
+            "KeyUsages": kus, "EKU": ekus, "Issuer": issuer_cn, "Subject": cert.subject.rfc4514_string()}
+
+
+# ── helpers ───────────────────────────────────────────────────────────────────────────
+def _blob(v, field) -> bytes:
+    if not isinstance(v, str) or not v:
+        raise _Err("ValidationException", f"{field} is required.")
+    try:
+        return base64.b64decode(v, validate=True)
+    except Exception:
+        raise _Err("ValidationException", f"{field} is not valid base64.")
+
+
+def _arn(region, cid):
+    return f"arn:aws:acm:{region}:{_ACCOUNT}:certificate/{cid}"
+
+
+def _valid_domain(d, field="DomainName"):
+    if not isinstance(d, str) or not d or len(d) > 253 or not _DOMAIN_RE.match(d) or any(len(p) > 63 for p in d.split(".")):
+        raise _Err("ValidationException", f"{field} '{d}' is not a valid domain name.")
+    if "*" in d[2:] if d.startswith("*.") else "*" in d:
+        raise _Err("ValidationException", f"{field} '{d}': a wildcard is only allowed as the leftmost label.")
+
+
+def _rec_hash(region, domain):
+    h = hashlib.sha256(f"{_ACCOUNT}/{region}/{domain.lstrip('*.')}".encode()).hexdigest()
+    base = domain[2:] if domain.startswith("*.") else domain
+    return {"Name": f"_{h[:32]}.{base}.", "Type": "CNAME", "Value": f"_{h[32:64]}.acm-validations.aws."}
+
+
+def _find(st, arn, region):
+    m = _ARN_RE.match(arn or "")
+    if not m:
+        raise _Err("InvalidArnException", f"The ARN '{arn}' is not valid.")
+    c = st["certs"].get(arn)
+    if not c or (region and m.group(1) != region):
+        raise _Err("ResourceNotFoundException", f"Could not find certificate {arn}.")
+    return _tick(st, c)
+
+
+def _tags_in(raw):
+    out = {}
+    for t in raw or []:
+        k, v = t.get("Key"), t.get("Value")
+        if not isinstance(k, str) or not k or len(k) > 128 or (v is not None and len(str(v)) > 256):
+            raise _Err("InvalidTagException", "A tag key must be 1-128 characters and a value at most 256.")
+        if k.lower().startswith("aws:"):
+            raise _Err("InvalidTagException", f"Tag key '{k}' uses the reserved aws: prefix.")
+        out[k] = v
+    return out
+
+
+def _put_tags(c, new):
+    merged = dict(c["Tags"])
+    merged.update(new)
+    if len(merged) > _MAX_TAGS:
+        raise _Err("TooManyTagsException", f"A certificate can have at most {_MAX_TAGS} tags.")
+    c["Tags"] = merged
+
+
+def _eligible(c):
+    if c["Type"] == "IMPORTED" or c["Status"] != "ISSUED":
+        return "INELIGIBLE"
+    return "ELIGIBLE" if (c["InUseBy"] or (c.get("Options") or {}).get("Export") == "ENABLED" or c["Type"] == "PRIVATE" and c.get("_exportable")) else "INELIGIBLE"
+
+
+def _tick(st, c):
+    """Advance the lazy state machine for one record to the account clock."""
+    now = _now(st)
+    if c["Status"] == "PENDING_VALIDATION":
+        if c["ValidationMethod"] == "DNS" and now >= c["CreatedAt"] + st.get("autoValidate", _AUTO_VALIDATE_SECONDS) and not c.get("_noauto"):
+            _approve(st, c)
+        elif now >= c["CreatedAt"] + _VALIDATION_TIMEOUT:
+            c["Status"] = "VALIDATION_TIMED_OUT"
+            c["FailureReason"] = "NO_AVAILABLE_CONTACTS" if c["ValidationMethod"] == "EMAIL" else "OTHER"
+            for d in c["DomainValidationOptions"]:
+                d["ValidationStatus"] = "FAILED"
+    if c["Status"] == "ISSUED":
+        if now >= c["NotAfter"]:
+            c["Status"] = "EXPIRED"
+        elif c["Type"] != "IMPORTED" and _eligible(c) == "ELIGIBLE" and now >= c["NotAfter"] - _RENEW_WINDOW:
+            r = c.get("RenewalSummary")
+            if c["ValidationMethod"] == "EMAIL" and not c.get("_renewApproved"):
+                c["RenewalSummary"] = {"RenewalStatus": "PENDING_VALIDATION", "DomainValidationOptions": [
+                    {**d, "ValidationStatus": "PENDING_VALIDATION"} for d in c["DomainValidationOptions"]], "UpdatedAt": now}
+            else:
+                _issue_material(st, c)
+                c["RenewalSummary"] = {"RenewalStatus": "SUCCESS", "DomainValidationOptions": [
+                    {**d, "ValidationStatus": "SUCCESS"} for d in c["DomainValidationOptions"]], "UpdatedAt": now}
+                c["_renewApproved"] = False
+            del r
+    return c
+
+
+def _approve(st, c):
+    now = _now(st)
+    if c["Status"] == "PENDING_VALIDATION":
+        for d in c["DomainValidationOptions"]:
+            d["ValidationStatus"] = "SUCCESS"
+        _issue_material(st, c)
+        c["Status"] = "ISSUED"
+        c["Issuer"] = "Amazon"
+        c["Subject"] = f"CN={c['DomainName']}"
+    elif c["Status"] == "ISSUED" and (c.get("RenewalSummary") or {}).get("RenewalStatus") == "PENDING_VALIDATION":
+        c["_renewApproved"] = True
+        _tick(st, c)
+    del now
+
+
+def _view(c):
+    """CertificateDetail (omit unset fields, strip private underscore fields)."""
+    d = {k: v for k, v in c.items() if not k.startswith("_") and k not in ("Tags", "EKU", "KeyUsages", "ValidationMethod", "Exportable")}
+    d["KeyAlgorithm"] = _KEY_ALGS[c["_alg"]]
+    d["KeyUsages"] = [{"Name": n} for n in c["KeyUsages"]]
+    d["ExtendedKeyUsages"] = [{"Name": n, "OID": _EKU_OID.get(n, n)} for n in c["EKU"]]
+    d["RenewalEligibility"] = _eligible(c)
+    d["Options"] = c.get("Options") or {"CertificateTransparencyLoggingPreference": "ENABLED"}
+    d["DomainValidationOptions"] = [{k: v for k, v in o.items() if not k.startswith("_")} for o in c["DomainValidationOptions"]]
+    if c["Type"] == "IMPORTED":
+        d.pop("DomainValidationOptions", None)
+    if c.get("RenewalSummary"):
+        d["RenewalSummary"] = c["RenewalSummary"]
+    return {k: v for k, v in d.items() if v not in (None, "", [])} | ({"InUseBy": c["InUseBy"]} if True else {})
+
+
+def _summary(c):
+    sans = c["SubjectAlternativeNames"]
+    d = {"CertificateArn": c["CertificateArn"], "DomainName": c["DomainName"], "SubjectAlternativeNameSummaries": sans[:100],
+         "HasAdditionalSubjectAlternativeNames": len(sans) > 100, "Status": c["Status"], "Type": c["Type"], "KeyAlgorithm": _KEY_ALGS[c["_alg"]],
+         "KeyUsages": c["KeyUsages"], "ExtendedKeyUsages": c["EKU"],
+         "ExportOption": (c.get("Options") or {}).get("Export", "DISABLED"), "InUse": bool(c["InUseBy"]), "Exported": bool(c.get("_exported")),
+         "RenewalEligibility": _eligible(c), "NotBefore": c.get("NotBefore"), "NotAfter": c.get("NotAfter"), "CreatedAt": c["CreatedAt"],
+         "IssuedAt": c.get("IssuedAt"), "ImportedAt": c.get("ImportedAt"), "RevokedAt": c.get("RevokedAt")}
+    return {k: v for k, v in d.items() if v is not None}
+
+
+# ── operations ────────────────────────────────────────────────────────────────────────
+def _request(st, p, region):
+    domain = p.get("DomainName")
+    _valid_domain(domain)
+    vm = p.get("ValidationMethod", "DNS")
+    if vm not in ("DNS", "EMAIL"):
+        raise _Err("ValidationException", f"ValidationMethod '{vm}' is not supported: use DNS or EMAIL.")
+    tok = p.get("IdempotencyToken")
+    if tok is not None and (not isinstance(tok, str) or not re.match(r"^\w+$", tok) or len(tok) > 32):
+        raise _Err("ValidationException", "IdempotencyToken must be 1-32 word characters.")
+    if tok and (region, tok) and f"{region}/{tok}" in st["tokens"] and st["tokens"][f"{region}/{tok}"] in st["certs"]:
+        return {"CertificateArn": st["tokens"][f"{region}/{tok}"]}
+    names = [domain]
+    for s in p.get("SubjectAlternativeNames") or []:
+        _valid_domain(s, "SubjectAlternativeNames entry")
+        if s.lower() not in [n.lower() for n in names]:
+            names.append(s)
+    if len(names) > _MAX_NAMES:
+        raise _Err("LimitExceededException", f"A certificate can have at most {_MAX_NAMES} domain names.")
+    alg = p.get("KeyAlgorithm") or "RSA_2048"
+    if alg not in _REQ_KEY_ALGS:
+        raise _Err("ValidationException", f"KeyAlgorithm '{alg}' is not supported for requested certificates.")
+    pca = p.get("CertificateAuthorityArn")
+    if pca and not _PCA_RE.match(pca):
+        raise _Err("InvalidArnException", f"The certificate authority ARN '{pca}' is not valid.")
+    opts = p.get("Options") or {}
+    if opts.get("CertificateTransparencyLoggingPreference") not in (None, "ENABLED", "DISABLED"):
+        raise _Err("ValidationException", "CertificateTransparencyLoggingPreference must be ENABLED or DISABLED.")
+    if opts.get("Export") not in (None, "ENABLED", "DISABLED"):
+        raise _Err("ValidationException", "Export must be ENABLED or DISABLED.")
+    ovr = {}
+    for o in p.get("DomainValidationOptions") or []:
+        if o.get("DomainName") not in names:
+            raise _Err("InvalidDomainValidationOptionsException", f"DomainValidationOptions refers to {o.get('DomainName')}, which is not in the certificate.")
+        vd = o.get("ValidationDomain")
+        dn = o["DomainName"].lstrip("*.")
+        if vd and not (dn == vd or dn.endswith("." + vd)):
+            raise _Err("InvalidDomainValidationOptionsException", f"ValidationDomain {vd} must be {dn} or a parent of it.")
+        ovr[o["DomainName"]] = vd
+    tags = _tags_in(p.get("Tags"))
+    cid = str(uuid.uuid4())
+    arn = _arn(region, cid)
+    now = _now(st)
+    private = bool(pca)
+    c = {"CertificateArn": arn, "DomainName": domain, "SubjectAlternativeNames": names, "Status": "PENDING_VALIDATION", "Type": "PRIVATE" if private else "AMAZON_ISSUED",
+         "CreatedAt": now, "InUseBy": [], "Tags": tags, "ValidationMethod": vm, "_alg": alg,
+         "Options": {"CertificateTransparencyLoggingPreference": opts.get("CertificateTransparencyLoggingPreference", "ENABLED"),
+                     **({"Export": opts["Export"]} if opts.get("Export") else {})},
+         "KeyUsages": [], "EKU": [], "Issuer": "Amazon", "DomainValidationOptions": []}
+    if private:
+        c["CertificateAuthorityArn"] = pca
+        c["Options"].pop("CertificateTransparencyLoggingPreference", None)
+    if p.get("ManagedBy"):
+        c["ManagedBy"] = p["ManagedBy"]
+    for n in names:
+        base = n[2:] if n.startswith("*.") else n
+        o = {"DomainName": n, "ValidationStatus": "PENDING_VALIDATION", "ValidationMethod": vm}
+        if vm == "DNS":
+            o["ResourceRecord"] = _rec_hash(region, n)
+            o["ValidationDomain"] = ovr.get(n) or n
+        else:
+            vd = ovr.get(n) or base
+            o["ValidationDomain"] = vd
+            o["ValidationEmails"] = [f"{u}@{vd}" for u in ("administrator", "hostmaster", "postmaster", "webmaster", "admin")]
+        c["DomainValidationOptions"].append(o)
+    if private:
+        for o in c["DomainValidationOptions"]:
+            o.pop("ResourceRecord", None)
+            o.pop("ValidationEmails", None)
+            o["ValidationStatus"] = "SUCCESS"
+        c["ValidationMethod"] = "DNS"
+        c["Status"] = "PENDING_VALIDATION"
+        _issue_material(st, c)
+        c["Status"] = "ISSUED"
+        c["Issuer"] = "PrivateCA"
+        c["Subject"] = f"CN={domain}"
+        c["DomainValidationOptions"] = []
+        c["_exportable"] = True
+    st["certs"][arn] = c
+    if tok:
+        st["tokens"][f"{region}/{tok}"] = arn
+    return {"CertificateArn": arn}
+
+
+def _import(st, p, region):
+    cert_pem, key_pem = _blob(p.get("Certificate"), "Certificate"), _blob(p.get("PrivateKey"), "PrivateKey")
+    chain_pem = _blob(p["CertificateChain"], "CertificateChain") if p.get("CertificateChain") else b""
+    f = _parse_import(cert_pem, key_pem, chain_pem)
+    now = _now(st)
+    arn = p.get("CertificateArn")
+    tags = _tags_in(p.get("Tags"))
+    if arn:
+        c = _find(st, arn, region)
+        if c["Type"] != "IMPORTED":
+            raise _Err("ValidationException", "Only imported certificates can be re-imported.")
+        if tags:
+            raise _Err("InvalidParameterException", "Tags cannot be supplied when re-importing; use AddTagsToCertificate.")
+    else:
+        cid = str(uuid.uuid4())
+        arn = _arn(region, cid)
+        c = {"CertificateArn": arn, "CreatedAt": now, "InUseBy": [], "Tags": tags, "Type": "IMPORTED", "ValidationMethod": "DNS", "DomainValidationOptions": []}
+        st["certs"][arn] = c
+    c.update(f)
+    c.update({"_cert": cert_pem.decode(), "_chain": chain_pem.decode(), "_key": key_pem.decode(), "ImportedAt": now,
+              "Status": "EXPIRED" if f["NotAfter"] <= now else "ISSUED", "Options": {"CertificateTransparencyLoggingPreference": "DISABLED"}})
+    return {"CertificateArn": arn}
+
+
+def _export(st, p, region):
+    c = _find(st, p.get("CertificateArn"), region)
+    if c["Type"] == "IMPORTED":
+        raise _Err("ValidationException", "Imported certificates cannot be exported.")
+    if not (c["Type"] == "PRIVATE" or (c.get("Options") or {}).get("Export") == "ENABLED"):
+        raise _Err("ValidationException", "This certificate is not exportable: request it with Options.Export=ENABLED or from a private CA.")
+    if c["Status"] != "ISSUED":
+        raise _Err("RequestInProgressException", "The certificate request is in process and the certificate is not yet available.")
+    pw = _blob(p.get("Passphrase"), "Passphrase")
+    if not (4 <= len(pw) <= 128):
+        raise _Err("ValidationException", "Passphrase must be 4-128 bytes.")
+    if not _have_crypto():
+        raise _Err("ValidationException", "ExportCertificate needs the cryptography package, which this Vyomi substrate does not have.")
+    from cryptography.hazmat.primitives import serialization
+    key = serialization.load_pem_private_key(c["_key"].encode(), password=None)
+    enc = key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.BestAvailableEncryption(pw)).decode()
+    c["_exported"] = True
+    return {"Certificate": c["_cert"], "CertificateChain": c["_chain"], "PrivateKey": enc}
+
+
+def _paginate(items, p, token_field="NextToken", size_field="MaxItems", default=1000):
+    n = p.get(size_field) or default
+    if not isinstance(n, int) or n < 1 or n > 1000:
+        raise _Err("ValidationException", f"{size_field} must be between 1 and 1000.")
+    try:
+        start = int(p.get(token_field) or 0)
+    except ValueError:
+        raise _Err("InvalidParameterException", "NextToken is not valid.")
+    page = items[start:start + n]
+    return page, (str(start + n) if start + n < len(items) else None)
+
+
+def _list(st, p, region):
+    sts = p.get("CertificateStatuses")
+    inc = p.get("Includes") or {}
+    kt = inc.get("keyTypes")
+    cs = [_tick(st, c) for c in st["certs"].values() if _ARN_RE.match(c["CertificateArn"]).group(1) == region]
+    if sts:
+        cs = [c for c in cs if c["Status"] in sts]
+    if kt:
+        cs = [c for c in cs if c["_alg"] in kt]
+    if inc.get("keyUsage"):
+        cs = [c for c in cs if set(inc["keyUsage"]) <= set(c["KeyUsages"])]
+    if inc.get("extendedKeyUsage"):
+        cs = [c for c in cs if set(inc["extendedKeyUsage"]) <= set(c["EKU"])]
+    cs.sort(key=lambda c: c["CreatedAt"], reverse=(p.get("SortOrder") == "DESCENDING"))
+    page, nxt = _paginate(cs, p)
+    out = {"CertificateSummaryList": [_summary(c) for c in page]}
+    if nxt:
+        out["NextToken"] = nxt
+    return out
+
+
+def _tag_list(c):
+    return [({"Key": k, "Value": v} if v is not None else {"Key": k}) for k, v in c["Tags"].items()]
+
+
+def handle_op(st, op, p, region):
+    if op == "RequestCertificate":
+        return _request(st, p, region)
+    if op == "ImportCertificate":
+        return _import(st, p, region)
+    if op == "ListCertificates":
+        return _list(st, p, region)
+    if op == "GetAccountConfiguration":
+        return dict(st["config"])
+    if op == "PutAccountConfiguration":
+        if not p.get("IdempotencyToken"):
+            raise _Err("ValidationException", "IdempotencyToken is required.")
+        d = (p.get("ExpiryEvents") or {}).get("DaysBeforeExpiry")
+        if d is None:
+            raise _Err("ValidationException", "ExpiryEvents.DaysBeforeExpiry is required.")
+        if not isinstance(d, int) or not 1 <= d <= 45:
+            raise _Err("ValidationException", "DaysBeforeExpiry must be between 1 and 45.")
+        st["config"] = {"ExpiryEvents": {"DaysBeforeExpiry": d}}
+        return {}
+    if op == "VyomiAdvanceTime":      # Vyomi-only: move the account clock so expiry/renewal/timeouts can be exercised
+        d = p.get("Days")
+        if not isinstance(d, (int, float)) or d < 0:
+            raise _Err("ValidationException", "Days must be a non-negative number.")
+        st["offset"] = st.get("offset", 0) + d * _DAY
+        for c in st["certs"].values():
+            _tick(st, c)
+        return {"OffsetDays": st["offset"] / _DAY}
+    if op == "VyomiSetAutoValidateSeconds":     # Vyomi-only: simulated DNS propagation delay (0 = issue at once, large = stay pending)
+        s = p.get("Seconds")
+        if not isinstance(s, (int, float)) or s < 0:
+            raise _Err("ValidationException", "Seconds must be a non-negative number.")
+        st["autoValidate"] = s
+        return {}
+    arn = p.get("CertificateArn")
+    c = _find(st, arn, region)
+    if op == "DescribeCertificate":
+        return {"Certificate": _view(c)}
+    if op == "GetCertificate":
+        if c["Status"] != "ISSUED" and c["Status"] != "EXPIRED":
+            raise _Err("RequestInProgressException", "The certificate request is in process and the certificate is not yet available.")
+        out = {"Certificate": c["_cert"]}
+        if c["_chain"]:
+            out["CertificateChain"] = c["_chain"]
+        return out
+    if op == "ExportCertificate":
+        return _export(st, p, region)
+    if op == "DeleteCertificate":
+        if c["InUseBy"]:
+            raise _Err("ResourceInUseException", f"Certificate {arn} is in use by {', '.join(c['InUseBy'])}.")
+        del st["certs"][arn]
+        return {}
+    if op == "AddTagsToCertificate":
+        _put_tags(c, _tags_in(p.get("Tags")))
+        return {}
+    if op == "RemoveTagsFromCertificate":
+        for t in p.get("Tags") or []:
+            k = t.get("Key")
+            if k in c["Tags"] and (t.get("Value") is None or c["Tags"][k] == t.get("Value")):
+                del c["Tags"][k]
+        return {}
+    if op == "ListTagsForCertificate":
+        return {"Tags": _tag_list(c)}
+    if op == "UpdateCertificateOptions":
+        o = p.get("Options") or {}
+        if c["Type"] == "IMPORTED":
+            raise _Err("ValidationException", "Options cannot be changed on imported certificates.")
+        if o.get("Export") == "DISABLED" and (c.get("Options") or {}).get("Export") == "ENABLED":
+            raise _Err("ValidationException", "Export cannot be disabled once enabled.")
+        cur = c.setdefault("Options", {})
+        for k in ("CertificateTransparencyLoggingPreference", "Export"):
+            if k in o:
+                if o[k] not in ("ENABLED", "DISABLED"):
+                    raise _Err("ValidationException", f"{k} must be ENABLED or DISABLED.")
+                cur[k] = o[k]
+        return {}
+    if op == "RenewCertificate":
+        if c["Type"] != "PRIVATE":
+            raise _Err("ValidationException", "Only exportable private certificates can be renewed on demand.")
+        if c["Status"] != "ISSUED":
+            raise _Err("InvalidStateException", "Only an ISSUED certificate can be renewed.")
+        _issue_material(st, c)
+        c["RenewalSummary"] = {"RenewalStatus": "SUCCESS", "DomainValidationOptions": [], "UpdatedAt": _now(st)}
+        return {}
+    if op == "ResendValidationEmail":
+        if c["ValidationMethod"] != "EMAIL" or c["Status"] != "PENDING_VALIDATION":
+            raise _Err("InvalidStateException", "A validation email can only be resent for an EMAIL-validated certificate that is pending validation.")
+        d = p.get("Domain")
+        vd = p.get("ValidationDomain")
+        o = next((x for x in c["DomainValidationOptions"] if x["DomainName"] == d), None)
+        if not o:
+            raise _Err("InvalidDomainValidationOptionsException", f"{d} is not a domain of this certificate.")
+        if not vd or not (d.lstrip("*.") == vd or d.lstrip("*.").endswith("." + vd)):
+            raise _Err("InvalidDomainValidationOptionsException", f"ValidationDomain {vd} must be {d} or a parent of it.")
+        c["_emailsSent"] = c.get("_emailsSent", 1) + 1
+        return {}
+    if op == "VyomiApproveCertificate":     # Vyomi-only: the approver clicks the validation e-mail link / the DNS record resolves now
+        _approve(st, c)
+        return {"Status": c["Status"]}
+    if op in ("VyomiAssociateCertificate", "VyomiDisassociateCertificate"):     # Vyomi-only: a service (ELB/CloudFront/API Gateway) uses the certificate
+        ra = p.get("ResourceArn")
+        if not isinstance(ra, str) or not ra.startswith("arn:aws:"):
+            raise _Err("ValidationException", "ResourceArn must be an ARN.")
+        if op == "VyomiAssociateCertificate":
+            if c["Status"] != "ISSUED":
+                raise _Err("InvalidStateException", "Only an ISSUED certificate can be used by a service.")
+            if ra not in c["InUseBy"]:
+                c["InUseBy"].append(ra)
+        elif ra in c["InUseBy"]:
+            c["InUseBy"].remove(ra)
+        return {"InUseBy": c["InUseBy"]}
+    raise _Err("UnknownOperationException", f"Unknown operation {op}.")
+
+
+def associate_usage(store, arn: str, resource_arn: str) -> None:
+    """In-process hook for the services that consume a certificate (ELB listeners, CloudFront, API Gateway domain names)."""
+    c = _st(store)["certs"].get(arn)
+    if c and resource_arn not in c["InUseBy"]:
+        c["InUseBy"].append(resource_arn)
+        store.persist()
+
+
+def handle(store, target: str, body: bytes, region: str = _REGION):
+    op = (target or "").split(".", 1)[-1]
+    try:
+        p = json.loads(body) if body else {}
+        if not isinstance(p, dict):
+            raise ValueError
+    except ValueError:
+        return _fail("SerializationException", "The request body must be a JSON object.")
+    st = _st(store)
+    try:
+        out = handle_op(st, op, p, region or _REGION)
+    except _Err as e:
+        return _fail(e.code, e.msg, e.status if e.status != 400 else 400)
+    store.persist()
+    return _json(200, out)

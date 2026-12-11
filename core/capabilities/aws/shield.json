@@ -1,0 +1,70 @@
+{
+ "$doc": "Vyomi capability registry \u2014 AWS Shield (core/shield_core.py via AwsWireRouter, JSON 1.1, signing name shield; state in the S3 account bag). See s3.json for the contract.",
+ "shield.subscription": {
+  "title": "Shield Standard (implicit) and Shield Advanced subscription \u2014 Create/Describe/Update/DeleteSubscription (1-year commitment lock), GetSubscriptionState, proactive engagement, DRT role/log bucket, emergency contacts",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Shield Standard is implicit: there is nothing to configure and nothing is mitigated. Subscription fees and cost-protection credits are not billed or modelled. The DRT role is checked for ARN shape only; no SRT engagement happens.",
+   "Time is virtual (Vyomi-only VyomiAdvanceTime) so the commitment end and auto-renew can be exercised."
+  ],
+  "api": [
+   "CreateSubscription",
+   "DescribeSubscription",
+   "GetSubscriptionState",
+   "UpdateSubscription",
+   "DeleteSubscription",
+   "AssociateDRTRole",
+   "AssociateDRTLogBucket",
+   "DescribeDRTAccess",
+   "AssociateProactiveEngagementDetails",
+   "EnableProactiveEngagement"
+  ],
+  "tests": [
+   "tests/conformance/test_acm_shield_core.py"
+  ]
+ },
+ "shield.protections": {
+  "title": "Protections and protection groups \u2014 Create/Describe/List/DeleteProtection (per-type ARN validation, one protection per resource), health check association, application-layer automatic response, protection groups, tags",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Resource ARNs are format-checked per supported type but not looked up in the CloudFront, ELB, EC2 or Route 53 models. Protections do not change how traffic is handled."
+  ],
+  "api": [
+   "CreateProtection",
+   "DescribeProtection",
+   "ListProtections",
+   "DeleteProtection",
+   "AssociateHealthCheck",
+   "CreateProtectionGroup",
+   "ListProtectionGroups",
+   "TagResource"
+  ],
+  "tests": [
+   "tests/conformance/test_acm_shield_core.py"
+  ]
+ },
+ "shield.attacks": {
+  "title": "Attack visibility \u2014 ListAttacks, DescribeAttack, DescribeAttackStatistics",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "No traffic and no attack detection exist, so ListAttacks is always empty, DescribeAttackStatistics reports zero attacks and DescribeAttack of any id is ResourceNotFoundException."
+  ],
+  "api": [
+   "ListAttacks",
+   "DescribeAttack",
+   "DescribeAttackStatistics"
+  ],
+  "tests": [
+   "tests/conformance/test_acm_shield_core.py"
+  ]
+ }
+}
