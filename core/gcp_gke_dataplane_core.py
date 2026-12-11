@@ -54,6 +54,30 @@ DEFAULT_STORAGE_CLASSES = (
 )
 
 
+# Admission hook for pod creation (Binary Authorization): a callable(kind, namespace, name, pod_spec, annotations) -> None | {"allowed": bool, "message": str}.
+# Set by core/gcp_container_core.py around one /k8s/ request from the store's `_admit` (a non-persisted attribute); None = no webhook.
+ADMISSION = None
+_WEBHOOK = 'admission webhook "imagepolicywebhook.image-policy.k8s.io" denied the request: '
+
+
+def _admit(kind, ns, name, spec, annotations):
+    fn = ADMISSION
+    if not callable(fn):
+        return None
+    try:
+        r = fn(kind, ns, name, spec, annotations or {})
+    except Exception:
+        return None
+    return r if isinstance(r, dict) and r.get("allowed") is False else None
+
+
+def _event(cs, ns, kind, name, reason, message, etype="Warning"):
+    ev = cs.setdefault("events", [])
+    ev.append({"apiVersion": "v1", "kind": "Event", "metadata": {"name": "%s.%s" % (name, _uid("ev", ns, name, str(len(ev)))[:12]), "namespace": ns, "creationTimestamp": _ts()},
+               "involvedObject": {"kind": kind, "name": name, "namespace": ns}, "reason": reason, "message": message, "type": etype, "count": 1})
+    del ev[:-200]
+
+
 class _KErr(Exception):
     """A real Kubernetes API error: the response body is a `Status` object, not Google's
     `{"error":{...}}` envelope — this module speaks the Kubernetes API, not a Google API."""
@@ -205,7 +229,7 @@ def _admission_check(cs, kind, namespace, labels):
 _WORKLOAD_GROUP_KIND = {"deployments": ("apps/v1", "Deployment"), "statefulsets": ("apps/v1", "StatefulSet")}
 
 
-def _pod_template(owner, ns, name_prefix, index, labels, spec, phase, node):
+def _pod_template(owner, ns, name_prefix, index, labels, spec, phase, node, annotations=None):
     pod_name = "%s-%s" % (name_prefix, hashlib.sha1(("%s%d" % (name_prefix, index)).encode()).hexdigest()[:10])
     containers = spec.get("containers") or []
     h = hashlib.sha1(pod_name.encode()).hexdigest()
@@ -214,8 +238,8 @@ def _pod_template(owner, ns, name_prefix, index, labels, spec, phase, node):
     return pod_name, {
         "apiVersion": "v1", "kind": "Pod",
         "metadata": {"name": pod_name, "namespace": ns, "uid": _uid("pod", ns, pod_name), "creationTimestamp": now,
-                     "labels": dict(labels), "ownerReferences": [owner]},
-        "spec": {"containers": containers, "nodeName": node},
+                     "labels": dict(labels), "annotations": dict(annotations or {}), "ownerReferences": [owner]},
+        "spec": {k: v for k, v in dict(spec, containers=containers, nodeName=node).items() if k in ("containers", "initContainers", "serviceAccountName", "nodeName")},
         "status": {"phase": phase, "podIP": ip, "hostIP": "10.128.0.%d" % (_stable_hash(node) % 200 + 2) if node else None,
                     "conditions": [{"type": "Ready", "status": "True" if phase == "Running" else "False"}],
                     "containerStatuses": [{"name": c.get("name", "main"), "ready": phase == "Running", "restartCount": 0,
@@ -223,18 +247,53 @@ def _pod_template(owner, ns, name_prefix, index, labels, spec, phase, node):
     }
 
 
-def _reconcile_pods(cs, ns, name, owner_ref, labels, spec, want, phase, node):
+def _reconcile_pods(cs, ns, name, owner_ref, labels, spec, want, phase, node, annotations=None):
+    """-> None, or the denial message when the admission webhook refused the pods (the controller records a FailedCreate event, no pod appears)."""
     prefix = ns + "/"
     existing = {k: p for k, p in cs["pods"].items() if k.startswith(prefix) and any(
         r.get("name") == name and r.get("kind") == owner_ref["kind"] for r in p["metadata"].get("ownerReferences", []))}
     have = len(existing)
     if have < want:
+        den = _admit("Pod", ns, name, spec, annotations)
+        if den:
+            msg = _WEBHOOK + den.get("message", "")
+            _event(cs, ns, owner_ref["kind"], name, "FailedCreate", "Error creating: " + msg)
+            return msg
         for i in range(have, want):
-            pod_name, pod = _pod_template(owner_ref, ns, name, i, labels, spec, phase, node)
+            pod_name, pod = _pod_template(owner_ref, ns, name, i, labels, spec, phase, node, annotations)
             cs["pods"]["%s/%s" % (ns, pod_name)] = pod
     elif have > want:
         for k in list(existing)[: have - want]:
             del cs["pods"][k]
+    return None
+
+
+def create_pod(cs, ns, body):
+    """A bare Pod (kubectl run): goes through the same admission webhook as controller-created pods; denial is a 403 Forbidden."""
+    md = body.get("metadata") or {}
+    name = md.get("name", "")
+    _check_name("pods", name)
+    _require_ns(cs, ns)
+    spec = body.get("spec") or {}
+    if not spec.get("containers"):
+        raise _KErr(422, "Invalid", "Pod %r is invalid: spec.containers: at least 1 container is required" % name)
+    for c in spec["containers"]:
+        if not c.get("name") or not c.get("image"):
+            raise _KErr(422, "Invalid", "Pod %r is invalid: every container needs a name and an image" % name)
+    key = "%s/%s" % (ns, name)
+    if key in cs["pods"]:
+        raise _KErr(409, "AlreadyExists", "pods %r already exists" % name)
+    ann = md.get("annotations") or {}
+    den = _admit("Pod", ns, name, spec, ann)
+    if den:
+        raise _KErr(403, "Forbidden", _WEBHOOK + den.get("message", ""))
+    labels = dict(md.get("labels") or {})
+    _, pod = _pod_template({"kind": "", "name": ""}, ns, name, 0, labels, spec, "Running", None, ann)
+    pod["metadata"]["name"] = name
+    pod["metadata"]["uid"] = _uid("pod", ns, name)
+    pod["metadata"]["ownerReferences"] = []
+    cs["pods"][key] = pod
+    return _copy(pod)
 
 
 def list_pods(cs, ns=None):
@@ -245,6 +304,14 @@ def list_pods(cs, ns=None):
 def _owned_pods(cs, ns, kind, name):
     return [p for k, p in cs["pods"].items() if k.startswith(ns + "/") and any(
         r.get("kind") == kind and r.get("name") == name for r in p["metadata"].get("ownerReferences", []))]
+
+
+def _blocked(obj, msg):
+    """A controller whose pods the admission webhook refused: zero ready replicas and a ReplicaFailure condition (what a real ReplicaSet reports)."""
+    if not msg:
+        return
+    obj["status"].update(readyReplicas=0, availableReplicas=0, updatedReplicas=0)
+    obj["status"]["conditions"] = [{"type": "ReplicaFailure", "status": "True", "reason": "FailedCreate", "message": msg}]
 
 
 def create_workload(cs, coll, ns, body, node_hint=None):
@@ -280,7 +347,10 @@ def create_workload(cs, coll, ns, body, node_hint=None):
     }
     cs[coll][key] = obj
     owner_ref = {"apiVersion": api_version, "kind": kind, "name": name, "uid": obj["metadata"]["uid"]}
-    _reconcile_pods(cs, ns, name, owner_ref, labels, tspec, replicas, "Running", node_hint)
+    ann = (tmpl.get("metadata") or {}).get("annotations") or {}
+    if ann:
+        obj["spec"]["template"]["metadata"]["annotations"] = dict(ann)
+    _blocked(obj, _reconcile_pods(cs, ns, name, owner_ref, labels, tspec, replicas, "Running", node_hint, ann))
     return _copy(obj)
 
 
@@ -312,7 +382,8 @@ def scale_workload(cs, coll, ns, name, replicas, node_hint=None):
     w["spec"]["replicas"] = replicas
     w["status"].update(replicas=replicas, readyReplicas=replicas, availableReplicas=replicas, updatedReplicas=replicas)
     owner_ref = {"apiVersion": w["apiVersion"], "kind": w["kind"], "name": name, "uid": w["metadata"]["uid"]}
-    _reconcile_pods(cs, ns, name, owner_ref, w["spec"]["template"]["metadata"]["labels"], w["spec"]["template"]["spec"], replicas, "Running", node_hint)
+    _blocked(w, _reconcile_pods(cs, ns, name, owner_ref, w["spec"]["template"]["metadata"]["labels"], w["spec"]["template"]["spec"], replicas, "Running", node_hint,
+                                w["spec"]["template"]["metadata"].get("annotations")))
     return _copy(w)
 
 
@@ -340,7 +411,8 @@ def delete_pod(cs, ns, name):
         coll = {"Deployment": "deployments", "StatefulSet": "statefulsets"}.get(ref["kind"])
         if coll and "%s/%s" % (ns, ref["name"]) in cs[coll]:
             w = cs[coll]["%s/%s" % (ns, ref["name"])]
-            _reconcile_pods(cs, ns, ref["name"], ref, w["spec"]["template"]["metadata"]["labels"], w["spec"]["template"]["spec"], w["spec"]["replicas"], "Running", p["spec"].get("nodeName"))
+            _reconcile_pods(cs, ns, ref["name"], ref, w["spec"]["template"]["metadata"]["labels"], w["spec"]["template"]["spec"], w["spec"]["replicas"], "Running", p["spec"].get("nodeName"),
+                            w["spec"]["template"]["metadata"].get("annotations"))
     return {"kind": "Status", "apiVersion": "v1", "status": "Success"}
 
 
@@ -373,7 +445,10 @@ def create_job(cs, ns, body):
     }
     cs["jobs"][key] = obj
     owner_ref = {"apiVersion": "batch/v1", "kind": "Job", "name": name, "uid": obj["metadata"]["uid"]}
-    _reconcile_pods(cs, ns, name, owner_ref, labels, tspec, completions, "Succeeded", None)
+    ann = (tmpl.get("metadata") or {}).get("annotations") or {}
+    msg = _reconcile_pods(cs, ns, name, owner_ref, labels, tspec, completions, "Succeeded", None, ann)
+    if msg:
+        obj["status"] = {"succeeded": 0, "active": 0, "failed": 0, "startTime": now, "conditions": [{"type": "Failed", "status": "True", "reason": "FailedCreate", "message": msg}]}
     return _copy(obj)
 
 

@@ -87,7 +87,7 @@
   "title": "Organization policy constraints",
   "level": { "nano": "limited", "offline": "limited" },
   "limitations": [
-   "Two predefined boolean constraints are enforced for real on both substrates: constraints/iam.disableServiceAccountCreation blocks serviceAccounts.create, and constraints/iam.disableServiceAccountKeyCreation blocks serviceAccounts.keys.create, whenever a policy with rules[0].enforce=true exists on the project (create one from 'Enforce predefined constraint' on this page). Every other predefined or custom constraint is created, listed and deleted for real but not evaluated against calls."
+   "39 of the 53 catalog constraints are enforced for real by request gates (service account creation, key creation and upload, domain restricted sharing, storage, resource locations, CMEK, compute, Cloud SQL, Cloud Run, Cloud Functions, BigQuery Omni, GKE managed constraints), including tag-conditional rules, custom constraints and dry-run policies; see gcp.security-controls.org-policy for the list and limits. The remaining 14 constraints are created, listed, inherited and deleted for real but not evaluated against calls."
   ],
   "tests": ["tests/conformance/test_gcp_iam_core.py", "tests/conformance/test_gcp_resourcemanager_core.py"]
  },
@@ -230,7 +230,7 @@
    "offline": "limited"
   },
   "limitations": [
-   "Simulates four constraints Vyomi can evaluate against real state (service account key/account creation, uniform bucket-level access, public access prevention) using a Vyomi-specific policies:simulate verb; the real org-level Policy Simulator, custom constraints and list constraints are not simulated. Simulation never applies the change."
+   "Simulates four constraints Vyomi can evaluate against real state (service account key/account creation, uniform bucket-level access, public access prevention) using a Vyomi-specific policies:simulate verb; the real org-level Policy Simulator, list constraints and the org-level Policy Simulator are not simulated (custom constraints are enforced, not simulated). Simulation never applies the change."
   ],
   "api": [
    "policies.simulate"

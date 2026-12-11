@@ -286,6 +286,8 @@ def _ev(n, env, fns, local):
                 return s.upper()
             if name == "trim":
                 return s.strip()
+        if "." + name in fns:           # caller-registered methods on any receiver (Org Policy resource.matchTag(...))
+            return fns["." + name](s, *vals)
         if name == "size" and isinstance(s, (str, list, dict)):
             return len(s)
         raise CelError("no such overload: %s.%s" % (type(s).__name__, name))

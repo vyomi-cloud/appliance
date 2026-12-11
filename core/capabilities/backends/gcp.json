@@ -688,10 +688,11 @@
   "sub": {
    "binary-authorization": {
     "title": "Binary Authorization",
-    "summary": "Deploy-time image admission against a project policy with ECDSA attestors, evaluated in Vyomi's own core.",
+    "summary": "Deploy-time image admission against a project policy with ECDSA attestors (software or Cloud KMS keys), breakglass, dry-run and audit-log entries, evaluated in Vyomi's own core; the same core admits GKE pods and runs continuous validation.",
     "wire": [
      "binaryauthorization.googleapis.com v1 policy and attestors",
-     "Cloud Run binaryAuthorization field"
+     "Cloud Run binaryAuthorization field",
+     "Vyomi extensions: platforms/gke:admissionEvaluate, continuousValidation, attestations:signAndCreate"
     ],
     "offline": {
      "kind": "inhouse",
@@ -708,8 +709,8 @@
      "notes": "Same core."
     },
     "differs": [
-     "Only ECDSA_P256_SHA256 PKIX keys; RSA, other curves and Cloud KMS-backed attestor keys are refused.",
-     "GKE/Anthos cluster rules and continuous validation are stored, not enforced."
+     "Only ECDSA P-256 / SHA-256 attestor keys; RSA and other curves are refused (Cloud KMS EC_SIGN_P256_SHA256 keys are supported).",
+     "GKE admission and continuous validation run on the simulated Kubernetes data plane only; slsaCheck and Cloud Build / Cloud Deploy attestation hooks are not modelled."
     ],
     "notInScope": [
      "Google-managed attestation services"
@@ -983,7 +984,7 @@
   "differs": [
    "Service account keys are real stateful resources but the private key is synthetic and authenticates nothing outside Vyomi.",
    "Policies are enforced inside Vyomi for the services that consult them (Secret Manager, KMS, Artifact Registry, buckets, etc.), using a curated set of predefined roles.",
-   "Only two predefined org policy constraints are enforced for real (service account creation and key creation), plus a simulation of four constraints against existing resources.",
+   "39 of the 53 catalog Org Policy constraints are enforced by request gates (service account creation, key creation and upload, domain restricted sharing, storage, location, CMEK, compute, Cloud SQL, Cloud Run, Cloud Functions, BigQuery Omni, GKE managed constraints); the others are stored and inherited only. Conditional tag rules, custom constraints, dry-run policies and policy-log audit entries are supported (see security-controls). The org-level simulation covers four constraints against existing resources.",
    "Recommender is not run: the history shows only changes applied in Vyomi.",
    "Workload and workforce federation: pool and provider resources are stateful and the STS exchange evaluates attribute mapping and a CEL subset; real external IdPs are not contacted and workforce browser sign-in is not simulated.",
    "Policy Analyzer and Asset Inventory index only what Vyomi models, without inherited organization/folder policy; Security Insights are a small set of IAM lint rules.",
@@ -1661,8 +1662,8 @@
   }
  },
  "security-controls": {
-  "title": "Cloud Armor, VPC Service Controls and Identity-Aware Proxy",
-  "summary": "Vyomi's own rule engines hold Cloud Armor policies, Access Context Manager perimeters and IAP settings. Perimeters are enforced on Storage, BigQuery, KMS and Secret Manager calls; Cloud Armor and IAP run on a Vyomi load-balancer request path; violations go to Cloud Audit Logs and Security Command Center.",
+  "title": "Cloud Armor, VPC Service Controls, Identity-Aware Proxy, Org Policy and Binary Authorization",
+  "summary": "Vyomi's own rule engines hold Cloud Armor policies, Access Context Manager perimeters, IAP settings, Organization Policy enforcement and Binary Authorization admission. Perimeters are enforced on Storage, BigQuery, KMS and Secret Manager calls; Cloud Armor and IAP run on a Vyomi load-balancer request path; Org Policy constraints gate API requests; Binary Authorization admits Cloud Run revisions and GKE pods; violations go to Cloud Audit Logs and Security Command Center.",
   "wire": [
    "Compute Engine REST /compute/v1 securityPolicies (insert, addRule, patchRule, removeRule, getRule)",
    "Access Context Manager REST v1 (accessPolicies, accessLevels, servicePerimeters)",
@@ -1670,14 +1671,16 @@
    "gcloud compute security-policies, gcloud access-context-manager",
    "Vyomi evaluate extensions (not Google APIs)",
    "Certificate Authority Service REST v1 (caPools, certificateAuthorities, certificates, certificateRevocationLists, certificateTemplates)",
-   "gcloud privateca"
+   "gcloud privateca",
+   "Organization Policy v2 (constraints, policies with spec / dryRunSpec / conditions, customConstraints) and the Vyomi policies:evaluateRequest extension",
+   "Binary Authorization v1 (policy, attestors, platforms/{cloudRun,gke}/policies, Container Analysis attestation occurrences) and the Vyomi admissionEvaluate, continuousValidation and attestations:signAndCreate extensions"
   ],
   "offline": {
    "kind": "inhouse",
    "tech": [
     "Python core (appliance simulator)"
    ],
-   "notes": "core/gcp_security_core.py, core/gcp_security_enforce.py, core/gcp_privateca_core.py and core/gcp_cel_core.py; state lives in the appliance store, policies in the schema-driven compute store, IAP access bindings in the gcp_iam_core policy store. The VPC-SC gate is called from core/aws_wire_router.py and core/wire_ingress.py."
+   "notes": "core/gcp_security_core.py, core/gcp_security_enforce.py, core/gcp_privateca_core.py, core/gcp_cel_core.py, core/gcp_orgpolicy_core.py and core/gcp_binauthz_core.py; state lives in the appliance store, policies in the schema-driven compute store, IAP access bindings in the gcp_iam_core policy store. The VPC-SC and Org Policy gates are called from core/aws_wire_router.py and core/wire_ingress.py; GKE pod admission is called from the Kubernetes data plane (core/gcp_gke_dataplane_core.py)."
   },
   "nano": {
    "kind": "inhouse",
@@ -1689,20 +1692,26 @@
   "differs": [
    "Decisions are Vyomi's deterministic rules, not Google's managed engines; WAF signatures are pattern checks modelled on OWASP CRS families.",
    "Enforcement covers four services and a Vyomi load-balancer test path; the caller's identity and network origin come from x-vyomi-* request headers.",
-   "IAP tokens are signed by a Vyomi key published at /v1/vyomi/iap/jwks; CA keys live in Vyomi state, not Cloud KMS."
+   "IAP tokens are signed by a Vyomi key published at /v1/vyomi/iap/jwks; CA keys live in Vyomi state, not Cloud KMS.",
+   "Org Policy: 39 of the 53 catalog constraints are enforced by request gates (the rest are stored and inherited only); conditions support tag functions only; custom constraints cover ten resource types and evaluate CEL over the request body.",
+   "Binary Authorization: GKE admission runs on the simulated Kubernetes data plane (not on a real k3s cluster); continuous validation is run on change and on demand, not on Google's schedule; attestor keys are ECDSA P-256 (software or Cloud KMS EC_SIGN_P256_SHA256)."
   ],
   "notInScope": [
    "Adaptive Protection, bot management and reCAPTCHA",
    "Device attestation",
    "Real IAP reverse proxy and OAuth consent screens",
-   "Cloud KMS-backed CA keys, CA import/export and Cloud IDS"
+   "Cloud KMS-backed CA keys, CA import/export and Cloud IDS",
+   "Org Policy constraints for services Vyomi does not model, Cloud Build / Cloud Deploy attestation hooks and slsaCheck"
   ],
   "sources": [
    "core/gcp_security_core.py",
    "core/gcp_security_enforce.py",
    "core/gcp_privateca_core.py",
    "core/gcp_cel_core.py",
-   "core/capabilities/gcp/security-controls.json"
+   "core/capabilities/gcp/security-controls.json",
+   "core/gcp_orgpolicy_core.py",
+   "core/gcp_binauthz_core.py",
+   "core/gcp_gke_dataplane_core.py"
   ]
  }
 }

@@ -1,6 +1,6 @@
 # v4/security-gcp-behavior
 
-Owner: claude session (security GCP behavior) - Started: 2026-12-11 - Base: origin/v4-on-main (20a76de47) - Status: wave 2 in progress, pushed
+Owner: claude session (security GCP behavior) - Started: 2026-12-11 - Base: origin/v4-on-main (20a76de47) - Status: wave 3 done (audit gaps fixed), pushed
 
 ## Purpose
 Give GCP Cloud Armor, VPC Service Controls (Access Context Manager) and Identity-Aware Proxy real, substrate-free behavior engines. Before this
@@ -45,16 +45,27 @@ routes at all, and IAP had a resource toggle plus a role check.
 - Org Policy request gate extended to Compute instance insert (compute.vmExternalIpAccess, compute.vmCanIpForward, compute.disableSerialPortAccess) and Cloud SQL insert (sql.restrictPublicIp,
   sql.restrictAuthorizedNetworks); catalog `enforcedBy` flags updated.
 
-### Org Policy / Binary Authorization audit (gaps, not fixed unless noted)
-Org Policy (`core/gcp_orgpolicy_core.py`; BACKENDS-GCP.md still says only two constraints are enforced: stale, now iam x2, storage x3 + gcp.resourceLocations, compute x3, sql x2):
-- [ ] Catalog constraints with `enforcedBy: null` have no hook: iam.allowedPolicyMemberDomains (needs customer-id to domain model), iam.disableServiceAccountKeyUpload, storage.secureHttpTransport, storage.restrictAuthTypes,
-  gcp.restrictServiceUsage, gcp.restrictCmekCryptoKeyProjects/restrictNonCmekServices, compute.requireShieldedVm / requireOsLogin / trustedImageProjects / restrictLoadBalancerCreationForTypes / restrictVpnPeerIPs / restrictSharedVpc*,
-  run.allowedIngress / requireInvokerIam, cloudfunctions.allowedIngressSettings / requireVPCConnector, ainotebooks.*, container.*.
-- [ ] Conditional (tag) rules are stored, never evaluated (documented in the core). Custom constraints (customConstraints) absent. Compute/SQL hooks run on the Mesh/Nano router path only, not wire_ingress direct dispatch.
-- [ ] Violations are not written to Cloud Audit Logs (real Org Policy denials appear as policy-denied audit entries).
-Binary Authorization (`core/gcp_binauthz_core.py`):
-- [ ] Enforced at Cloud Run revision create only; GKE policies and cluster `binaryAuthorization.evaluationMode` are stored, never admitted; continuous validation absent.
-- [ ] No Cloud Audit Log entry for DRYRUN_AUDIT_LOG_ONLY or enforced denials (decisions kept in state only); no `run.googleapis.com/binary-authorization-breakglass` annotation; no Cloud Build / Cloud Deploy attestation hooks.
+### Org Policy / Binary Authorization audit (wave 2 gaps, all addressed in wave 3, see below)
+- [x] Org Policy catalog constraints without a hook: 39 of 53 are now enforced (was 12). Still not enforced: iam.automaticIamGrantsForDefaultServiceAccounts, iam.disableCrossProjectServiceAccountUsage, iam.workloadIdentityPool*, gcp.detailedAuditLoggingMode, compute.skipDefaultNetworkCreation (Vyomi never creates a default network), compute.disableVpcExternalIpv6, compute.restrictSharedVpcHostProjects, compute.restrictProtocolForwardingCreationForTypes, essentialcontacts.allowedContactDomains, cloudbuild.allowedIntegrations, ainotebooks.*, container.restrictNoncompliantDiagnosticDataAccess.
+- [x] Conditional (tag) rules evaluated; custom constraints added; compute/SQL hooks now also run on the wire_ingress direct dispatch (gcs, secrets, kms, bigquery, iam, compute) through the same `gcp_security_enforce.orgpolicy_gate`; violations written to the policy audit log and SCC.
+- [x] Binary Authorization: GKE admission (simulated data plane), continuous validation, audit entries, breakglass, Cloud Build / Cloud Deploy hooks still NOT modelled.
+
+## Wave 3 (2026-12-12): Org Policy enforcement + Binary Authorization depth
+- `core/gcp_orgpolicy_core.py`: `evaluate_request(store, method, path, query, body, headers, ctx) -> Result(enforced, dry)` is the one evaluator; `request_gate` (kept) raises the first enforced violation. Table of routes -> hook handlers
+  (storage, iam, compute, sql, bigquery, kms, run, functions, gke, serviceusage). Every hook evaluates spec (enforced) and dryRunSpec (logged only) through `_Ev.boolean/value`.
+  Tag conditions: `condition.expression` over `resource.matchTag/matchTagId/hasTagKey/hasTagKeyId` (CEL subset core got a registered-method hook `fns[".name"]`), first true conditional rule wins else the unconditional rule.
+  Custom constraints: `store.custom_constraints` (RM store), CRUD at `organizations/N/customConstraints`, CEL `condition` over the request body as `resource`, CREATE/UPDATE, ALLOW/DENY, ten resource types; policies enforce them through `custom.X`.
+- `core/gcp_security_enforce.py`: `orgpolicy_gate` (policy audit log `OrgPolicyViolationInfo`, status 9, dry-run entries, SCC ORG_POLICY_VIOLATION / ORG_POLICY_DRY_RUN_VIOLATION), `binauthz_event` (binaryauthorization.googleapis.com audit entries,
+  continuous_validation log, SCC BINARY_AUTHORIZATION_DENIED / _DRY_RUN_VIOLATION / _CV_VIOLATION), `install_binauthz` (non-persisted hooks `_ba_emit`, `_ba_kms` on the Run store, `_admit`, `_post_k8s` on the GKE store).
+  The router calls the Org Policy gate before `gcp_security.pre` (so Functions v2 / Service Usage, answered by gcp_wire_ext, are gated too); wire_ingress calls it for its GCP services.
+- `core/gcp_binauthz_core.py`: `gke_admit` (rule precedence service account > namespace > cluster > default; allowlist/global images; breakglass pod annotation; dry-run), `continuous_validate` + `validate_pod` (gkePolicy checkSets:
+  imageFreshness, trustedDirectory, simpleSigningAttestation, vulnerability; scopes; allowlists), KMS-backed attestor keys (`kms_version`, re-resolved at verification), `attestations:signAndCreate`, `platforms/gke:admissionEvaluate`,
+  `continuousValidation[:run]`, `platforms/gke/policies/{id}:runContinuousValidation`, Cloud Run breakglass (annotation + `breakglassJustification`). Decisions carry `decision` ALLOW / DENY / DRYRUN_DENY / BREAKGLASS.
+- `core/gcp_gke_dataplane_core.py`: admission hook `ADMISSION` (per request, set by `gcp_container_core` from `store._admit`), bare Pod create, controller pods blocked with ReplicaFailure + FailedCreate event, namespace events; `core/gcp_container_core.py` keeps/validates `binaryAuthorization`, `workloadIdentityConfig`, `shieldedNodes` and `desiredBinaryAuthorization`.
+- `core/gcp_kms_core.py`: ASYMMETRIC_SIGN keys with EC_SIGN_P256_SHA256 (real P-256 material), `cryptoKeyVersions/{v}:asymmetricSign` and `:getPublicKey`; encrypt on such a key is refused.
+- Console: Security controls got tabs "Org Policy" (constraint catalog with enforced flag, custom constraints, request evaluator via the Vyomi extension `POST /v2/projects/{p}/policies:evaluateRequest`, violations) and "Binary Authorization" (project policy, admission evaluator, decisions, continuous validation run + results). The Enforcement tab now filters the policy log to VPC-SC entries.
+- Honest limits: container.managed.* constraint names are from documentation memory and unverified; no KMS-specific constraint; a custom-constraint field missing from the request body is a CEL error (no proto defaults); GKE admission does not wrap a real k3s API server;
+  the audit `methodName`/metadata type for Binary Authorization decisions are Vyomi's; slsaCheck refused; Cloud Build / Cloud Deploy attestation hooks absent; CV runs on change and on demand, not every 24 h.
 
 ## Design decisions
 | Decision | Alternatives rejected | Why |
@@ -66,7 +77,7 @@ Binary Authorization (`core/gcp_binauthz_core.py`):
 | Grade C labelling, capabilities `limited` | `full` | Deterministic rules, no differential tests against Google |
 
 ## Open issues
-- [ ] `consoles` bundles (`wasm/v4`, `static/v4`) NOT rebuilt: `consoles/node_modules` absent in this worktree; integrator runs `cd consoles && node build.mjs`.
+- [ ] `consoles` bundles (`wasm/v4`, `static/v4`) NOT rebuilt (waves 2 and 3 source changes in Controls.jsx / api.js): `consoles/node_modules` absent in this worktree; integrator runs `cd consoles && node build.mjs`.
 - [x] accesscontextmanager methods in the IAM catalog (wave 2, spliced without drift).
 - [ ] No differential test against real Cloud Armor / VPC-SC / IAP; WAF signatures are Vyomi patterns.
 - [x] Enforcement on Storage/BigQuery/KMS/Secret Manager + audit log + SCC (wave 2). Other services (Pub/Sub, Spanner, Cloud Run ...) and gRPC-only paths are not gated; internal service-to-service calls carry no source headers.
@@ -74,6 +85,7 @@ Binary Authorization (`core/gcp_binauthz_core.py`):
 - [ ] Not exercised on Nano :8099 or the Docker stack (wire_ingress gate tested in-process only; consoles bundle not rebuilt: wave 2 added tabs Enforcement and Private CA in source).
 
 ## Testing
+Wave 3: `tests/conformance/test_gcp_security_wave3.py` (124 checks: 39-constraint hook sweep, tag conditions, custom constraints, dry-run, audit + SCC, KMS asymmetric signing, GKE admission through the data plane, continuous validation, breakglass, Cloud Run preserved); `CAP_ONLY=security-controls tests/conformance/test_capabilities.py`; `gen_mcp_matrix.py --check` clean; `wasm/build_cores.py` import-closed.
 `PYTHONPATH=. python3 tests/conformance/test_gcp_security_core.py` (104 checks, in-process router), `CAP_ONLY=security-controls tests/conformance/test_capabilities.py`,
 `test_gcp_posture.py`, `test_gcp_iam_core.py`, `test_gcp_scc_core.py`, `test_iam_catalog.py` green; wave 2: `tests/conformance/test_gcp_security_wave2.py` (94 checks; 96 with `cryptography` on the path, RSA/P-384 + openssl), `test_gcp_logging_core.py`, `test_gcp_orgpolicy_sim.py`, `test_gcp_binauthz.py` green; `wasm/build_cores.py` import-closed; `gen_mcp_matrix.py --check` clean.
 Not run: Nano browser, Docker stack, gcloud/SDK clients against the new routes, console UI.

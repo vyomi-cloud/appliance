@@ -1,5 +1,5 @@
 {
- "$doc": "Vyomi capability registry — Cloud Armor, VPC Service Controls and Identity-Aware Proxy. See aws/s3.json for the contract. Core: core/gcp_security_core.py (+ core/gcp_cel_core.py). Deterministic Vyomi rule engines, not Google's managed services (grade C: unit-tested offline, not differential-tested against the real services).",
+ "$doc": "Vyomi capability registry — Cloud Armor, VPC Service Controls, Identity-Aware Proxy, Private CA, Organization Policy and Binary Authorization. See aws/s3.json for the contract. Core: core/gcp_security_core.py (+ core/gcp_cel_core.py, core/gcp_security_enforce.py, core/gcp_orgpolicy_core.py, core/gcp_binauthz_core.py). Deterministic Vyomi rule engines, not Google's managed services (grade C: unit-tested offline, not differential-tested against the real services).",
  "gcp.security-controls.cloud-armor": {
   "title": "Cloud Armor security policies — rules with priorities, CEL match expressions, preset WAF signature sets, allow/deny/throttle/rate_based_ban, preview mode, attachable to backend services and enforced on the Vyomi load-balancer request path",
   "level": {
@@ -78,6 +78,44 @@
   ],
   "tests": [
    "tests/conformance/test_gcp_security_wave2.py"
+  ]
+ },
+ "gcp.security-controls.org-policy": {
+  "title": "Organization Policy enforcement — 39 catalog constraints enforced by request gates, tag-conditional rules, custom constraints (CEL over the request body, CREATE/UPDATE), dry-run policies, violations in Cloud Audit Logs (policy log) and Security Command Center",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Enforced (request gate on the Vyomi wire, before the call reaches the service): iam.disableServiceAccountCreation / KeyCreation / KeyUpload, iam.allowedPolicyMemberDomains (setIamPolicy members resolved to the organization's directory customer id; allUsers denied), storage.uniformBucketLevelAccess / publicAccessPrevention / secureHttpTransport (only when x-forwarded-proto is http) / restrictAuthTypes (HMAC Authorization headers), gcp.resourceLocations (buckets, Cloud SQL, BigQuery datasets, KMS key rings, Cloud Run services, Cloud Functions v2, GKE clusters, Artifact Registry repositories, disks, secret replicas), gcp.restrictCmekCryptoKeyProjects / restrictNonCmekServices (buckets, Cloud SQL, datasets, disks, secrets), gcp.restrictServiceUsage (service enable), compute.vmExternalIpAccess / vmCanIpForward / disableSerialPortAccess / disableSerialPortLogging / disableGuestAttributesAccess / disableNestedVirtualization / requireOsLogin / requireShieldedVm / trustedImageProjects / restrictSharedVpcSubnetworks / restrictLoadBalancerCreationForTypes / restrictVpnPeerIPs, sql.restrictPublicIp / restrictAuthorizedNetworks, run.allowedIngress / allowedVPCEgress / requireInvokerIam, cloudfunctions.allowedIngressSettings / requireVPCConnector, bigquery.disableBQOmniAWS / Azure, container.managed.* (workload identity, shielded nodes, network policy, legacy ABAC, private nodes, Binary Authorization). The other 14 catalog constraints are stored, inherited and returned by getEffectivePolicy but not enforced (the catalog marks each with vyomi.enforcedBy).",
+   "Partial semantics: compute.requireShieldedVm denies explicit vTPM/integrity-monitoring off and a short list of non-shielded image families (Vyomi has no image catalog); compute.requireOsLogin denies enable-oslogin=FALSE (it does not flip a project default); compute.skipDefaultNetworkCreation is not enforced because Vyomi never creates a default network; the container.managed.* constraint names are written from documentation memory and not checked against Google's published list; there is no KMS-specific constraint.",
+   "Conditional rules: condition.expression supports resource.matchTag / matchTagId / hasTagKey / hasTagKeyId, && || ! and parentheses over the tag bindings of the project and its ancestors; the first true conditional rule applies, otherwise the unconditional rule. Tags on the individual resource being created are not modelled (resources inherit the project's tags).",
+   "Custom constraints (organizations/N/customConstraints/custom.X; resourceTypes Bucket, Cloud SQL Instance, Compute Instance and Disk, GKE Cluster, Cloud Run Service, Cloud Functions CloudFunction, BigQuery Dataset, Secret, Artifact Registry Repository; methodTypes CREATE and UPDATE; actionType ALLOW or DENY; CEL over the request body as `resource`) are evaluated on creates and on bucket, Cloud SQL and Cloud Run updates. A field absent from the request body is a CEL error and counts as no match, not as the proto default; use has(). resource.name is the full resource name.",
+   "Dry-run policies (dryRunSpec) never block: the violation is logged with dryRun=true and raised as an ORG_POLICY_DRY_RUN_VIOLATION finding. Enforced violations are cloudaudit.googleapis.com/policy entries (OrgPolicyViolationInfo: constraint, errorMessage, checkedValue, policyType BOOLEAN_CONSTRAINT / LIST_CONSTRAINT / CUSTOM_CONSTRAINT; status 9) and ORG_POLICY_VIOLATION findings in the 'Vyomi Security Controls' source. Denials return HTTP 412 FAILED_PRECONDITION for every service.",
+   "Vyomi extension POST /v2/projects/{p}/policies:evaluateRequest reports what the policies do to one API request without sending it. The gate runs on the Mesh/Nano router and on the appliance direct dispatch for Cloud Storage, Secret Manager, KMS, BigQuery, IAM and Compute; other direct services and gRPC-only paths are not gated."
+  ],
+  "tests": [
+   "tests/conformance/test_gcp_security_wave3.py",
+   "tests/conformance/test_gcp_orgpolicy_sim.py",
+   "tests/conformance/test_gcp_security_wave2.py"
+  ]
+ },
+ "gcp.security-controls.binary-authorization": {
+  "title": "Binary Authorization — GKE pod admission, continuous validation, breakglass, dry-run, KMS-backed attestors and audit-log entries (binaryauthorization.googleapis.com), with Cloud Run enforcement kept",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "GKE admission: a cluster with binaryAuthorization.evaluationMode PROJECT_SINGLETON_POLICY_ENFORCE (or the legacy enabled flag, or ...AND_PROJECT_SINGLETON_POLICY_ENFORCE) evaluates every pod through the project policy as the image-policy webhook does: allowlist and global Google images first, then the most specific rule (service account ns:sa, namespace, cluster location.name, default). A bare Pod is refused with 403 (admission webhook \"imagepolicywebhook.image-policy.k8s.io\" denied the request); a Deployment, StatefulSet or Job is created but its pods are not (ReplicaFailure condition, FailedCreate event). This runs on the simulated Kubernetes data plane only; a cluster backed by a real k3s API server is not wrapped by this webhook.",
+   "Continuous validation: cluster evaluationMode POLICY_BINDINGS (or the combined mode) with policyBindings to GKE platform policies (gkePolicy: imageAllowlist, checkSets with scope, imageFreshnessCheck, trustedDirectoryCheck, simpleSigningAttestationCheck, vulnerabilityCheck) re-evaluates running pods after every workload change and on POST projects/P/continuousValidation:run; violations never block, they write binaryauthorization.googleapis.com/continuous_validation log entries (podEvent.verdict VIOLATES_POLICY, per-check results) and BINARY_AUTHORIZATION_CV_VIOLATION findings. slsaCheck is refused. imageFreshnessCheck reads the Artifact Registry upload time; vulnerabilityCheck reads the Artifact Registry scan occurrences. Google's periodic (24 h) re-check is not scheduled.",
+   "Breakglass: pod annotation alpha.image-policy.k8s.io/break-glass, Cloud Run annotation run.googleapis.com/binary-authorization-breakglass and binaryAuthorization.breakglassJustification bypass the policy and are audited as BREAKGLASS. ENFORCED_BLOCK_AND_AUDIT_LOG denies; DRYRUN_AUDIT_LOG_ONLY admits and logs DRYRUN_DENY.",
+   "Attestors: ECDSA P-256 / SHA-256 keys only. A Cloud KMS-backed key (id //cloudkms.googleapis.com/v1/.../cryptoKeyVersions/N, EC_SIGN_P256_SHA256 key from the KMS core, public key fetched when omitted) is re-resolved at verification: a disabled or destroyed version invalidates its attestations. Vyomi extension POST projects/P/attestations:signAndCreate signs the container payload with a KMS key version and stores the ATTESTATION occurrence. Cloud Build / Cloud Deploy attestation hooks are not modelled.",
+   "Decisions are written to Cloud Audit Logs as binaryauthorization.googleapis.com entries (DENY, DRYRUN_DENY and BREAKGLASS in cloudaudit.googleapis.com/activity, ALLOW in data_access) and as BINARY_AUTHORIZATION_DENIED / _DRY_RUN_VIOLATION findings; the audit methodName and metadata type are Vyomi's, not copied from Google. Vyomi extension POST projects/P/platforms/gke:admissionEvaluate answers what the webhook would decide for a pod."
+  ],
+  "tests": [
+   "tests/conformance/test_gcp_security_wave3.py",
+   "tests/conformance/test_gcp_binauthz.py"
   ]
  }
 }

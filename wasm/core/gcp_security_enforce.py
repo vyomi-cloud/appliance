@@ -380,3 +380,223 @@ def lb_request(router, project, bs_name, req):
     except Exception:
         pass
     return 200, {"content-type": "application/json"}, json.dumps(echo).encode(), trace
+
+
+# ═════════════════════════════════════════════════════════════════════════════════════════
+# Organization Policy: request gate output (Cloud Audit Logs policy log + SCC), dry-run policies, custom constraints
+# ═════════════════════════════════════════════════════════════════════════════════════════
+try:
+    from core import gcp_orgpolicy_core as _op
+except ImportError:  # pragma: no cover
+    import gcp_orgpolicy_core as _op  # type: ignore
+
+ORG_SERVICE = {"gcp-gcs": "storage.googleapis.com", "gcp-compute-vm": "compute.googleapis.com", "gcp-compute": "compute.googleapis.com",
+               "gcp-cloudsql": "sqladmin.googleapis.com", "gcp-bigquery": "bigquery.googleapis.com", "gcp-kms": "cloudkms.googleapis.com",
+               "gcp-secretmanager": "secretmanager.googleapis.com", "gcp-container": "container.googleapis.com", "gcp-run": "run.googleapis.com",
+               "gcp-iam": "iam.googleapis.com", "gcp-resourcemanager": "cloudresourcemanager.googleapis.com", "gcp-artifactregistry": "artifactregistry.googleapis.com",
+               "gcp-pubsub": "pubsub.googleapis.com"}
+_FN_V2 = re.compile(r"^/v2/projects/[^/]+/locations/[^/]+/functions")
+
+
+def _org_service(svc, path):
+    if _FN_V2.match(path):
+        return "cloudfunctions.googleapis.com"
+    if re.match(r"^/v1/projects/[^/]+/services[/:]", path):
+        return "serviceusage.googleapis.com"
+    return ORG_SERVICE.get(svc, svc or "orgpolicy.googleapis.com")
+
+
+def orgpolicy_entry(project, svc, method, path, identity, ip, v, res, dry):
+    who = identity.split(":", 1)[-1]
+    service = _org_service(svc, path)
+    resource = res.resource_name or path.split("?", 1)[0].lstrip("/")
+    meta = {"@type": "type.googleapis.com/google.cloud.audit.OrgPolicyViolationInfo", "resourceType": res.resource_type or "", "dryRun": bool(dry),
+            "violationInfo": [{"constraint": v.constraint, "errorMessage": v.message(), "checkedValue": v.checked or "", "policyType": v.kind}]}
+    if res.resource is not None:
+        meta["payload"] = res.resource
+    return {"logName": "projects/%s/logs/cloudaudit.googleapis.com%%2Fpolicy" % project,
+            "resource": {"type": "audited_resource", "labels": {"service": service, "method": _method_name(svc, method, path), "project_id": project}},
+            "severity": "WARNING" if dry else "ERROR", "timestamp": _now(), "insertId": uuid.uuid4().hex[:20],
+            "protoPayload": {"@type": "type.googleapis.com/google.cloud.audit.AuditLog", "serviceName": service, "methodName": _method_name(svc, method, path),
+                             "resourceName": resource, "authenticationInfo": {"principalEmail": who},
+                             "requestMetadata": {"callerIp": ip or "127.0.0.1", "callerSuppliedUserAgent": "vyomi", "requestAttributes": {}, "destinationAttributes": {}},
+                             "status": {} if dry else {"code": 9, "message": v.message()},
+                             "authorizationInfo": [{"resource": resource, "permission": "orgpolicy.policy.get", "granted": bool(dry)}], "metadata": meta},
+            "labels": {"vyomi.audit": "orgpolicy-violation"}}
+
+
+def orgpolicy_gate(router, svc, method, path, query, headers, body):
+    """Organization Policy enforcement point for every GCP call: hooks of the catalog, conditional (tag) rules, custom constraints, dry-run policies.
+    -> None (the call proceeds; dry-run violations were only logged) or the real FAILED_PRECONDITION response."""
+    try:
+        rm = getattr(router, "gcp_rm", None)
+        if rm is None or not getattr(rm, "org_policies", None):
+            return None
+        try:
+            jb = json.loads(body) if body[:1] == b"{" else {}
+        except Exception:
+            jb = {}
+        gcs = getattr(router, "gcs", None)
+
+        def bucket_project(b):
+            meta = (gcs.buckets.get(b) or {}) if gcs is not None else {}
+            return meta.get("project") or meta.get("projectNumber")
+        ctx = {"svc": svc, "default_project": _project_default(router), "bucket_project": bucket_project}
+        res = _op.evaluate_request(rm, method, path, query or {}, jb, headers or {}, ctx)
+        if not res:
+            return None
+        h = _h(headers)
+        who = _identity(h)
+        ip = h.get("x-vyomi-source-ip") or h.get("x-forwarded-for", "").split(",")[0].strip()
+        proj = res.project
+        entries = [orgpolicy_entry(proj, svc, method, path, who, ip, v, res, True) for v in res.dry] + \
+                  [orgpolicy_entry(proj, svc, method, path, who, ip, v, res, False) for v in res.enforced]
+        _write_logs(router, entries)
+        for v in res.enforced + res.dry:
+            scc_finding(router, proj, "ORG_POLICY_DRY_RUN_VIOLATION" if v.dry else "ORG_POLICY_VIOLATION", res.resource_name or path.split("?", 1)[0],
+                        "LOW" if v.dry else "MEDIUM",
+                        "%s %s %s by %s: %s" % (method, path.split("?", 1)[0], "would be denied" if v.dry else "was denied", who, v.message()),
+                        {"constraint": v.constraint, "policyType": v.kind, "checkedValue": v.checked or "", "principalEmail": who, "dryRun": v.dry, "resourceType": res.resource_type or ""},
+                        "%s|%s|%s" % (v.constraint, res.resource_name or path, "dry" if v.dry else "enf"))
+        try:
+            router.s3.persist()
+        except Exception:
+            pass
+        if res.enforced:
+            return _op.violation_response(res.enforced[0])
+    except Exception:
+        return None
+    return None
+
+
+# ═════════════════════════════════════════════════════════════════════════════════════════
+# Binary Authorization: audit log entries (binaryauthorization.googleapis.com), SCC findings, GKE admission + continuous validation glue
+# ═════════════════════════════════════════════════════════════════════════════════════════
+BA_SERVICE = "binaryauthorization.googleapis.com"
+
+
+def binauthz_entry(project, event):
+    d = event["decision"]
+    dec = d.get("decision", "ALLOW")
+    res = event.get("resource") or "projects/%s/policy" % project
+    sev = {"ALLOW": "INFO", "BREAKGLASS": "NOTICE", "DRYRUN_DENY": "WARNING", "DENY": "ERROR"}.get(dec, "INFO")
+    meta = {"@type": "type.googleapis.com/google.cloud.audit.BinaryAuthorizationAdmissionMetadata", "platform": event.get("platform"), "decision": dec,
+            "dryRun": dec == "DRYRUN_DENY", "breakglass": dec == "BREAKGLASS", "image": d.get("image"), "imageDigest": d.get("digest", ""), "policy": d.get("policy"),
+            "evaluationMode": d.get("mode"), "enforcementMode": d.get("enforcementMode"), "reason": d.get("reason", ""), "exempt": bool(d.get("exempt"))}
+    for k in ("cluster", "namespace", "pod"):
+        if event.get(k):
+            meta[k] = event[k]
+    if d.get("ruleSource"):
+        meta["ruleSource"] = d["ruleSource"]
+    if d.get("missingAttestors"):
+        meta["missingAttestors"] = d["missingAttestors"]
+    log = "activity" if dec in ("DENY", "DRYRUN_DENY", "BREAKGLASS") else "data_access"
+    return {"logName": "projects/%s/logs/cloudaudit.googleapis.com%%2F%s" % (project, log),
+            "resource": {"type": "audited_resource", "labels": {"service": BA_SERVICE, "method": "ValidateAdmissionRequest", "project_id": project}},
+            "severity": sev, "timestamp": _now(), "insertId": uuid.uuid4().hex[:20],
+            "protoPayload": {"@type": "type.googleapis.com/google.cloud.audit.AuditLog", "serviceName": BA_SERVICE,
+                             "methodName": "google.cloud.binaryauthorization.v1.ValidateAdmissionRequest", "resourceName": res,
+                             "authenticationInfo": {"principalEmail": "admin@vyomi.local"}, "requestMetadata": {"callerIp": "127.0.0.1", "callerSuppliedUserAgent": "vyomi"},
+                             "status": {"code": 9, "message": d.get("reason", "")} if dec == "DENY" else {},
+                             "authorizationInfo": [{"resource": res, "permission": "binaryauthorization.policy.evaluate", "granted": dec != "DENY"}], "metadata": meta},
+            "labels": {"vyomi.audit": "binauthz-decision"}}
+
+
+def cv_entry(project, rec, image_rec):
+    bad = [r for r in image_rec["checkResults"] if r["verdict"] != "CONFORMANT"]
+    return {"logName": "projects/%s/logs/binaryauthorization.googleapis.com%%2Fcontinuous_validation" % project,
+            "resource": {"type": "k8s_cluster", "labels": {"project_id": project, "location": rec["cluster"].split(".")[0], "cluster_name": rec["cluster"].split(".", 1)[-1]}},
+            "severity": "WARNING", "timestamp": _now(), "insertId": uuid.uuid4().hex[:20],
+            "jsonPayload": {"podEvent": {"endTime": _now(), "policyName": rec["policy"], "podNamespace": rec["namespace"], "pod": rec["pod"], "verdict": rec["verdict"],
+                                         "images": [{"image": image_rec["image"], "result": image_rec["result"], "checkResults": image_rec["checkResults"]}]}},
+            "labels": {"vyomi.audit": "binauthz-cv-violation"}}
+
+
+def binauthz_event(router, event):
+    """store._ba_emit: write the audit/CV log entries and SCC findings for one Binary Authorization event."""
+    proj = event["project"]
+    if event["kind"] == "admission":
+        d = event["decision"]
+        _write_logs(router, [binauthz_entry(proj, event)])
+        if d.get("decision") in ("DENY", "DRYRUN_DENY"):
+            scc_finding(router, proj, "BINARY_AUTHORIZATION_DRY_RUN_VIOLATION" if d["decision"] == "DRYRUN_DENY" else "BINARY_AUTHORIZATION_DENIED",
+                        event.get("resource") or d.get("image"), "LOW" if d["decision"] == "DRYRUN_DENY" else "MEDIUM",
+                        "Image %s %s by Binary Authorization policy %s: %s" % (d.get("image"), "would be denied" if d["decision"] == "DRYRUN_DENY" else "was denied", d.get("policy"), d.get("reason")),
+                        {"image": d.get("image"), "policy": d.get("policy"), "platform": event.get("platform"), "dryRun": d["decision"] == "DRYRUN_DENY"},
+                        "%s|%s|%s" % (d.get("policy"), d.get("image"), event.get("resource")))
+    elif event["kind"] == "continuous_validation":
+        rec = event["record"]
+        ents = [cv_entry(proj, rec, im) for im in rec["images"] if im["result"] == "DENY"]
+        _write_logs(router, ents)
+        for im in rec["images"]:
+            if im["result"] == "DENY":
+                scc_finding(router, proj, "BINARY_AUTHORIZATION_CV_VIOLATION", "//container.googleapis.com/projects/%s/clusters/%s/pods/%s" % (proj, rec["cluster"], rec["pod"]), "HIGH",
+                            "Running pod %s/%s violates continuous validation policy %s (image %s)." % (rec["namespace"], rec["pod"], rec["policy"], im["image"]),
+                            {"image": im["image"], "policy": rec["policy"], "namespace": rec["namespace"], "pod": rec["pod"],
+                             "failedChecks": [r["checkName"] for r in im["checkResults"] if r["verdict"] != "CONFORMANT"]},
+                            "%s|%s|%s" % (rec["policy"], rec["pod"], im["image"]))
+    try:
+        router.s3.persist()
+    except Exception:
+        pass
+
+
+def ar_upload_time(router, ref):
+    """Upload time of an Artifact Registry image (version createTime), for the imageFreshnessCheck."""
+    m = re.match(r"^([a-z0-9-]+)-docker\.pkg\.dev/([^/]+)/([^/]+)/(.+?)(?::([^/:@]+))?(?:@(sha256:[0-9a-f]+))?$", ref or "")
+    if not m:
+        return None
+    loc, proj, rid, img, tag, dg = m.groups()
+    repo = router.gcp_ar.repos.get("projects/%s/locations/%s/repositories/%s" % (proj, loc, rid))
+    for pkg in ((repo or {}).get("packages") or {}).values():
+        if pkg.get("displayName") != img:
+            continue
+        for d, ver in pkg["versions"].items():
+            if dg == d or (not dg and (tag or "latest") in [t["name"].rsplit("/", 1)[-1] for t in ver.get("_tags", [])]):
+                return ver.get("createTime")
+    return None
+
+
+def gke_clusters(router, project):
+    out = []
+    for full, c in sorted(router.gcp_gke.clusters.items()):
+        parts = full.split("/")
+        if len(parts) >= 6 and parts[1] == project:
+            out.append((parts[3], parts[5], c, (router.gcp_gke.k8s or {}).get(full) or {}))
+    return out
+
+
+def install_binauthz(router):
+    """Hooks the Binary Authorization core calls (all non-persisted attributes): audit/SCC emit, Cloud KMS access, GKE pod admission, CV on change."""
+    try:
+        from core import gcp_kms_core as _kms
+        from core import gcp_binauthz_core as ba
+        from core import gcp_artifactregistry_core as _ar
+    except ImportError:  # pragma: no cover
+        return
+
+    def kms(method, path, body):
+        r = _kms.dispatch(router.gcp_kms, method, path, {}, {}, json.dumps(body).encode() if body is not None else b"")
+        try:
+            return r.status, json.loads(r.body or b"{}")
+        except Exception:
+            return r.status, {}
+
+    def resolver(ref):
+        return _ar.resolve_image_digest(router.gcp_ar, ref)
+
+    run = router.gcp_run
+    run._ba_emit = lambda ev: binauthz_event(router, ev)
+    run._ba_kms = kms
+
+    def admit(project, location, cid, cluster, kind, ns, name, spec, ann):
+        sa = (spec or {}).get("serviceAccountName") or "default"
+        r = ba.gke_admit(run, project, location, cid, cluster, ns, sa, name, spec, ann, resolver=resolver, kms=kms)
+        return {"allowed": r["allowed"], "message": r["message"]} if r["subject"] else None
+
+    def post_k8s(project, location, cid, cluster, cs):
+        if not ba.cluster_modes(cluster)[1]:
+            return
+        ba.continuous_validate(run, project, [(location, cid, cluster, cs)], resolver=resolver, kms=kms, vuln=router._ca_vuln_occurrences_all, upload_time=lambda i: ar_upload_time(router, i))
+    router.gcp_gke._admit = admit
+    router.gcp_gke._post_k8s = post_k8s
