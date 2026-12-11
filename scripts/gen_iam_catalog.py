@@ -77,7 +77,7 @@ AZ_EXTRA = ["Microsoft.Authorization", "Microsoft.Resources", "Microsoft.Managed
             "Microsoft.KeyVault", "Microsoft.Sql", "Microsoft.DocumentDB", "Microsoft.Web", "Microsoft.ContainerService",
             "Microsoft.ContainerRegistry", "Microsoft.ServiceBus", "Microsoft.EventGrid", "Microsoft.ApiManagement",
             "Microsoft.OperationalInsights", "Microsoft.Cdn", "Microsoft.App", "Microsoft.Search", "Microsoft.StreamAnalytics",
-            "Microsoft.AppConfiguration", "Microsoft.RecoveryServices", "Microsoft.Management"]
+            "Microsoft.AppConfiguration", "Microsoft.RecoveryServices", "Microsoft.Management", "Microsoft.Purview"]
 
 
 def az_providers():

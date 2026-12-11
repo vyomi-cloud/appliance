@@ -2,13 +2,13 @@
  "$doc": "Vyomi capability registry \u2014 Microsoft Purview (core/azure_purview_core.py). See aws/s3.json for the contract. Detections are Vyomi rules (grade C), not Microsoft's classification engine.",
  "azure.purview.accounts": {
   "tier": "pro",
-  "title": "Purview accounts \u2014 Microsoft.Purview/accounts create/get/list/patch/delete, catalog/scan/guardian endpoints, managed resource group fields, name check",
+  "title": "Purview accounts \u2014 Microsoft.Purview/accounts create/get/list/patch/delete, catalog/scan/guardian endpoints, managed resource group fields, name check, private endpoint connections and private link resources",
   "level": {
    "nano": "limited",
    "offline": "limited"
   },
   "limitations": [
-   "Records only: no real managed storage account or Event Hubs namespace is created, no private endpoints, no ingestion/Kafka endpoints, no listKeys."
+   "Records only: no real managed storage account or Event Hubs namespace is created, no ingestion/Kafka endpoints, no listKeys. Private endpoints are real ARM records (core/azure_netsvc_core) with approve/reject/disconnect and a data-plane check on publicNetworkAccess + the declared x-vyomi-private-endpoint header; no packet is routed."
   ],
   "api": [
    "accounts.createOrUpdate",
@@ -17,10 +17,17 @@
    "accounts.listBySubscription",
    "accounts.update",
    "accounts.delete",
-   "checkNameAvailability"
+   "checkNameAvailability",
+   "privateEndpointConnections.list",
+   "privateEndpointConnections.get",
+   "privateEndpointConnections.createOrUpdate",
+   "privateEndpointConnections.delete",
+   "privateLinkResources.listByAccount",
+   "privateLinkResources.getByGroupId"
   ],
   "tests": [
-   "tests/conformance/test_azure_purview.py"
+   "tests/conformance/test_azure_purview.py",
+   "tests/conformance/test_azure_purview_wave2.py"
   ]
  },
  "azure.purview.collections": {
@@ -47,13 +54,13 @@
  },
  "azure.purview.datasources": {
   "tier": "pro",
-  "title": "Purview data sources and scans \u2014 register Azure Storage / ADLS Gen2 / SQL as references to simulator resources, scans bound to a collection and scan ruleset, runs",
+  "title": "Purview data sources and scans \u2014 register Azure Storage / ADLS Gen2 / Azure SQL Database / Azure PostgreSQL as references to simulator resources, scans bound to a collection and scan ruleset, runs",
   "level": {
    "nano": "limited",
    "offline": "limited"
   },
   "limitations": [
-   "Only Azure Storage and ADLS Gen2 sources are scannable; other kinds register but their runs fail with UnsupportedDataSource. The Blob store is one namespace, so every container is scanned unless the scan lists properties.vyomiContainers. Runs finish synchronously (no Queued/Running, no schedules/triggers, incremental scan or cancel of a live run). Real SDK polling shapes unverified."
+   "Storage, ADLS Gen2, Azure SQL Database and Azure PostgreSQL sources are scannable; other kinds register but their runs fail with UnsupportedDataSource. SQL scans read the simulator SQL store (database resolved from serverEndpoint + scan databaseName; properties.vyomiInstance names an instance directly) and sample up to vyomiSampleRows (default 1000) rows per table. The Blob store is one namespace, so every container is scanned unless the scan lists properties.vyomiContainers. Runs finish synchronously (no Queued/Running, no schedules/triggers, incremental scan or cancel of a live run). Real SDK polling shapes unverified."
   ],
   "api": [
    "dataSources.createOrUpdate",
@@ -70,18 +77,19 @@
    "scans.cancelScan"
   ],
   "tests": [
-   "tests/conformance/test_azure_purview.py"
+   "tests/conformance/test_azure_purview.py",
+   "tests/conformance/test_azure_purview_wave2.py"
   ]
  },
  "azure.purview.classification": {
   "tier": "pro",
-  "title": "Purview classification \u2014 system rules (EMAIL, CREDIT CARD, US SSN, AZURE CLIENT SECRET, storage key, IP, IBAN, US phone, private key), custom regex and dictionary rules, scan rulesets",
+  "title": "Purview classification \u2014 system rules (EMAIL, CREDIT CARD, US SSN/ITIN/passport, ABA routing, SWIFT, IBAN, India Aadhaar/PAN, UK NINO, AZURE CLIENT SECRET, storage key, SQL connection string, IP, US phone, private key), custom regex/dictionary/column-name rules, per-column percentage thresholds, scan rulesets",
   "level": {
    "nano": "limited",
    "offline": "limited"
   },
   "limitations": [
-   "Vyomi detectors (regex + checksum/context validators), grade C: results will not match Microsoft's engine exactly. Text files only (Parquet/Avro/Office skipped), no per-column percentage thresholds (minimumPercentageMatch is recorded, not applied), system classification names unverified against a real account, Dictionary is a Vyomi words list."
+   "Vyomi detectors (regex + checksum/context validators), grade C: results will not match Microsoft's engine exactly; system classification names are unverified against a real account. SQL columns are classified when the matching share of sampled non-null values reaches the threshold (default 60; custom rule minimumPercentageMatch; scan ruleset minimumPercentageMatch for system rules); blob files are text only (Parquet/Avro/Office skipped) with no threshold. Dictionary is a Vyomi words list. When a custom rule has both data and column patterns, both must match (unverified)."
   ],
   "api": [
    "scanRulesets.createOrUpdate",
@@ -95,7 +103,8 @@
    "classificationRules.delete"
   ],
   "tests": [
-   "tests/conformance/test_azure_purview.py"
+   "tests/conformance/test_azure_purview.py",
+   "tests/conformance/test_azure_purview_wave2.py"
   ]
  },
  "azure.purview.glossary": {
@@ -124,20 +133,91 @@
  },
  "azure.purview.search": {
   "tier": "pro",
-  "title": "Purview catalog search \u2014 keyword and filter (classification, collection, term, entity type, and/or/not) over scanned assets, entity by guid with classifications",
+  "title": "Purview catalog search \u2014 keyword and filter (classification, collection, term, entity type, and/or/not) over scanned assets (blobs, SQL/PostgreSQL databases, tables and columns) and user entities, entity by guid with classifications and relationships",
   "level": {
    "nano": "limited",
    "offline": "limited"
   },
   "limitations": [
-   "Substring keyword matching, no relevance ranking, facets, suggest/autocomplete, lineage, or browse; assets exist only after a scan run."
+   "Substring keyword matching, no relevance ranking, facets, suggest/autocomplete or browse; scanned assets exist only after a scan run."
   ],
   "api": [
    "discovery.query",
    "entity.getByGuid"
   ],
   "tests": [
-   "tests/conformance/test_azure_purview.py"
+   "tests/conformance/test_azure_purview.py",
+   "tests/conformance/test_azure_purview_wave2.py"
+  ]
+ },
+ "azure.purview.lineage": {
+  "tier": "pro",
+  "title": "Purview lineage \u2014 Atlas entities (create/bulk/get/delete/by unique attribute), Process entities with inputs and outputs, relationships, lineage graph (direction, depth)",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Lineage is exactly what is written through the Atlas API (or POST /relationship); nothing is harvested from Data Factory, Synapse or Databricks, and there is no column-level lineage. Supported entity types are a fixed list (datasets, scanned asset types, Process and a few activity types); no custom type definitions or typedefs API. Depth counts dataset hops (the process between two datasets is free) which approximates Atlas."
+  ],
+  "api": [
+   "entity.createOrUpdate",
+   "entity.bulkCreateOrUpdate",
+   "entity.getByGuid",
+   "entity.getByUniqueAttribute",
+   "entity.listByGuids",
+   "entity.deleteByGuid",
+   "relationship.create",
+   "relationship.getByGuid",
+   "relationship.deleteByGuid",
+   "lineage.getByGuid",
+   "lineage.getByUniqueAttribute"
+  ],
+  "tests": [
+   "tests/conformance/test_azure_purview_wave2.py"
+  ]
+ },
+ "azure.purview.insights": {
+  "tier": "pro",
+  "title": "Purview insights \u2014 asset, classification, scan, glossary, source and lineage rollups computed from the real catalog and scan state",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Microsoft documents no public REST for Data Estate Insights, so /insights/{summary|assets|classifications|scans|glossary|sources|lineage} are Vyomi-defined shapes (stub surface) over real counts; no time series, sensitivity-label coverage, or stewardship reports."
+  ],
+  "api": [
+   "insights.summary",
+   "insights.assets",
+   "insights.classifications",
+   "insights.scans",
+   "insights.glossary",
+   "insights.sources",
+   "insights.lineage"
+  ],
+  "tests": [
+   "tests/conformance/test_azure_purview_wave2.py"
+  ]
+ },
+ "azure.purview.policies": {
+  "tier": "pro",
+  "title": "Purview access policies (stub) \u2014 per-collection metadata policies (role assignments) listed, read and updated with validation and versioning",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Stored and validated but NOT enforced: no principal is ever allowed or denied by a metadata policy. Data policies, self-service and DevOps policies are not simulated (404). Policies cannot be created or moved; each collection has one."
+  ],
+  "api": [
+   "metadataPolicy.list",
+   "metadataPolicy.get",
+   "metadataPolicy.update",
+   "metadataPolicy.getForCollection"
+  ],
+  "tests": [
+   "tests/conformance/test_azure_purview_wave2.py"
   ]
  }
 }
