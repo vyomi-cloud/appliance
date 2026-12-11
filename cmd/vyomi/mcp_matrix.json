@@ -675,6 +675,24 @@
    },
    "v4_services": [
     {
+     "capabilities": 3,
+     "id": "acm",
+     "level_counts": {
+      "nano": {
+       "limited": 3
+      },
+      "offline": {
+       "limited": 3
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "acm",
+     "status": "v4"
+    },
+    {
      "capabilities": 10,
      "id": "bedrock",
      "level_counts": {
@@ -868,6 +886,24 @@
       "offline": "limited"
      },
      "name": "Security Hub & GuardDuty",
+     "status": "v4"
+    },
+    {
+     "capabilities": 3,
+     "id": "shield",
+     "level_counts": {
+      "nano": {
+       "limited": 3
+      },
+      "offline": {
+       "limited": 3
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "shield",
      "status": "v4"
     }
    ],

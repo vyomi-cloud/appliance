@@ -477,6 +477,7 @@ def _azure_service(path, lheaders, query):
 
 # SigV4 credential scope: "Credential=AKID/20230626/us-east-1/<service>/aws4_request"
 _CRED_RE = re.compile(r"Credential=[^/]+/[^/]+/[^/]+/([^/,]+)/aws4_request")
+_CRED_RE_REGION = re.compile(r"Credential=[^/]+/[^/]+/([a-z0-9-]+)/[^/,]+/aws4_request")
 # The AKID itself — sent in clear in the Credential scope regardless of signature
 # verification (Vyomi doesn't verify SigV4). A real aws-cli/SDK caller configured with
 # an IAM user's OWN access key (CreateAccessKey) is attributable this way; the console's
@@ -513,6 +514,7 @@ _SIGNING = {
     "glue": "glue", "redshift-data": "redshift-data",
     "dms": "dms", "bedrock": "bedrock",   # Bedrock runtime + foundation-model catalogue -> core/ai_models_core over the local-LLM seam (core/llm_core)
     "ecr": "ecr", "inspector2": "inspector2",   # Amazon ECR control plane + Inspector2 findings -> core/ecr_core over the S3 store (images/layers live in the simulator S3)
+    "acm": "acm", "shield": "shield",   # AWS Certificate Manager + AWS Shield (JSON 1.1) -> core/acm_core, core/shield_core over the S3 account bag
     "budgetservice": "budgets", "resource-groups": "resource-groups",   # AWS Budgets (JSON 1.1) + Resource Groups (rest-json) -> core/aws_governance_core over the S3 account bag (endurance F204/F205)
     "backup": "backup",   # AWS Backup subset (region settings + DynamoDB copy jobs) -> core/backup_core over the DynamoDB + S3 stores
     "vyomi-reservations": "vyomi-reservations",   # Vyomi-only: DynamoDB reserved capacity + RDS capacity reservations (rest-json POST /<Operation>) -> core/reservations_core over the DDB + RDS stores
@@ -546,6 +548,8 @@ _TARGET_PREFIX = {
     "com.amazonaws.cloudtrail.v20131101.CloudTrail_20131101": "cloudtrail",
     "AWSOrganizationsV20161128": "organizations",
     "AWSBudgetServiceGateway": "budgets",
+    "CertificateManager": "acm",
+    "AWSShield_20160616": "shield",
     "AmazonEC2ContainerRegistry_V20150921": "ecr",   # Amazon ECR
     "AWSInsightsIndexService": "ce",   # Cost Explorer
     "AWSEC2InstanceConnectService": "eic",
@@ -2338,6 +2342,15 @@ class AwsWireRouter:
             finally:
                 if tok is not None:
                     _ctx.REQUEST_PROVIDER.reset(tok)
+
+        if svc == "acm":
+            from core import acm_core as _acm
+            _rm = _CRED_RE_REGION.search(lheaders.get("authorization", "") or "")
+            return _acm.handle(self.s3, lheaders.get("x-amz-target", "") or "", bytes(body), _rm.group(1) if _rm else "us-east-1")
+
+        if svc == "shield":
+            from core import shield_core as _shield
+            return _shield.handle(self.s3, lheaders.get("x-amz-target", "") or "", bytes(body))
 
         if svc == "budgets":
             from core import aws_governance_core as _gov
