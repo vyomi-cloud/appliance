@@ -20,6 +20,8 @@ function Table({ head, rows, empty }) {
 function Pool({ rg, name }) {
   const pool = useAsync(() => api.getPool(rg, name), [rg, name]);
   const keys = useAsync(() => api.listKeys(name).catch((e) => { if (e.status === 403) return []; throw e; }), [name, pool.data?.properties?.provisioningState]);
+  const dkeys = useAsync(() => api.listDeletedKeys(name).catch((e) => { if (e.status === 403) return []; throw e; }), [name, pool.data?.properties?.provisioningState]);
+  const [bk, setBk] = useState("");
   const roles = useAsync(() => api.listRoleDefinitions(name), [name]);
   const assigns = useAsync(() => api.listAssignments(name), [name]);
   const [tab, setTab] = useState("overview");
@@ -28,7 +30,7 @@ function Pool({ rg, name }) {
   const [ra, setRa] = useState({ role: "", principal: api.CALLER, scope: "/" });
   const p = pool.data?.properties;
   const active = p?.securityDomainProperties?.activationStatus === "Active";
-  const run = async (fn) => { setErr(null); try { await fn(); } catch (e) { setErr(e); } pool.reload(); keys.reload(); assigns.reload(); };
+  const run = async (fn) => { setErr(null); try { await fn(); } catch (e) { setErr(e); } pool.reload(); keys.reload(); dkeys.reload(); assigns.reload(); };
   const roleName = (id) => (roles.data || []).find((r) => id.endsWith(r.name))?.properties.roleName || id.split("/").pop();
   return (
     <>
@@ -50,8 +52,15 @@ function Pool({ rg, name }) {
               <Field label="Key name"><Input value={kn.name} onChange={(_, d) => setKn({ ...kn, name: d.value })} aria-label="Key name" /></Field>
               <Field label="Type"><Select value={kn.kty} onChange={(_, d) => setKn({ ...kn, kty: d.value })} aria-label="Key type"><option>RSA-HSM</option><option>EC-HSM</option><option>oct-HSM</option></Select></Field>
               <Button appearance="primary" disabled={!kn.name || !active} onClick={() => run(() => api.createKey(name, kn.name, kn.kty))}>Create key</Button>
+              <Button disabled={!kn.name || !active} onClick={() => run(() => api.createExchangeKey(name, kn.name))}>Create key-exchange key (BYOK)</Button>
+              <Button disabled={!active} onClick={() => run(() => api.assignRole(name, api.CRYPTO_USER, api.CALLER, "/"))}>Grant me Managed HSM Crypto User</Button>
             </div>
-            <Table head={["Name", "Enabled", ""]} empty="No keys." rows={(keys.data || []).map((k) => { const n = k.kid.split("/keys/")[1].split("/")[0]; return [n, String(k.attributes?.enabled), <Button size="small" onClick={() => run(() => api.deleteKey(name, n))}>Delete</Button>]; })} />
+            <Table head={["Name", "Enabled", ""]} empty="No keys (the initial administrators manage roles, not keys: grant yourself Crypto User)." rows={(keys.data || []).map((k) => { const n = k.kid.split("/keys/")[1].split("/")[0];
+              return [n, String(k.attributes?.enabled), <span><Button size="small" onClick={() => run(async () => setBk(await api.backupKey(name, n)))}>Backup</Button> <Button size="small" onClick={() => run(() => api.deleteKey(name, n))}>Delete</Button></span>]; })} />
+            {bk && <Field label="Key backup (restorable only on pools sharing this security domain)"><Input value={bk} readOnly aria-label="Key backup blob" /></Field>}
+            <h4>Deleted keys</h4>
+            <Table head={["Name", "Scheduled purge", ""]} empty="No deleted keys." rows={(dkeys.data || []).map((k) => { const n = k.kid.split("/deletedkeys/")[1].split("/")[0];
+              return [n, new Date(k.scheduledPurgeDate * 1000).toLocaleDateString(), <span><Button size="small" onClick={() => run(() => api.recoverKey(name, n))}>Recover</Button> <Button size="small" onClick={() => run(() => api.purgeKey(name, n))}>Purge</Button></span>]; })} />
           </CapabilityContainer>)}
         {tab === "rbac" && (
           <CapabilityContainer id="azure.managedhsm.rbac" title="Local RBAC">
@@ -62,7 +71,7 @@ function Pool({ rg, name }) {
               <Field label="Scope"><Select value={ra.scope} onChange={(_, d) => setRa({ ...ra, scope: d.value })} aria-label="Scope"><option value="/">/ (all)</option><option value="/keys">/keys</option></Select></Field>
               <Button appearance="primary" onClick={() => run(() => api.assignRole(name, ra.role || roles.data[0].name, ra.principal, ra.scope))}>Add assignment</Button>
             </div>
-            <Table head={["Role", "Principal", "Scope", ""]} empty="No local role assignments (the initial administrators hold Managed HSM Administrator implicitly)."
+            <Table head={["Role", "Principal", "Scope", ""]} empty="No local role assignments (the initial administrators hold Managed HSM Administrator implicitly: role and security-domain management only, no key access)."
               rows={(assigns.data || []).map((a) => [roleName(a.properties.roleDefinitionId), a.properties.principalId, a.properties.scope, <Button size="small" onClick={() => run(() => api.removeAssignment(name, a))}>Remove</Button>])} />
           </CapabilityContainer>)}
       </>}

@@ -1105,6 +1105,14 @@ class AwsWireRouter:
         }
         gcp_logging.write_entries(self.gcp_logging, None, {"entries": [entry]})
 
+    def _dlp_kms_unwrap(self, key_name, wrapped_b64):
+        """Sensitive Data Protection kmsWrapped keys: decrypt the wrapped data key through the simulator's Cloud KMS."""
+        import base64 as _b64
+        r = gcp_kms.dispatch(self.gcp_kms, "POST", "/v1/%s:decrypt" % key_name.strip("/"), {}, {}, json.dumps({"ciphertext": wrapped_b64}).encode())
+        if r.status != 200:
+            raise ValueError("Cloud KMS %s: %s" % (r.status, (json.loads(r.body or b"{}").get("error") or {}).get("message", "decrypt failed")))
+        return _b64.b64decode(json.loads(r.body)["plaintext"])
+
     def _run_log(self, kind, project, location, rid, message, severity="INFO"):
         """A real Cloud Run mutation (or Eventarc delivery) -> a real Cloud Logging entry,
         the same seam _secrets_log/_iam_audit_log use (the Observability tab's Logs section
@@ -2789,7 +2797,7 @@ class AwsWireRouter:
                                   resolver=lambda ref: gcp_ar.resolve_image_digest(self.gcp_ar, ref),
                                   vuln=self._ca_vuln_occurrences)
             elif svc == "gcp-dlp":   # Cloud Storage inspection jobs read the simulator's GCS objects
-                r = mod.dispatch(store, method, path, query or {}, headers or {}, bytes(body), gcs=self.gcs)
+                r = mod.dispatch(store, method, path, query or {}, headers or {}, bytes(body), gcs=self.gcs, kms=self._dlp_kms_unwrap)
             elif svc == "gcp-enrich":   # rules are stored on the GCS store; :run reads/patches real objects
                 r = mod.dispatch(self, method, path, query or {}, headers or {}, bytes(body))
             elif svc == "gcp-run":   # real mutations + Eventarc deliveries -> real Cloud Logging entries

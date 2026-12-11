@@ -30,3 +30,15 @@ GCP Sensitive Data Protection (Cloud DLP v2) and Azure Key Vault Managed HSM as 
 
 ## Testing
 Offline, in-process via `AwsWireRouter`/`AzureArm`: `tests/conformance/test_gcp_dlp_core.py` (43 checks), `tests/conformance/test_azure_managedhsm.py` (46 checks), `CAP_ONLY=gcp.dlp,azure.managedhsm test_capabilities.py` (8/8). Regression: test_azure_attackpath, test_gcp_servicehealth, test_secscan_wire, test_azure_cmk_keylookup, test_gcp_scc_core pass. `scripts/gen_mcp_matrix.py --check` clean.
+
+## Wave 2
+- DLP (`core/gcp_dlp_core.py`): dlpJobs over BigQuery tables (`storageConfig.bigQueryOptions`: tableReference, rowsLimit/Percent, sampleMethod, identifyingFields, included/excluded fields; read from `core/gcp_bigquery_core.py` on the GCS store); `saveFindings` writes a flat Vyomi table; dateShift (fixed and context+key), fixedSizeBucketing, bucketing, timePart on table cells; `kmsWrapped` keys unwrapped through `gcp_kms` (router callback `_dlp_kms_unwrap`); `riskJob` k-anonymity and l-diversity; `discoveryConfigs` generating table, column and Cloud Storage data profiles (heuristic, 50% share rule); hybrid jobs/triggers with `:hybridInspect` and `:finish`.
+- Managed HSM (`core/azure_managedhsm_core.py`), corrected against the Key Vault 7.6 spec and Microsoft Learn: nine built-in roles with Learn GUIDs and data actions; initial admins are Administrators only (no key access); security-domain download answers 202 `{value}` with Azure-AsyncOperation, top-level `{certificates, required}` body (legacy `CertificateInfo` still accepted), `/download/pending`, `GET /upload` transfer key, `/upload/pending`; BYOK import (`PUT /keys/{name}` with `key_hsm`, via `make_byok_blob`), oct import; single-key backup/restore bound to the security-domain id; soft-delete facts (`recoverableDays`, `recoveryLevel`, `scheduledPurgeDate`), lazy purge after retention, 403 purge under purge protection; private endpoint connections and network gate through `azure_netsvc_core`/`azure_netaccess`.
+- Consoles: Dlp.jsx (Data profiles tab, BigQuery source, risk job, hybrid Finish), ManagedHsm.jsx (key-exchange key, backup, deleted keys recover/purge, grant Crypto User). esbuild-parsed only.
+- Tests: `test_gcp_dlp_wave2.py` (57), `test_azure_managedhsm_wave2.py` (56), existing suites updated/passing. MCP knowledge regenerated.
+
+### Wave 2 unverified
+- Bucket label strings, risk histogram bucket boundaries and l-diversity semantics follow documentation text, not a real call.
+- BYOK blob is a Vyomi package (MAC, not encrypted); not compatible with a real HSM vendor transfer tool. Security-domain token is not real secret sharing.
+- Data profile field values (scores, null/uniqueness levels) are Vyomi heuristics; no scheduling.
+- No google-cloud-dlp or azure-keyvault-* SDK run; consoles not rendered; offline substrate not exercised; `wasm/v4` not rebuilt.

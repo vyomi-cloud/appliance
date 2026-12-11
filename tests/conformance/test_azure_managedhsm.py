@@ -59,13 +59,27 @@ st, d = dp("POST", "/keys/k1/create", {"kty": "RSA-HSM"})
 check(st == 403 and "not activated" in d["error"]["message"], "keys refused before activation")
 check(dp("GET", "/keys", hsm="nosuch")[0] == 404, "unknown hsm 404")
 certs = [{"x5c": ["MIIBcert%d" % i]} for i in range(3)]
-check(dp("POST", "/securitydomain/download", {"CertificateInfo": {"certificates": certs[:2], "required": 2}})[0] == 400, "needs 3 certs")
-check(dp("POST", "/securitydomain/download", {"CertificateInfo": {"certificates": certs, "required": 5}})[0] == 400, "quorum <= certs")
-st, d = dp("POST", "/securitydomain/download", {"CertificateInfo": {"certificates": certs, "required": 2}})
-check(st == 200 and d["value"], "security domain download")
-token = d["value"]
+check(dp("POST", "/securitydomain/download", {"certificates": certs[:2], "required": 2})[0] == 400, "needs 3 certs")
+check(dp("POST", "/securitydomain/download", {"certificates": certs, "required": 5})[0] == 400, "quorum <= certs")
+check(dp("POST", "/securitydomain/download", {"certificates": certs, "required": 2}, principal=OTHER)[0] == 403, "download needs securitydomain/download/action")
+check(dp("GET", "/securitydomain/download/pending")[0] == 404, "no download pending before one starts")
+raw = r.handle("POST", "/securitydomain/download", {"api-version": "7.6"}, {"host": "hsm1.managedhsm.azure.net", "authorization": "Bearer x"}, json.dumps({"certificates": certs, "required": 2}).encode())
+check(raw["status"] == 202 and json.loads(raw["body"])["value"], "security domain download answers 202 with {value} (REST spec: HSMSecurityDomain_Download)")
+hdrs = {k.lower(): v for k, v in raw["headers"].items()}
+check(hdrs["azure-asyncoperation"].endswith("/securitydomain/download/pending") and "retry-after" in hdrs, "Azure-AsyncOperation + Retry-After headers")
+token = json.loads(raw["body"])["value"]
+check(dp("GET", "/securitydomain/download/pending")[1] == {"status": "Success", "status_details": "The security domain was downloaded."}, "pending status uses status/status_details")
+st, tk = dp("GET", "/securitydomain/upload")
+check(st == 200 and tk["key_format"] == "jwk" and {"kid", "kty", "key_ops", "n", "e", "x5c", "x5t#S256", "alg"} <= set(tk["transfer_key"]), "GET /securitydomain/upload is the transfer key")
+check(dp("GET", "/securitydomain/transferkey")[0] == 404, "no /securitydomain/transferkey route in the REST spec")
+check(dp("POST", "/securitydomain/download", {"CertificateInfo": {"certificates": certs, "required": 2}})[0] == 202, "legacy CertificateInfo wrapper still accepted")
 st, g = arm("GET", base + "/hsm1")
 check(g["properties"]["securityDomainProperties"]["activationStatus"] == "Active" and g["properties"]["provisioningState"] == "Activated", "ARM shows Active")
+
+# initial administrators are Administrators only: no key operations until a key role is assigned (Learn: built-in roles)
+check(dp("POST", "/keys/hk/create", {"kty": "RSA", "key_size": 2048})[0] == 403, "initial admin can not manage keys")
+USER_ID = "21dbd100-6940-42c2-9190-5d6cb909625b"
+check(dp("PUT", "/providers/Microsoft.Authorization/roleAssignments/admin-user", {"properties": {"roleDefinitionId": USER_ID, "principalId": CALLER}})[0] == 200, "admin assigns itself Crypto User")
 
 # keys: HSM-backed, same engine
 st, k = dp("POST", "/keys/hk/create", {"kty": "RSA", "key_size": 2048})
@@ -88,7 +102,12 @@ check(dp("POST", "/keys/x/create", {"kty": "Weird"})[0] == 400, "bad kty 400")
 st, d = dp("GET", "/keys/hk", principal=OTHER)
 check(st == 403 and OTHER in d["error"]["message"], "unassigned principal denied")
 USER, AUDITOR = "21dbd100-6940-42c2-9190-5d6cb909625b", "2c18b078-7c48-4d3a-af88-5a3a1b3f82b3"
-check(len(dp("GET", "/providers/Microsoft.Authorization/roleDefinitions")[1]["value"]) >= 6, "built-in role definitions")
+rd = {x["name"]: x for x in dp("GET", "/providers/Microsoft.Authorization/roleDefinitions")[1]["value"]}
+check(len(rd) == 9 and rd["4bd23610-cdcf-4971-bdee-bdc562cc28e4"]["properties"]["roleName"] == "Managed HSM Policy Administrator"
+      and rd["21dbd100-6940-42c2-9190-5d6cb909625c"]["properties"]["roleName"] == "Managed HSM Crypto Service Release User"
+      and rd["6efe6056-5259-49d2-8b3d-d3d73544b20b"]["properties"]["roleName"] == "Managed HSM Restore", "nine built-in roles with the GUIDs on Microsoft Learn")
+check("Microsoft.KeyVault/managedHsm/keys/create" in rd[USER]["properties"]["permissions"][0]["dataActions"]
+      and not any("keys/" in a for a in rd["a290e904-7015-4bba-90c8-60543313cdb4"]["properties"]["permissions"][0]["dataActions"]), "Crypto User creates keys; Administrator has no key actions")
 check(dp("PUT", "/providers/Microsoft.Authorization/roleAssignments/ra1", {"properties": {"roleDefinitionId": "/providers/Microsoft.Authorization/roleDefinitions/" + AUDITOR, "principalId": OTHER}}, principal=OTHER)[0] == 403, "non-admin can not assign")
 st, a = dp("PUT", "/keys/providers/Microsoft.Authorization/roleAssignments/ra1", {"properties": {"roleDefinitionId": "/providers/Microsoft.Authorization/roleDefinitions/" + AUDITOR, "principalId": OTHER}})
 check(st == 200 and a["properties"]["scope"] == "/keys", "assign auditor at /keys")
@@ -105,6 +124,7 @@ check(st == 200 and cr["properties"]["roleType"] == "CustomRole", "custom role")
 
 # security domain restore refused when already active; token is signed
 check(dp("POST", "/securitydomain/upload", {"value": token})[0] == 409, "already activated")
+check(dp("GET", "/securitydomain/upload/pending")[0] == 404, "no upload pending")
 check(dp("POST", "/securitydomain/upload", {"value": "garbage"})[0] == 400, "garbage token")
 
 # soft delete / recover / purge
@@ -121,7 +141,8 @@ loc = f"/subscriptions/{SUB}/providers/Microsoft.KeyVault/locations/eastus/delet
 check(arm("POST", loc + "/purge")[0] == 200 and arm("GET", loc)[0] == 404, "purge")
 st, again = arm("PUT", base + "/hsm1", body)
 check(st == 201, "recreate after purge")
-dp("POST", "/securitydomain/download", {"CertificateInfo": {"certificates": certs, "required": 2}})
+dp("POST", "/securitydomain/download", {"certificates": certs, "required": 2})
+dp("PUT", "/providers/Microsoft.Authorization/roleAssignments/admin-user", {"properties": {"roleDefinitionId": USER_ID, "principalId": CALLER}})
 check(dp("GET", "/keys")[1]["value"] == [], "recreated pool starts with no keys (new generation)")
 # purge protection
 arm("PUT", base + "/hsm2", {**body, "properties": {**body["properties"], "enablePurgeProtection": True}})

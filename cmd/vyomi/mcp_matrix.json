@@ -2641,14 +2641,14 @@
      "status": "v4"
     },
     {
-     "capabilities": 4,
+     "capabilities": 5,
      "id": "dlp",
      "level_counts": {
       "nano": {
-       "limited": 4
+       "limited": 5
       },
       "offline": {
-       "limited": 4
+       "limited": 5
       }
      },
      "levels": {
@@ -2656,7 +2656,7 @@
       "offline": "limited"
      },
      "name": "dlp",
-     "pro_capabilities": 4,
+     "pro_capabilities": 5,
      "status": "v4",
      "tier": "pro"
     },
