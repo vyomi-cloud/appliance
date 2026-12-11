@@ -11,7 +11,7 @@ cd "$(git rev-parse --show-toplevel)"
 [ "$(git rev-parse --abbrev-ref HEAD)" = "v4/security-integration" ] || { echo "run on v4/security-integration"; exit 2; }
 git diff --quiet && git diff --cached --quiet || { echo "working tree not clean"; exit 2; }
 git fetch -q origin
-BRANCHES="diff-harness aws-config aws-acm-shield aws-data-governance aws-extras gcp-behavior azure-behavior gcp-azure-data azure-purview layer"
+BRANCHES="diff-harness aws-config aws-acm-shield aws-data-governance aws-extras aws-waf-ir gcp-behavior azure-behavior gcp-azure-data azure-purview layer"
 for b in $BRANCHES; do
   echo "##### merge origin/v4/security-$b"
   git merge --no-ff --no-edit "origin/v4/security-$b" || true
