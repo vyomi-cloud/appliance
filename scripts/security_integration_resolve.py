@@ -65,6 +65,19 @@ def merge_line_core(ours, base, theirs):
         res.insert(j, tok)
     return ", ".join(res)
 
+def merge_rows(ours, base, theirs):
+    """Markdown table rows keyed by the branch column (SESSION-CLAIMS): a row only one side changed takes that side's version,
+    a row both sides changed keeps ours, rows only theirs added are appended."""
+    key = lambda l: l.split("|")[2].strip() if l.count("|") > 2 else l
+    bm, tm = {key(l): l for l in base}, {key(l): l for l in theirs}
+    res = []
+    for l in ours:
+        k = key(l)
+        res.append(tm[k] if k in tm and k in bm and bm[k] == l else l)
+    seen = {key(l) for l in ours}
+    res += [l for l in theirs if key(l) not in seen and key(l) not in bm]
+    return res
+
 def resolve_text(text):
     out, lines, i, ok = [], text.splitlines(keepends=True), 0, True
     while i < len(lines):
@@ -87,6 +100,8 @@ def resolve_text(text):
         elif ours == theirs: res = ours
         elif base is not None and not base: res = ours + theirs
         elif base is not None and len(ours) == len(base) == len(theirs) == 1: res = [merge_line(ours[0], base[0], theirs[0])]
+        elif base is not None and all(l.startswith("|") for l in ours + base + theirs):
+            res = merge_rows(ours, base, theirs)
         else:
             ok = False; res = None
         if res is None:
