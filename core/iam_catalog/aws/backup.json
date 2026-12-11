@@ -96,6 +96,16 @@
 "aws:TagKeys"
 ]
 },
+"CreateLocalBackupVault":{
+"l":"write",
+"r":[
+"backupVault"
+],
+"k":[
+"aws:RequestTag/${TagKey}",
+"aws:TagKeys"
+]
+},
 "CreateLogicallyAirGappedBackupVault":{
 "l":"write",
 "r":[

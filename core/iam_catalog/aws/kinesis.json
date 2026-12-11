@@ -16,7 +16,8 @@
 "r":[
 "queue"
 ],
-"k":[]
+"k":[],
+"d":1
 },
 "AddTagsToStream":{
 "l":"tagging",
@@ -404,7 +405,8 @@
 "r":[
 "queue"
 ],
-"k":[]
+"k":[],
+"d":1
 },
 "UpdateShardCount":{
 "l":"write",

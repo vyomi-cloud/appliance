@@ -693,6 +693,24 @@
      "status": "v4"
     },
     {
+     "capabilities": 4,
+     "id": "auditmanager",
+     "level_counts": {
+      "nano": {
+       "limited": 4
+      },
+      "offline": {
+       "limited": 4
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "auditmanager",
+     "status": "v4"
+    },
+    {
      "capabilities": 10,
      "id": "bedrock",
      "level_counts": {
@@ -772,6 +790,24 @@
      "tier": "pro"
     },
     {
+     "capabilities": 2,
+     "id": "detective",
+     "level_counts": {
+      "nano": {
+       "limited": 2
+      },
+      "offline": {
+       "limited": 2
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "detective",
+     "status": "v4"
+    },
+    {
      "capabilities": 7,
      "id": "ecr",
      "level_counts": {
@@ -830,6 +866,24 @@
       "offline": "limited"
      },
      "name": "Kinesis",
+     "status": "v4"
+    },
+    {
+     "capabilities": 5,
+     "id": "macie",
+     "level_counts": {
+      "nano": {
+       "limited": 5
+      },
+      "offline": {
+       "limited": 5
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "macie",
      "status": "v4"
     },
     {
@@ -922,6 +976,24 @@
       "offline": "limited"
      },
      "name": "shield",
+     "status": "v4"
+    },
+    {
+     "capabilities": 3,
+     "id": "signer",
+     "level_counts": {
+      "nano": {
+       "limited": 3
+      },
+      "offline": {
+       "limited": 3
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "signer",
      "status": "v4"
     }
    ],

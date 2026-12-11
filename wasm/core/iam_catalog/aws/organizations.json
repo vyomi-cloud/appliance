@@ -447,6 +447,13 @@
 ],
 "k":[]
 },
+"ResendOneTimePasscode":{
+"l":"write",
+"r":[
+"handshake"
+],
+"k":[]
+},
 "TagResource":{
 "l":"tagging",
 "r":[
@@ -732,6 +739,9 @@
 ],
 "RemoveAccountFromOrganization":[
 "RemoveAccountFromOrganization"
+],
+"ResendOneTimePasscode":[
+"ResendOneTimePasscode"
 ],
 "TagResource":[
 "TagResource"

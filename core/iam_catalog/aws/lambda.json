@@ -109,6 +109,16 @@
 "lambda:FunctionUrlAuthType"
 ]
 },
+"CreateLayer":{
+"l":"write",
+"r":[
+"layer"
+],
+"k":[
+"aws:RequestTag/${TagKey}",
+"aws:TagKeys"
+]
+},
 "CreateMicrovmAuthToken":{
 "l":"write",
 "r":[
@@ -222,7 +232,8 @@
 "r":[
 "durable execution"
 ],
-"k":[]
+"k":[],
+"d":1
 },
 "DeleteEventSourceMapping":{
 "l":"write",
@@ -270,6 +281,13 @@
 "lambda:FunctionArn",
 "lambda:FunctionUrlAuthType"
 ]
+},
+"DeleteLayer":{
+"l":"write",
+"r":[
+"layer"
+],
+"k":[]
 },
 "DeleteLayerVersion":{
 "l":"write",
@@ -491,6 +509,13 @@
 "lambda:FunctionArn",
 "lambda:FunctionUrlAuthType"
 ]
+},
+"GetLayer":{
+"l":"read",
+"r":[
+"layer"
+],
+"k":[]
 },
 "GetLayerVersion":{
 "l":"read",
@@ -725,7 +750,9 @@
 },
 "ListLayerVersions":{
 "l":"list",
-"r":[],
+"r":[
+"layer"
+],
 "k":[]
 },
 "ListLayers":{
@@ -814,6 +841,7 @@
 "code signing config",
 "eventSourceMapping",
 "function",
+"layer",
 "microvmImage",
 "networkConnector",
 "runtime",
@@ -865,7 +893,8 @@
 "r":[
 "durable execution"
 ],
-"k":[]
+"k":[],
+"d":1
 },
 "PublishLayerVersion":{
 "l":"write",
@@ -974,7 +1003,8 @@
 "r":[
 "durable execution"
 ],
-"k":[]
+"k":[],
+"d":1
 },
 "ResumeMicrovm":{
 "l":"write",
@@ -1039,6 +1069,7 @@
 "code signing config",
 "eventSourceMapping",
 "function",
+"layer",
 "microvmImage",
 "networkConnector",
 "runtime",
@@ -1064,6 +1095,7 @@
 "code signing config",
 "eventSourceMapping",
 "function",
+"layer",
 "microvmImage",
 "networkConnector",
 "runtime",
@@ -1146,6 +1178,13 @@
 "lambda:FunctionArn",
 "lambda:FunctionUrlAuthType"
 ]
+},
+"UpdateLayer":{
+"l":"write",
+"r":[
+"layer"
+],
+"k":[]
 },
 "UpdateMicrovmImage":{
 "l":"write",
@@ -1307,6 +1346,10 @@
 "CreateFunctionUrlConfig":[
 "CreateFunctionUrlConfig"
 ],
+"CreateLayer":[
+"CreateLayer",
+"TagResource"
+],
 "CreateMicrovmAuthToken":[
 "CreateMicrovmAuthToken"
 ],
@@ -1353,6 +1396,9 @@
 "DeleteCodeSigningConfig":[
 "DeleteCodeSigningConfig"
 ],
+"DeleteDurableExecution":[
+"DeleteDurableExecution"
+],
 "DeleteEventSourceMapping":[
 "DeleteEventSourceMapping"
 ],
@@ -1370,6 +1416,9 @@
 ],
 "DeleteFunctionUrlConfig":[
 "DeleteFunctionUrlConfig"
+],
+"DeleteLayer":[
+"DeleteLayer"
 ],
 "DeleteLayerVersion":[
 "DeleteLayerVersion"
@@ -1456,6 +1505,9 @@
 ],
 "GetFunctionUrlConfig":[
 "GetFunctionUrlConfig"
+],
+"GetLayer":[
+"GetLayer"
 ],
 "GetLayerVersion":[
 "GetLayerVersion"
@@ -1611,6 +1663,9 @@
 "ListWebFunctions":[
 "ListWebFunctions"
 ],
+"PauseDurableExecution":[
+"PauseDurableExecution"
+],
 "PublishLayerVersion":[
 "PublishLayerVersion"
 ],
@@ -1651,6 +1706,9 @@
 ],
 "RestoreRuntime":[
 "RestoreRuntime"
+],
+"ResumeDurableExecution":[
+"ResumeDurableExecution"
 ],
 "ResumeMicrovm":[
 "ResumeMicrovm"
@@ -1710,6 +1768,9 @@
 ],
 "UpdateFunctionUrlConfig":[
 "UpdateFunctionUrlConfig"
+],
+"UpdateLayer":[
+"UpdateLayer"
 ],
 "UpdateMicrovmImage":[
 "PassNetworkConnector",

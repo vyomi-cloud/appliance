@@ -6,7 +6,7 @@
    "services": 28,
    "enforceable": 27,
    "catalog_none": 1,
-   "permissions": 4710
+   "permissions": 4927
   },
   "gcp": {
    "services": 30,
@@ -15,10 +15,10 @@
    "permissions": 13893
   },
   "azure": {
-   "services": 33,
-   "enforceable": 28,
+   "services": 32,
+   "enforceable": 27,
    "catalog_none": 1,
-   "permissions": 11605
+   "permissions": 11575
   }
  },
  "services": [
@@ -29,7 +29,7 @@
    "catalog": [
     "s3"
    ],
-   "permissions": 180,
+   "permissions": 183,
    "mapped_pct": 99.4,
    "floor": 99,
    "enforceable": true
@@ -53,7 +53,7 @@
    "catalog": [
     "ec2"
    ],
-   "permissions": 834,
+   "permissions": 841,
    "mapped_pct": 100.0,
    "floor": 100,
    "enforceable": true
@@ -101,7 +101,7 @@
    "catalog": [
     "lambda"
    ],
-   "permissions": 156,
+   "permissions": 160,
    "mapped_pct": 100.0,
    "floor": 100,
    "enforceable": true
@@ -113,7 +113,7 @@
    "catalog": [
     "rds"
    ],
-   "permissions": 177,
+   "permissions": 206,
    "mapped_pct": 100.0,
    "floor": 100,
    "enforceable": true
@@ -125,7 +125,7 @@
    "catalog": [
     "ec2"
    ],
-   "permissions": 834,
+   "permissions": 841,
    "mapped_pct": 100.0,
    "floor": 100,
    "enforceable": true
@@ -137,7 +137,7 @@
    "catalog": [
     "networkmanager"
    ],
-   "permissions": 109,
+   "permissions": 134,
    "mapped_pct": 100.0,
    "floor": 100,
    "enforceable": true
@@ -163,7 +163,7 @@
     "iam",
     "sts"
    ],
-   "permissions": 211,
+   "permissions": 247,
    "mapped_pct": 100.0,
    "floor": 100,
    "enforceable": true
@@ -236,7 +236,7 @@
     "cloudwatch",
     "logs"
    ],
-   "permissions": 307,
+   "permissions": 329,
    "mapped_pct": 100.0,
    "floor": 100,
    "enforceable": true
@@ -248,7 +248,7 @@
    "catalog": [
     "cloudformation"
    ],
-   "permissions": 104,
+   "permissions": 107,
    "mapped_pct": 100.0,
    "floor": 100,
    "enforceable": true
@@ -261,7 +261,7 @@
     "bedrock",
     "bedrock-agentcore"
    ],
-   "permissions": 538,
+   "permissions": 618,
    "mapped_pct": 100.0,
    "floor": 100,
    "enforceable": true
@@ -356,7 +356,7 @@
    "catalog": [
     "backup"
    ],
-   "permissions": 122,
+   "permissions": 123,
    "mapped_pct": 100.0,
    "floor": 100,
    "enforceable": true
@@ -1134,18 +1134,6 @@
    "permissions": 192,
    "mapped_pct": 100.0,
    "floor": 100,
-   "enforceable": true
-  },
-  {
-   "cloud": "azure",
-   "id": "sentinel",
-   "title": "Microsoft Sentinel",
-   "catalog": [
-    "Microsoft.SecurityInsights"
-   ],
-   "permissions": 30,
-   "mapped_pct": 100.0,
-   "floor": 0,
    "enforceable": true
   },
   {
