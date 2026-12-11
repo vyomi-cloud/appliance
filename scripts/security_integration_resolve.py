@@ -100,6 +100,8 @@ def resolve_text(text):
         elif ours == theirs: res = ours
         elif base is not None and not base: res = ours + theirs
         elif base is not None and len(ours) == len(base) == len(theirs) == 1: res = [merge_line(ours[0], base[0], theirs[0])]
+        elif base is not None and base and len(ours) == len(base) == len(theirs):
+            res = [merge_line(o, b, t) if len({o, b, t}) > 1 and o != b and t != b else (o if t == b else t) for o, b, t in zip(ours, base, theirs)]
         elif base is not None and all(l.startswith("|") for l in ours + base + theirs):
             res = merge_rows(ours, base, theirs)
         else:
