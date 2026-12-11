@@ -20,7 +20,7 @@ AWS_INDEX = "https://servicereference.us-east-1.amazonaws.com/"
 AWS_PREFIXES = ["s3", "dynamodb", "ec2", "ecr", "eks", "lambda", "rds", "apigateway", "execute-api", "iam", "sts", "kms",
                 "secretsmanager", "sqs", "sns", "events", "logs", "cloudwatch", "cloudformation", "bedrock", "bedrock-agentcore",
                 "ssm", "states", "kinesis", "redshift", "securityhub", "ce", "imagebuilder", "networkmanager", "backup",
-                "elasticloadbalancing", "route53", "cognito-idp", "wafv2", "cloudtrail", "organizations", "tag"]
+                "elasticloadbalancing", "route53", "cognito-idp", "wafv2", "cloudtrail", "organizations", "tag", "verifiedpermissions", "securitylake", "fms"]
 
 
 def _get(url):

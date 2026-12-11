@@ -777,6 +777,24 @@
      "status": "v4"
     },
     {
+     "capabilities": 2,
+     "id": "fms",
+     "level_counts": {
+      "nano": {
+       "limited": 2
+      },
+      "offline": {
+       "limited": 2
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "fms",
+     "status": "v4"
+    },
+    {
      "capabilities": 10,
      "id": "kinesis",
      "level_counts": {
@@ -868,6 +886,42 @@
       "offline": "limited"
      },
      "name": "Security Hub & GuardDuty",
+     "status": "v4"
+    },
+    {
+     "capabilities": 3,
+     "id": "securitylake",
+     "level_counts": {
+      "nano": {
+       "limited": 3
+      },
+      "offline": {
+       "limited": 3
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "securitylake",
+     "status": "v4"
+    },
+    {
+     "capabilities": 2,
+     "id": "verifiedpermissions",
+     "level_counts": {
+      "nano": {
+       "limited": 2
+      },
+      "offline": {
+       "limited": 2
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "verifiedpermissions",
      "status": "v4"
     }
    ],

@@ -1,0 +1,69 @@
+{
+ "$doc": "Vyomi capability registry \u2014 Amazon Verified Permissions (core/verifiedpermissions_core.py via AwsWireRouter, JSON 1.0, signing name verifiedpermissions; state in the S3 account bag). See s3.json for the contract.",
+ "verifiedpermissions.stores": {
+  "title": "Policy stores, policies, policy templates and template-linked policies, schema (cedarJson), STRICT/OFF validation, deletion protection, aliases, tags",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Policy syntax is always checked by the real Cedar parser. STRICT schema validation runs the Cedar validator where the engine exposes it (cedarpy on the appliance); under Nano the in-browser Cedar (wasm) facade checks syntax only, so STRICT is syntax-only there.",
+   "Template-linked policies are instantiated by substituting the ?principal / ?resource slots. Policy store encryption settings are echoed, not enforced. No data-plane request is validated against the schema. Grade C: not differential-tested against real Verified Permissions; the error codes for quota and state conflicts are unverified."
+  ],
+  "api": [
+   "CreatePolicyStore",
+   "GetPolicyStore",
+   "UpdatePolicyStore",
+   "DeletePolicyStore",
+   "ListPolicyStores",
+   "CreatePolicy",
+   "GetPolicy",
+   "UpdatePolicy",
+   "DeletePolicy",
+   "ListPolicies",
+   "BatchGetPolicy",
+   "CreatePolicyTemplate",
+   "GetPolicyTemplate",
+   "UpdatePolicyTemplate",
+   "DeletePolicyTemplate",
+   "ListPolicyTemplates",
+   "PutSchema",
+   "GetSchema",
+   "CreatePolicyStoreAlias",
+   "GetPolicyStoreAlias",
+   "DeletePolicyStoreAlias",
+   "ListPolicyStoreAliases",
+   "TagResource",
+   "UntagResource",
+   "ListTagsForResource"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_security_extras.py"
+  ]
+ },
+ "verifiedpermissions.authorize": {
+  "title": "IsAuthorized / BatchIsAuthorized / IsAuthorizedWithToken / BatchIsAuthorizedWithToken evaluated by the real Cedar engine; identity sources (Cognito user pool, OIDC)",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Decisions come from Cedar itself (cedarpy on the appliance, Cedar compiled to WebAssembly on Nano), not a Vyomi evaluator: default deny, forbid overrides permit, per-policy evaluation errors are returned in errors with the store's policy ids.",
+   "Tokens are decoded and their issuer, audience / client_id, expiry and token_use are checked against the identity sources, but the JWT SIGNATURE IS NOT VERIFIED (no trust path to a real IdP). Token claims become attributes of the principal entity; Cognito groups become parent entities when a group entity type is configured. Entities are only those sent in the request (the real service has no entity store either)."
+  ],
+  "api": [
+   "IsAuthorized",
+   "BatchIsAuthorized",
+   "IsAuthorizedWithToken",
+   "BatchIsAuthorizedWithToken",
+   "CreateIdentitySource",
+   "GetIdentitySource",
+   "UpdateIdentitySource",
+   "DeleteIdentitySource",
+   "ListIdentitySources"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_security_extras.py"
+  ]
+ }
+}

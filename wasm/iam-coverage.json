@@ -3,10 +3,10 @@
  "enforce_pct": 90.0,
  "totals": {
   "aws": {
-   "services": 27,
-   "enforceable": 26,
+   "services": 30,
+   "enforceable": 29,
    "catalog_none": 1,
-   "permissions": 4607
+   "permissions": 4711
   },
   "gcp": {
    "services": 30,
@@ -333,6 +333,42 @@
     "securityhub"
    ],
    "permissions": 141,
+   "mapped_pct": 100.0,
+   "floor": 100,
+   "enforceable": true
+  },
+  {
+   "cloud": "aws",
+   "id": "verifiedpermissions",
+   "title": "Verified Permissions",
+   "catalog": [
+    "verifiedpermissions"
+   ],
+   "permissions": 31,
+   "mapped_pct": 100.0,
+   "floor": 100,
+   "enforceable": true
+  },
+  {
+   "cloud": "aws",
+   "id": "securitylake",
+   "title": "Security Lake",
+   "catalog": [
+    "securitylake"
+   ],
+   "permissions": 31,
+   "mapped_pct": 100.0,
+   "floor": 100,
+   "enforceable": true
+  },
+  {
+   "cloud": "aws",
+   "id": "fms",
+   "title": "Firewall Manager",
+   "catalog": [
+    "fms"
+   ],
+   "permissions": 42,
    "mapped_pct": 100.0,
    "floor": 100,
    "enforceable": true
