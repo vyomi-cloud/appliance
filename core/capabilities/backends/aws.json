@@ -1586,5 +1586,137 @@
       "core/nano_vm_runtime_core.py",
       "core/capabilities/aws/ssm.json"
     ]
+  },
+  "macie": {
+    "title": "Amazon Macie",
+    "summary": "Vyomi classifies the simulator's own S3 objects with regex and checksum rules (grade C), not Macie's managed engine.",
+    "wire": [
+      "Macie2 REST + JSON"
+    ],
+    "offline": {
+      "kind": "inhouse",
+      "tech": [
+        "core/macie_core.py (regex + Luhn rules)"
+      ],
+      "notes": "Jobs run synchronously over text objects up to 8 MiB; policy findings follow current bucket posture."
+    },
+    "nano": {
+      "kind": "inhouse",
+      "tech": [
+        "core/macie_core.py in Pyodide"
+      ],
+      "notes": "Same core in the tab."
+    },
+    "differs": [
+      "7 managed data identifiers, not Macie's 100+; no ML or keyword context.",
+      "No automated discovery, findings filters, suppression rules or multi-account administration."
+    ],
+    "notInScope": [
+      "Real Macie managed identifiers and ML",
+      "Archive, PDF and Office parsing"
+    ],
+    "sources": [
+      "core/macie_core.py",
+      "core/capabilities/aws/macie.json"
+    ]
+  },
+  "detective": {
+    "title": "Amazon Detective",
+    "summary": "Vyomi records graphs and members and derives investigations from its own GuardDuty-style findings; there is no behavior graph.",
+    "wire": [
+      "Detective REST + JSON"
+    ],
+    "offline": {
+      "kind": "inhouse",
+      "tech": [
+        "core/detective_core.py (join over secscan findings)"
+      ],
+      "notes": "Investigation indicators are the rule-engine findings (detector=vyomi-rules) for the entity."
+    },
+    "nano": {
+      "kind": "inhouse",
+      "tech": [
+        "core/detective_core.py in Pyodide"
+      ],
+      "notes": "Same core in the tab."
+    },
+    "differs": [
+      "No entity profiles, ML baselines, flagged-IP or geolocation indicators.",
+      "Invited members stay INVITED."
+    ],
+    "notInScope": [
+      "Log ingestion and behavior graph",
+      "Multi-account administration"
+    ],
+    "sources": [
+      "core/detective_core.py",
+      "core/capabilities/aws/detective.json"
+    ]
+  },
+  "auditmanager": {
+    "title": "AWS Audit Manager",
+    "summary": "Vyomi evaluates a small set of controls over the simulator's own resources; frameworks are subsets and reports are metadata.",
+    "wire": [
+      "Audit Manager REST + JSON"
+    ],
+    "offline": {
+      "kind": "inhouse",
+      "tech": [
+        "core/auditmanager_core.py (rules over secscan inventory)"
+      ],
+      "notes": "Evidence is collected at assessment creation and on each evidence listing."
+    },
+    "nano": {
+      "kind": "inhouse",
+      "tech": [
+        "core/auditmanager_core.py in Pyodide"
+      ],
+      "notes": "Same core in the tab."
+    },
+    "differs": [
+      "CIS and NIST frameworks are Vyomi subsets of 8 automated checks.",
+      "No AWS Config / Security Hub / CloudTrail evidence sources, manual evidence or PDF reports."
+    ],
+    "notInScope": [
+      "Full CIS, NIST, PCI, SOC 2, HIPAA frameworks",
+      "Manual evidence upload and delegations"
+    ],
+    "sources": [
+      "core/auditmanager_core.py",
+      "core/capabilities/aws/auditmanager.json"
+    ]
+  },
+  "signer": {
+    "title": "AWS Signer",
+    "summary": "Vyomi signs S3 objects with an HMAC stand-in that is clearly labelled, not a certificate-backed signature.",
+    "wire": [
+      "Signer REST + JSON"
+    ],
+    "offline": {
+      "kind": "inhouse",
+      "tech": [
+        "core/signer_core.py (HMAC-SHA256 stand-in)"
+      ],
+      "notes": "The signature scheme is vyomi-hmac-sha256-standin and verifies only inside the simulator."
+    },
+    "nano": {
+      "kind": "inhouse",
+      "tech": [
+        "core/signer_core.py in Pyodide"
+      ],
+      "notes": "Same core in the tab."
+    },
+    "differs": [
+      "Not a PKI signature: it will not verify with real devices, Lambda code signing or Notation.",
+      "No ACM certificate, profile permissions or Lambda code-signing integration."
+    ],
+    "notInScope": [
+      "Certificate-backed ECDSA/RSA signing",
+      "Real platform image formats"
+    ],
+    "sources": [
+      "core/signer_core.py",
+      "core/capabilities/aws/signer.json"
+    ]
   }
 }

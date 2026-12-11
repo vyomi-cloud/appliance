@@ -32,6 +32,10 @@ export const SERVICES = [
   { id: "tfstudio", icon: "cloudformation", title: "Infrastructure Studio", description: "Diagram your stack and export or import it as Terraform", category: "Management & Governance", load: () => import("./tfstudio/index.jsx") },
   { id: "ssm", icon: "ssm", title: "Systems Manager", description: "Visibility and control of your infrastructure", category: "Management & Governance", load: () => import("./ssm/index.jsx") },
   { id: "securityhub", icon: "iam", title: "Security Hub & GuardDuty", description: "Security findings, controls and threat detection", category: "Security, Identity, & Compliance", load: () => import("./securityhub/index.jsx") },
+  { id: "macie", icon: "iam", title: "Amazon Macie", description: "Discover sensitive data in S3 and review bucket security posture", category: "Security, Identity, & Compliance", load: () => import("./macie/index.jsx") },
+  { id: "detective", icon: "iam", title: "Amazon Detective", description: "Investigate potential security issues from findings", category: "Security, Identity, & Compliance", load: () => import("./detective/index.jsx") },
+  { id: "auditmanager", icon: "iam", title: "AWS Audit Manager", description: "Continuously collect evidence to audit your AWS usage", category: "Security, Identity, & Compliance", load: () => import("./auditmanager/index.jsx") },
+  { id: "signer", icon: "kms", title: "AWS Signer", description: "Code signing for your artifacts", category: "Security, Identity, & Compliance", load: () => import("./signer/index.jsx") },
   { id: "backup", icon: "ssm", title: "AWS Backup", description: "Centralized backup across AWS services", category: "Storage", load: () => import("./backup/index.jsx") },
 ];
 

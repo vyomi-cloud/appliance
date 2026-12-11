@@ -3,10 +3,10 @@
  "enforce_pct": 90.0,
  "totals": {
   "aws": {
-   "services": 27,
-   "enforceable": 26,
+   "services": 31,
+   "enforceable": 30,
    "catalog_none": 1,
-   "permissions": 4607
+   "permissions": 4805
   },
   "gcp": {
    "services": 30,
@@ -333,6 +333,54 @@
     "securityhub"
    ],
    "permissions": 141,
+   "mapped_pct": 100.0,
+   "floor": 100,
+   "enforceable": true
+  },
+  {
+   "cloud": "aws",
+   "id": "macie",
+   "title": "Amazon Macie",
+   "catalog": [
+    "macie2"
+   ],
+   "permissions": 81,
+   "mapped_pct": 100.0,
+   "floor": 100,
+   "enforceable": true
+  },
+  {
+   "cloud": "aws",
+   "id": "detective",
+   "title": "Amazon Detective",
+   "catalog": [
+    "detective"
+   ],
+   "permissions": 36,
+   "mapped_pct": 100.0,
+   "floor": 100,
+   "enforceable": true
+  },
+  {
+   "cloud": "aws",
+   "id": "auditmanager",
+   "title": "AWS Audit Manager",
+   "catalog": [
+    "auditmanager"
+   ],
+   "permissions": 62,
+   "mapped_pct": 100.0,
+   "floor": 100,
+   "enforceable": true
+  },
+  {
+   "cloud": "aws",
+   "id": "signer",
+   "title": "AWS Signer",
+   "catalog": [
+    "signer"
+   ],
+   "permissions": 19,
    "mapped_pct": 100.0,
    "floor": 100,
    "enforceable": true

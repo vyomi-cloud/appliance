@@ -1,0 +1,88 @@
+{
+ "$doc": "Vyomi capability registry \u2014 AWS Audit Manager (core/auditmanager_core.py). See s3.json for the contract.",
+ "auditmanager.account": {
+  "title": "Register / deregister the account and settings",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "No organization or delegated-administrator setup."
+  ],
+  "api": [
+   "RegisterAccount",
+   "GetAccountStatus",
+   "DeregisterAccount",
+   "GetSettings",
+   "UpdateSettings"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py"
+  ]
+ },
+ "auditmanager.frameworks": {
+  "title": "Standard frameworks (CIS and NIST SP 800-53 subsets), custom frameworks and controls",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "The two standard frameworks are small Vyomi subsets (8 automated checks), not the full CIS or NIST catalogues, and the other AWS-provided frameworks (PCI DSS, SOC 2, HIPAA, ...) are not present. Update operations for custom frameworks and controls are not built."
+  ],
+  "api": [
+   "ListAssessmentFrameworks",
+   "GetAssessmentFramework",
+   "CreateAssessmentFramework",
+   "DeleteAssessmentFramework",
+   "ListControls",
+   "GetControl",
+   "CreateControl",
+   "DeleteControl"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py"
+  ]
+ },
+ "auditmanager.assessments": {
+  "title": "Assessments, control status and comments, evidence folders and evidence collected from simulator state",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Evidence is produced by Vyomi rules reading the simulator's own resources (S3 encryption/public access/versioning, CloudTrail, IAM console-user MFA, security-group SSH/RDP, RDS encryption/public access), labelled grade C. There is no AWS Config recorder, Security Hub, CloudTrail lookup or API-call evidence source, and no manual evidence upload. Evidence is collected when an assessment is created and each time its evidence folders are listed, not continuously. No delegations, control-set status, or evidence-to-report selection."
+  ],
+  "api": [
+   "CreateAssessment",
+   "GetAssessment",
+   "ListAssessments",
+   "UpdateAssessment",
+   "UpdateAssessmentStatus",
+   "DeleteAssessment",
+   "UpdateAssessmentControl",
+   "GetEvidenceFoldersByAssessment",
+   "GetEvidenceFoldersByAssessmentControl",
+   "GetEvidenceByEvidenceFolder"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py"
+  ]
+ },
+ "auditmanager.reports": {
+  "title": "Assessment reports (metadata)",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Report metadata only: no PDF is rendered and nothing is written to the destination S3 bucket; GetAssessmentReportUrl is not built."
+  ],
+  "api": [
+   "CreateAssessmentReport",
+   "ListAssessmentReports"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py"
+  ]
+ }
+}

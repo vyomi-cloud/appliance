@@ -162,6 +162,30 @@
     ],
     "floor": 100
    },
+   "macie": {
+    "catalog": [
+     "macie2"
+    ],
+    "floor": 100
+   },
+   "detective": {
+    "catalog": [
+     "detective"
+    ],
+    "floor": 100
+   },
+   "auditmanager": {
+    "catalog": [
+     "auditmanager"
+    ],
+    "floor": 100
+   },
+   "signer": {
+    "catalog": [
+     "signer"
+    ],
+    "floor": 100
+   },
    "tfstudio": {
     "catalog": "none",
     "reason": "Infrastructure Studio is a client-side Terraform import/export workspace: it has no resource-provider actions of its own and every call it makes is authorised under the target service's own IAM actions",

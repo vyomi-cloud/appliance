@@ -1,0 +1,46 @@
+{
+ "$doc": "Vyomi capability registry \u2014 Amazon Detective (core/detective_core.py). See s3.json for the contract.",
+ "detective.graphs": {
+  "title": "Behavior graphs and members (CreateGraph, ListGraphs, DeleteGraph, CreateMembers, GetMembers, ListMembers, DeleteMembers, ListDatasourcePackages)",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "There is no behavior graph, entity profile or log ingestion: a graph is a record. Invited members stay INVITED (there is no second account to accept); the owner account is ENABLED."
+  ],
+  "api": [
+   "CreateGraph",
+   "ListGraphs",
+   "DeleteGraph",
+   "CreateMembers",
+   "GetMembers",
+   "ListMembers",
+   "DeleteMembers",
+   "ListDatasourcePackages"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py"
+  ]
+ },
+ "detective.investigations": {
+  "title": "Investigations over an IAM user or role derived from the GuardDuty-style findings (StartInvestigation, GetInvestigation, ListInvestigations, ListIndicators, UpdateInvestigationState)",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "An investigation is a deterministic join over the Vyomi rule-engine findings (detector=vyomi-rules, grade C) for that actor: each match is a RELATED_FINDING indicator and the highest finding severity is the investigation severity. No flagged IPs, new geolocation/user-agent/ASO indicators, finding groups or ML baselines. UntagResource is not built."
+  ],
+  "api": [
+   "StartInvestigation",
+   "GetInvestigation",
+   "ListInvestigations",
+   "ListIndicators",
+   "UpdateInvestigationState"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py"
+  ]
+ }
+}

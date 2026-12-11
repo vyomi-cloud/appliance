@@ -1,0 +1,100 @@
+{
+ "$doc": "Vyomi capability registry \u2014 Amazon Macie2 (core/macie_core.py). See s3.json for the contract.",
+ "macie.session": {
+  "title": "Enable / get / update / disable Macie",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "No multi-account administration (administrator/member accounts, organization auto-enable) and no automated sensitive-data discovery."
+  ],
+  "api": [
+   "EnableMacie",
+   "GetMacieSession",
+   "UpdateMacieSession",
+   "DisableMacie"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py"
+  ]
+ },
+ "macie.jobs": {
+  "title": "Classification jobs over simulator S3 objects (managed + custom data identifiers, scoping, sampling)",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Detection is Vyomi rules (grade C): regex plus checksum (credit cards pass Luhn; SSN-like numbers reject invalid area/group/serial). It is not Macie's managed-identifier engine, has no ML context and no keyword proximity for managed identifiers.",
+   "Managed identifiers: email, credit card, USA SSN, AWS credentials, OpenSSH/PGP private keys, JSON web tokens (7 of Macie's 100+). Only text-decodable objects up to 8 MiB are classified: no archives, PDF, Office or Parquet parsing.",
+   "Jobs run synchronously when created; scheduled jobs run once at creation, not on a schedule. tagScopeTerm scoping is ignored."
+  ],
+  "api": [
+   "CreateClassificationJob",
+   "DescribeClassificationJob",
+   "ListClassificationJobs",
+   "UpdateClassificationJob"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py"
+  ]
+ },
+ "macie.findings": {
+  "title": "Sensitive-data findings and policy findings (public bucket, Block Public Access off, no default encryption); GetFindings, ListFindings, GetFindingStatistics, CreateSampleFindings",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Policy findings are recomputed from current bucket posture by Vyomi rules (grade C) and disappear when the bucket is fixed; there is no CloudTrail-based actor or API-call history. No findings filters, suppression rules, archiving, Security Hub or EventBridge publishing, and detailed-results files are not written to S3."
+  ],
+  "api": [
+   "GetFindings",
+   "ListFindings",
+   "GetFindingStatistics",
+   "CreateSampleFindings"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py"
+  ]
+ },
+ "macie.custom-data-identifiers": {
+  "title": "Custom data identifiers (regex, keywords, ignore words, match distance)",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Python regex dialect rather than Macie's; severity levels are stored but findings severity follows the Vyomi rule."
+  ],
+  "api": [
+   "CreateCustomDataIdentifier",
+   "GetCustomDataIdentifier",
+   "ListCustomDataIdentifiers",
+   "BatchGetCustomDataIdentifiers",
+   "DeleteCustomDataIdentifier",
+   "TestCustomDataIdentifier"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py"
+  ]
+ },
+ "macie.buckets": {
+  "title": "S3 bucket inventory: DescribeBuckets, GetBucketStatistics",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Counts, encryption, public/shared access and job coverage come from the simulator's own buckets; sensitivityScore is always 0 and there is no automated discovery."
+  ],
+  "api": [
+   "DescribeBuckets",
+   "GetBucketStatistics"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_data_governance_core.py"
+  ]
+ }
+}

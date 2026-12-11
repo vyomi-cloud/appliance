@@ -2,6 +2,7 @@
  "catalogs": {
   "aws": [
    "apigateway",
+   "auditmanager",
    "backup",
    "bedrock",
    "bedrock-agentcore",
@@ -10,6 +11,7 @@
    "cloudtrail",
    "cloudwatch",
    "cognito-idp",
+   "detective",
    "dynamodb",
    "ec2",
    "ecr",
@@ -23,6 +25,7 @@
    "kms",
    "lambda",
    "logs",
+   "macie2",
    "networkmanager",
    "organizations",
    "rds",
@@ -31,6 +34,7 @@
    "s3",
    "secretsmanager",
    "securityhub",
+   "signer",
    "sns",
    "sqs",
    "ssm",
@@ -444,7 +448,7 @@
   "iam_resource_policies.py",
   "iam_governance.py"
  ],
- "digest": "8512d6fddc2efbc6",
+ "digest": "e2d5aacf07372d9f",
  "engine": [
   "__init__.py",
   "access_analyzer.py",
