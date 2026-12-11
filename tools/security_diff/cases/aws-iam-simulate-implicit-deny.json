@@ -1,0 +1,41 @@
+{
+  "id": "aws-iam-simulate-implicit-deny",
+  "cloud": "aws",
+  "service": "iam",
+  "signing_name": "iam",
+  "protocol": "query",
+  "api_version": "2010-05-08",
+  "global": true,
+  "description": "No statement matches: implicit deny",
+  "real": {
+    "mode": "readonly"
+  },
+  "steps": [
+    {
+      "name": "simulate",
+      "op": "SimulateCustomPolicy",
+      "params": {
+        "PolicyInputList": [
+          "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"s3:GetObject\", \"Resource\": \"arn:aws:s3:::vyomi-diff-bucket/*\"}]}"
+        ],
+        "ActionNames": [
+          "s3:PutObject"
+        ],
+        "ResourceArns": [
+          "arn:aws:s3:::vyomi-diff-bucket/key"
+        ]
+      },
+      "observe": [
+        "$.EvaluationResults[0].EvalActionName",
+        "$.EvaluationResults[0].EvalDecision",
+        "$.EvaluationResults[0].EvalResourceName"
+      ],
+      "expect": {
+        "status": 200,
+        "fields": {
+          "$.EvaluationResults[0].EvalDecision": "implicitDeny"
+        }
+      }
+    }
+  ]
+}

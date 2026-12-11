@@ -1,0 +1,93 @@
+{
+  "cloud": "aws",
+  "service": "kms",
+  "signing_name": "kms",
+  "protocol": "json",
+  "json_version": "1.1",
+  "target_prefix": "TrentService",
+  "id": "aws-kms-key-lifecycle",
+  "description": "Create key, describe, encrypt/decrypt round trip; key scheduled for deletion on cleanup",
+  "real": {
+    "mode": "lifecycle"
+  },
+  "steps": [
+    {
+      "name": "create",
+      "op": "CreateKey",
+      "params": {
+        "Description": "vyomi-diff-key",
+        "KeyUsage": "ENCRYPT_DECRYPT"
+      },
+      "capture": {
+        "key_id": "$.KeyMetadata.KeyId"
+      },
+      "cleanup": {
+        "op": "ScheduleKeyDeletion",
+        "params": {
+          "KeyId": "{key_id}",
+          "PendingWindowInDays": 7
+        }
+      },
+      "observe": [
+        "$.KeyMetadata.KeyState",
+        "$.KeyMetadata.Enabled",
+        "$.KeyMetadata.KeyUsage",
+        "$.KeyMetadata.Arn"
+      ],
+      "expect": {
+        "status": 200,
+        "fields": {
+          "$.KeyMetadata.KeyState": "Enabled",
+          "$.KeyMetadata.Enabled": true
+        }
+      }
+    },
+    {
+      "name": "describe",
+      "op": "DescribeKey",
+      "params": {
+        "KeyId": "{key_id}"
+      },
+      "observe": [
+        "$.KeyMetadata.KeyState",
+        "$.KeyMetadata.KeySpec"
+      ],
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "encrypt",
+      "op": "Encrypt",
+      "params": {
+        "KeyId": "{key_id}",
+        "Plaintext": "aGVsbG8="
+      },
+      "capture": {
+        "blob": "$.CiphertextBlob"
+      },
+      "observe": [
+        "$.KeyId"
+      ],
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "decrypt",
+      "op": "Decrypt",
+      "params": {
+        "CiphertextBlob": "{blob}"
+      },
+      "observe": [
+        "$.Plaintext"
+      ],
+      "expect": {
+        "status": 200,
+        "fields": {
+          "$.Plaintext": "aGVsbG8="
+        }
+      }
+    }
+  ]
+}

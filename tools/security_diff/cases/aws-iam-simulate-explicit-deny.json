@@ -1,0 +1,41 @@
+{
+  "id": "aws-iam-simulate-explicit-deny",
+  "cloud": "aws",
+  "service": "iam",
+  "signing_name": "iam",
+  "protocol": "query",
+  "api_version": "2010-05-08",
+  "global": true,
+  "description": "Explicit Deny overrides Allow s3:*",
+  "real": {
+    "mode": "readonly"
+  },
+  "steps": [
+    {
+      "name": "simulate",
+      "op": "SimulateCustomPolicy",
+      "params": {
+        "PolicyInputList": [
+          "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"s3:*\", \"Resource\": \"*\"}, {\"Effect\": \"Deny\", \"Action\": \"s3:DeleteObject\", \"Resource\": \"*\"}]}"
+        ],
+        "ActionNames": [
+          "s3:DeleteObject"
+        ],
+        "ResourceArns": [
+          "arn:aws:s3:::vyomi-diff-bucket/key"
+        ]
+      },
+      "observe": [
+        "$.EvaluationResults[0].EvalActionName",
+        "$.EvaluationResults[0].EvalDecision",
+        "$.EvaluationResults[0].EvalResourceName"
+      ],
+      "expect": {
+        "status": 200,
+        "fields": {
+          "$.EvaluationResults[0].EvalDecision": "explicitDeny"
+        }
+      }
+    }
+  ]
+}

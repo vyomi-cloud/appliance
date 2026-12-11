@@ -1,0 +1,51 @@
+{
+  "cloud": "aws",
+  "service": "securityhub",
+  "signing_name": "securityhub",
+  "protocol": "rest-json",
+  "id": "aws-securityhub-findings-filter",
+  "detection": true,
+  "description": "GetFindings with a filter returns the ASFF envelope. Finding content is Vyomi posture rules, capped at C.",
+  "real": {
+    "mode": "lifecycle"
+  },
+  "steps": [
+    {
+      "name": "enable",
+      "op": "EnableSecurityHub",
+      "method": "POST",
+      "path": "/accounts",
+      "params": {
+        "EnableDefaultStandards": false
+      },
+      "cleanup": {
+        "op": "DisableSecurityHub",
+        "method": "DELETE",
+        "path": "/accounts"
+      },
+      "expect": {
+        "status": 200
+      }
+    },
+    {
+      "name": "findings",
+      "op": "GetFindings",
+      "method": "POST",
+      "path": "/findings",
+      "params": {
+        "Filters": {
+          "SeverityLabel": [
+            {
+              "Value": "CRITICAL",
+              "Comparison": "EQUALS"
+            }
+          ]
+        },
+        "MaxResults": 5
+      },
+      "expect": {
+        "status": 200
+      }
+    }
+  ]
+}
