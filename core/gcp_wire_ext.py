@@ -134,6 +134,9 @@ def owns(path):
     """True when pre() or the schema-driven store would answer this GCP REST path. The offline catch-all uses it to forward
     Cloud DNS / Functions / SCC / logging-sink style paths to the shared router instead of answering with an S3 NoSuchBucket."""
     p = path.split("?", 1)[0]
+    from core import gcp_security_core
+    if gcp_security_core.handles(p):
+        return True
     if not p.startswith(("/v1/", "/v2/", "/dns/", "/gcf", "/gcf-upload/")):
         return False
     from core import gcp_dns_core, gcp_functions_core, gcp_scc_v1_core

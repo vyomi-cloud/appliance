@@ -2773,6 +2773,24 @@
      "status": "v4"
     },
     {
+     "capabilities": 3,
+     "id": "security-controls",
+     "level_counts": {
+      "nano": {
+       "limited": 3
+      },
+      "offline": {
+       "limited": 3
+      }
+     },
+     "levels": {
+      "nano": "limited",
+      "offline": "limited"
+     },
+     "name": "security-controls",
+     "status": "v4"
+    },
+    {
      "capabilities": 4,
      "id": "securitycenter",
      "level_counts": {

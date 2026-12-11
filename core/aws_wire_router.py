@@ -97,6 +97,7 @@ from core import gcp_clouddeploy_core as gcp_clouddeploy
 from core import gcp_backupdr_core as gcp_backupdr
 from core import gcp_cloudbuild_core as gcp_cloudbuild
 from core import gcp_posture_core as gcp_posture
+from core import gcp_security_core as gcp_security   # Cloud Armor rules + evaluate, Access Context Manager / VPC-SC perimeters, IAP settings + evaluator
 from core import gcp_wire_ext   # GCP wire gap-filler: Functions v1/v2, Cloud DNS, SCC v1 + schema-driven store for the rest
 
 # Cloud Scheduler httpTarget that names a Cloud Run job's own Admin API v2 `:run` endpoint
@@ -2223,6 +2224,9 @@ class AwsWireRouter:
             _ia = _iah.pre(method, path, query, lheaders, bytes(body))
             if _ia is not None:
                 return _ia
+        _sx = gcp_security.pre(self, method, path, query, lheaders, bytes(body))   # Cloud Armor / VPC-SC / IAP behavior engines
+        if _sx is not None:
+            return _sx
         _gx = gcp_wire_ext.pre(self, method, path, query, lheaders, bytes(body))   # Functions v1/v2, Cloud DNS, SCC v1, /gcf HTTPS URL
         if _gx is not None:
             return _gx
