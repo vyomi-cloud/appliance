@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-11T05:43:46+00:00
+
+Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (9): maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-11T04:43:45+00:00
 
 Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,35 +3008,3 @@ Tracking 4363 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `announcement` Amazon Redshift Serverless now lets you run SQL within seconds with no setup ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/redshift-serverless-express-configuration/))
 - · `announcement` Amazon Redshift extension for DuckDB brings warehouse scale to local SQL ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-redshift-duckdb-extension/))
 - · `announcement` Claude Managed Agents for Amazon Bedrock is now available in preview   ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/claude-managed-agents-amazon-bedrock-preview/))
-- · `announcement` Daybreak Red: GPT-6 Cyber and Daybreak Blue: GPT-6 Sol & GPT-6 Luna from OpenAI are now available on Amazon Bedrock ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/openai-daybreak-red-6-cyber-blue-6-sol-luna-on-amazon-bedrock/))
-- · `announcement` Introducing memory-optimized Amazon EC2 X9g and X9gd instances ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/memory-optimized-ec2-x9g-x9gd-instances/))
-- · `announcement` Introducing storage-optimized Amazon EC2 I9g and I9ge instances ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-ec2-i9g-and-i9ge-instances/))
-- · `release` cli:aws: 2.43.0 → 2.43.1
-- · `release` pypi:boto3: 1.44.16 → 1.44.17
-- · `release` pypi:botocore: 1.44.16 → 1.44.17
-
-Filed 29 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-01T16:37:13+00:00
-
-Tracking 4334 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**9 change(s), 0 actionable.**
-- · `announcement` AWS Context is now generally available ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-context-is-now-generally-available/))
-- · `announcement` AWS Greenlight (Preview)  ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-greenlight-preview))
-- · `announcement` AWS Identity and Access Management (IAM) announces support for agent and workload identity (preview) ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-iam-agent-workload-identity/))
-- · `announcement` Amazon Bedrock Gateway and smart routing are now available in gated preview ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-bedrock-gateway-smart-routing-gated-preview/))
-- · `announcement` Amazon EC2 C9gn instances powered by AWS Graviton5 now in preview ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/ec2-c9gn-instances-preview/))
-- · `announcement` Introducing High-Frequency Graviton5-based Amazon EC2 X9gdz instances ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/high-frequency-graviton5-ec2-x9gdz/))
-- · `announcement` Service-affiliated operating mode is now generally available for AWS Private CA ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/private-ca-service-affiliated-mode/))
-- · `announcement` ​Introducing AWS Continuum for threats (Gated Preview) ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-continuum-for-threats-gated-preview/))
-- · `announcement` ​​​​Amazon EC2 M6 and Amazon EC2 M5 Pro Mac instances now in preview​​​  ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/ec2-m6-m5-pro-mac-preview/))
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-01T15:37:05+00:00
-
-Tracking 4334 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
-
