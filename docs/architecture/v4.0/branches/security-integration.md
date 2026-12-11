@@ -141,6 +141,33 @@ iam_nano_hook 9, iam_unification PASS, iam_gate 31, iam_gcp_catalog_complete 5; 
   (gcp: dlp, identity-platform; azure: managed-hsm, purview) - owner of those branches should add entries.
 - test_iam_aws_gaps (1 error) and test_iam_azure_gaps (6 errors): need live services, error on the trunk too.
 
+## Docker path fixes
+The smoke test of the merged branch on the real Docker appliance (image `vyomi/appliance:tfstudio-local`, this worktree's `core/ providers/ routes/ services/ server.py`
+mounted read-only) found engines that Nano and the in-process router reach but the Docker routing layer did not. Root causes and fixes:
+
+| Bug | Root cause | Fix |
+|---|---|---|
+| B1 GCP Cloud Armor / backendServices 404 | `/compute/v1/*` is claimed by `routes/gcp_firestore_compute_unified.py` (`_compute_native` -> `compute()` -> `dispatch_service("gcp_compute")`), which never runs `gcp_security_core.pre` or the router's `gcp_wire_ext.fallback` | `_compute_native` hands `gcp_security_core.handles(path)` paths to the shared router, and any compute call the compute engine answers with an "unwired" 404/501 (`gcp_wire_ext.looks_unwired`) to the router's gap-filler (backendServices, setSecurityPolicy). Instance / disk / network behaviour is untouched. |
+| B1 `/_gclb/`, `/_privateca/` NoSuchBucket | fell to the S3 catch-all (first segment read as a bucket) | `routes/aws_s3._ROUTER_PATH_PROVIDERS`: those prefixes (and `/azure-data/managedhsm/`, `/azure-data/purview/`, same cause) go to the shared router in their cloud's space |
+| B2 macie2, detective, auditmanager, signer, securitylake 404/405 | `_ROUTER_REST_SERVICES` (SigV4-scope table for REST services) did not list them; also `security-ir` and `fms` (rpc-v2-cbor `/service/AWSFMS_20180101/`); the table was assigned twice, the second assignment silently dropping `inspector2` | one consolidated tuple with all of them. JSON/Query services (acm, acm-pca, config, wafv2, shield, verifiedpermissions, fms JSON) were already served by the generic `service_of` fallback on `POST /` |
+| B3 Macie2 `/findings` | `_register_secscan` registers `/findings` for Security Hub and served any other scope as an S3 bucket | a scope in `_ROUTER_REST_SERVICES` (macie2, inspector2) goes to the shared router |
+| B4 Sentinel on a generic store | `providers/azure_services._handle_arm_inner` calls `azure_arm_ext_core.route` first; for `workspaces/{ws}/providers/Microsoft.SecurityInsights/...` it fell into `_generic_ext` (any body stored verbatim, no KQL validation, no kind/etag/lastModifiedUtc), and `azure_operationalinsights_core.handles` swallows every `workspaces/*` chain | `_core_owned_extension`: Sentinel chains and policy states / remediations / exemptions go to `_handle_core_arm` (same order as `AzureArm.handle`) before the generic store |
+| B4 NRT rules never fired on Docker | `handle_arm` recorded the audit feed but never called `azure_sentinel_core.on_event` | fire-on-event hook added after `record_call` |
+| other Azure bypasses | the catalog PUT/DELETE and the public-IP ext route skipped core hooks | `azure_netsvc_core.validate/after_put/before_delete/on_delete` for catalog types (firewall policies, WAF, DDoS, private endpoints, vnets), public-IP ddosSettings validation before the ext store, `azure_policy_ext_core.delete_denied` (policy denyAction) on DELETE |
+| Managed HSM / Purview data planes | `/azure-data/managedhsm|purview/...` were an S3 bucket "azure-data" | see `_ROUTER_PATH_PROVIDERS` above (ARM side already reached the core engine) |
+
+Also: duplicate JSON key `azure.vms.backup` removed from `core/capabilities/azure/vms.json` (the first, shadowed copy; the later one always won, so no
+behaviour change; also on the trunk), MCP knowledge regenerated.
+
+Not changed (pre-existing, same on the trunk): the catalog PUT still skips the netcfg / lbcore / diskcore / cfgext / sqlbk validators that `AzureArm.handle` runs
+(those predate this branch); the host-header data planes (`*.managedhsm.azure.net`, `*.purview.azure.com`) are routed by the core middleware only, use the
+`/azure-data/...` path form on Docker.
+
+Tests: `tests/conformance/test_security_docker_routing.py` (FastAPI TestClient on the real `server.app`, 88 checks: the route tables, every REST service by SigV4
+scope, Cloud Armor + backendServices + `/_gclb` + `/_privateca`, Org Policy evaluateRequest, Binary Authorization, Sentinel validation / metadata / NRT, DDoS,
+firewall policy, WAF, denyAction, Managed HSM, Purview). 38 of its checks fail on the pre-fix HEAD (6de15fd3e), all 88 pass now.
+Live: `tools/security_diff/run.sh live http://127.0.0.1:9340` on a clean container: 23/23 (before the fixes: 20/23, Macie2 + both Cloud Armor cases failed).
+
 ## Open issues
 - [x] backends entries added (wave 2)
 - [ ] Re-run scripts/security_integration_merge.sh whenever a source branch lands new commits

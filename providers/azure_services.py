@@ -902,7 +902,14 @@ async def handle_arm(request: Request, rest: str) -> JSONResponse:
         # offline catalog served itself (Storage accounts, Key Vaults, NSGs, ...) must reach the same feed or Defender never raises.
         try:
             from core import azure_security_core as _sec
-            _sec.record_call(_state, rest.split("/", 1)[0], method, "/subscriptions/" + rest.split("?")[0], _body.decode("utf-8", "replace"), resp.status_code)
+            _sub = rest.split("/", 1)[0]
+            _feed = _sec.audit_feed(_state, _sub)
+            _n0, _last0 = len(_feed), (_feed[-1] if _feed else None)
+            _sec.record_call(_state, _sub, method, "/subscriptions/" + rest.split("?")[0], _body.decode("utf-8", "replace"), resp.status_code)
+            if len(_feed) != _n0 or (_feed and _feed[-1] is not _last0):
+                # a security-relevant write: Sentinel NRT analytics rules fire now (fire-on-event), exactly as in core/azure_arm_core.AzureArm.handle
+                from core import azure_sentinel_core as _sentinel
+                _sentinel.on_event(_state, _sub, list(_feed))
         except Exception:
             pass
     if ua and resp.status_code < 300:
@@ -911,6 +918,19 @@ async def handle_arm(request: Request, rest: str) -> JSONResponse:
         if rec is not None:
             resolve_identity_refs(rec, _state)
     return resp
+
+
+def _core_owned_extension(after: list[str]) -> bool:
+    """True for ARM extension resources that a dedicated shared-core engine owns and that must not reach the generic extension store:
+    Microsoft Sentinel (workspaces/{ws}/providers/Microsoft.SecurityInsights/...: core/azure_sentinel_core.py) and policy states /
+    remediations / exemptions re-entering any scope (Microsoft.PolicyInsights/*, Microsoft.Authorization/policyExemptions: core/azure_policy_ext_core.py)."""
+    from core import azure_sentinel_core as _sent
+    low = [c.lower() for c in after]
+    if low and low[0] == "microsoft.operationalinsights" and _sent.handles(after[1:]):
+        return True
+    return any(low[i] == "providers" and low[i + 1] in ("microsoft.policyinsights", "microsoft.authorization")
+               and (low[i + 1] == "microsoft.policyinsights" or (i + 2 < len(low) and low[i + 2] == "policyexemptions"))
+               for i in range(1, len(low) - 1, 2))
 
 
 # Namespaces whose dedicated core answers checkNameAvailability with real taken/invalid results
@@ -1024,14 +1044,32 @@ async def _handle_arm_inner(request: Request, rest: str) -> JSONResponse:
     # resource health, NICs/public IPs, auto-shutdown schedules, run commands and
     # restore points are modelled by the shared core (same file Nano runs).
     from core import azure_arm_ext_core as _ext
+    if _core_owned_extension(after):
+        # Same order as core/azure_arm_core.AzureArm.handle: these extension resources are answered by their own v4 engine BEFORE the generic
+        # extension store (_ext.route -> _generic_ext), which would otherwise accept any body and store it verbatim (no query/rule validation).
+        return await _handle_core_arm(request, method, rest, base)
     if method in ("PUT", "PATCH", "DELETE", "POST"):
         _lk = _ext.lock_conflict(_state, _ext.target_id(sub, rg, after), method)
         if _lk:
             return JSONResponse(status_code=_lk["status"], content=_lk["body"])
-    _x = _ext.route(_state, method, sub, rg, after,
-                    await _safe_json(request) if method in ("PUT", "PATCH", "POST") else {},
+    _xpayload = await _safe_json(request) if method in ("PUT", "PATCH", "POST") else {}
+    _pip_write = len(after) == 3 and after[0].lower() == "microsoft.network" and after[1].lower() == "publicipaddresses"
+    if _pip_write and method in ("PUT", "PATCH"):
+        # DDoS settings on a public IP are validated by core/azure_netsvc_core BEFORE the ext store owns the write (as the core ARM engine does)
+        from core import azure_netsvc_core as _netsvc
+        _bad = _netsvc.validate(_state, "Microsoft.Network/publicIPAddresses", "", _xpayload, None, sub, rg)
+        if _bad:
+            return JSONResponse(status_code=_bad["status"], content=_bad["body"])
+    _x = _ext.route(_state, method, sub, rg, after, _xpayload,
                     dict(request.query_params), executor=_vm_run_executor, blob=_ArmBlobHook())
     if _x is not None:
+        if _pip_write and method != "GET" and _x["status"] < 300:
+            from core import azure_netsvc_core as _netsvc
+            _prec = _state.get(_canonical_id(sub, rg, ["Microsoft.Network", "publicIPAddresses"], [after[2]]).lower())
+            if _prec is not None:
+                _netsvc.after_put(_state, _prec, _xpayload or {}, None)   # DDoS plan attachment + protection state
+            else:
+                _netsvc._sync_ddos_attachments(_state)
         if method != "GET" and _x["status"] < 300 and _x.get("scope"):
             _record_usage(f"azure.{method.lower()}", {"type": _x["type"], "name": _x["name"],
                                                        "resource_id": _x["scope"]})
@@ -1323,6 +1361,12 @@ async def _handle_arm_inner(request: Request, rest: str) -> JSONResponse:
         blocked = _core_create_block(sub, rg, full_type, key, payload)   # assigned policies + quotas
         if blocked is not None:
             return blocked
+        from core import azure_netsvc_core as _netsvc
+        _net_prev = _state.get(key)
+        if _netsvc.handles(full_type):   # Azure Firewall / policies, WAF policies, DDoS, private endpoints, vnets: the shared network-security validators
+            _nb = _netsvc.validate(_state, full_type, rid, payload, _net_prev, sub, rg)
+            if _nb:
+                return JSONResponse(status_code=_nb["status"], content=_nb["body"])
         if full_type.lower() == "microsoft.storage/storageaccounts" and method in ("PUT", "PATCH"):
             from core import azure_files_core as _fx
             _fe = _fx.validate_account(_state.get(key), payload)
@@ -1331,6 +1375,9 @@ async def _handle_arm_inner(request: Request, rest: str) -> JSONResponse:
         _new_vault = full_type.lower() == "microsoft.keyvault/vaults" and key not in _state
         _existed = key in _state
         resp = _upsert(rid, key, full_type, leaf_name, top, payload, base, patch=(method == "PATCH"))
+        if _netsvc.handles(full_type) and key in _state and resp.status_code < 300:
+            _netsvc.after_put(_state, _state[key], payload, _net_prev)   # attachments, derived protection state (core parity)
+            resp = JSONResponse(status_code=resp.status_code, content=_view(_state[key]))
         if full_type.lower() == _ext.VM_T and key in _state:
             _ext.after_vm_upsert(_state, _state[key])
             from core import azure_compute_disks_vm as _vmd
@@ -1368,13 +1415,29 @@ async def _handle_arm_inner(request: Request, rest: str) -> JSONResponse:
         _record_arm_activity(rid, f"{full_type}/write", sub)
         return resp
     if method == "DELETE":
+        _dr = _state.get(key)
+        if _dr is not None and not full_type.lower().startswith("microsoft.authorization/"):
+            try:   # Azure Policy denyAction(delete): the core engine's own check (core/azure_policy_ext_core.delete_denied)
+                from core import azure_policy_ext_core as _pext
+                _dm = _pext.delete_denied(_state, sub, _dr, core_arm()._policy_assignments_for(sub, rg))
+            except Exception:
+                _dm = None
+            if _dm:
+                return _error(403, "RequestDisallowedByPolicy", _dm)
         blocked = _core_lock_block(rid, full_type, for_delete=True)    # CanNotDelete / ReadOnly locks
         if blocked is not None:
             return blocked
         _sb_kids = ([r for k, r in list(_state.items()) if k.startswith(key + "/") and isinstance(r, dict)
                      and "microsoft.servicebus/" in str(r.get("_type") or "").lower()]
                     if full_type.lower() == "microsoft.servicebus/namespaces" else [])
+        from core import azure_netsvc_core as _netsvc
+        if _state.get(key) is not None:
+            _nb = _netsvc.before_delete(_state, _state[key])   # e.g. a DDoS plan / firewall policy still in use -> 400 (core parity)
+            if _nb:
+                return JSONResponse(status_code=_nb["status"], content=_nb["body"])
         rec = _state.pop(key, None)
+        if rec is not None:
+            _netsvc.on_delete(_state, rec)
         _ext.on_delete(_state, rec)
         for _kid in _sb_kids:      # deleting a namespace deletes its entities
             _deprovision_on_delete(str(_kid.get("_type") or ""), _kid)

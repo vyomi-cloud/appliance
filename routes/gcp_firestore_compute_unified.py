@@ -509,8 +509,32 @@ def compute(method: str, native: str, query: dict, body: bytes, classic: bool = 
     return out
 
 
+async def _via_router(request: Request, path: str):
+    """Serve a GCP request through the shared router (core/aws_wire_router), the same wire Nano uses:
+    its gcp_security_core.pre() (Cloud Armor, VPC-SC, IAP, LB evaluate) and the gcp_wire_ext method-table fallback."""
+    from core import app_context as _ctx
+    tok = _ctx.REQUEST_PROVIDER.set("gcp")
+    try:
+        return await _wi.serve(_wi.new_services_router() or _wi.appliance_router(), request, path=path)
+    finally:
+        _ctx.REQUEST_PROVIDER.reset(tok)
+
+
 async def _compute_native(request: Request):
-    return _resp(compute(request.method, _raw_path(request), _query(request), await request.body()))
+    """/compute/v1|beta/**. The instance / disk / network engine below (compute()) owns the VM lifecycle; the
+    security surfaces that are not part of it (Cloud Armor securityPolicies, backendServices + setSecurityPolicy, which
+    only the shared router serves) are handed to the router instead of ending in a 404."""
+    from core import gcp_security_core as _gsc, gcp_wire_ext as _gwx
+    path = _raw_path(request)
+    if _gsc.handles(path):                                   # Cloud Armor policies / rules / evaluate: gcp_security_core.pre()
+        return await _via_router(request, path)
+    body = await request.body()
+    out = compute(request.method, path, _query(request), body)
+    if out["status"] >= 400 and _gwx.looks_unwired(out):    # a method the compute engine has no handler for: the router's gap-filler
+        routed = await _via_router(request, path)
+        if routed.status_code < 400:
+            return routed
+    return _resp(out)
 
 
 async def _compute_classic(request: Request):

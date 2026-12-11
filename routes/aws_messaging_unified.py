@@ -575,7 +575,12 @@ def _register_schemas(app) -> None:
 def _register_secscan(app) -> None:
     def _make(svc):
         async def _h(request: Request):
-            if _scope(request) != svc and _wi.is_unified("s3"):
+            from routes.aws_s3 import _ROUTER_REST_SERVICES   # (imported late: routes.aws_s3 imports this module)
+            scope = _scope(request)
+            if scope != svc and scope in _ROUTER_REST_SERVICES:
+                # /findings, /accounts, ... are also paths of Macie2 / Inspector2 (rest-json): signed for one of those, the shared router answers
+                return await _wi.serve(_wi.new_services_router() or _wi.appliance_router(), request)
+            if scope != svc and _wi.is_unified("s3"):
                 return await _wi.serve_service("s3", request)      # an S3 bucket literally named "findings"/"detector"
             return await _wi.serve_service(svc, request, path=request.url.path)
         return _h

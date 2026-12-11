@@ -1136,10 +1136,18 @@ def _aws_query_target_service(request: Request) -> str:
 # Services the appliance serves ONLY through the shared router (core/aws_wire_router.py) over
 # its durable stores (core/wire_ingress.appliance_router → offline_runtime_stores): the JSON /
 # Query ones on POST / and the REST ones whose paths would otherwise fall into the S3 catch-all.
-_ROUTER_QUERY_SERVICES = ("ecr", "fsx", "dax", "ram", "dms", "cloudformation", "network-firewall", "route53resolver", "cloudtrail", "codeconnections", "codestar-connections", "redshift")
-_ROUTER_REST_SERVICES = ("eks", "inspector2", "dlm", "pipes", "apigateway", "s3tables", "s3vectors", "rbin", "xray", "mgn", "backup", "bedrock", "vpc-lattice", "aws-marketplace", "s3files", "cloudfront", "savingsplans")
 _ROUTER_QUERY_SERVICES = ("fsx", "dax", "ram", "dms", "glue", "redshift-data", "cloudformation", "network-firewall", "route53resolver", "cloudtrail", "redshift")
-_ROUTER_REST_SERVICES = ("eks", "dlm", "pipes", "apigateway", "s3tables", "s3vectors", "rbin", "xray", "mgn", "backup", "bedrock", "bedrock-agentcore", "vpc-lattice", "aws-marketplace", "s3files", "cloudfront", "savingsplans", "resource-groups")
+# REST services told apart by SigV4 credential scope (their paths mean nothing to S3). EVERY service the router serves by REST path
+# (core/aws_wire_router._SIGNING_SERVICE) must be listed here, or its first path segment is taken for an S3 bucket (NoSuchBucket).
+# The security wave: macie2, detective, auditmanager, signer, securitylake, security-ir (rest-json) and fms (rpc-v2-cbor /service/AWSFMS_...).
+# tests/conformance/test_security_docker_routing.py asserts this table covers the router's REST-only services.
+_ROUTER_REST_SERVICES = ("eks", "inspector2", "dlm", "pipes", "apigateway", "s3tables", "s3vectors", "rbin", "xray", "mgn", "backup", "bedrock", "bedrock-agentcore", "vpc-lattice", "aws-marketplace", "s3files", "cloudfront", "savingsplans", "resource-groups",
+                         "macie2", "detective", "auditmanager", "signer", "securitylake", "security-ir", "fms")
+
+
+# Path prefixes served only by the shared router -> the cloud space they belong to (see _register_unified_s3._serve).
+_ROUTER_PATH_PROVIDERS = (("/_gclb/", "gcp"), ("/_privateca/", "gcp"),
+                          ("/azure-data/managedhsm/", "azure"), ("/azure-data/purview/", "azure"))
 
 
 def _signed_service(request: Request) -> str:
@@ -1227,6 +1235,17 @@ def _register_unified_s3(app: FastAPI) -> None:
             # (/apikeys, /usageplans, …): REST paths with no S3 meaning, told apart by SigV4 scope.
             return await _wi.serve(_wi.new_services_router() or _wi.appliance_router(), request)
         path = request.scope.get("path") or request.url.path
+        _prov = next((v for k, v in _ROUTER_PATH_PROVIDERS if path.startswith(k)), None)
+        if _prov:
+            # Front doors / data planes whose path would otherwise be read as an S3 bucket: Cloud Armor / load-balancer HTTP
+            # (/_gclb/...), Private CA published files, Azure Managed HSM + Purview data planes. The shared router answers them
+            # (gcp_security_core.pre / core/azure_managedhsm_core / core/azure_purview_core), in the cloud's own space.
+            from core import app_context as _ctx
+            _tok = _ctx.REQUEST_PROVIDER.set(_prov)
+            try:
+                return await _wi.serve(_wi.new_services_router() or _wi.appliance_router(), request, path=path)
+            finally:
+                _ctx.REQUEST_PROVIDER.reset(_tok)
         if path.startswith("/contentsafety/"):
             return await _wi.serve(_wi.new_services_router() or _wi.appliance_router(), request, path=path)
         if path.startswith("/openai/") or path.startswith("/api/projects/"):   # every verb (GET/DELETE/PATCH on threads, runs, vector stores...)

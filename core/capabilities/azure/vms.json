@@ -151,13 +151,6 @@
   "limitations": ["Real findings scoped to this VM's own resource id over the SAME foundational CSPM rule engine the Defender for Cloud service's own Recommendations page uses (core/azure_security_core.py) — currently only the VM-attached encryption-at-host/disk-encryption rule; a finding attached to this VM's network security group (management ports open to the internet) surfaces on the Network security groups console's own Defender view instead, matching how this engine scopes findings to the resource they are attached to. Runtime threat alerts are not simulated (Vyomi runs no workload telemetry)."],
   "tests": ["tests/conformance/test_azure_security_core.py"]
  },
- "azure.vms.backup": {
-  "tier": "pro",
-  "title": "Backup",
-  "level": { "nano": "full", "offline": "full" },
-  "limitations": ["\"Backup as a snapshot\": create/list/delete a real restore point (Microsoft.Compute/virtualMachines/{vm}/providers/Microsoft.Compute/restorePoints) that captures this VM's own ARM properties document, and restore really overwrites the VM's current properties with the captured ones (core/azure_arm_core.AzureArm._vm_backup) — not a standalone Recovery Services vault/backup policy schedule, which this lens does not model."],
-  "tests": ["tests/conformance/test_azure_arm_core.py"]
- },
  "azure.vms.inventory_os": {
   "title": "Operating system, Inventory",
   "level": { "nano": "limited", "offline": "limited" },
