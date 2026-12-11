@@ -135,6 +135,12 @@ CATALOG += [
      'defaults': {'properties': {'provisioningState': 'Succeeded', 'virtualNetworks': []}}},
 ]
 
+# security-azure-behavior: IP Groups (referenced by firewall rules; evaluated by core/azure_firewall_eval.py)
+CATALOG += [
+    {'key': 'ipgroup', 'namespace': 'Microsoft.Network', 'type': 'ipGroups', 'api_version': '2023-11-01',
+     'defaults': {'properties': {'provisioningState': 'Succeeded', 'ipAddresses': [], 'firewalls': [], 'firewallPolicies': []}}},
+]
+
 # az-ref-gateway: WAF policies (CRUD of the policy document; custom rules are evaluated on the APIM gateway path by core/azure_waf_core.py).
 CATALOG += [
     {'key': 'fdwafpolicy', 'namespace': 'Microsoft.Network', 'type': 'FrontDoorWebApplicationFirewallPolicies', 'api_version': '2022-05-01',

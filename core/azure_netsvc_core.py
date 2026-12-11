@@ -14,7 +14,14 @@ the rest of ``azure_arm_core`` uses (keyed by lower-cased resource id):
   public IP, tier must match the attached policy's tier, Basic needs ``AzureFirewallManagementSubnet`` + a management
   IP, rule-collection priorities 100..65000 and unique; a private IP is allocated from the subnet.
 * ``Microsoft.Network/ddosProtectionPlans`` -- attaching to a vnet (``enableDdosProtection`` + plan id) is validated
-  and tracked; a plan in use cannot be deleted.
+  and tracked; a plan in use cannot be deleted. Public IPs may carry ``ddosSettings`` (``protectionMode`` Enabled /
+  Disabled / VirtualNetworkInherited, optional plan id): validated, tracked on the plan as ``publicIPAddresses`` and
+  summarised by ``ddos_protection_state`` (Vyomi action GET .../ddosProtectionPlans/{plan}/vyomiProtectionState).
+  There is no traffic and no attack, so "Protected" means configured, never "mitigating" (grade C).
+* ``Microsoft.Network/privateEndpoints/{pe}/privateDnsZoneGroups/{g}`` -- zone configs are validated (id of a
+  ``Microsoft.Network/privateDnsZones`` zone, unique config names) and linked: ``recordSets`` list the A records the
+  endpoint's ``customDnsConfigs`` would register in each zone; deleting the endpoint removes its groups. The private DNS
+  zone itself is not required to exist (grade C: no private DNS resolution is simulated).
 * ``Microsoft.Network/networkWatchers/{nw}/flowLogs`` -- target NSG/vnet and storage account must exist, same region as
   the watcher, retention 0..365, version 1|2, one flow log per target.
 
@@ -35,6 +42,9 @@ FIREWALL = "microsoft.network/azurefirewalls"
 POLICY = "microsoft.network/firewallpolicies"
 POLICY_RCG = "microsoft.network/firewallpolicies/rulecollectiongroups"
 DDOS = "microsoft.network/ddosprotectionplans"
+PE_ZG = "microsoft.network/privateendpoints/privatednszonegroups"
+PUBLIC_IP = "microsoft.network/publicipaddresses"
+DDOS_MODES = ("Enabled", "Disabled", "VirtualNetworkInherited")
 FLOWLOG = "microsoft.network/networkwatchers/flowlogs"
 VNET = "microsoft.network/virtualnetworks"
 STORAGE = "microsoft.storage/storageaccounts"
@@ -81,7 +91,7 @@ def _err(status: int, code: str, message: str) -> dict:
 
 def handles(full_type: str) -> bool:
     ft = full_type.lower()
-    return ft in (PE, BASTION, FIREWALL, POLICY, POLICY_RCG, DDOS, FLOWLOG, VNET, STORAGE, COSMOS, SQL_VNET_RULE) or ft.endswith(PEC_SUFFIX)
+    return ft in (PE, PE_ZG, PUBLIC_IP, BASTION, FIREWALL, POLICY, POLICY_RCG, DDOS, FLOWLOG, VNET, STORAGE, COSMOS, SQL_VNET_RULE) or ft.endswith(PEC_SUFFIX)
 
 
 # ── helpers ────────────────────────────────────────────────────────────────────────────
@@ -199,6 +209,10 @@ def validate(state: dict, full_type: str, rid: str, payload: dict, existing: dic
     props = (payload or {}).get("properties") or {}
     if ft == PE:
         return _validate_pe(state, rid, payload, props, existing)
+    if ft == PE_ZG:
+        return _validate_zone_group(state, rid, props)
+    if ft == PUBLIC_IP:
+        return _validate_pip_ddos(state, props)
     if ft == BASTION:
         return _validate_bastion(state, rid, payload, props)
     if ft == FIREWALL:
@@ -230,6 +244,43 @@ def validate(state: dict, full_type: str, rid: str, payload: dict, existing: dic
         if existing is None:
             return _err(404, "ResourceNotFound", "Private endpoint connections are created by a private endpoint; there is nothing at this id to approve or reject.")
         return _validate_pec_put(state, rid, props)
+    return None
+
+
+def _validate_zone_group(state, rid, props):
+    parent = rid.rsplit("/privateDnsZoneGroups/", 1)[0]
+    pe = state.get(parent.lower())
+    if pe is None or (pe.get("_type") or "").lower() != PE:
+        return _err(404, "ResourceNotFound", f"The Resource 'Microsoft.Network/privateEndpoints' {parent} was not found.")
+    cfgs = props.get("privateDnsZoneConfigs") or []
+    if not cfgs:
+        return _err(400, "InvalidPrivateDnsZoneGroup", "properties.privateDnsZoneConfigs must contain at least one zone config.")
+    seen = set()
+    for c in cfgs:
+        n = str(c.get("name") or "")
+        zid = str(((c.get("properties") or {}).get("privateDnsZoneId")) or "")
+        if not n or not zid:
+            return _err(400, "InvalidPrivateDnsZoneGroup", "Each privateDnsZoneConfigs entry needs a name and properties.privateDnsZoneId.")
+        if n.lower() in seen:
+            return _err(400, "DuplicatePrivateDnsZoneConfigName", f"Private DNS zone config name {n} is used more than once.")
+        seen.add(n.lower())
+        if "/providers/microsoft.network/privatednszones/" not in zid.lower():
+            return _err(400, "InvalidPrivateDnsZoneId", f"{zid} is not the id of a Microsoft.Network/privateDnsZones resource.")
+    return None
+
+
+def _validate_pip_ddos(state, props):
+    ds = props.get("ddosSettings")
+    if not ds:
+        return None
+    mode = ds.get("protectionMode")
+    if mode is not None and mode not in DDOS_MODES:
+        return _err(400, "InvalidDdosProtectionMode", f"ddosSettings.protectionMode must be one of {', '.join(DDOS_MODES)}.")
+    plan_id = _ref(ds.get("ddosProtectionPlan"))
+    if plan_id:
+        plan = state.get(plan_id.lower())
+        if plan is None or (plan.get("_type") or "").lower() != DDOS:
+            return _err(400, "InvalidResourceReference", f"Resource {plan_id} referenced by the public IP address was not found.")
     return None
 
 
@@ -528,6 +579,12 @@ def after_put(state: dict, rec: dict, payload: dict, prev: dict | None = None) -
         _derive_bastion(rec)
     elif ft == FIREWALL:
         _derive_firewall(state, rec)
+    elif ft == PE_ZG:
+        _derive_zone_group(state, rec)
+    elif ft == PUBLIC_IP:
+        if (rec.get("properties") or {}).get("ddosSettings"):
+            rec["properties"]["ddosSettings"].setdefault("protectionMode", "VirtualNetworkInherited")
+        _sync_ddos_attachments(state)
     elif ft == DDOS:
         _derive_ddos(state, rec)
     elif ft == VNET:
@@ -596,6 +653,9 @@ def _derive_pe(state, rec):
     props["customDnsConfigs"] = dns
     props["ipConfigurations"] = props.get("ipConfigurations") or []
     rec["_private_ip"] = ip      # real ARM keeps the private IP on the endpoint's NIC, not the endpoint
+    for k, g in list(state.items()):
+        if isinstance(g, dict) and (g.get("_type") or "").lower() == PE_ZG and k.startswith(rec["id"].lower() + "/privatednszonegroups/"):
+            _derive_zone_group(state, g)
 
 
 def _pec_target(pec_id: str) -> str:
@@ -675,6 +735,25 @@ def _derive_firewall(state, rec):
             pip.setdefault("properties", {})["ipConfiguration"] = {"id": c["id"]}
 
 
+def _derive_zone_group(state, rec):
+    pe_id = rec["id"].rsplit("/privateDnsZoneGroups/", 1)[0]
+    pe = state.get(pe_id.lower()) or {}
+    dns = (pe.get("properties") or {}).get("customDnsConfigs") or []
+    for c in (rec.get("properties") or {}).get("privateDnsZoneConfigs") or []:
+        cp = c.setdefault("properties", {})
+        zone = str(cp.get("privateDnsZoneId") or "").rstrip("/").rsplit("/", 1)[-1].lower()
+        sets = []
+        for d in dns:
+            fq = str(d.get("fqdn") or "").lower()
+            if zone and fq.endswith("." + zone):
+                sets.append({"recordSetName": fq[: -len(zone) - 1], "recordType": "A", "fqdn": fq + ".", "ttl": 10,
+                             "provisioningState": "Succeeded", "ipAddresses": list(d.get("ipAddresses") or [])})
+        cp["recordSets"] = sets
+        cp["matched"] = bool(sets)           # False: this zone is not the privatelink zone for any of the endpoint's group ids
+    rec.setdefault("properties", {})["provisioningState"] = "Succeeded"
+    rec["type"] = "Microsoft.Network/privateEndpoints/privateDnsZoneGroups"
+
+
 def _derive_ddos(state, rec):
     rec["properties"].setdefault("resourceGuid", str(uuid.uuid4()))
     _sync_ddos_attachments(state)
@@ -688,9 +767,42 @@ def _sync_ddos_attachments(state):
             pid = _ref(p.get("ddosProtectionPlan"))
             if pid and p.get("enableDdosProtection", True):
                 users.setdefault(pid.lower(), []).append({"id": r["id"]})
+    pips: dict = {}
+    for r in state.values():
+        if isinstance(r, dict) and r.get("_type", "").lower() == PUBLIC_IP:
+            ds = (r.get("properties") or {}).get("ddosSettings") or {}
+            pid = _ref(ds.get("ddosProtectionPlan"))
+            if pid and ds.get("protectionMode") == "Enabled":
+                pips.setdefault(pid.lower(), []).append({"id": r["id"]})
     for r in state.values():
         if isinstance(r, dict) and r.get("_type", "").lower() == DDOS:
             r.setdefault("properties", {})["virtualNetworks"] = users.get(r["id"].lower(), [])
+            r["properties"]["publicIPAddresses"] = pips.get(r["id"].lower(), [])
+
+
+def ddos_protection_state(state: dict, plan_id: str) -> dict:
+    """Vyomi view of what a DDoS protection plan protects: per vnet and public IP, Protected (configured) or not, with the reason.
+    Configuration only -- no traffic is mitigated (grade C)."""
+    plan = state.get(plan_id.lower())
+    if plan is None or (plan.get("_type") or "").lower() != DDOS:
+        return {"error": "ddos protection plan not found"}
+    out = {"plan": plan["id"], "tier": "Network Protection", "virtualNetworks": [], "publicIPAddresses": [], "mitigation": "not simulated (no traffic or attack data plane)"}
+    for r in state.values():
+        if not isinstance(r, dict):
+            continue
+        t, p = (r.get("_type") or "").lower(), r.get("properties") or {}
+        if t == VNET and _ref(p.get("ddosProtectionPlan")).lower() == plan["id"].lower():
+            on = bool(p.get("enableDdosProtection", True))
+            out["virtualNetworks"].append({"id": r["id"], "protectionState": "Protected" if on else "NotProtected",
+                                           "reason": "plan attached and enableDdosProtection=true" if on else "plan referenced but enableDdosProtection=false"})
+        if t == PUBLIC_IP:
+            ds = p.get("ddosSettings") or {}
+            if _ref(ds.get("ddosProtectionPlan")).lower() == plan["id"].lower():
+                on = ds.get("protectionMode") == "Enabled"
+                out["publicIPAddresses"].append({"id": r["id"], "protectionState": "Protected" if on else "NotProtected",
+                                                 "reason": "protectionMode Enabled" if on else f"protectionMode {ds.get('protectionMode')}"})
+    # a public IP inside a protected vnet inherits protection (VirtualNetworkInherited) -- reported by IP configuration subnet
+    return out
 
 
 def _derive_flowlog(rec):
@@ -736,6 +848,8 @@ def on_delete(state: dict, rec: dict) -> None:
     ft = (rec.get("_type") or "").lower()
     rid = rec["id"].lower()
     if ft == PE:
+        for k in [k for k in state if k.startswith(rid + "/privatednszonegroups/")]:
+            state.pop(k, None)
         for k in [k for k, r in state.items() if isinstance(r, dict) and r.get("_pe_id", "").lower() == rid]:
             conn = state.pop(k)
             target = _pec_target(conn["id"])
@@ -752,7 +866,7 @@ def on_delete(state: dict, rec: dict) -> None:
                     if c.get("name") == rec.get("_pe_conn"):
                         c["properties"]["privateLinkServiceConnectionState"] = {"status": "Disconnected", "description": "Connection deleted on the target resource", "actionsRequired": "None"}
         _sync_target_list(state, state.get(_pec_target(rec["id"]).lower()))
-    elif ft in (DDOS, VNET):
+    elif ft in (DDOS, VNET, PUBLIC_IP):
         _sync_ddos_attachments(state)
 
 

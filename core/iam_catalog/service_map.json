@@ -697,6 +697,12 @@
     ],
     "floor": 100
    },
+   "sentinel": {
+    "catalog": [
+     "Microsoft.SecurityInsights"
+    ],
+    "floor": 0
+   },
    "entra": {
     "catalog": "none",
     "reason": "Microsoft Entra ID (users, groups, apps) is authorised by Microsoft Graph app roles/Entra roles, not Azure RBAC resource-provider actions; no Azure RBAC permission page covers it",
