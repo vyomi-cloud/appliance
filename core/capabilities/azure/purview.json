@@ -1,0 +1,143 @@
+{
+ "$doc": "Vyomi capability registry \u2014 Microsoft Purview (core/azure_purview_core.py). See aws/s3.json for the contract. Detections are Vyomi rules (grade C), not Microsoft's classification engine.",
+ "azure.purview.accounts": {
+  "tier": "pro",
+  "title": "Purview accounts \u2014 Microsoft.Purview/accounts create/get/list/patch/delete, catalog/scan/guardian endpoints, managed resource group fields, name check",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Records only: no real managed storage account or Event Hubs namespace is created, no private endpoints, no ingestion/Kafka endpoints, no listKeys."
+  ],
+  "api": [
+   "accounts.createOrUpdate",
+   "accounts.get",
+   "accounts.listByResourceGroup",
+   "accounts.listBySubscription",
+   "accounts.update",
+   "accounts.delete",
+   "checkNameAvailability"
+  ],
+  "tests": [
+   "tests/conformance/test_azure_purview.py"
+  ]
+ },
+ "azure.purview.collections": {
+  "tier": "pro",
+  "title": "Purview collections \u2014 tree under the root collection (parent, friendly name, path, child names), CRUD with cycle, sibling-name and in-use checks",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "No collection-level role assignments (metadata policy) and no move-with-assets semantics beyond changing the parent reference."
+  ],
+  "api": [
+   "collections.createOrUpdate",
+   "collections.get",
+   "collections.list",
+   "collections.delete",
+   "collections.getCollectionPath",
+   "collections.getChildCollectionNames"
+  ],
+  "tests": [
+   "tests/conformance/test_azure_purview.py"
+  ]
+ },
+ "azure.purview.datasources": {
+  "tier": "pro",
+  "title": "Purview data sources and scans \u2014 register Azure Storage / ADLS Gen2 / SQL as references to simulator resources, scans bound to a collection and scan ruleset, runs",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Only Azure Storage and ADLS Gen2 sources are scannable; other kinds register but their runs fail with UnsupportedDataSource. The Blob store is one namespace, so every container is scanned unless the scan lists properties.vyomiContainers. Runs finish synchronously (no Queued/Running, no schedules/triggers, incremental scan or cancel of a live run). Real SDK polling shapes unverified."
+  ],
+  "api": [
+   "dataSources.createOrUpdate",
+   "dataSources.get",
+   "dataSources.list",
+   "dataSources.delete",
+   "scans.createOrUpdate",
+   "scans.get",
+   "scans.list",
+   "scans.delete",
+   "scans.runScan",
+   "scans.listScanResults",
+   "scans.getRun",
+   "scans.cancelScan"
+  ],
+  "tests": [
+   "tests/conformance/test_azure_purview.py"
+  ]
+ },
+ "azure.purview.classification": {
+  "tier": "pro",
+  "title": "Purview classification \u2014 system rules (EMAIL, CREDIT CARD, US SSN, AZURE CLIENT SECRET, storage key, IP, IBAN, US phone, private key), custom regex and dictionary rules, scan rulesets",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Vyomi detectors (regex + checksum/context validators), grade C: results will not match Microsoft's engine exactly. Text files only (Parquet/Avro/Office skipped), no per-column percentage thresholds (minimumPercentageMatch is recorded, not applied), system classification names unverified against a real account, Dictionary is a Vyomi words list."
+  ],
+  "api": [
+   "scanRulesets.createOrUpdate",
+   "scanRulesets.get",
+   "scanRulesets.list",
+   "scanRulesets.delete",
+   "systemScanRulesets.list",
+   "classificationRules.createOrUpdate",
+   "classificationRules.get",
+   "classificationRules.list",
+   "classificationRules.delete"
+  ],
+  "tests": [
+   "tests/conformance/test_azure_purview.py"
+  ]
+ },
+ "azure.purview.glossary": {
+  "tier": "pro",
+  "title": "Purview glossary \u2014 default glossary, term create/get/update/delete, list terms, assign terms to scanned assets",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "One default glossary, no term hierarchies, related terms, categories, templates or bulk import/export; term status is a stored label with no approval workflow."
+  ],
+  "api": [
+   "glossary.list",
+   "glossary.createTerm",
+   "glossary.getTerm",
+   "glossary.updateTerm",
+   "glossary.deleteTerm",
+   "glossary.listTerms",
+   "glossary.assignTermToEntities",
+   "glossary.listEntitiesAssignedWithTerm"
+  ],
+  "tests": [
+   "tests/conformance/test_azure_purview.py"
+  ]
+ },
+ "azure.purview.search": {
+  "tier": "pro",
+  "title": "Purview catalog search \u2014 keyword and filter (classification, collection, term, entity type, and/or/not) over scanned assets, entity by guid with classifications",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Substring keyword matching, no relevance ranking, facets, suggest/autocomplete, lineage, or browse; assets exist only after a scan run."
+  ],
+  "api": [
+   "discovery.query",
+   "entity.getByGuid"
+  ],
+  "tests": [
+   "tests/conformance/test_azure_purview.py"
+  ]
+ }
+}
