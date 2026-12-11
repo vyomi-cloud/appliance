@@ -514,6 +514,7 @@ _SIGNING = {
     "dms": "dms", "bedrock": "bedrock",   # Bedrock runtime + foundation-model catalogue -> core/ai_models_core over the local-LLM seam (core/llm_core)
     "ecr": "ecr", "inspector2": "inspector2",   # Amazon ECR control plane + Inspector2 findings -> core/ecr_core over the S3 store (images/layers live in the simulator S3)
     "budgetservice": "budgets", "resource-groups": "resource-groups",   # AWS Budgets (JSON 1.1) + Resource Groups (rest-json) -> core/aws_governance_core over the S3 account bag (endurance F204/F205)
+    "config": "config",   # AWS Config (JSON 1.1, StarlingDoveService.*): recorder/channel, rules, conformance packs -> core/aws_config_core over the S3 account bag + every store it evaluates
     "backup": "backup",   # AWS Backup subset (region settings + DynamoDB copy jobs) -> core/backup_core over the DynamoDB + S3 stores
     "vyomi-reservations": "vyomi-reservations",   # Vyomi-only: DynamoDB reserved capacity + RDS capacity reservations (rest-json POST /<Operation>) -> core/reservations_core over the DDB + RDS stores
     "networkmanager": "networkmanager",   # AWS Network Manager (rest-json /global-networks...) -> core/networkmanager_core over the S3 account bag + the EC2 model (transit gateways)
@@ -546,6 +547,7 @@ _TARGET_PREFIX = {
     "com.amazonaws.cloudtrail.v20131101.CloudTrail_20131101": "cloudtrail",
     "AWSOrganizationsV20161128": "organizations",
     "AWSBudgetServiceGateway": "budgets",
+    "StarlingDoveService": "config",   # AWS Config
     "AmazonEC2ContainerRegistry_V20150921": "ecr",   # Amazon ECR
     "AWSInsightsIndexService": "ce",   # Cost Explorer
     "AWSEC2InstanceConnectService": "eic",
@@ -1916,6 +1918,29 @@ class AwsWireRouter:
         except Exception:
             pass
 
+    def _s3_inline(self, bucket, key):
+        e = (self.s3.objects.get(bucket) or {}).get(key) or {}
+        d = e.get("data")
+        if d is None:
+            cur = (e.get("versions") or {}).get(e.get("current_version_id")) or {}
+            d = cur.get("data")
+        return d
+
+    def config_inventory(self) -> dict:
+        """AWS Config rule inputs: the Security Hub inventory + volumes, KMS keys, root keys, per-bucket facts (core/aws_config_core.collect)."""
+        from core import aws_config_core as cc
+        try:
+            from core import vpc_core
+            vm = vpc_core._model(self.vpc)
+        except Exception:
+            vm = None
+        trails = 0
+        try:
+            trails = sum(1 for t in self.s3.account.get("s3ext", {}).get("trails", {}).values() if t.get("_logging", True) and not t.get("_stopped"))
+        except Exception:
+            pass
+        return cc.collect(s3=self.s3, vpc_model=vm, rds=self.rds, iam=self.iam, kms=self.kms, trails=trails, lam=self.lam)
+
     def secscan_inventory(self) -> dict:
         from core import secscan_core as sc
         try:
@@ -2342,6 +2367,11 @@ class AwsWireRouter:
         if svc == "budgets":
             from core import aws_governance_core as _gov
             return _gov.budgets_handle(self.s3, lheaders.get("x-amz-target", "") or "", bytes(body))
+
+        if svc == "config":
+            from core import aws_config_core as _cfgc
+            return _cfgc.handle(self.s3, lheaders.get("x-amz-target", "") or "", bytes(body), inventory=self.config_inventory,
+                                read_s3=lambda b, k: (self.s3.fetch_bytes(b, k) or self._s3_inline(b, k)))
 
         if svc == "resource-groups":
             from core import aws_governance_core as _gov

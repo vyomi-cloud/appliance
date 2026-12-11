@@ -166,6 +166,12 @@
     "catalog": "none",
     "reason": "Infrastructure Studio is a client-side Terraform import/export workspace: it has no resource-provider actions of its own and every call it makes is authorised under the target service's own IAM actions",
     "floor": 0
+   },
+   "config": {
+    "catalog": [
+     "config"
+    ],
+    "floor": 95
    }
   },
   "gcp": {
