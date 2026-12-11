@@ -39,6 +39,9 @@ export const SERVICES = [
   { id: "detective", icon: "iam", title: "Amazon Detective", description: "Investigate potential security issues from findings", category: "Security, Identity, & Compliance", load: () => import("./detective/index.jsx") },
   { id: "auditmanager", icon: "iam", title: "AWS Audit Manager", description: "Continuously collect evidence to audit your AWS usage", category: "Security, Identity, & Compliance", load: () => import("./auditmanager/index.jsx") },
   { id: "signer", icon: "kms", title: "AWS Signer", description: "Code signing for your artifacts", category: "Security, Identity, & Compliance", load: () => import("./signer/index.jsx") },
+  { id: "verifiedpermissions", icon: "iam", title: "Verified Permissions", description: "Fine-grained authorization with Cedar policy stores", category: "Security, Identity, & Compliance", load: () => import("./verifiedpermissions/index.jsx") },
+  { id: "securitylake", icon: "iam", title: "Security Lake", description: "Centralize security data in OCSF format in your own data lake", category: "Security, Identity, & Compliance", load: () => import("./securitylake/index.jsx") },
+  { id: "fms", icon: "iam", title: "Firewall Manager", description: "Centrally configure and manage firewall rules across your accounts", category: "Security, Identity, & Compliance", load: () => import("./fms/index.jsx") },
   { id: "backup", icon: "ssm", title: "AWS Backup", description: "Centralized backup across AWS services", category: "Storage", load: () => import("./backup/index.jsx") },
 ];
 

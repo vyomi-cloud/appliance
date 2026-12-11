@@ -524,6 +524,7 @@ _SIGNING = {
     "ecr": "ecr", "inspector2": "inspector2",   # Amazon ECR control plane + Inspector2 findings -> core/ecr_core over the S3 store (images/layers live in the simulator S3)
     "acm": "acm", "acm-pca": "acm-pca", "shield": "shield",   # AWS Certificate Manager + AWS Shield (JSON 1.1) -> core/acm_core, core/shield_core over the S3 account bag
     "macie2": "macie2", "detective": "detective", "auditmanager": "auditmanager", "signer": "signer",   # Macie2 / Detective / Audit Manager / Signer (rest-json) -> core/{macie,detective,auditmanager,signer}_core over the S3 account bag (+ the secscan inventory/findings)
+    "verifiedpermissions": "verifiedpermissions", "securitylake": "securitylake", "fms": "fms",   # Verified Permissions (JSON 1.0) + Security Lake (rest-json) + Firewall Manager (JSON 1.1 / rpc-v2-cbor) -> core/verifiedpermissions_core, securitylake_core, fms_core over the S3 account bag
     "budgetservice": "budgets", "resource-groups": "resource-groups",   # AWS Budgets (JSON 1.1) + Resource Groups (rest-json) -> core/aws_governance_core over the S3 account bag (endurance F204/F205)
     "config": "config",   # AWS Config (JSON 1.1, StarlingDoveService.*): recorder/channel, rules, conformance packs -> core/aws_config_core over the S3 account bag + every store it evaluates
     "backup": "backup",   # AWS Backup subset (region settings + DynamoDB copy jobs) -> core/backup_core over the DynamoDB + S3 stores
@@ -562,6 +563,8 @@ _TARGET_PREFIX = {
     "CertificateManager": "acm",
     "ACMPrivateCA": "acm-pca",
     "AWSShield_20160616": "shield",
+    "VerifiedPermissions": "verifiedpermissions",
+    "AWSFMS_20180101": "fms",
     "AmazonEC2ContainerRegistry_V20150921": "ecr",   # Amazon ECR
     "AWSInsightsIndexService": "ce",   # Cost Explorer
     "AWSEC2InstanceConnectService": "eic",
@@ -1414,6 +1417,8 @@ class AwsWireRouter:
             return "agentcore"   # AgentCore data plane called without SigV4 (Bearer-JWT MCP / A2A clients, agent-card GET): core/bedrock_agents_core authenticates it
         if path.startswith("/_vyomi/kb/"):   # Vyomi extension: RAG Studio inspect API (core/bedrock_agents_core.inspect_dispatch)
             return "bedrock"
+        if path.startswith("/service/AWSFMS_20180101/"):
+            return "fms"                   # Firewall Manager rpc-v2-cbor
         if path.startswith("/service/" + cw.TARGET_PREFIX + "/") or lheaders.get("smithy-protocol") == "rpc-v2-cbor":
             return "cloudwatch"            # CloudWatch rpc-v2-cbor (the default protocol of current SDKs)
         from core import identity_core as _idc   # Cognito user pools / Cognito Identity / WAFv2 (moto engines) + the pool JWKS GET
@@ -2028,6 +2033,35 @@ class AwsWireRouter:
         from core import signer_core
         return signer_core.dispatch(self.s3, method, path, body, query=query, persist=persist, lambda_cscs=lambda_cscs)
 
+    def _securitylake_source(self, name):
+        """Security Lake ingestion inputs: the CloudTrail LookupEvents ring and the Security Hub ASFF findings of this simulator."""
+        if name == "CLOUD_TRAIL_MGMT":
+            return list(self.trail_events)
+        if name == "SH_FINDINGS":
+            from core import secscan_core as _sc
+            bag = self.secscan_bag()
+            if not _sc._state(bag)["hub"]["enabled"]:
+                return []
+            return _sc.hub_findings(bag, self.secscan_posture(), self.secscan_threats())
+        return []
+
+    def _fms_accounts(self):
+        """The simulated AWS Organization's active accounts for Firewall Manager scope (None when no organization exists)."""
+        o = self.iam.extras.get("org")
+        if not o:
+            return None
+        return [{"id": a["id"], "parent": a.get("parent"), "mgmt": a["id"] == o["master_account_id"], "active": a.get("status", "ACTIVE") == "ACTIVE"}
+                for a in o["accounts"].values()]
+
+    def _fms_resources(self, rtype):
+        """Resource ids of a type the simulator holds in the management account (security groups, instances); other types are not modelled."""
+        inv = self.secscan_inventory()
+        if rtype == "AWS::EC2::SecurityGroup":
+            return [g["id"] for g in inv["sgs"] if g.get("id")]
+        if rtype == "AWS::EC2::Instance":
+            return [i["id"] for i in inv["instances"] if i.get("id")]
+        return []
+
     def secscan_serve(self, svc, method, path, body: bytes) -> dict:
         from core import secscan_core as _sc
         bag = self.secscan_bag()
@@ -2452,6 +2486,19 @@ class AwsWireRouter:
 
         if svc in ("macie2", "detective", "auditmanager", "signer"):
             return self._data_governance_serve(svc, method, path, query or {}, bytes(body))
+
+        if svc == "verifiedpermissions":
+            from core import verifiedpermissions_core as _avp
+            return _avp.handle(self.s3, lheaders.get("x-amz-target", "") or "", bytes(body))
+
+        if svc == "securitylake":
+            from core import securitylake_core as _sl
+            _rm = _CRED_RE_REGION.search(lheaders.get("authorization", "") or "")
+            return _sl.handle(self.s3, method, path, query or {}, bytes(body), _rm.group(1) if _rm else "us-east-1", self._securitylake_source)
+
+        if svc == "fms":
+            from core import fms_core as _fms
+            return _fms.handle(self.s3, method, path, lheaders, bytes(body), self._fms_accounts, self._fms_resources)
 
         if svc == "budgets":
             from core import aws_governance_core as _gov

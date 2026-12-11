@@ -196,6 +196,24 @@
      "config"
     ],
     "floor": 95
+   },
+   "verifiedpermissions": {
+    "catalog": [
+     "verifiedpermissions"
+    ],
+    "floor": 100
+   },
+   "securitylake": {
+    "catalog": [
+     "securitylake"
+    ],
+    "floor": 100
+   },
+   "fms": {
+    "catalog": [
+     "fms"
+    ],
+    "floor": 100
    }
   },
   "gcp": {

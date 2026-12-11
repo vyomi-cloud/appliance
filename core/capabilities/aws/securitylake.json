@@ -1,0 +1,81 @@
+{
+ "$doc": "Vyomi capability registry \u2014 Amazon Security Lake (core/securitylake_core.py via AwsWireRouter, rest-json, signing name securitylake; state in the S3 account bag, data in the simulator S3). See s3.json for the contract.",
+ "securitylake.lake": {
+  "title": "Data lakes per Region (real S3 bucket), AWS log sources, custom log sources, ListLogSources, GetDataLakeSources with collection status, delegated administrator, organization configuration, exception subscription",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Single account; the data lake is a bucket aws-security-data-lake-<region>-<id> in the simulator S3, with encryption / lifecycle / replication settings stored and echoed (not applied). Glue crawlers, databases and tables named by a custom source are ARNs only: nothing is crawled and Athena / Lake Formation queries are not simulated. DeleteDataLake leaves the bucket in place. No cross-Region replication happens.",
+   "The simulator generates no network traffic: VPC_FLOW (and ROUTE53, LAMBDA_EXECUTION, S3_DATA, EKS_AUDIT, WAF) hold data only for records submitted through the Vyomi-only POST /vyomi/securitylake/records call. CLOUD_TRAIL_MGMT (from the CloudTrail LookupEvents ring, management-style API calls the simulator served) and SH_FINDINGS (from Security Hub ASFF findings) are ingested for real."
+  ],
+  "api": [
+   "CreateDataLake",
+   "UpdateDataLake",
+   "ListDataLakes",
+   "DeleteDataLake",
+   "CreateAwsLogSource",
+   "DeleteAwsLogSource",
+   "CreateCustomLogSource",
+   "DeleteCustomLogSource",
+   "ListLogSources",
+   "GetDataLakeSources",
+   "RegisterDataLakeDelegatedAdministrator",
+   "DeregisterDataLakeDelegatedAdministrator",
+   "CreateDataLakeOrganizationConfiguration",
+   "GetDataLakeOrganizationConfiguration",
+   "DeleteDataLakeOrganizationConfiguration",
+   "CreateDataLakeExceptionSubscription",
+   "GetDataLakeExceptionSubscription",
+   "UpdateDataLakeExceptionSubscription",
+   "DeleteDataLakeExceptionSubscription",
+   "ListDataLakeExceptions",
+   "TagResource",
+   "UntagResource",
+   "ListTagsForResource"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_security_extras.py"
+  ]
+ },
+ "securitylake.ocsf": {
+  "title": "OCSF-normalised data: CloudTrail management events (API Activity 6003) and Security Hub findings (Security Finding 2001) written to the lake bucket as Parquet (JSON lines without a Parquet engine); VPC flow lines and custom-source OCSF documents via the Vyomi records call",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Objects use the real layout aws/<SOURCE>/<version>/region=<r>/accountId=<a>/eventDay=<YYYYMMDD>/<id>.gz.parquet (custom: ext/<name>/...). The Parquet schema is flat: OCSF scalars are typed columns, nested OCSF objects are JSON strings, not Parquet structs. Without a synchronous Parquet writer (Nano, or no pyarrow) the same rows are stored as .json lines. Ingestion is incremental (cursor per source) and runs when a source is enabled and on POST /vyomi/securitylake/ingest. OCSF mapping is Vyomi's subset of AWS's: not field-for-field identical to Security Lake's own."
+  ],
+  "api": [
+   "CreateAwsLogSource"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_security_extras.py"
+  ]
+ },
+ "securitylake.subscribers": {
+  "title": "Subscribers (S3 / Lake Formation access, source subscriptions, tags) and subscriber notification configuration",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "A subscriber record, role ARN and (for Lake Formation) a resource-share ARN are produced, but no IAM role, RAM share or Lake Formation grant exists and no SQS queue or HTTPS call is made: a notification configuration is stored and an endpoint is returned, nothing is delivered. The subscriber principal is not given access to the bucket."
+  ],
+  "api": [
+   "CreateSubscriber",
+   "GetSubscriber",
+   "ListSubscribers",
+   "UpdateSubscriber",
+   "DeleteSubscriber",
+   "CreateSubscriberNotification",
+   "UpdateSubscriberNotification",
+   "DeleteSubscriberNotification"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_security_extras.py"
+  ]
+ }
+}

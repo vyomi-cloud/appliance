@@ -1866,5 +1866,106 @@
       "core/acm_pca_core.py",
       "core/capabilities/aws/acm-pca.json"
     ]
+  },
+  "verifiedpermissions": {
+    "title": "Amazon Verified Permissions",
+    "summary": "Vyomi implements the Verified Permissions API in its own core and evaluates every authorization request with the real Cedar engine.",
+    "wire": [
+      "Verified Permissions JSON 1.0 (VerifiedPermissions)"
+    ],
+    "offline": {
+      "kind": "inhouse",
+      "tech": [
+        "core/verifiedpermissions_core.py"
+      ],
+      "notes": "Decisions come from cedarpy (the Rust Cedar engine, Apache-2.0); the store, policy, template, schema and identity-source records are Vyomi's."
+    },
+    "nano": {
+      "kind": "inhouse",
+      "tech": [
+        "core/verifiedpermissions_core.py in Pyodide"
+      ],
+      "notes": "Same core in the tab; Cedar runs as WebAssembly (core/cedar_wasm_shim.py, wasm/cedar/). Without that module loaded, authorization calls fail rather than guess."
+    },
+    "differs": [
+      "Token signatures are not verified; STRICT validation is syntax-only under Nano.",
+      "Policy store encryption is not enforced."
+    ],
+    "notInScope": [
+      "Real IdP trust (JWKS) for tokens",
+      "Entity store (none in the real service either)"
+    ],
+    "sources": [
+      "core/verifiedpermissions_core.py",
+      "core/capabilities/aws/verifiedpermissions.json"
+    ]
+  },
+  "securitylake": {
+    "title": "Amazon Security Lake",
+    "summary": "Vyomi implements the Security Lake API in its own core and writes OCSF-normalised CloudTrail and Security Hub data into a real bucket of the simulator S3.",
+    "wire": [
+      "Security Lake rest-json (/v1/datalake, /v1/subscribers)"
+    ],
+    "offline": {
+      "kind": "inhouse",
+      "tech": [
+        "core/securitylake_core.py"
+      ],
+      "notes": "Parquet objects come from the pyarrow writer hook (core/parquet_pyarrow.py)."
+    },
+    "nano": {
+      "kind": "inhouse",
+      "tech": [
+        "core/securitylake_core.py in Pyodide"
+      ],
+      "notes": "Same core in the tab; without a synchronous Parquet writer the rows are stored as JSON lines."
+    },
+    "differs": [
+      "No network traffic is generated, so VPC flow, Route 53, Lambda, S3 data, EKS and WAF sources hold only submitted records.",
+      "Nested OCSF objects are JSON strings in the Parquet columns."
+    ],
+    "notInScope": [
+      "Glue crawling and Athena",
+      "Lake Formation grants",
+      "Subscriber notification delivery",
+      "Cross-Region replication"
+    ],
+    "sources": [
+      "core/securitylake_core.py",
+      "core/capabilities/aws/securitylake.json"
+    ]
+  },
+  "fms": {
+    "title": "AWS Firewall Manager",
+    "summary": "Vyomi implements the Firewall Manager API in its own core: administrator, security policies and compliance across the simulated Organization's accounts.",
+    "wire": [
+      "Firewall Manager JSON 1.1 (AWSFMS_20180101)",
+      "Firewall Manager rpc-v2-cbor"
+    ],
+    "offline": {
+      "kind": "inhouse",
+      "tech": [
+        "core/fms_core.py"
+      ],
+      "notes": "Account scope comes from the simulated Organizations; resources from the simulated EC2 security-group and instance inventory."
+    },
+    "nano": {
+      "kind": "inhouse",
+      "tech": [
+        "core/fms_core.py in Pyodide"
+      ],
+      "notes": "Same core in the tab; the in-browser Organizations state supplies the accounts."
+    },
+    "differs": [
+      "Policies are stored and evaluated, never deployed to member accounts."
+    ],
+    "notInScope": [
+      "Deploying web ACLs, Shield protections, security groups or firewalls",
+      "Marketplace third-party firewall onboarding"
+    ],
+    "sources": [
+      "core/fms_core.py",
+      "core/capabilities/aws/fms.json"
+    ]
   }
 }

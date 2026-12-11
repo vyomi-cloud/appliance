@@ -1,0 +1,76 @@
+{
+ "$doc": "Vyomi capability registry \u2014 AWS Firewall Manager (core/fms_core.py via AwsWireRouter, JSON 1.1 AWSFMS_20180101 and rpc-v2-cbor, signing name fms; state in the S3 account bag). See s3.json for the contract.",
+ "fms.admin": {
+  "title": "Administrator account (needs the simulated AWS Organization), admin scope, member accounts",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Requires an organization created through the simulated Organizations first, as in AWS. The admin scope is stored and returned, not used to restrict what the admin may do. No delegated-admin role or trusted-access checks."
+  ],
+  "api": [
+   "AssociateAdminAccount",
+   "PutAdminAccount",
+   "DisassociateAdminAccount",
+   "GetAdminAccount",
+   "GetAdminScope",
+   "ListAdminAccountsForOrganization",
+   "ListAdminsManagingAccount",
+   "ListMemberAccounts"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_security_extras.py"
+  ]
+ },
+ "fms.policies": {
+  "title": "Security policies of every type (WAF, WAFV2, Shield Advanced, security groups, Network Firewall, DNS Firewall, third-party, NACL) with scope, validation, update tokens; compliance status per member account; applications / protocols lists; resource sets; notification channel; tags",
+  "level": {
+   "nano": "limited",
+   "offline": "limited"
+  },
+  "limitations": [
+   "Firewall Manager DEPLOYS NOTHING: no web ACL, Shield protection, security group, firewall or DNS firewall is created or changed in any account. Policies are stored and evaluated. Compliance covers the in-scope accounts of the simulated Organization; the simulator's resources (EC2 security groups and instances) belong to the management account, so other accounts and every other resource type (CloudFront, API Gateway, ALB, ...) are COMPLIANT with zero violators. Turning RemediationEnabled on flips the stored verdict to COMPLIANT; it remediates nothing.",
+   "ManagedServiceData is checked for JSON validity and its type only, not against each service's rule schema. Scope: IncludeMap / ExcludeMap by account or by the account's direct organizational unit. Grade C: error codes for update-token conflicts are unverified against real Firewall Manager."
+  ],
+  "api": [
+   "PutPolicy",
+   "GetPolicy",
+   "DeletePolicy",
+   "ListPolicies",
+   "ListComplianceStatus",
+   "GetComplianceDetail",
+   "GetViolationDetails",
+   "GetProtectionStatus",
+   "ListDiscoveredResources",
+   "PutAppsList",
+   "GetAppsList",
+   "ListAppsLists",
+   "DeleteAppsList",
+   "PutProtocolsList",
+   "GetProtocolsList",
+   "ListProtocolsLists",
+   "DeleteProtocolsList",
+   "PutResourceSet",
+   "GetResourceSet",
+   "ListResourceSets",
+   "DeleteResourceSet",
+   "ListResourceSetResources",
+   "BatchAssociateResource",
+   "BatchDisassociateResource",
+   "PutNotificationChannel",
+   "GetNotificationChannel",
+   "DeleteNotificationChannel",
+   "TagResource",
+   "UntagResource",
+   "ListTagsForResource",
+   "AssociateThirdPartyFirewall",
+   "DisassociateThirdPartyFirewall",
+   "GetThirdPartyFirewallAssociationStatus",
+   "ListThirdPartyFirewallFirewallPolicies"
+  ],
+  "tests": [
+   "tests/conformance/test_aws_security_extras.py"
+  ]
+ }
+}
