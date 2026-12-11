@@ -48,6 +48,8 @@ PE_ZG = "microsoft.network/privateendpoints/privatednszonegroups"
 PUBLIC_IP = "microsoft.network/publicipaddresses"
 DDOS_MODES = ("Enabled", "Disabled", "VirtualNetworkInherited")
 FLOWLOG = "microsoft.network/networkwatchers/flowlogs"
+WAF_TYPES = ("microsoft.network/frontdoorwebapplicationfirewallpolicies", "microsoft.network/applicationgatewaywebapplicationfirewallpolicies",
+             "microsoft.cdn/cdnwebapplicationfirewallpolicies")
 VNET = "microsoft.network/virtualnetworks"
 STORAGE = "microsoft.storage/storageaccounts"
 SQL_VNET_RULE = "microsoft.sql/servers/virtualnetworkrules"
@@ -80,6 +82,8 @@ OWN_ENGINE_PEC: set = set()
 
 BASTION_SKUS = ("Basic", "Standard", "Developer", "Premium")
 FIREWALL_TIERS = ("Basic", "Standard", "Premium")
+RCG_PER_POLICY_MAX = 50        # documented Azure Firewall Policy limits (rule collection groups / rules per policy)
+RULES_PER_POLICY_MAX = 20000
 FLOWLOG_VERSIONS = (1, 2)
 
 
@@ -93,7 +97,7 @@ def _err(status: int, code: str, message: str) -> dict:
 
 def handles(full_type: str) -> bool:
     ft = full_type.lower()
-    return ft in (PE, PE_ZG, PUBLIC_IP, BASTION, FIREWALL, POLICY, POLICY_RCG, DDOS, FLOWLOG, VNET, STORAGE, COSMOS, SQL_VNET_RULE) or ft.endswith(PEC_SUFFIX)
+    return ft in (PE, PE_ZG, PUBLIC_IP, BASTION, FIREWALL, POLICY, POLICY_RCG, DDOS, FLOWLOG, VNET, STORAGE, COSMOS, SQL_VNET_RULE) or ft in WAF_TYPES or ft.endswith(PEC_SUFFIX)
 
 
 # ── helpers ────────────────────────────────────────────────────────────────────────────
@@ -223,6 +227,13 @@ def validate(state: dict, full_type: str, rid: str, payload: dict, existing: dic
         return _validate_policy(state, rid, payload, props)
     if ft == POLICY_RCG:
         return _validate_rcg(state, rid, props)
+    if ft in WAF_TYPES:
+        try:
+            from core import azure_waf_core as _waf
+        except ImportError:
+            import azure_waf_core as _waf  # type: ignore
+        msg = _waf.validate_managed_rules(props)
+        return _err(400, "InvalidWafPolicy", msg) if msg else None
     if ft == FLOWLOG:
         return _validate_flowlog(state, rid, payload, props, existing)
     if ft == VNET:
@@ -438,11 +449,34 @@ def _validate_policy(state, rid, payload, props):
             return _err(400, "InvalidResourceReference", f"Base policy {base} was not found.")
         if base.lower() == rid.lower():
             return _err(400, "FirewallPolicyCannotInheritItself", "A firewall policy cannot be its own base policy.")
+        seen, cur = {rid.lower()}, bp
+        while cur is not None:                                   # a base chain must not loop back to this policy; Azure also caps the depth
+            if cur["id"].lower() in seen:
+                return _err(400, "FirewallPolicyBasePolicyLoop", "The base policy chain would form a cycle.")
+            seen.add(cur["id"].lower())
+            nb = _ref((cur.get("properties") or {}).get("basePolicy"))
+            cur = state.get(nb.lower()) if nb else None
+        if len(seen) > 4:
+            return _err(400, "FirewallPolicyBasePolicyDepthExceeded", "A firewall policy can inherit through at most 3 base policies.")
     tint = props.get("threatIntelMode")
     if tint is not None and tint not in ("Alert", "Deny", "Off"):
         return _err(400, "InvalidThreatIntelMode", "threatIntelMode must be Alert, Deny or Off.")
     if tier != "Premium" and (props.get("intrusionDetection") or {}).get("mode") not in (None, "Off"):
         return _err(400, "FirewallPolicyIdpsRequiresPremium", "Intrusion detection (IDPS) requires the Premium tier.")
+    idps = props.get("intrusionDetection") or {}
+    if idps.get("mode") not in (None, "Off", "Alert", "Deny"):
+        return _err(400, "InvalidIdpsMode", "intrusionDetection.mode must be Off, Alert or Deny.")
+    icfg = idps.get("configuration") or {}
+    for o in icfg.get("signatureOverrides") or []:
+        if not str(o.get("id") or "").isdigit() or o.get("mode") not in ("Off", "Alert", "Deny"):
+            return _err(400, "InvalidIdpsSignatureOverride", "Each signatureOverrides entry needs a numeric id and mode Off, Alert or Deny.")
+    for b in icfg.get("bypassTraffic") or []:
+        if str(b.get("protocol") or "ANY").upper() not in ("ANY", "TCP", "UDP", "ICMP"):
+            return _err(400, "InvalidIdpsBypass", f"bypassTraffic '{b.get('name')}' protocol must be ANY, TCP, UDP or ICMP.")
+        if not (b.get("sourceAddresses") or b.get("sourceIpGroups")) or not (b.get("destinationAddresses") or b.get("destinationIpGroups")):
+            return _err(400, "InvalidIdpsBypass", f"bypassTraffic '{b.get('name')}' needs source and destination addresses or IP groups.")
+        if not b.get("destinationPorts"):
+            return _err(400, "InvalidIdpsBypass", f"bypassTraffic '{b.get('name')}' needs destinationPorts.")
     return None
 
 
@@ -458,7 +492,49 @@ def _validate_rcg(state, rid, props):
         if sib.get("_type", "").lower() == POLICY_RCG and sib.get("id", "").lower().startswith(parent_id.lower() + "/") and sib.get("id", "").lower() != rid.lower():
             if (sib.get("properties") or {}).get("priority") == pr:
                 return _err(400, "FirewallPolicyRuleCollectionGroupPriorityDuplicate", f"Another rule collection group in this policy already uses priority {pr}.")
-    return _validate_rule_collections(props.get("ruleCollections"), "ruleCollections")
+    siblings = [x for x in state.values() if x.get("_type", "").lower() == POLICY_RCG and x.get("id", "").lower().startswith(parent_id.lower() + "/")
+                and x.get("id", "").lower() != rid.lower()]
+    if len(siblings) >= RCG_PER_POLICY_MAX:
+        return _err(400, "FirewallPolicyRuleCollectionGroupLimitExceeded", f"A firewall policy can have at most {RCG_PER_POLICY_MAX} rule collection groups.")
+    e = _validate_rule_collections(props.get("ruleCollections"), "ruleCollections")
+    if e:
+        return e
+    tier = ((parent.get("properties") or {}).get("sku") or {}).get("tier") or "Standard"
+    total = sum(len(c.get("rules") or []) for sg in siblings for c in (sg.get("properties") or {}).get("ruleCollections") or [])
+    for c in props.get("ruleCollections") or []:
+        ctype = c.get("ruleCollectionType")
+        act = (c.get("action") or {}).get("type")
+        if ctype not in ("FirewallPolicyNatRuleCollection", "FirewallPolicyFilterRuleCollection"):
+            return _err(400, "InvalidRuleCollectionType", f"Rule collection '{c.get('name')}' ruleCollectionType must be FirewallPolicyNatRuleCollection or FirewallPolicyFilterRuleCollection.")
+        if ctype == "FirewallPolicyNatRuleCollection" and act != "Dnat":
+            return _err(400, "InvalidRuleCollectionAction", f"NAT rule collection '{c.get('name')}' action.type must be Dnat.")
+        if ctype == "FirewallPolicyFilterRuleCollection" and act not in ("Allow", "Deny"):
+            return _err(400, "InvalidRuleCollectionAction", f"Filter rule collection '{c.get('name')}' action.type must be Allow or Deny.")
+        names = set()
+        for r in c.get("rules") or []:
+            total += 1
+            rn = str(r.get("name") or "").lower()
+            if rn in names:
+                return _err(400, "DuplicateRuleName", f"Rule name '{r.get('name')}' is used twice in rule collection '{c.get('name')}'.")
+            names.add(rn)
+            if (r.get("webCategories") or r.get("targetUrls")) and tier != "Premium":
+                return _err(400, "FirewallPolicyPremiumFeature", f"Rule '{r.get('name')}' uses web categories / URL filtering, which require the Premium tier.")
+            if r.get("terminateTLS") and tier != "Premium":
+                return _err(400, "FirewallPolicyPremiumFeature", f"Rule '{r.get('name')}' uses TLS inspection, which requires the Premium tier.")
+            if r.get("ruleType") == "NatRule":
+                if ctype != "FirewallPolicyNatRuleCollection":
+                    return _err(400, "InvalidRuleType", f"NatRule '{r.get('name')}' must be in a NAT rule collection.")
+                if not (r.get("translatedAddress") or r.get("translatedFqdn")) or not r.get("translatedPort"):
+                    return _err(400, "NatRuleTranslationRequired", f"NAT rule '{r.get('name')}' needs translatedAddress (or translatedFqdn) and translatedPort.")
+                if not r.get("destinationAddresses") or len(r.get("destinationAddresses")) != 1:
+                    return _err(400, "NatRuleDestinationInvalid", f"NAT rule '{r.get('name')}' destinationAddresses must be exactly one firewall public IP.")
+                if any(str(x).upper() not in ("TCP", "UDP") for x in r.get("ipProtocols") or []):
+                    return _err(400, "NatRuleProtocolInvalid", f"NAT rule '{r.get('name')}' ipProtocols can only be TCP or UDP.")
+            elif ctype == "FirewallPolicyNatRuleCollection":
+                return _err(400, "InvalidRuleType", f"Rule '{r.get('name')}' in a NAT rule collection must be a NatRule.")
+    if total > RULES_PER_POLICY_MAX:
+        return _err(400, "FirewallPolicyRuleLimitExceeded", f"A firewall policy supports at most {RULES_PER_POLICY_MAX} rules.")
+    return None
 
 
 def _validate_vnet_ddos(state, rid, props):
@@ -803,7 +879,61 @@ def ddos_protection_state(state: dict, plan_id: str) -> dict:
                 on = ds.get("protectionMode") == "Enabled"
                 out["publicIPAddresses"].append({"id": r["id"], "protectionState": "Protected" if on else "NotProtected",
                                                  "reason": "protectionMode Enabled" if on else f"protectionMode {ds.get('protectionMode')}"})
-    # a public IP inside a protected vnet inherits protection (VirtualNetworkInherited) -- reported by IP configuration subnet
+            elif ds.get("protectionMode") == "VirtualNetworkInherited":
+                st = public_ip_protection(state, r["id"])
+                if st.get("plan", "").lower() == plan["id"].lower():
+                    out["publicIPAddresses"].append({k: v for k, v in st.items() if k != "plan"} | {"id": r["id"]})
+    return out
+
+
+def _pip_vnet(state: dict, pip_id: str):
+    """Resolve the virtual network a public IP sits in through whatever IP configuration references it (NIC, firewall, bastion, application gateway,
+    NAT gateway has none). -> (vnet record, via description) or (None, why)."""
+    pid = pip_id.lower()
+    for r in state.values():
+        if not isinstance(r, dict) or r.get("_type", "").lower() == PUBLIC_IP:
+            continue
+        p = r.get("properties") or {}
+        cfgs = [c for key in ("ipConfigurations", "frontendIPConfigurations", "gatewayIPConfigurations")
+                for c in (p.get(key) or []) if isinstance(c, dict)]
+        hit = [c for c in cfgs if _ref((c.get("properties") or {}).get("publicIPAddress")).lower() == pid]
+        if not hit:
+            continue
+        subs = [_ref((c.get("properties") or {}).get("subnet")) for c in cfgs]
+        subs += [_ref((hit[0].get("properties") or {}).get("subnet"))]
+        for sid in [x for x in subs if x]:
+            _sn, vnet = _subnet(state, sid)
+            if vnet is not None:
+                return vnet, f"{r.get('type', 'resource')} {r.get('name')} (subnet {sid.rsplit('/', 1)[-1]})"
+        return None, f"associated to {r.get('type', 'resource')} {r.get('name')}, which is not deployed in a virtual network subnet (a public load balancer or NAT gateway frontend does not inherit)"
+    return None, "not associated to a NIC, firewall, bastion or application gateway"
+
+
+def public_ip_protection(state: dict, pip_id: str) -> dict:
+    """Effective DDoS protection of one public IP: Enabled/Disabled explicit, VirtualNetworkInherited resolved through the IP configuration -> subnet -> VNet."""
+    pip = state.get(pip_id.lower())
+    if pip is None or (pip.get("_type") or "").lower() != PUBLIC_IP:
+        return {"error": "public IP not found"}
+    ds = (pip.get("properties") or {}).get("ddosSettings") or {}
+    mode = ds.get("protectionMode") or "VirtualNetworkInherited"
+    out = {"id": pip["id"], "protectionMode": mode, "mitigation": "not simulated (no traffic or attack data plane)"}
+    if mode == "Enabled":
+        plan = _ref(ds.get("ddosProtectionPlan"))
+        out.update(protectionState="Protected" if plan else "NotProtected", plan=plan, reason="protectionMode Enabled" if plan else "protectionMode Enabled but no plan referenced")
+        return out
+    if mode == "Disabled":
+        out.update(protectionState="NotProtected", plan="", reason="protectionMode Disabled")
+        return out
+    vnet, via = _pip_vnet(state, pip["id"])
+    if vnet is None:
+        out.update(protectionState="NotProtected", plan="", reason=f"VirtualNetworkInherited but {via}")
+        return out
+    vp = vnet.get("properties") or {}
+    plan = _ref(vp.get("ddosProtectionPlan"))
+    if plan and vp.get("enableDdosProtection", True):
+        out.update(protectionState="Protected", plan=plan, inheritedFrom=vnet["id"], via=via, reason=f"inherits DDoS protection from virtual network {vnet['name']} through {via}")
+    else:
+        out.update(protectionState="NotProtected", plan="", inheritedFrom=vnet["id"], via=via, reason=f"virtual network {vnet['name']} has no DDoS protection plan enabled")
     return out
 
 

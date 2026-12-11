@@ -671,7 +671,7 @@
     "catalog": [
      "Microsoft.SecurityInsights"
     ],
-    "floor": 0
+    "floor": 100
    },
    "entra": {
     "catalog": "none",

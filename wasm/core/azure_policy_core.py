@@ -13,8 +13,10 @@ lessOrEquals greater greaterOrEquals``; ``field`` = type / name / location / kin
 resolved against ``properties`` (``[*]`` = any element); ``value`` with ``[parameters('p')]``;
 parameter ``defaultValue``; effects ``deny`` / ``audit`` / ``disabled``.
 
-NOT modelled (kept honest): ``count``, template functions other than ``parameters()`` /
-``field()``-free literals, ``auditIfNotExists`` / ``deployIfNotExists`` / ``modify`` / ``append``
+``count`` over an alias ending in ``[*]`` with an optional ``where`` IS evaluated.
+
+NOT modelled (kept honest): template functions other than ``parameters()`` /
+``field()``-free literals, the value-count form, ``auditIfNotExists`` / ``deployIfNotExists`` / ``modify`` / ``append``
 (these definitions evaluate as ``Unsupported`` and never block), policy initiatives (set definitions),
 exemptions, and remediation tasks.
 
@@ -24,6 +26,9 @@ from __future__ import annotations
 
 import fnmatch
 import re
+import threading
+
+_CTX = threading.local()          # the array element a ``count.where`` condition is currently evaluated against: (field prefix, element)
 
 ALLOWED_LOCATIONS_ID = "e56962a6-4747-49cd-b67b-bf8b01975c4c"
 ALLOWED_TYPES_ID = "a08ec900-254a-4555-9bf5-e42af04b5c5c"
@@ -137,6 +142,17 @@ def _resolve(field: str, res: dict):
     """-> (exists, value-or-list). ``[*]`` aliases return a list of values."""
     f = field.strip()
     low = f.lower()
+    el = getattr(_CTX, "elem", None)
+    if el is not None and low.startswith(el[0].lower() + "."):       # inside count.where: fields of the element being counted
+        cur = el[1]
+        for seg in f[len(el[0]) + 1:].split("."):
+            hit = next((k for k in cur if k.lower() == seg.lower()), None) if isinstance(cur, dict) else None
+            if hit is None and isinstance(cur, dict) and isinstance(cur.get("properties"), dict):       # ARM nests child fields under properties
+                hit, cur = next((k for k in cur["properties"] if k.lower() == seg.lower()), None), cur["properties"]
+            if hit is None:
+                return False, None
+            cur = cur[hit]
+        return True, cur
     props = res.get("properties") or {}
     if low in ("type", "name", "location", "kind", "id"):
         v = res.get(low)
@@ -240,6 +256,28 @@ _OPS = ("equals", "notEquals", "like", "notLike", "match", "matchInsensitively",
         "greater", "greaterOrEquals")
 
 
+def _count(spec, res: dict, params: dict) -> int:
+    """``count`` expression, field form: {"field": "<alias>[*]", "where": <condition>} -> number of array elements satisfying ``where``."""
+    if not isinstance(spec, dict) or not isinstance(spec.get("field"), str) or not spec["field"].endswith("[*]"):
+        raise Unsupported("count (only the field form over an alias ending in [*] is evaluated)")
+    exists, vals = _resolve(spec["field"], res)
+    if not exists:
+        return 0
+    n = 0
+    for e in vals if isinstance(vals, list) else [vals]:
+        if "where" not in spec:
+            n += 1
+            continue
+        prev = getattr(_CTX, "elem", None)
+        _CTX.elem = (spec["field"], e)
+        try:
+            if eval_condition(spec["where"], res, params):
+                n += 1
+        finally:
+            _CTX.elem = prev
+    return n
+
+
 def eval_condition(cond, res: dict, params: dict) -> bool:
     if not isinstance(cond, dict):
         raise Unsupported("condition")
@@ -252,7 +290,9 @@ def eval_condition(cond, res: dict, params: dict) -> bool:
     op = next((o for o in _OPS if o in cond), None)
     if op is None:
         raise Unsupported("condition operator")
-    if "count" in cond or isinstance(cond.get("field"), dict):
+    if "count" in cond:
+        return _cmp(op.lower(), _count(cond["count"], res, params), _subst(cond[op], params))
+    if isinstance(cond.get("field"), dict):
         raise Unsupported("count")
     rhs = _subst(cond[op], params)
     if "field" in cond:

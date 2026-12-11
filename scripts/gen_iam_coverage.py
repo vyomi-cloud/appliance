@@ -4,6 +4,7 @@
     python3 scripts/gen_iam_coverage.py                 # regenerate wasm/iam-coverage.json + docs/architecture/v4.0/IAM-COVERAGE.md
     python3 scripts/gen_iam_coverage.py --check         # exit 1 if either is stale (CI / tests/conformance/test_iam_onboarding_gate.py)
     python3 scripts/gen_iam_coverage.py --bump-floors   # raise each service floor in core/iam_catalog/service_map.json to the current floor(%)
+    python3 scripts/gen_iam_coverage.py --bump-floors --only sentinel   # ...for one service id only (no drift on the others)
 
 Inputs: wasm/service-inventory.json (the services), core/iam_catalog/service_map.json (THE mapping service -> catalog slice(s) + floor),
 core/iam_catalog/<cloud>/*.json (catalog), core/iam_engine/map_{aws,gcp,azure}.py (request maps).
@@ -185,7 +186,10 @@ def main(argv):
     doc = build()
     if "--bump-floors" in argv:
         m = _j("core", "iam_catalog", "service_map.json")
+        only = argv[argv.index("--only") + 1] if "--only" in argv else None
         for r in doc["services"]:
+            if only and r["id"] != only:
+                continue
             e = m["services"][r["cloud"]][r["id"]]
             if r["mapped_pct"] is not None and math.floor(r["mapped_pct"]) > e.get("floor", 0):
                 e["floor"] = math.floor(r["mapped_pct"])

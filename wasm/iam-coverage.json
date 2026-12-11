@@ -18,7 +18,7 @@
    "services": 33,
    "enforceable": 28,
    "catalog_none": 1,
-   "permissions": 11605
+   "permissions": 11614
   }
  },
  "services": [
@@ -1131,9 +1131,9 @@
    "catalog": [
     "Microsoft.SecurityInsights"
    ],
-   "permissions": 30,
+   "permissions": 39,
    "mapped_pct": 100.0,
-   "floor": 0,
+   "floor": 100,
    "enforceable": true
   },
   {
