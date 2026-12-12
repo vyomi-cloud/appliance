@@ -1,3 +1,20 @@
+### Upstream watch — 2026-12-12T00:44:14+00:00
+
+Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**7 change(s), 7 actionable.**
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.delete
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.list
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.update
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.executeSqlReadOnly
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.start
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.stop
+- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.projects.instances.reconcileNetworking
+
+Sources that failed this run (5): maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-11T23:44:13+00:00
 
 Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,20 +3015,3 @@ Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - 🔧 `operation-added` AWS rds: new operation DeleteDBClusterGroupAutomatedBackup
 - 🔧 `operation-added` AWS rds: new operation DeleteDBClusterGroupSnapshot
 - 🔧 `operation-added` AWS rds: new operation DeleteDataGroup
-- 🔧 `operation-added` AWS rds: new operation DescribeBranches
-- 🔧 `operation-added` AWS rds: new operation DescribeDBClusterGroupAutomatedBackupMembers
-- 🔧 `operation-added` AWS rds: new operation DescribeDBClusterGroupAutomatedBackups
-- 🔧 `operation-added` AWS rds: new operation DescribeDBClusterGroupSnapshots
-- 🔧 `operation-added` AWS rds: new operation DescribeDBClusterGroups
-- 🔧 `operation-added` AWS rds: new operation DescribeDBClusterSnapshotDataGroups
-- 🔧 `operation-added` AWS rds: new operation DescribeDataGroupRestoreWindows
-- 🔧 `operation-added` AWS rds: new operation DescribeDataGroups
-- 🔧 `operation-added` AWS rds: new operation ModifyDBClusterGroup
-- 🔧 `operation-added` AWS rds: new operation ModifyDataGroup
-- 🔧 `operation-added` AWS rds: new operation MoveDataGroup
-- 🔧 `operation-added` AWS rds: new operation RemoveDBClusterFromDBClusterGroup
-- 🔧 `operation-added` AWS rds: new operation RestoreDBClusterGroupFromSnapshot
-- 🔧 `operation-added` AWS rds: new operation RestoreDBClusterGroupToPointInTime
-- 🔧 `operation-added` AWS rds: new operation ResyncIntegration
-- 🔧 `operation-changed` AWS rds: operation CreateCustomDBEngineVersion changed
-- 🔧 `operation-changed` AWS rds: operation CreateIntegration changed
