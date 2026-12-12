@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-12T05:44:26+00:00
+
+Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (4): maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-12T04:44:24+00:00
 
 Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,20 +3008,3 @@ Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 ### Upstream watch — 2026-12-03T00:37:51+00:00
-
-Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**2 change(s), 0 actionable.**
-- · `announcement` Google Kubernetes Engine: Feature (December 02, 2026) ([link](https://docs.cloud.google.com/release-notes#December_02_2026))
-- · `release` pypi:azure-storage-queue: 12.18.1 → 12.18.2
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-02T23:37:50+00:00
-
-Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**2 change(s), 0 actionable.**
-- · `spec-commit` Azure cognitiveservices: [Content Safety] Publish Agent Hooks-native Unified Moderate data-plane preview (#48236) ([link](https://github.com/Azure/azure-rest-api-specs/commit/eb224a9da764caf1967491a352a9624419ca1557))
-- · `spec-commit` Azure storage: [Storage] Java Queue Typespec Migration (#48204) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6effbf8a7346cd777b33b8023c33f15a93a01822))
-
