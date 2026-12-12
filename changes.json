@@ -1,11 +1,144 @@
 {
- "at": "2026-12-12T13:44:30+00:00",
+ "at": "2026-12-12T14:44:31+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.delete:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed",
+   "detail": {
+    "params": [
+     "certificateBundle",
+     "instance",
+     "project"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "DELETE",
+    "deprecated": false
+   },
+   "actionable": false
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.list:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.list removed",
+   "detail": {
+    "params": [
+     "instance",
+     "project"
+    ],
+    "request": "",
+    "response": "ListCustomerManagedCertificatesResponse",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": false
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.update:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.update removed",
+   "detail": {
+    "params": [
+     "certificateBundle",
+     "instance",
+     "project"
+    ],
+    "request": "UpdateCustomerManagedCertificateRequest",
+    "response": "Operation",
+    "http": "PATCH",
+    "deprecated": false
+   },
+   "actionable": false
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.executeSqlReadOnly:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed",
+   "detail": {
+    "params": [
+     "instance",
+     "location",
+     "project"
+    ],
+    "request": "ExecuteSqlReadOnlyPayload",
+    "response": "SqlInstancesExecuteSqlReadOnlyResponse",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.start:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.instances.start removed",
+   "detail": {
+    "params": [
+     "instance",
+     "location",
+     "project"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.stop:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.instances.stop removed",
+   "detail": {
+    "params": [
+     "instance",
+     "location",
+     "project"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-removed",
+   "key": "gcp:sqladmin/v1beta4:sql.projects.instances.reconcileNetworking:removed",
+   "title": "GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed",
+   "detail": {
+    "params": [
+     "instance",
+     "project"
+    ],
+    "request": "SqlInstancesReconcileNetworkingRequest",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  }
+ ],
  "errors": [
   "maven/software.amazon.awssdk:sqs: The read operation timed out",
-  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
-  "maven/com.azure:azure-cosmos: The read operation timed out",
-  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out"
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
+  "maven/com.azure:azure-data-appconfiguration: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
  ]
 }
