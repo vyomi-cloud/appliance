@@ -1,3 +1,20 @@
+### Upstream watch — 2026-12-12T01:44:11+00:00
+
+Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**7 change(s), 4 actionable.**
+- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed
+- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.start removed
+- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.stop removed
+- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed
+- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed
+- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.list removed
+- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.update removed
+
+Sources that failed this run (5): maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-12T00:44:14+00:00
 
 Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,20 +3015,3 @@ Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 
 Sources that failed this run (3): maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out
 
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-02T18:37:47+00:00
-
-Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**37 change(s), 34 actionable.**
-- 🔧 `operation-added` AWS rds: new operation AddDBClusterToDBClusterGroup
-- 🔧 `operation-added` AWS rds: new operation CreateBranch
-- 🔧 `operation-added` AWS rds: new operation CreateDBClusterGroup
-- 🔧 `operation-added` AWS rds: new operation CreateDBClusterGroupSnapshot
-- 🔧 `operation-added` AWS rds: new operation CreateDataGroup
-- 🔧 `operation-added` AWS rds: new operation DeleteBranch
-- 🔧 `operation-added` AWS rds: new operation DeleteDBClusterGroup
-- 🔧 `operation-added` AWS rds: new operation DeleteDBClusterGroupAutomatedBackup
-- 🔧 `operation-added` AWS rds: new operation DeleteDBClusterGroupSnapshot
-- 🔧 `operation-added` AWS rds: new operation DeleteDataGroup
