@@ -898,7 +898,7 @@ def _dispatch(store, method, path, query, body, resolver, vuln=None, kms=None, c
         pod_spec = b.get("podSpec") or {"containers": [{"image": i} for i in b.get("images") or []]}
         cdoc = {"binaryAuthorization": {"evaluationMode": "PROJECT_SINGLETON_POLICY_ENFORCE"}}
         r = gke_admit(store, project, loc or "-", cl or "-", cdoc, b.get("namespace") or "default", b.get("serviceAccount") or "default", b.get("podName") or "pod",
-                      pod_spec, b.get("annotations") or {}, resolver, kms, record=bool(b.get("record")))
+                      pod_spec, b.get("annotations") or {}, resolver, kms, record=b.get("record") is not False)   # decisions are logged unless the caller passes "record": false (a pure what-if)
         return _json(200, r)
     if rest == "continuousValidation":
         if method == "GET" and not verb:

@@ -639,7 +639,7 @@ def _h_run_service(ev, m, q, b, h):
 
 def _h_function(ev, m, q, b, h):
     _locs(ev, m.group(2), "a function")
-    sc = b.get("serviceConfig") or {}
+    sc = b.get("serviceConfig") or {k: b[k] for k in ("ingressSettings", "vpcConnector") if k in b}   # v2 nests them; v1 CloudFunction is flat
     ev.value("cloudfunctions.allowedIngressSettings", sc.get("ingressSettings") or "ALLOW_ALL", "ingress setting '%s' is not allowed" % (sc.get("ingressSettings") or "ALLOW_ALL"))
     ev.boolean("cloudfunctions.requireVPCConnector", "the function must use a Serverless VPC Access connector.", not (sc.get("vpcConnector") or ""))
 
@@ -730,7 +730,7 @@ _ROUTES = [
     (("POST",), r"^/v1/projects/([^/]+)/secrets/?$", _h_secret, ("secretmanager.googleapis.com/Secret", "CREATE")),
     (("POST",), r"^/v2/projects/([^/]+)/locations/([^/]+)/services/?$", _h_run_service, ("run.googleapis.com/Service", "CREATE")),
     (("PATCH",), r"^/v2/projects/([^/]+)/locations/([^/]+)/services/([^/]+)/?$", _h_run_service, ("run.googleapis.com/Service", "UPDATE")),
-    (("POST",), r"^/v2/projects/([^/]+)/locations/([^/]+)/functions/?$", _h_function, ("cloudfunctions.googleapis.com/CloudFunction", "CREATE")),
+    (("POST",), r"^/v[12]/projects/([^/]+)/locations/([^/]+)/functions/?$", _h_function, ("cloudfunctions.googleapis.com/CloudFunction", "CREATE")),
     (("POST",), r"^/v1/projects/([^/]+)/serviceAccounts/?$", _h_sa_create, None),
     (("POST",), r"^/v1/projects/([^/]+)/serviceAccounts/([^/]+)/keys/?$", _h_sa_key, None),
     (("POST",), r"^/v1/projects/([^/]+)/serviceAccounts/([^/]+)/keys:upload$", _h_sa_key_upload, None),
@@ -759,7 +759,24 @@ def _gcs_wide(ev, path, headers):
                  "HMAC-signed requests are not allowed", ("ALL_HMAC_SIGNED_REQUESTS",))
 
 
+_INT64_KEY = re.compile(r"(?:Gb|Gib|Mb|Mib|Kb|Count|Size|Seconds|Concurrency|Port|Days|Bytes|Replicas|Instances)$|^(?:size|count|port|ttl|capacity)$", re.I)
+_INT64_VAL = re.compile(r"^-?\d{1,18}$")
+
+
+def _int64ify(v, key=""):
+    """REST clients emit int64 as a JSON string (\"sizeGb\": \"500\"); the CEL a custom constraint runs sees the typed proto field, so
+    `resource.sizeGb > 100` must treat \"500\" as 500. Only int64-looking field names are coerced, never names / ids / labels."""
+    if isinstance(v, dict):
+        return {k: _int64ify(x, str(k)) for k, x in v.items()}
+    if isinstance(v, list):
+        return [_int64ify(x, key) for x in v]
+    if isinstance(v, str) and _INT64_VAL.match(v) and _INT64_KEY.search(key):
+        return int(v)
+    return v
+
+
 def _custom_checks(ev, rtype, mtype, resource, fullname):
+    resource = _int64ify(resource)
     store = ev.store
     for short, c in sorted(_custom(store).items()):
         if rtype not in c.get("resourceTypes", []) or mtype not in c.get("methodTypes", []):

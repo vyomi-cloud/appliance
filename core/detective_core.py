@@ -30,6 +30,11 @@ SEV = {"CRITICAL": "CRITICAL", "HIGH": "HIGH", "MEDIUM": "MEDIUM", "LOW": "LOW",
 _RANK = ["INFORMATIONAL", "LOW", "MEDIUM", "HIGH", "CRITICAL"]
 
 
+def _inv_id():
+    """Detective InvestigationId is exactly 21 digits (botocore: min 21, max 21, ^[0-9]+$)."""
+    return "%021d" % (uuid.uuid4().int % 10 ** 21)
+
+
 class _Err(Exception):
     def __init__(self, code, msg, status=400):
         self.code, self.msg, self.status = code, msg, status
@@ -219,7 +224,7 @@ def _route(b, method, path, p, threats, q=None):
         etype, name = _entity(p.get("EntityArn"))
         rel = [t for t in (threats() if threats else []) if t.get("actor") == name or name in str(t.get("resource", ""))]
         sev = _sev_of(rel)
-        iid = uuid.uuid4().hex[:17]
+        iid = _inv_id()
         now = _iso()
         g["investigations"][iid] = {"InvestigationId": iid, "GraphArn": g["Arn"], "EntityArn": p["EntityArn"], "EntityType": etype, "CreatedTime": now,
                                     "ScopeStartTime": p.get("ScopeStartTime") or now, "ScopeEndTime": p.get("ScopeEndTime") or now, "Status": "SUCCESSFUL",
@@ -292,7 +297,7 @@ def _route(b, method, path, p, threats, q=None):
             name = str(arn).rsplit("/", 1)[-1].rsplit(":", 1)[-1]
             rel = [t for t in (threats() if threats else []) if _match_entity(t, arn, name)]
             etype, subject = "ARN", arn
-        iid = uuid.uuid4().hex[:17]
+        iid = _inv_id()
         now = _iso()
         g["investigations"][iid] = {"InvestigationId": iid, "GraphArn": g["Arn"], "EntityArn": subject, "EntityType": etype, "CreatedTime": now, "ScopeStartTime": now,
                                     "ScopeEndTime": now, "Status": "SUCCESSFUL", "Severity": _sev_of(rel), "State": "ACTIVE", "indicators": _indicators(rel)}

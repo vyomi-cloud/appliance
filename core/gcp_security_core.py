@@ -495,6 +495,13 @@ def _armor_insert(g, s, project, data):
 def _pnum(x):
     """projects/{id|number} (or bare) -> 12-digit project number string (the form perimeters store)."""
     s = str(x or "").replace("projects/", "")
+    try:   # the GCP space's own project: id, real number (Resource Manager) and the legacy pseudo-numbers are ONE project
+        from core import gcp_project as _gp
+        n = _gp.number_of(s)
+        if n:
+            return n
+    except Exception:
+        pass
     if s.isdigit():
         return s
     try:
@@ -505,6 +512,14 @@ def _pnum(x):
         except ImportError:
             return s
     return project_number(s)
+
+
+def _own_project_form(r):
+    try:
+        from core import gcp_project as _gp
+        return bool(_gp.number_of(r))
+    except Exception:
+        return False
 
 
 def eval_access_level(level, ctx, levels, _seen=None):
@@ -696,7 +711,7 @@ def _validate_perimeter(st, policy_id, body):
         if not cfg:
             continue
         for r in cfg.get("resources") or []:
-            if not re.match(r"^projects/\d+$", r):
+            if not re.match(r"^projects/\d+$", r) and not _own_project_form(r):   # the space's own project may also be written as projects/{project_id}
                 raise _Err(400, "INVALID_ARGUMENT", "%s.resources: '%s' must be projects/{project_number}." % (label, r))
         for svc in cfg.get("restrictedServices") or []:
             if not re.match(r"^[a-z0-9-]+\.googleapis\.com$", svc):

@@ -53,6 +53,7 @@ export function Jit() {
   const locOf = (id) => (vms.data || []).find((x) => x.id === id)?.location || "eastus";
   const enable = async () => {
     try {
+      if (!v) throw new Error("Create a virtual machine first (just-in-time access protects a VM's management ports).");
       await restJson("PUT", `/subscriptions/${getSubscription()}/resourceGroups/${rgOf(v)}/providers/Microsoft.Security/locations/${locOf(v)}/jitNetworkAccessPolicies/default`, { query: { "api-version": "2020-01-01" },
         body: { kind: "Basic", properties: { virtualMachines: [{ id: v, ports: [{ number: Number(port), protocol: "*", allowedSourceAddressPrefix: src, maxRequestAccessDuration: "PT3H" }] }] } } });
       notify.success("JIT policy saved.", "Enable JIT"); d.reload();
@@ -74,7 +75,7 @@ export function Jit() {
           <Field label="Virtual machine"><Select value={v} onChange={(_, x) => setVm(x.value)} aria-label="JIT virtual machine">{(vms.data || []).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select></Field>
           <Field label="Port"><Input value={port} onChange={(_, x) => setPort(x.value)} aria-label="JIT port" /></Field>
           <Field label="Allowed source"><Input value={src} onChange={(_, x) => setSrc(x.value)} aria-label="JIT allowed source" /></Field>
-          <Button appearance="primary" disabled={!v} onClick={enable}>Enable JIT</Button>
+          <Button appearance="primary" onClick={enable}>Enable JIT</Button>
         </div>
         {d.loading && !d.data ? <Loading /> : (
           <table className="vy-grid" data-testid="jit-policies"><thead><tr><th>Policy</th><th>VM</th><th>Ports</th><th>Requests</th><th /></tr></thead>
@@ -97,6 +98,7 @@ export function SecuritySettings() {
   const setAp = async (autoProvision) => { try { await restJson("PUT", `${SEC()}/autoProvisioningSettings/default`, { query: { "api-version": "2017-08-01-preview" }, body: { properties: { autoProvision } } }); ap.reload(); } catch (e) { notify.error(e, "Failed"); } };
   const save = async () => {
     try {
+      if (!email.trim()) throw new Error("Enter at least one email address.");
       await restJson("PUT", `${SEC()}/securityContacts/default`, { query: { "api-version": "2020-01-01-preview" }, body: { properties: { emails: email, alertNotifications: { state: "On", minimalSeverity: sev }, notificationsByRole: { state: "On", roles: ["Owner"] } } } });
       notify.success("Security contact saved.", "Security contacts"); ct.reload();
     } catch (e) { notify.error(e, "Failed to save contact"); }
@@ -112,7 +114,7 @@ export function SecuritySettings() {
         <div style={{ display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap", margin: "8px 0" }}>
           <Field label="Email addresses (semicolon separated)"><Input value={email} onChange={(_, x) => setEmail(x.value)} aria-label="Security contact emails" /></Field>
           <Field label="Minimal severity"><Select value={sev} onChange={(_, x) => setSev(x.value)} aria-label="Minimal severity"><option>High</option><option>Medium</option><option>Low</option></Select></Field>
-          <Button appearance="primary" disabled={!email.trim()} onClick={save}>Save contact</Button>
+          <Button appearance="primary" onClick={save}>Save contact</Button>
         </div>
         <table className="vy-grid"><thead><tr><th>Contact</th><th>Emails</th><th>Alert notifications</th></tr></thead>
           <tbody>{(ct.data || []).length ? ct.data.map((c) => (<tr key={c.name}><td>{c.name}</td><td>{c.properties?.emails}</td><td>{c.properties?.alertNotifications?.state} {c.properties?.alertNotifications?.minimalSeverity}</td></tr>)) : <tr><td colSpan={3} className="vy-muted">No security contacts.</td></tr>}</tbody></table>

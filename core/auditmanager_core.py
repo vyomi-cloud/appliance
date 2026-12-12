@@ -797,7 +797,7 @@ def _report_html(lines):
 
 
 def _make_report(store, b, a, name, desc):
-    rid = uuid.uuid4().hex
+    rid = str(uuid.uuid4())
     dest = (a["metadata"].get("assessmentReportsDestination") or {}).get("destination", "")
     bk, _, prefix = dest[len("s3://"):].partition("/") if dest.startswith("s3://") else dest.partition("/")
     rec = {"id": rid, "name": name, "description": desc, "awsAccountId": ACCOUNT, "assessmentId": a["id"], "assessmentName": a["metadata"]["name"],

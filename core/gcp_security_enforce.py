@@ -423,6 +423,10 @@ def orgpolicy_entry(project, svc, method, path, identity, ip, v, res, dry):
             "labels": {"vyomi.audit": "orgpolicy-violation"}}
 
 
+import contextvars as _cv
+ORGPOLICY_DONE = _cv.ContextVar("vyomi_orgpolicy_done", default=False)   # the request middleware already ran the gate (core/middleware); the per-service gate must not repeat it
+
+
 def orgpolicy_gate(router, svc, method, path, query, headers, body):
     """Organization Policy enforcement point for every GCP call: hooks of the catalog, conditional (tag) rules, custom constraints, dry-run policies.
     -> None (the call proceeds; dry-run violations were only logged) or the real FAILED_PRECONDITION response."""

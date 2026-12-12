@@ -307,6 +307,15 @@ _VPCSC_SERVICES = {"gcs": "gcp-gcs", "gcp_secrets": "gcp-secretmanager", "gcp_km
 _ORGPOLICY_SERVICES = {"gcs": "gcp-gcs", "gcp_secrets": "gcp-secretmanager", "gcp_kms": "gcp-kms", "gcp_bigquery": "gcp-bigquery", "gcp_iam": "gcp-iam", "gcp_compute": "gcp-compute-vm"}
 
 
+def _og_done() -> bool:
+    """core/middleware already ran the Organization Policy gate for this request (all GCP creates/updates)."""
+    try:
+        from core import gcp_security_enforce as _se
+        return bool(_se.ORGPOLICY_DONE.get())
+    except Exception:
+        return False
+
+
 def dispatch_service(service: str, method: str, path: str, query: dict, headers: dict,
                      body: bytes, router: AwsWireRouter | None = None, account: str | None = None,
                      on_publish=None) -> dict:
@@ -318,7 +327,7 @@ def dispatch_service(service: str, method: str, path: str, query: dict, headers:
             _blocked = None
         if _blocked is not None:
             return _blocked
-    if service in _ORGPOLICY_SERVICES and (method.upper() in ("POST", "PUT", "PATCH") or service == "gcs"):
+    if service in _ORGPOLICY_SERVICES and (method.upper() in ("POST", "PUT", "PATCH") or service == "gcs") and not (service != "gcs" and _og_done()):
         try:    # Organization Policy (core/gcp_orgpolicy_core.py): the same gate the Mesh/Nano router runs; the org-policy store is the one the /v2 policies wire writes
             from core import gcp_security_enforce as _se
             _og = _se.orgpolicy_gate(new_services_router() or router or appliance_router(), _ORGPOLICY_SERVICES[service], method, path, query or {}, headers or {}, body or b"")
@@ -1119,6 +1128,11 @@ def mount_new_services(app, router: AwsWireRouter | None = None) -> None:
         pass
     r = router or AwsWireRouter(stores=_ns)
     _sfn_lambda(r.lam)   # Step Functions Task states invoke the Lambdas this router serves
+    try:   # ONE CloudTrail LookupEvents ring for the appliance: the front doors record into appliance_router(), while Security Lake's
+        # CLOUD_TRAIL_MGMT source (a REST service, served by THIS router) reads its own trail_events - share the list so it sees the events.
+        r.trail_events = appliance_router().trail_events
+    except Exception:
+        pass
     global _NEW_SERVICES_ROUTER
     _NEW_SERVICES_ROUTER = r   # C0e: EventBridge / Scheduler Lambda targets reach these functions too
 

@@ -111,6 +111,36 @@ check("Binary Authorization policy:evaluate answers", r.status_code == 200, r.te
 r = c.get(f"/v1/projects/{P}/attestors")
 check("Binary Authorization attestors list", r.status_code == 200, r.text[:200])
 
+# First-segment audit (final smoke fix): every REST family the security services use must reach its engine, never the S3 catch-all
+# (routes/aws_s3._serve reads an unknown first path segment as a bucket -> XML NoSuchBucket / 405).
+GP = "vyomi-project"
+for label, method, path in (
+        ("BigQuery datasets (/bigquery/v2)", "GET", f"/bigquery/v2/projects/{GP}/datasets"),
+        ("BigQuery jobs (/bigquery/v2)", "GET", f"/bigquery/v2/projects/{GP}/jobs"),
+        ("BigQuery upload (/upload/bigquery/v2)", "POST", f"/upload/bigquery/v2/projects/{GP}/jobs"),
+        ("Access Context Manager (/v1/accessPolicies)", "GET", "/v1/accessPolicies?parent=organizations/908614232548"),
+        ("Org Policy v2 (/v2/projects/.../policies)", "GET", f"/v2/projects/{GP}/policies"),
+        ("Cloud Run v2 services", "GET", f"/v2/projects/{GP}/locations/us-central1/services"),
+        ("Cloud SQL (/sql/v1beta4)", "GET", f"/sql/v1beta4/projects/{GP}/instances"),
+        ("Cloud Storage (/storage/v1)", "GET", f"/storage/v1/b?project={GP}"),
+        ("Compute securityPolicies", "GET", f"/compute/v1/projects/{GP}/global/securityPolicies"),
+        ("Cloud KMS (/v1/projects/../keyRings)", "GET", f"/v1/projects/{GP}/locations/global/keyRings"),
+        ("DLP (/v2/projects/../dlpJobs)", "GET", f"/v2/projects/{GP}/locations/global/dlpJobs"),
+        ("Security Command Center v2", "GET", f"/v2/projects/{GP}/sources"),
+        ("Resource Manager (/v1/projects)", "GET", f"/v1/projects/{GP}"),
+        ("Cloud Functions v1 / v2", "GET", f"/v2/projects/{GP}/locations/us-central1/functions"),
+        ("Org Policy evaluateRequest", "POST", f"/v2/projects/{GP}/policies:evaluateRequest"),
+        ("Private CA published file (/_privateca)", "GET", "/_privateca/p/l/ca/ca.crt")):
+    r = c.request(method, path, json={} if method == "POST" else None)
+    check(f"{label} is not read as an S3 bucket", not (r.text.lstrip().startswith("<?xml") and "NoSuchBucket" in r.text) and r.status_code != 405, f"{r.status_code} {r.text[:120]}")
+r = c.get(f"/bigquery/v2/projects/{GP}/datasets")
+check("BigQuery REST is the BigQuery engine's (datasetList)", r.status_code == 200 and r.json().get("kind") == "bigquery#datasetList", r.text[:200])
+from core import gcp_bigquery_core as _bqc  # noqa: E402
+check("the S3 catch-all's GCP first-segment list names every prefix the BigQuery core owns", all(_bqc.handles(x) for x in ("/bigquery/v2/projects/p", "/upload/bigquery/v2/projects/p")))
+import inspect  # noqa: E402
+_src = inspect.getsource(aws_s3._register_unified_s3) if hasattr(aws_s3, "_register_unified_s3") else open(aws_s3.__file__).read()
+check("catch-all first-segment list includes bigquery and upload", '"bigquery", "upload"' in _src)
+
 # ── Azure ────────────────────────────────────────────────────────────────────────────────────────
 SUB = "00000000-0000-0000-0000-cloudlearn01"
 RG = f"/subscriptions/{SUB}/resourceGroups/dock{run}"

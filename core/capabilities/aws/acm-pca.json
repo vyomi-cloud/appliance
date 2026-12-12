@@ -9,10 +9,12 @@
   "limitations": [
    "Needs the `cryptography` package (offline appliance: yes; Nano without it: every operation answers RequestFailedException). RSA 2048/3072/4096 and EC P-256/384/521 keys; ML-DSA and SM2 are refused (InvalidArgsException).",
    "Keys are software keys: KeyStorageSecurityStandard is recorded, not enforced. The CA is bootstrapped as on AWS (CSR, IssueCertificate with RootCACertificate/V1 or a parent's SubordinateCACertificate_PathLenN/V1, ImportCertificateAuthorityCertificate). RestoreCertificateAuthority returns the CA to DISABLED (PENDING_CERTIFICATE when no certificate was installed); the former state is not tracked (unverified against AWS).",
-   "Not simulated: audit reports, cross-account permissions and resource policies, CA replicas, CA associations (CreatePermission, PutPolicy, CreateCertificateAuthorityReplica, ...)."
+   "Audit reports (CreateCertificateAuthorityAuditReport / DescribeCertificateAuthorityAuditReport) write a JSON or CSV list of the issued and revoked certificates to a simulator S3 bucket under audit-report/<caId>/; the report reads CREATING on its first describe and SUCCESS afterwards (no real asynchronous job). Not simulated: cross-account permissions and resource policies, CA replicas, CA associations (CreatePermission, PutPolicy, CreateCertificateAuthorityReplica, ...)."
   ],
   "api": [
    "CreateCertificateAuthority",
+   "CreateCertificateAuthorityAuditReport",
+   "DescribeCertificateAuthorityAuditReport",
    "DescribeCertificateAuthority",
    "ListCertificateAuthorities",
    "UpdateCertificateAuthority",

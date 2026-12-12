@@ -506,6 +506,8 @@ def validate_certificate(arn, *, store=None, region=None, hosts=()):
     Raises CertError(notfound|notissued|notcovered)."""
     m = _ARN_RE.match(arn) if isinstance(arn, str) else None
     store = store or _BOUND["store"]
+    if not m and store is not None and isinstance(arn, str) and re.match(r"^arn:aws[a-z-]*:acm:", arn):
+        raise CertError("notfound", f"Certificate '{arn}' not found" + (f" in {region}" if region else ""))   # an ACM ARN that is no certificate id at all
     if not m or store is None:
         return
     st = _st(store)

@@ -168,6 +168,47 @@ scope, Cloud Armor + backendServices + `/_gclb` + `/_privateca`, Org Policy eval
 firewall policy, WAF, denyAction, Managed HSM, Purview). 38 of its checks fail on the pre-fix HEAD (6de15fd3e), all 88 pass now.
 Live: `tools/security_diff/run.sh live http://127.0.0.1:9340` on a clean container: 23/23 (before the fixes: 20/23, Macie2 + both Cloud Armor cases failed).
 
+## Final smoke fixes
+Bugs found by the final smoke test of the merged branch on the Docker appliance (image `vyomi/appliance:tfstudio-local`, this worktree's `core/ providers/ routes/ services/ server.py`
+mounted read-only, port 9360). Root cause and fix per bug:
+
+| # | Bug | Root cause | Fix |
+|---|---|---|---|
+| 1 | GCP DLP console "Coming soon", `unknown capability id gcp.dlp.inspect` | `consoles/src/gcp/kit/Capability.jsx` imported `cap_dlp` and listed it in `BY_SERVICE` but never spread it into `REGISTRY` | spread added; `tests/conformance/test_console_capability_registry.py` (all three clouds): every imported capability JSON is spread, every id a console page references resolves |
+| 2 | Detective `get_investigation` / `list_indicators` rejected client-side | `StartInvestigation` returned a 17-char hex id; the model is exactly 21 digits (`^[0-9]+$`) | `_inv_id()` makes 21 digits |
+| 3 | Audit Manager report id | `uuid4().hex` (32 chars); the model is a 36-char UUID | `str(uuid4())` |
+| - | other ids | walked: Macie2, Signer, Security Lake, FMS, Security IR, Verified Permissions, ACM PCA, WAFv2, Config ids were already model-valid | `tests/conformance/test_security_model_ids.py` drives real boto3 clients over the in-process router, validates every id-like output member against the botocore min/max/pattern, and replays the returned ids into the next call (the client-side validators); FMS / Security IR / Macie jobs need an org admin, a membership or a bucket and are only checked by their own suites |
+| 4 | Security Lake `CLOUD_TRAIL_MGMT` ingest `{}` on Docker | two routers: the front doors and `POST /` CloudTrail LookupEvents record into `appliance_router()`'s ring, while Security Lake (REST, SigV4 scope in `_ROUTER_REST_SERVICES`) is served by `new_services_router()` whose own `trail_events` was empty | `mount_new_services` shares the appliance router's ring list with the new-services router (one CloudTrail ring per appliance) |
+| 5 | BigQuery REST not routed | `/bigquery/v2/...` and `/upload/bigquery/v2/...` were not in the catch-all's GCP first-segment list (`routes/aws_s3._serve`), so the first segment was a bucket | `bigquery`, `upload` added; routes to `core/gcp_bigquery_core` through the shared router (`_gcp_service`). VPC-SC (all perimeter forms), Org Policy (dataset create hooks) and DLP BigQuery inspect + risk jobs verified live. First-segment audit of 16 more families in `test_security_docker_routing.py` |
+| 6 | VPC-SC project number mismatch | three number schemes: Resource Manager / `gcp_project` (`123456789012`), Cloud Run hash (`project_number`), Resource Manager id-hash; perimeters used only the Cloud Run hash | `core/gcp_project.number_of()/forms()` = the one number of the space's project (id, real number and both pseudo-numbers are one project); `gcp_security_core._pnum`, `gcp_resourcemanager_core._project_number` use it; perimeter resources also accept `projects/{project_id}`; DLP BigQuery table refs resolve a project number to the id |
+| 7 | Org Policy not enforced live on Cloud SQL / Cloud Run / Functions / GKE | the gate lived in `wire_ingress.dispatch_service` for six services only | `core/middleware._gcp_orgpolicy_response`: one request-level gate for every GCP create/update that matches `gcp_orgpolicy_core._ROUTES` (the same table `policies:evaluateRequest` uses); the per-service gate skips when it already ran (`ORGPOLICY_DONE`). Functions v1 added to the table (flat body). `policies:evaluateRequest` also sets the gcs context (HTTPS / HMAC hooks). `tests/conformance/test_orgpolicy_live_consistency.py`: for all 39 enforced constraints evaluateRequest says DENY and the live create is 412, and both allow once the policy is removed |
+| 8 | Custom constraint `resource.sizeGb > 100` missed `"500"` | REST clients emit int64 as strings; CEL compare raised and the constraint treated that as "no hit" | `_int64ify` coerces numeric strings of int64-named fields (`*Gb`, `*Count`, `*Size`, `*Seconds`, ...) before the CEL runs; never names or ids |
+| 9a | ACM PCA audit report unknown op | not implemented | `CreateCertificateAuthorityAuditReport` (JSON / CSV of issued + revoked certificates written to an existing S3 bucket under `audit-report/<caId>/`), `DescribeCertificateAuthorityAuditReport` (CREATING on first describe, SUCCESS afterwards); capability text updated |
+| 9b | ELBv2 `create_listener` accepted `.../certificate/nope` | `acm_core.validate_certificate` treated any ARN that is not an ACM certificate id as an IAM server certificate | an `arn:aws:acm:` ARN that is not a certificate id raises notfound, ELBv2 answers `CertificateNotFound` |
+| 9c | Binary Authorization decision log empty | `platforms/gke:admissionEvaluate` recorded only with `"record": true` | records by default; `"record": false` is the what-if; documented in `security-controls.json` |
+| 9d | Cloud Armor "Evaluate request" / Enforcement "Send request" timed out in click | both buttons were `disabled` until a policy / backend service name was typed | first listed policy / backend service / access policy is preselected, buttons are never disabled; with nothing to choose the click shows what to choose (`Controls.jsx`) |
+| 9e | Azure primary-flow buttons "not found" | `Enable JIT` and `Save contact` were disabled until a VM / email existed (all are real labelled Fluent `<button>`s; "Create" in the dialogs is disabled until a name is typed by design) | both enabled, with an inline error when the input is missing. Dialog Create buttons keep the standard disabled-until-valid form behaviour |
+
+### Side effect check: the "Start tunnel" button (relay bar of the consoles served by `consoles/nano_preview.mjs`)
+`consoles/src/common/nano-foot.html` -> the button only talks to a browser SharedWorker (`wasm/relay/relay-shared-worker.js`); it runs no shell command and
+installs/starts/stops no process. On click it sets `localStorage.nano_tunnel_on=1` (so every later view of that origin in that browser profile resumes the tunnel),
+probes `http://127.0.0.1:8090/health` and, when the local `vyomi-tunnel` answers, opens `ws://127.0.0.1:8090/register` as a relay client for the in-browser Nano
+engine (session id `nano-<random>` from localStorage, no tunnel key sent); only a non-localhost origin falls back to `wss://relay.vyomi.cloud/register`. It cannot
+have started or changed the tunnel process; at most a WebSocket registration from the test browser was added to the tunnel's connection table and ends when that browser
+closes. To check: `lsof -nP -iTCP:8090` lists the live connections; the browser profile used by the crawl holds `nano_tunnel_on`. Undo: close the crawl browser (drops the
+socket), clear that profile's localStorage keys `nano_tunnel_on`, `nano_session`.
+
+### Verification
+Live on a clean Docker container (port 9360): Detective start/get/list-indicators round trip with the 21-digit id, Audit Manager report id (36 chars) + report URL, Security
+Lake ingest returns the CloudTrail events, BigQuery REST + VPC-SC perimeters written with the Resource Manager number, the legacy hash and the project id (all enforce, 403),
+DLP BigQuery inspect job and k-anonymity risk job (project number accepted), Org Policy 412 on Cloud SQL / Cloud Run (both with the project id and the project number in
+the path), ACM PCA audit report CREATING -> SUCCESS. `tools/security_diff/run.sh live http://127.0.0.1:9360` on a clean container: 23/23.
+Tests added: `test_console_capability_registry.py` (6), `test_security_model_ids.py` (6), `test_orgpolicy_live_consistency.py` (123 checks), 19 more in
+`test_security_docker_routing.py` (107 total). Suites compared with a git archive of origin/v4-on-main (same suite, same python): identical except as follows. `test_elbv2_gap_sweep_core`
+attached a made-up ACM ARN (`.../certificate/dummy`); real ELBv2 answers CertificateNotFound, the test now uses an IAM server certificate ARN.
+Failing on the branch HEAD before this work and on the trunk: `test_backends_registry` (azure, 1 test), `test_acm_pca_attach_shield_attacks` (DeleteCertificateAuthority
+ResourceInUseException is not in the installed botocore model).
+
 ## Open issues
 - [x] backends entries added (wave 2)
 - [ ] Re-run scripts/security_integration_merge.sh whenever a source branch lands new commits

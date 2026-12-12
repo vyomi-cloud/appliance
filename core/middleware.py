@@ -667,6 +667,44 @@ async def _gcp_normalize_project(request):
     return None
 
 
+async def _gcp_orgpolicy_response(request, path: str):
+    """Organization Policy live enforcement for EVERY GCP create/update the appliance serves, whatever route owns it (Cloud SQL, Cloud Run, Functions,
+    GKE, Artifact Registry, ...): the same gate and the same hooks policies:evaluateRequest runs (core/gcp_orgpolicy_core._ROUTES). The Cloud Storage
+    XML/JSON paths keep their own gate (core/wire_ingress.dispatch_service: they also carry the bucket-wide HTTPS / auth-type checks). -> a response or None."""
+    if request.method not in ("POST", "PUT", "PATCH") or path.startswith(("/storage/", "/upload/storage/", "/ws/", "/api/")) \
+            or (request.headers.get("authorization") or "").startswith("AWS4-HMAC-SHA256"):
+        return None
+    try:
+        from core import gcp_orgpolicy_core as _op
+        if not any(request.method in m and rx.match(path) for m, rx, _f, _c in _op._ROUTES):
+            return None
+        from core import gcp_security_enforce as _se, wire_ingress as _wi
+        r = _wi.new_services_router() or _wi.appliance_router()
+        if not getattr(getattr(r, "gcp_rm", None), "org_policies", None):
+            return None
+        body = await request.body()
+        qp = request.query_params
+        try:   # /v2/projects/<number>/... (Cloud Run / Functions v2) and /bigquery/... are not "GCP-native" paths, so no project normalisation ran yet
+            from core import gcp_project as _gp
+            _np, _nq, _err = _gp.normalize_request(path, (request.scope.get("query_string") or b"").decode("latin-1"), request.method)
+            if _err is None:
+                path = _np
+        except Exception:
+            pass
+        tok = REQUEST_PROVIDER.set("gcp")    # the org-policy store is the GCP space's
+        try:
+            _se.ORGPOLICY_DONE.set(True)
+            og = _se.orgpolicy_gate(r, "", request.method, path, {k: qp.get(k) for k in qp.keys()}, dict(request.headers), body)
+        finally:
+            REQUEST_PROVIDER.reset(tok)
+    except Exception:
+        return None
+    if og is None:
+        return None
+    from fastapi.responses import Response
+    return Response(content=og["body"], status_code=og["status"], headers={k: v for k, v in (og.get("headers") or {}).items()})
+
+
 async def provider_api_alias_middleware(request, call_next):
     response = await _provider_api_alias(request, call_next)
     _meter_storage_write(request, response, request.scope.get("path", ""))
@@ -734,9 +772,17 @@ async def _provider_api_alias(request, call_next):
                 denied = await _iam_enforce(request, path, "gcp", _gcp_iam_enforcement_response)
                 if denied is not None:
                     return denied
+            denied = await _gcp_orgpolicy_response(request, path)
+            if denied is not None:
+                return denied
             return await call_next(request)
         finally:
             REQUEST_PROVIDER.reset(token)
+            try:
+                from core import gcp_security_enforce as _se0
+                _se0.ORGPOLICY_DONE.set(False)
+            except Exception:
+                pass
     if path.startswith("/api/gcp/"):
         denied = await _gcp_normalize_project(request)
         if denied is not None:
@@ -749,9 +795,18 @@ async def _provider_api_alias(request, call_next):
             denied = await _iam_enforce_shared_path(request, path)     # AWS wire traffic (S3, JSON-1.x, query) + other clouds' paths
             if denied is not None:
                 return denied
+            if path.startswith(("/v2/projects/", "/bigquery/", "/v1/projects/", "/v1beta1/projects/")):   # GCP REST families with no "GCP-native" prefix (Cloud Run / Functions v2, BigQuery)
+                denied = await _gcp_orgpolicy_response(request, path)
+                if denied is not None:
+                    return denied
         return await call_next(request)
     finally:
         REQUEST_PROVIDER.reset(token)
+        try:
+            from core import gcp_security_enforce as _se1
+            _se1.ORGPOLICY_DONE.set(False)
+        except Exception:
+            pass
 
 
 async def tenant_context_middleware(request, call_next):

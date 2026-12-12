@@ -1251,7 +1251,7 @@ def _register_unified_s3(app: FastAPI) -> None:
         if path.startswith("/openai/") or path.startswith("/api/projects/"):   # every verb (GET/DELETE/PATCH on threads, runs, vector stores...)
             # Azure OpenAI data plane (deployments/{d}/chat/completions, /openai/v1/...) -> shared router -> core/ai_models_core
             return await _wi.serve(_wi.new_services_router() or _wi.appliance_router(), request, path=path)
-        if path.lstrip("/").split("/", 1)[0] in ("v1", "v1beta1", "v2", "v3", "dns", "gcf", "gcf-upload"):
+        if path.lstrip("/").split("/", 1)[0] in ("v1", "v1beta1", "v2", "v3", "dns", "gcf", "gcf-upload", "bigquery", "upload"):
             # A GCP REST family with no dedicated offline route: these catch-alls are registered
             # LAST, so nothing else claimed it. If the shared router knows the path, serve it there
             # (Nano's behaviour) over the same durable stores, instead of a bogus S3 NoSuchBucket.

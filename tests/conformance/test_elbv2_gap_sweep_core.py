@@ -73,7 +73,7 @@ def run() -> int:
     s3core.put_object(r.s3, "trust-bundles", "ca.pem", bundle, {})
     elb_call(Action="CreateListener", LoadBalancerArn=lb_arn, Protocol="HTTPS", Port="443",
             **{"DefaultActions.member.1.Type": "forward", "DefaultActions.member.1.TargetGroupArn": tg_arn,
-               "Certificates.member.1.CertificateArn": "arn:aws:acm:us-east-1:123456789012:certificate/dummy"})
+               "Certificates.member.1.CertificateArn": "arn:aws:iam::123456789012:server-certificate/dummy"})
     ts = elb_call(Action="CreateTrustStore", Name="gap-ts", CaCertificatesBundleS3Bucket="trust-bundles", CaCertificatesBundleS3Key="ca.pem")
     ts_arn = _xid(ts, "TrustStoreArn")
     _check("CA bundle was really parsed (2 certs)", "<NumberOfCaCertificates>2</NumberOfCaCertificates>" in ts)

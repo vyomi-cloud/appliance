@@ -137,6 +137,35 @@ def resolve(value, proj: dict | None = None) -> str:
     return ""
 
 
+def number_of(value) -> str:
+    """THE project number for a project id / number / `projects/<x>` of the GCP space's project (the one Resource Manager
+    returns), '' if it names another project. The other number schemes in the codebase (Cloud Run's hash, Resource Manager's
+    id hash) are pseudo-numbers for projects the space does not own; for the space's project every consumer (perimeters,
+    org policy resource names, IAM) must agree on this one - `forms()` lists every spelling that is accepted for it."""
+    v = str(value or "").strip()
+    if v.startswith("projects/"):
+        v = v[len("projects/"):].split("/", 1)[0]
+    try:
+        proj = current()
+    except Exception:
+        return ""
+    return proj["projectNumber"] if v and v in forms(proj) else ""
+
+
+def forms(proj: dict | None = None) -> set:
+    """Every spelling of the space's project: id, real number, the legacy hashed pseudo-numbers (Cloud Run, Resource Manager id-hash)."""
+    proj = proj or current()
+    out = {proj["projectId"], proj["projectNumber"], *_nano_alias(proj)}
+    pid = proj["projectId"]
+    out.add(str(int(hashlib.sha1(pid.encode()).hexdigest(), 16) % (10 ** 12)).zfill(12))                      # core/gcp_resourcemanager_core
+    try:
+        from core.gcp_run_core import project_number as _run_pn
+        out.add(_run_pn(pid))                                                                                  # core/gcp_run_core
+    except Exception:
+        pass
+    return out
+
+
 def project_id() -> str:
     return current()["projectId"]
 

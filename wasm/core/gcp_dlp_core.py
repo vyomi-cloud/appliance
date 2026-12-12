@@ -884,6 +884,11 @@ def _bq_table(gcs, ref, what="Table"):
         raise _bad("%s reference needs projectId, datasetId and tableId." % what)
     if gcs is None:
         raise _E(400, "FAILED_PRECONDITION", "BigQuery is not attached to this project.")
+    try:   # a project NUMBER (or the legacy pseudo-numbers) names the same project as its id
+        from core import gcp_project as _gp
+        pid = _gp.resolve(pid) or pid
+    except Exception:
+        pass
     ds = _bq().state(gcs)["datasets"].get("%s:%s" % (pid, did))
     t = (ds or {}).get("tables", {}).get(tid)
     if t is None:

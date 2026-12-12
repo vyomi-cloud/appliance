@@ -1,6 +1,6 @@
 /* Security controls (Cloud Armor, VPC-SC, IAP, live enforcement, Private CA): Cloud Armor policies + a sample-request evaluator, VPC Service Controls perimeters + a call evaluator, and an
  * Identity-Aware Proxy request evaluator. The evaluators are Vyomi extensions (not Google APIs) that let a team validate a policy. */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, Button, Chip, Stack, Tab, Tabs, TextField, Typography } from "@mui/material";
 import { useAsync } from "../../../../common/useAsync.js";
 import ResourceTable from "../../../kit/ResourceTable.jsx";
@@ -23,10 +23,16 @@ function Result({ data, error }) {
   );
 }
 
-function useEvaluate(fn) {
+function useEvaluate(fn, need) {
   const [state, setState] = useState({});
-  const run = async () => { try { setState({ data: await fn() }); } catch (e) { setState({ error: e.message || String(e) }); } };
+  // never a dead button: with nothing chosen the click explains what to choose (`need`), instead of being disabled with no hint
+  const run = async () => { try { if (need && !need.value) throw new Error(need.message); setState({ data: await fn() }); } catch (e) { setState({ error: e.message || String(e) }); } };
   return [state, run];
+}
+
+/** Preselect the first listed resource so the evaluators work on a first click. */
+function useFirst(items, value, set, key = "name") {
+  useEffect(() => { if (!value && items && items.length) set(items[0][key]); }, [items, value]);
 }
 
 function Armor() {
@@ -34,7 +40,8 @@ function Armor() {
   const pol = useAsync(api.listPolicies, [project]);
   const [name, setName] = useState("");
   const [req, setReq] = useState('{"ip": "203.0.113.9", "method": "GET", "path": "/", "query": "", "headers": {"user-agent": "curl/8"}}');
-  const [res, run] = useEvaluate(() => api.evaluateArmor(name, JSON.parse(req)));
+  const [res, run] = useEvaluate(() => api.evaluateArmor(name, JSON.parse(req)), { value: name, message: "Choose a Cloud Armor security policy first (click one in the table or type its name)." });
+  useFirst(pol.data, name, setName);
   return (
     <CapabilityContainer id="gcp.security-controls.cloud-armor" title="Cloud Armor security policies">
       <ResourceTable resourceName="security policies" items={pol.data || []} loading={pol.loading} error={pol.error} onRetry={pol.reload} rowKey={(x) => x.name}
@@ -47,7 +54,7 @@ function Armor() {
       <Stack spacing={1.5} sx={{ px: 2.5, py: 2 }}>
         <TextField size="small" label="Policy" value={name} onChange={(e) => setName(e.target.value)} />
         <TextField size="small" multiline minRows={3} label="Sample request (JSON)" value={req} onChange={(e) => setReq(e.target.value)} />
-        <Button variant="contained" disabled={!name} onClick={run} sx={{ alignSelf: "flex-start" }}>Evaluate request</Button>
+        <Button variant="contained" onClick={run} sx={{ alignSelf: "flex-start" }}>Evaluate request</Button>
       </Stack>
       <Result {...res} />
     </CapabilityContainer>
@@ -60,7 +67,8 @@ function VpcSc() {
   const [policy, setPolicy] = useState("");
   const per = useAsync(() => (policy ? api.listPerimeters(policy) : Promise.resolve([])), [project, policy]);
   const [call, setCall] = useState('{"identity": "user:alice@example.com", "ip": "203.0.113.5", "service": "storage.googleapis.com", "method": "google.storage.objects.get", "targetProject": "projects/111111111111"}');
-  const [res, run] = useEvaluate(() => api.evaluateAccess(policy, JSON.parse(call)));
+  const [res, run] = useEvaluate(() => api.evaluateAccess(policy, JSON.parse(call)), { value: policy, message: "Choose an access policy first (click one in the table)." });
+  useFirst(pols.data, policy, setPolicy);
   return (
     <CapabilityContainer id="gcp.security-controls.vpc-service-controls" title="VPC Service Controls">
       <ResourceTable resourceName="access policies" items={pols.data || []} loading={pols.loading} error={pols.error} onRetry={pols.reload} rowKey={(x) => x.name}
@@ -79,7 +87,7 @@ function VpcSc() {
       )}
       <Stack spacing={1.5} sx={{ px: 2.5, py: 2 }}>
         <TextField size="small" multiline minRows={3} label="Sample call (JSON)" value={call} onChange={(e) => setCall(e.target.value)} />
-        <Button variant="contained" disabled={!policy} onClick={run} sx={{ alignSelf: "flex-start" }}>Evaluate call</Button>
+        <Button variant="contained" onClick={run} sx={{ alignSelf: "flex-start" }}>Evaluate call</Button>
       </Stack>
       <Result {...res} />
     </CapabilityContainer>
@@ -109,7 +117,9 @@ function Enforcement() {
   const viol = useAsync(api.listViolations, [project]);
   const [name, setName] = useState("");
   const [req, setReq] = useState('{"method": "GET", "path": "/", "clientIp": "203.0.113.9", "identity": "alice@example.com", "headers": {"user-agent": "curl/8"}}');
-  const [res, run] = useEvaluate(async () => { const r = await api.lbRequest(name, JSON.parse(req)); viol.reload(); return { ...r, decision: r.status >= 400 ? "DENY" : "ALLOW" }; });
+  const [res, run] = useEvaluate(async () => { const r = await api.lbRequest(name, JSON.parse(req)); viol.reload(); return { ...r, decision: r.status >= 400 ? "DENY" : "ALLOW" }; },
+    { value: name, message: "Choose a backend service first (click one in the table or type its name)." });
+  useFirst(bs.data, name, setName);
   return (
     <CapabilityContainer id="gcp.security-controls.enforcement" title="Live enforcement: VPC-SC, Cloud Armor and IAP">
       <Typography variant="body2" color="text.secondary" sx={{ px: 2.5, pt: 1.5 }}>
@@ -125,7 +135,7 @@ function Enforcement() {
       <Stack spacing={1.5} sx={{ px: 2.5, py: 2 }}>
         <TextField size="small" label="Backend service" value={name} onChange={(e) => setName(e.target.value)} />
         <TextField size="small" multiline minRows={3} label="Request through the load balancer (JSON)" value={req} onChange={(e) => setReq(e.target.value)} />
-        <Button variant="contained" disabled={!name} onClick={run} sx={{ alignSelf: "flex-start" }}>Send request</Button>
+        <Button variant="contained" onClick={run} sx={{ alignSelf: "flex-start" }}>Send request</Button>
       </Stack>
       <Result {...res} />
       <ResourceTable resourceName="VPC Service Controls violations" items={viol.data || []} loading={viol.loading} error={viol.error} onRetry={viol.reload} rowKey={(x) => x.insertId}

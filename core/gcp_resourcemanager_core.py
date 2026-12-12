@@ -122,6 +122,13 @@ def _err(status: int, message: str, gstatus: str) -> RmResponse:
 def _project_number(project_id: str) -> str:
     # Stable 12-digit numeric project number derived from the project id (GCP's are
     # globally-unique random numbers; determinism here just keeps re-reads stable).
+    try:   # the GCP space's own project has ONE number (core/gcp_project), whatever spelling is asked for
+        from core import gcp_project as _gp
+        n = _gp.number_of(project_id)
+        if n:
+            return n
+    except Exception:
+        pass
     return str(int(hashlib.sha1(project_id.encode()).hexdigest(), 16) % (10 ** 12)).zfill(12)
 
 
@@ -1058,7 +1065,7 @@ def dispatch(store: ResourceManagerStore, method: str, path: str,
         from core import gcp_orgpolicy_core as _op
         b = _body()
         r = _op.evaluate_request(store, str(b.get("method") or "POST"), str(b.get("path") or ""), b.get("query") or {}, b.get("body") or {}, b.get("headers") or {},
-                                 {"default_project": segs[1]})
+                                 {"default_project": segs[1], "svc": "gcp-gcs" if str(b.get("path") or "").startswith(("/storage/", "/upload/storage/")) else ""})
         dump = lambda vs: [{"constraint": v.constraint, "policyType": v.kind, "checkedValue": v.checked, "message": v.message()} for v in vs]
         return _json(200, {"allowed": not r.enforced, "decision": "DENY" if r.enforced else "ALLOW", "violations": dump(r.enforced), "dryRunViolations": dump(r.dry),
                            "resourceType": r.resource_type or "", "project": r.project or segs[1]})

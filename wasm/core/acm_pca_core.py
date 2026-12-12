@@ -333,6 +333,51 @@ def _publish_crl(store, st, ca):
         ca["_crlPublishFailed"] = True
 
 
+def _create_audit_report(store, st, ca, p):
+    """CreateCertificateAuthorityAuditReport: a JSON / CSV list of every certificate the CA issued or revoked, written to the caller's simulator S3
+    bucket under audit-report/<caId>/<reportId>.<fmt>. The report reads CREATING on its first describe, SUCCESS afterwards."""
+    if ca["Status"] not in ("ACTIVE", "DISABLED", "EXPIRED"):
+        raise _Err("InvalidStateException", "The certificate authority is not in a state that allows an audit report.")
+    fmt = p.get("AuditReportResponseFormat")
+    if fmt not in ("JSON", "CSV"):
+        raise _Err("InvalidArgsException", "AuditReportResponseFormat must be JSON or CSV.")
+    bucket = p.get("S3BucketName") or ""
+    if not store.bucket_exists(bucket):
+        raise _Err("InvalidArgsException", f"The S3 bucket {bucket} does not exist.")
+    rid = str(uuid.uuid4())
+    key = f"audit-report/{ca['Arn'].rsplit('/', 1)[1]}/{rid}.{fmt.lower()}"
+    rows = [{"awsAccountId": _ACCOUNT, "certificateArn": r["arn"], "serial": r["serial"], "subject": r.get("subject", ""), "template": r.get("template", ""),
+             "issuedAt": _dt(r["IssuedAt"]).strftime("%Y-%m-%dT%H:%M:%SZ"), "notBefore": _dt(r["NotBefore"]).strftime("%Y-%m-%dT%H:%M:%SZ"),
+             "notAfter": _dt(r["NotAfter"]).strftime("%Y-%m-%dT%H:%M:%SZ"), "revokedAt": _dt(r["RevokedAt"]).strftime("%Y-%m-%dT%H:%M:%SZ") if r.get("RevokedAt") else "",
+             "revocationReason": r.get("Reason", "")} for r in ca["issued"].values()]
+    if fmt == "JSON":
+        data, ctype = json.dumps(rows, indent=2).encode(), "application/json"
+    else:
+        cols = ["awsAccountId", "certificateArn", "serial", "subject", "template", "issuedAt", "notBefore", "notAfter", "revokedAt", "revocationReason"]
+        data = ("\n".join([",".join(cols)] + [",".join('"%s"' % str(r[c]).replace('"', '""') for c in cols) for r in rows]) + "\n").encode()
+        ctype = "text/csv"
+    try:
+        try:
+            from core import s3_object_core as _s3c
+        except ImportError:
+            import s3_object_core as _s3c          # type: ignore
+        _s3c.dispatch(store, "PUT", f"/{bucket}/{key}", {}, {"content-type": ctype}, data)
+    except Exception:
+        raise _Err("RequestFailedException", "The audit report could not be written to the S3 bucket.", 400)
+    st.setdefault("audit", {})[rid] = {"ca": ca["Arn"], "bucket": bucket, "key": key, "created": _now(st), "polled": False}
+    return {"AuditReportId": rid, "S3Key": key}
+
+
+def _describe_audit_report(st, ca, p):
+    rid = p.get("AuditReportId") or ""
+    rep = (st.get("audit") or {}).get(rid)
+    if not rep or rep["ca"] != ca["Arn"]:
+        raise _Err("ResourceNotFoundException", f"The audit report {rid} does not exist.")
+    status = "SUCCESS" if rep["polled"] else "CREATING"
+    rep["polled"] = True
+    return {"AuditReportStatus": status, "S3BucketName": rep["bucket"], "S3Key": rep["key"], "CreatedAt": rep["created"]}
+
+
 def _ca_cert(ca):
     from cryptography import x509
     return x509.load_pem_x509_certificate(ca["_cert"].encode())
@@ -629,6 +674,10 @@ def handle_op(store, st, op, p, region):
         if not ca.get("_cert"):
             raise _Err("InvalidStateException", "The certificate authority has no certificate installed yet.")
         return {"Certificate": ca["_cert"], **({"CertificateChain": ca["_chain"]} if ca.get("_chain") else {})}
+    if op == "CreateCertificateAuthorityAuditReport":
+        return _create_audit_report(store, st, ca, p)
+    if op == "DescribeCertificateAuthorityAuditReport":
+        return _describe_audit_report(st, ca, p)
     if op == "ImportCertificateAuthorityCertificate":
         return _import(store, st, p)
     if op == "IssueCertificate":
