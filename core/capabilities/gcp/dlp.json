@@ -8,7 +8,7 @@
    "offline": "limited"
   },
   "limitations": [
-   "Regex + validator + hotword engine, not Google's ML detectors: no person name, street address, date of birth, medical or other context-model infoTypes. No ruleSets (hotwordRule/exclusionRule), storedInfoTypes or surrogate custom types."
+   "Regex + validator + hotword engine, not Google's ML detectors. The default set (no infoTypes in the request) is twelve detectors plus IPv6; about 35 more deterministic infoTypes (checksum / format validated: DATE, TIME, DOMAIN_NAME, JSON_WEB_TOKEN, BASIC_AUTH_HEADER, STORAGE_SIGNED_URL, SSL_CERTIFICATE, SWIFT_CODE, ICCID_NUMBER, IMEI_HARDWARE_ID, US EIN / ITIN / ABA routing / DEA / NPI / VIN / passport, UK NI / NHS, Canada SIN, India Aadhaar / PAN / GSTIN, France NIR, Netherlands BSN, Sweden national id, Spain NIF, ...) are detected only when named in infoTypes (infoTypes.list advertises exactly these). DOCUMENTED LIMIT: ML / dictionary-backed infoTypes (PERSON_NAME, STREET_ADDRESS, DATE_OF_BIRTH, MEDICAL_TERM, GENDER, ...) and country rule sets Vyomi does not carry are refused with an explicit 400 naming the reason, never silently ignored; use a custom regex or dictionary infoType instead. No ruleSets (hotwordRule/exclusionRule), storedInfoTypes or surrogate custom types."
   ],
   "api": [
    "content.inspect",
@@ -26,7 +26,7 @@
    "offline": "limited"
   },
   "limitations": [
-   "Format-preserving encryption is a Feistel construction over the chosen alphabet, reversible and deterministic per key, but NOT NIST FF1 and not ciphertext-compatible with Google. KMS-wrapped keys are unwrapped through the simulator's Cloud KMS (decrypt of the wrapped data key). cryptoDeterministicConfig (AES-SIV) is refused with 400. Bucket labels ('10-20', '-10', '89+') follow the documentation text and are unverified against a real call."
+   "Format-preserving encryption is a Feistel construction over the chosen alphabet, reversible and deterministic per key, but NOT NIST FF1 and not ciphertext-compatible with Google. KMS-wrapped keys are unwrapped through the simulator's Cloud KMS (decrypt of the wrapped data key). cryptoDeterministicConfig is real AES-SIV (RFC 5297, `cryptography` package; key 32/48/64 bytes, context.name = associated data; output base64 of tag+ciphertext, with a surrogateInfoType SURROGATE(len):base64; re-identify requires the surrogate). The output format follows the documentation and is not verified against a real call; Nano without the `cryptography` package returns 501 UNIMPLEMENTED. Bucket labels ('10-20', '-10', '89+') follow the documentation text and are unverified against a real call."
   ],
   "api": [
    "content.deidentify",
@@ -39,7 +39,8 @@
   ],
   "tests": [
    "tests/conformance/test_gcp_dlp_core.py",
-   "tests/conformance/test_gcp_dlp_wave2.py"
+   "tests/conformance/test_gcp_dlp_wave2.py",
+   "tests/conformance/test_gcp_dlp_infotypes_siv.py"
   ]
  },
  "gcp.dlp.templates": {
