@@ -6,7 +6,7 @@ Owner: AI session - Started: 2026-12-14 - Base: origin/v4-on-main (20a76de47) - 
 With the Vyomi Mesh drawer collapsed, all three Nano consoles show the tunnel status, or a bar to set the tunnel up.
 
 ## Architecture
-`wasm/mesh-widget.js` only (`tcShown()` + the existing `#vy-tc` banner parked in the drawer's `.md-tchost`). `wasm/v4/*/index.html` rebuilt for the script hash.
+`wasm/mesh-widget.js` (`tcShown()` + the existing `#vy-tc` banner parked in the drawer's `.md-tchost`). `wasm/nano-mesh-drawer.js`: on service pages the drawer sits beside the left nav (AWS/GCP: offset + negative margin; Azure blades: inside `.vy-bcontent`). `wasm/v4/*/index.html` rebuilt for the script hash.
 
 ## Design decisions
 | Decision | Alternatives rejected | Why |
@@ -19,4 +19,5 @@ With the Vyomi Mesh drawer collapsed, all three Nano consoles show the tunnel st
 - [ ] Not tried against a running tunnel.
 
 ## Testing
+Service pages with a left nav (S3, Cloud Storage, Azure Monitor) collapsed and expanded, a simulated wrong-account tunnel, and page-to-page navigation. Width 1440 only.
 Static serve of `wasm/`, headless Chrome, aws/gcp/azure with port 8090 blocked: collapsed shows the bar and opens the setup dialog; expanded shows none.
