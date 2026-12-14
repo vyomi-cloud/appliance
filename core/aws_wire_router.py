@@ -995,6 +995,8 @@ class AwsWireRouter:
         from core import waf_core as _waf_core   # WAFv2 state + S3 log delivery live in the S3 account bag
         _waf_core.bind(self.s3)
         _waf_core.bind_cloudwatch(self.cw)   # AWS/WAFV2 request metrics
+        from core import shield_core as _shield_core
+        _shield_core.bind_cloudwatch(self.cw)   # AWS/DDoSProtection metrics of simulated attacks
         self.trail_events = []   # CloudTrail LookupEvents ring (never persisted)
         self.sfn = s.get("sfn") or sfn.StepFunctionsStore()   # Step Functions (state machines + executions)
         self.sfn.logs_store = self.logs           # Step Functions loggingConfiguration -> CloudWatch Logs

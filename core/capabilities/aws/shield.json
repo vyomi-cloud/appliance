@@ -59,7 +59,7 @@
   },
   "limitations": [
    "There is no traffic and no attack detection. Until the Vyomi-only VyomiSimulateAttack is called ListAttacks is empty, DescribeAttackStatistics reports zero attacks and DescribeAttack of an unknown id is AccessDeniedException (the real model has no not-found code).",
-   "VyomiSimulateAttack (needs an active subscription and a protected resource) records a clearly labelled simulated attack: network vectors (SYN_FLOOD, UDP_TRAFFIC, reflection...) or HTTP_REQUEST_FLOOD for CloudFront / ALB, ended or Ongoing, with AttackCounters, SubResources, AttackProperties (RFC 5737 documentation addresses, private-use ASNs) and a VyomiSimulatedMitigation. The structures follow the Shield model; counter names/units and mitigation names are not verified against AWS. Nothing is mitigated and no metrics/events are published. VyomiClearAttacks removes them."
+   "VyomiSimulateAttack (needs an active subscription and a protected resource) records a clearly labelled simulated attack: network vectors (SYN_FLOOD, UDP_TRAFFIC, reflection...) or HTTP_REQUEST_FLOOD for CloudFront / ALB, ended or Ongoing, with AttackCounters, SubResources, AttackProperties (RFC 5737 documentation addresses, private-use ASNs) and a VyomiSimulatedMitigation. The structures follow the Shield model; counter names/units and mitigation names are not verified against AWS. Nothing is mitigated and no events are published. Every attack datum comes ONLY from an explicit VyomiSimulateAttack call (Vyomi has no attack feed and no detection): ListAttacks / DescribeAttack / DescribeAttackStatistics carry a VyomiSimulated=true field (and DescribeAttack a VyomiNote), the mitigation is named VyomiSimulatedMitigation, and the source addresses/ASNs are documentation/private-use values. The same record drives the AWS/DDoSProtection CloudWatch metrics (dimension ResourceArn): DDoSDetected plus DDoSAttackBitsPerSecond / DDoSAttackPacketsPerSecond / DDoSAttackRequestsPerSecond, 24 samples across the attack window whose maximum and sum equal the DescribeAttack counters (an ongoing attack publishes the samples that have elapsed and the rest when it ends). VyomiClearAttacks removes the attack records; CloudWatch datapoints already published are not deleted (CloudWatch has no delete-datapoint API). The MitigationAction / AttackId metric dimensions of the real service are not emitted."
   ],
   "api": [
    "ListAttacks",
@@ -67,8 +67,9 @@
    "DescribeAttackStatistics"
   ],
   "tests": [
+   "tests/conformance/test_acm_pca_attach_shield_attacks.py",
    "tests/conformance/test_acm_shield_core.py",
-   "tests/conformance/test_acm_pca_attach_shield_attacks.py"
+   "tests/conformance/test_security_gaps_aws_shield.py"
   ]
  }
 }

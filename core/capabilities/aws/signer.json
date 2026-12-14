@@ -29,7 +29,7 @@
    "offline": "limited"
   },
   "limitations": [
-   "With the cryptography library (Docker appliance) each new profile has a real key pair: ECDSA P-384/SHA-384, ECDSA P-256/SHA-256 or RSA-2048/SHA-256 over the payload, verifiable outside the simulator with the profile public key (GET /vyomi/signing-profiles/{name}/public-key, an extension). There is NO certificate chain: the key is not an ACM certificate, Lambda and IoT do not verify it, and the TI-CC3220SF platform uses SHA-256 not SHA-1. Without the library (Nano unless Pyodide ships it) and for profiles created earlier the signature is HMAC-SHA256 with a per-profile secret, signatureScheme `vyomi-hmac-sha256-standin`: integrity and attribution inside the simulator only. Every job/response states its scheme."
+   "With the cryptography library (Docker appliance) each new profile has a real key pair: ECDSA P-384/SHA-384, ECDSA P-256/SHA-256 or RSA-2048/SHA-256 over the payload, verifiable outside the simulator with the profile public key (GET /vyomi/signing-profiles/{name}/public-key, an extension). There is NO certificate chain: the key is not an ACM certificate, Lambda and IoT do not verify it, and the TI-CC3220SF platform uses SHA-256 not SHA-1. Nano loads the Pyodide `cryptography` package (42.0.5 with cffi + openssl, about 7 MB) at boot, before the cores are imported, so the same real ECDSA / RSA path runs there (checked: a Pyodide 0.26.2 signature verifies with the host cryptography library; the in-browser boot itself was not exercised in a browser). Without the library (the package failed to load, or a runtime that cannot) and for profiles created earlier the signature is HMAC-SHA256 with a per-profile secret, signatureScheme `vyomi-hmac-sha256-standin`: integrity and attribution inside the simulator only. Every job/response states its scheme."
   ],
   "api": [
    "StartSigningJob",
@@ -38,7 +38,8 @@
    "SignPayload"
   ],
   "tests": [
-   "tests/conformance/test_aws_data_governance_core.py"
+   "tests/conformance/test_aws_data_governance_core.py",
+   "tests/conformance/test_security_gaps_aws_signer.py"
   ]
  },
  "signer.revocation": {

@@ -207,6 +207,10 @@ async function bootBackend() {
   // sqlite3 is a separate Pyodide package (vendored by wasm/fetch_pyodide.py): the SQL data
   // planes (Azure SQL query editor, RDS Data API) need it — the relay worker loads it too.
   try { await py.loadPackage("sqlite3"); } catch (e) { console.warn("[nano] sqlite3 load skipped:", e); }
+  // `cryptography` (Pyodide 0.26.2 ships 42.0.5 + cffi + openssl, ~7 MB) makes AWS Signer sign with a REAL ECDSA P-384/P-256 or RSA-2048 key pair instead of the
+  // labelled HMAC stand-in, and lets the cores that probe for it (ACM, Private CA, KMS, ...) use real X.509 / keys. It must be loaded BEFORE the cores import:
+  // signer_core decides HAVE_CRYPTO at import time. If it fails to load the cores fall back (Signer: HMAC stand-in, stated in every response).
+  try { await py.loadPackage("cryptography"); } catch (e) { console.warn("[nano] cryptography load skipped (Signer falls back to the HMAC stand-in):", e); }
   // Knowledge Bases parse PDFs with pure-Python pypdf (BSD-3), which is NOT in the Pyodide 0.26 package set: unpack the vendored wheel
   // (wasm/pylib/, ~0.4 MB, same-origin, no PyPI call). Without it a .pdf fails ingestion with an explicit reason (DOCX/XLSX/PPTX need nothing).
   try { py.unpackArchive(await (await fetch(BASE + "/pylib/pypdf-7.1.0-py3-none-any.whl")).arrayBuffer(), "wheel"); } catch (e) { console.warn("[nano] pypdf unavailable (PDF knowledge-base documents will fail):", e); }
