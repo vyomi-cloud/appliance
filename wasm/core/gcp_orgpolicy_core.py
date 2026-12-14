@@ -38,10 +38,10 @@ _C = [
     ("iam.disableServiceAccountKeyCreation", "boolean", "Disable service account key creation", "When enforced, user-managed service account keys cannot be created.", "iam", "gate"),
     ("iam.disableServiceAccountKeyUpload", "boolean", "Disable service account key upload", "When enforced, uploading external public keys to service accounts is blocked.", "iam", "gate"),
     ("iam.automaticIamGrantsForDefaultServiceAccounts", "boolean", "Disable automatic IAM grants for default service accounts", "When enforced, default service accounts are not granted the Editor role on creation.", "iam", ""),
-    ("iam.disableCrossProjectServiceAccountUsage", "boolean", "Disable cross-project service account usage", "When enforced, service accounts cannot be attached to resources in other projects.", "iam", ""),
+    ("iam.disableCrossProjectServiceAccountUsage", "boolean", "Disable cross-project service account usage", "When enforced, service accounts cannot be attached to resources in other projects.", "iam", "gate"),
     ("iam.allowedPolicyMemberDomains", "list", "Domain restricted sharing", "Restricts which principals (by Cloud Identity / Workspace customer ID) can be granted IAM roles.", "iam", "gate"),
-    ("iam.workloadIdentityPoolProviders", "list", "Allow external identity providers for workloads", "Restricts which external identity provider URLs can be used by workload identity pools.", "iam", ""),
-    ("iam.workloadIdentityPoolAwsAccounts", "list", "Allow AWS accounts for workloads", "Restricts which AWS account IDs can be used by workload identity pools.", "iam", ""),
+    ("iam.workloadIdentityPoolProviders", "list", "Allow external identity providers for workloads", "Restricts which external identity provider URLs can be used by workload identity pools.", "iam", "gate"),
+    ("iam.workloadIdentityPoolAwsAccounts", "list", "Allow AWS accounts for workloads", "Restricts which AWS account IDs can be used by workload identity pools.", "iam", "gate"),
     ("storage.uniformBucketLevelAccess", "boolean", "Enforce uniform bucket-level access", "When enforced, new buckets must use uniform bucket-level access (no object ACLs).", "storage", "gate"),
     ("storage.publicAccessPrevention", "boolean", "Enforce public access prevention", "When enforced, new buckets have public access prevention enforced.", "storage", "gate"),
     ("storage.secureHttpTransport", "boolean", "Restrict unencrypted HTTP access", "When enforced, requests to Cloud Storage over plain HTTP are denied.", "storage", "gate"),
@@ -50,7 +50,7 @@ _C = [
     ("gcp.restrictServiceUsage", "list", "Restrict resource service usage", "Restricts which services can be used by resources in the affected projects.", "gcp", "gate"),
     ("gcp.restrictCmekCryptoKeyProjects", "list", "Restrict which projects may supply KMS CryptoKeys for CMEK", "Restricts the projects that can provide customer-managed encryption keys.", "gcp", "gate"),
     ("gcp.restrictNonCmekServices", "list", "Restrict which services may create resources without CMEK", "Services listed here must use customer-managed encryption keys.", "gcp", "gate"),
-    ("gcp.detailedAuditLoggingMode", "boolean", "Detailed audit logging mode", "When enforced, audit logs include the request and response for supported services.", "gcp", ""),
+    ("gcp.detailedAuditLoggingMode", "boolean", "Detailed audit logging mode", "When enforced, audit logs include the request and response for supported services.", "gcp", "gate"),
     ("compute.disableSerialPortAccess", "boolean", "Disable VM serial port access", "When enforced, interactive serial port access to VMs is disabled.", "compute", "gate"),
     ("compute.disableSerialPortLogging", "boolean", "Disable VM serial port logging to Stackdriver", "When enforced, serial port output is not written to Cloud Logging.", "compute", "gate"),
     ("compute.requireOsLogin", "boolean", "Require OS Login", "When enforced, new projects have OS Login enabled by default.", "compute", "gate"),
@@ -58,14 +58,14 @@ _C = [
     ("compute.skipDefaultNetworkCreation", "boolean", "Skip default network creation", "When enforced, the default VPC network and its firewall rules are not created in new projects.", "compute", ""),
     ("compute.disableNestedVirtualization", "boolean", "Disable VM nested virtualization", "When enforced, nested virtualization is disabled for Compute Engine VMs.", "compute", "gate"),
     ("compute.disableGuestAttributesAccess", "boolean", "Disable guest attributes of Compute Engine metadata", "When enforced, applications cannot query guest attributes.", "compute", "gate"),
-    ("compute.disableVpcExternalIpv6", "boolean", "Disable VPC external IPv6 usage", "When enforced, subnets cannot be configured with external IPv6.", "compute", ""),
+    ("compute.disableVpcExternalIpv6", "boolean", "Disable VPC external IPv6 usage", "When enforced, subnets cannot be configured with external IPv6.", "compute", "gate"),
     ("compute.vmExternalIpAccess", "list", "Define allowed external IPs for VM instances", "Defines the VM instances (by full resource name) allowed to use external IP addresses. Default: all denied when a policy exists.", "compute", "gate"),
     ("compute.vmCanIpForward", "list", "Define allowed VM instances for IP forwarding", "Defines the VM instances that can enable IP forwarding.", "compute", "gate"),
     ("compute.trustedImageProjects", "list", "Define trusted image projects", "Restricts the projects whose images can be used to create disks and instances.", "compute", "gate"),
-    ("compute.restrictSharedVpcHostProjects", "list", "Restrict shared VPC host projects", "Restricts the host projects that service projects can attach to.", "compute", ""),
+    ("compute.restrictSharedVpcHostProjects", "list", "Restrict shared VPC host projects", "Restricts the host projects that service projects can attach to.", "compute", "gate"),
     ("compute.restrictSharedVpcSubnetworks", "list", "Restrict shared VPC subnetworks", "Restricts the subnetworks that resources in a service project can use.", "compute", "gate"),
     ("compute.restrictLoadBalancerCreationForTypes", "list", "Restrict load balancer creation for types", "Restricts the load balancer types that can be created.", "compute", "gate"),
-    ("compute.restrictProtocolForwardingCreationForTypes", "list", "Restrict protocol forwarding based on type of IP address", "Restricts forwarding rules by IP type (INTERNAL, EXTERNAL).", "compute", ""),
+    ("compute.restrictProtocolForwardingCreationForTypes", "list", "Restrict protocol forwarding based on type of IP address", "Restricts forwarding rules by IP type (INTERNAL, EXTERNAL).", "compute", "gate"),
     ("compute.restrictVpnPeerIPs", "list", "Restrict VPN peer IPs", "Restricts the VPN peer IP addresses that Cloud VPN tunnels can connect to.", "compute", "gate"),
     ("sql.restrictPublicIp", "boolean", "Restrict public IP access on Cloud SQL instances", "When enforced, Cloud SQL instances cannot have public IP addresses.", "sql", "gate"),
     ("sql.restrictAuthorizedNetworks", "boolean", "Restrict authorized networks on Cloud SQL instances", "When enforced, authorized networks cannot be added to Cloud SQL instances.", "sql", "gate"),
@@ -74,10 +74,10 @@ _C = [
     ("run.requireInvokerIam", "boolean", "Require IAM invoker check for Cloud Run services", "When enforced, Cloud Run services must require the IAM invoker permission.", "run", "gate"),
     ("cloudfunctions.allowedIngressSettings", "list", "Allowed ingress settings (Cloud Functions)", "Restricts the ingress settings Cloud Functions can use.", "cloudfunctions", "gate"),
     ("cloudfunctions.requireVPCConnector", "boolean", "Require VPC Connector (Cloud Functions)", "When enforced, Cloud Functions must use a Serverless VPC Access connector.", "cloudfunctions", "gate"),
-    ("essentialcontacts.allowedContactDomains", "list", "Domain restricted contacts", "Restricts the email domains that can be set as Essential Contacts.", "essentialcontacts", ""),
-    ("cloudbuild.allowedIntegrations", "list", "Allowed integrations (Cloud Build)", "Restricts the external integrations Cloud Build can use.", "cloudbuild", ""),
-    ("ainotebooks.restrictPublicIp", "boolean", "Restrict public IP access on new Vertex AI Workbench notebooks and instances", "When enforced, new Workbench instances cannot have public IPs.", "ainotebooks", ""),
-    ("ainotebooks.accessMode", "list", "Restrict Vertex AI Workbench access mode", "Restricts the access modes (single-user, service-account) for Workbench instances.", "ainotebooks", ""),
+    ("essentialcontacts.allowedContactDomains", "list", "Domain restricted contacts", "Restricts the email domains that can be set as Essential Contacts.", "essentialcontacts", "gate"),
+    ("cloudbuild.allowedIntegrations", "list", "Allowed integrations (Cloud Build)", "Restricts the external integrations Cloud Build can use.", "cloudbuild", "gate"),
+    ("ainotebooks.restrictPublicIp", "boolean", "Restrict public IP access on new Vertex AI Workbench notebooks and instances", "When enforced, new Workbench instances cannot have public IPs.", "ainotebooks", "gate"),
+    ("ainotebooks.accessMode", "list", "Restrict Vertex AI Workbench access mode", "Restricts the access modes (single-user, service-account) for Workbench instances.", "ainotebooks", "gate"),
     ("container.restrictNoncompliantDiagnosticDataAccess", "boolean", "Restrict non-compliant diagnostic data access", "When enforced, GKE diagnostic data collection follows the restricted policy.", "container", ""),
     ("bigquery.disableBQOmniAWS", "boolean", "Disable BigQuery Omni AWS", "When enforced, BigQuery Omni on AWS cannot be used.", "bigquery", "gate"),
     ("bigquery.disableBQOmniAzure", "boolean", "Disable BigQuery Omni Azure", "When enforced, BigQuery Omni on Azure cannot be used.", "bigquery", "gate"),
@@ -88,10 +88,16 @@ _C = [
     ("container.managed.enablePrivateNodes", "boolean", "Enable private nodes", "When enforced, GKE clusters must use private nodes (privateClusterConfig.enablePrivateNodes).", "container", "gate"),
     ("container.managed.enableBinaryAuthorization", "boolean", "Enable Binary Authorization", "When enforced, GKE clusters must have binaryAuthorization.evaluationMode other than DISABLED.", "container", "gate"),
 ]
+# Constraints Vyomi cannot enforce, with the real reason (shown in the constraint's `vyomi.limit`; test_orgpolicy_live_consistency asserts this list is exhaustive).
+NOT_ENFORCEABLE = {
+    "iam.automaticIamGrantsForDefaultServiceAccounts": "Vyomi never auto-grants roles/editor to default service accounts when an API is enabled, so the not-enforced behaviour does not exist to switch off; the simulator always behaves as if the constraint were enforced.",
+    "compute.skipDefaultNetworkCreation": "Vyomi projects are created lazily with no default VPC network (and no default firewall rules), so there is no default-network auto-creation to skip; it always behaves as if the constraint were enforced.",
+    "container.restrictNoncompliantDiagnosticDataAccess": "Governs whether Google operators may read diagnostic data from non-compliant GKE clusters; no customer API request carries it and Vyomi has no Google-operator access path to gate.",
+}
 CATALOG = {n: {"name": "constraints/" + n, "displayName": d, "description": desc, "constraintDefault": "ALLOW",
                ("booleanConstraint" if k == "boolean" else "listConstraint"): ({} if k == "boolean" else {"supportsUnder": True, "supportsIn": True}),
                "supportsDryRun": True, "supportsSimulation": k == "boolean",
-               "vyomi": {"service": svc, "enforcedBy": hook or None, "kind": k}}
+               "vyomi": dict({"service": svc, "enforcedBy": hook or None, "kind": k}, **({"limit": NOT_ENFORCEABLE[n]} if n in NOT_ENFORCEABLE else {}))}
            for n, k, d, desc, svc, hook in _C}
 # list constraints whose default (no policy) is DENY ALL values in the real service
 for _n in ("compute.vmExternalIpAccess", "compute.vmCanIpForward"):
@@ -547,6 +553,10 @@ def _h_instance_insert(ev, m, q, b, h):
     if b.get("canIpForward"):
         ev.value("compute.vmCanIpForward", full, "IP forwarding is not allowed for instance '%s'" % full)
     _h_metadata(ev, m, q, b, h)
+    for sa in b.get("serviceAccounts") or []:
+        _cross_project_sa(ev, project, sa.get("email"), "an instance")
+    ev.boolean("compute.disableVpcExternalIpv6", "external IPv6 is not allowed on instances (ipv6AccessConfigs).",
+               any(ni.get("ipv6AccessConfigs") or str(ni.get("ipv6AccessType") or "").upper() == "EXTERNAL" for ni in b.get("networkInterfaces") or []))
     if (b.get("advancedMachineFeatures") or {}).get("enableNestedVirtualization"):
         ev.boolean("compute.disableNestedVirtualization", "nested virtualization cannot be enabled on this instance.")
     sic = b.get("shieldedInstanceConfig") or {}
@@ -581,7 +591,11 @@ def _h_disk_insert(ev, m, q, b, h):
 def _h_forwarding_rule(ev, m, q, b, h):
     is_global = m.group(2) == "global"
     t = lb_types(b, is_global)
-    ev.value("compute.restrictLoadBalancerCreationForTypes", t[-1], "load balancer type '%s' is not allowed" % t[-1], tuple(t[:-1]))
+    pf = _protocol_forwarding_type(b)
+    if pf:
+        ev.value("compute.restrictProtocolForwardingCreationForTypes", pf, "protocol forwarding of type '%s' is not allowed" % pf)
+    if not pf:   # a target-instance rule is protocol forwarding, not a load balancer
+        ev.value("compute.restrictLoadBalancerCreationForTypes", t[-1], "load balancer type '%s' is not allowed" % t[-1], tuple(t[:-1]))
 
 
 def _h_vpn(ev, m, q, b, h):
@@ -634,6 +648,7 @@ def _h_run_service(ev, m, q, b, h):
     elif h.get("_create"):
         ev.value("run.allowedIngress", "all", "the default ingress setting 'all' is not allowed")
     ev.boolean("run.requireInvokerIam", "the service must require the IAM invoker check (invokerIamDisabled must be false).", bool(b.get("invokerIamDisabled")))
+    _cross_project_sa(ev, m.group(1), (b.get("template") or {}).get("serviceAccount") or b.get("serviceAccount"), "a Cloud Run service")
     eg = ((b.get("template") or {}).get("vpcAccess") or {}).get("egress")
     if eg:
         ev.value("run.allowedVPCEgress", _EGRESS_RUN.get(eg, str(eg).lower()), "VPC egress setting '%s' is not allowed" % eg)
@@ -641,6 +656,7 @@ def _h_run_service(ev, m, q, b, h):
 
 def _h_function(ev, m, q, b, h):
     _locs(ev, m.group(2), "a function")
+    _cross_project_sa(ev, m.group(1), (b.get("serviceConfig") or {}).get("serviceAccountEmail") or b.get("serviceAccountEmail"), "a function")
     sc = b.get("serviceConfig") or {k: b[k] for k in ("ingressSettings", "vpcConnector") if k in b}   # v2 nests them; v1 CloudFunction is flat
     ev.value("cloudfunctions.allowedIngressSettings", sc.get("ingressSettings") or "ALLOW_ALL", "ingress setting '%s' is not allowed" % (sc.get("ingressSettings") or "ALLOW_ALL"))
     ev.boolean("cloudfunctions.requireVPCConnector", "the function must use a Serverless VPC Access connector.", not (sc.get("vpcConnector") or ""))
@@ -649,6 +665,8 @@ def _h_function(ev, m, q, b, h):
 def _h_cluster(ev, m, q, b, h):
     c = b.get("cluster") or {}
     _locs(ev, m.group(2), "a GKE cluster")
+    for nc in [c.get("nodeConfig") or {}] + [(np_.get("config") or {}) for np_ in c.get("nodePools") or []]:
+        _cross_project_sa(ev, m.group(1), nc.get("serviceAccount"), "a GKE node pool")
     auto = bool((c.get("autopilot") or {}).get("enabled"))
     ev.boolean("container.managed.enableWorkloadIdentityFederation", "workloadIdentityConfig.workloadPool must be set.", not (c.get("workloadIdentityConfig") or {}).get("workloadPool") and not auto)
     ev.boolean("container.managed.enableShieldedNodes", "Shielded GKE Nodes cannot be disabled.", (c.get("shieldedNodes") or {}).get("enabled") is False)
@@ -711,6 +729,96 @@ def _h_service_enable(ev, m, q, b, h):
         ev.value("gcp.restrictServiceUsage", sv, "service '%s' cannot be used in this project" % sv)
 
 
+def _sa_project(email):
+    """Project id (or number for a default compute SA) that owns a service-account email; "" when not a project SA."""
+    m = re.match(r"^[^@]+@([a-z][a-z0-9-]{4,28}[a-z0-9])\.iam\.gserviceaccount\.com$", str(email or ""))
+    if m:
+        return m.group(1)
+    m = re.match(r"^(\d+)-compute@developer\.gserviceaccount\.com$", str(email or ""))
+    return m.group(1) if m else ""
+
+
+def _same_project(owner, project):
+    if not owner or owner == project:
+        return True
+    if owner.isdigit():
+        try:
+            try:
+                from core.gcp_run_core import project_number
+            except ImportError:  # pragma: no cover
+                from gcp_run_core import project_number  # type: ignore
+            return str(project_number(project)) == owner
+        except Exception:
+            return True
+    return False
+
+
+def _cross_project_sa(ev, project, email, what):
+    ev.boolean("iam.disableCrossProjectServiceAccountUsage",
+               "service account '%s' belongs to another project and cannot be attached to %s in project '%s'." % (email, what, project),
+               not _same_project(_sa_project(email), project))
+
+
+def _h_xpn_enable_resource(ev, m, q, b, h):
+    """compute.restrictSharedVpcHostProjects is evaluated at the SERVICE project being attached (the node whose policy applies), against the host project."""
+    host = m.group(1)
+    svc = str((b.get("xpnResource") or {}).get("id") or "")
+    if not svc:
+        return
+    sub = _Ev(ev.store, "projects/" + svc, ev.ctx)
+    sub.value("compute.restrictSharedVpcHostProjects", "projects/" + host, "service project '%s' cannot be attached to host project '%s'" % (svc, host))
+    ev.res.enforced.extend(sub.res.enforced)
+    ev.res.dry.extend(sub.res.dry)
+
+
+def _h_subnet(ev, m, q, b, h):
+    ev.boolean("compute.disableVpcExternalIpv6", "external IPv6 is not allowed on subnetworks (ipv6AccessType EXTERNAL).", str(b.get("ipv6AccessType") or "").upper() == "EXTERNAL")
+
+
+def _protocol_forwarding_type(b):
+    if "/targetInstances/" not in str(b.get("target") or ""):
+        return ""
+    return "INTERNAL" if str(b.get("loadBalancingScheme") or "EXTERNAL").upper().startswith("INTERNAL") else "EXTERNAL"
+
+
+def _h_contact(ev, m, q, b, h):
+    em = str(b.get("email") or "")
+    if "@" in em:
+        ev.value("essentialcontacts.allowedContactDomains", "@" + em.rsplit("@", 1)[1].lower(), "the email domain of '%s' is not allowed for Essential Contacts" % em)
+
+
+def _h_wif_provider(ev, m, q, b, h):
+    if b.get("aws"):
+        ev.value("iam.workloadIdentityPoolProviders", "https://sts.amazonaws.com", "AWS workload identity providers are not allowed")
+        acct = str((b.get("aws") or {}).get("accountId") or "")
+        if acct:
+            ev.value("iam.workloadIdentityPoolAwsAccounts", acct, "AWS account '%s' is not allowed" % acct)
+    elif (b.get("oidc") or {}).get("issuerUri"):
+        iss = b["oidc"]["issuerUri"]
+        ev.value("iam.workloadIdentityPoolProviders", iss, "OIDC issuer '%s' is not allowed" % iss)
+    elif b.get("saml"):
+        mm = re.search(r'entityID="([^"]+)"', str((b["saml"] or {}).get("idpMetadataXml") or ""))
+        if mm:
+            ev.value("iam.workloadIdentityPoolProviders", mm.group(1), "SAML identity provider '%s' is not allowed" % mm.group(1))
+
+
+def _h_trigger(ev, m, q, b, h):
+    if b.get("github"):
+        ev.value("cloudbuild.allowedIntegrations", "github.com", "the GitHub integration is not allowed for Cloud Build triggers")
+
+
+def _h_workbench(ev, m, q, b, h):
+    _locs(ev, m.group(2), "a Workbench instance")
+    gs = b.get("gceSetup") or {}
+    public = gs.get("disablePublicIp") is not True or any(ni.get("accessConfigs") for ni in gs.get("networkInterfaces") or [])
+    ev.boolean("ainotebooks.restrictPublicIp", "Workbench instances cannot have a public IP address (set gceSetup.disablePublicIp to true).", public)
+    mode = "single-user" if b.get("instanceOwners") else "service-account"
+    ev.value("ainotebooks.accessMode", mode, "access mode '%s' is not allowed" % mode)
+    for sa in gs.get("serviceAccounts") or []:
+        _cross_project_sa(ev, m.group(1), sa.get("email"), "a Workbench instance")
+
+
+
 _C = "(?:/[^/]+)?"
 _ROUTES = [
     # (methods, regex, handler, (resourceType, methodType, name-fn) for custom constraints)
@@ -733,6 +841,12 @@ _ROUTES = [
     (("POST",), r"^/v2/projects/([^/]+)/locations/([^/]+)/services/?$", _h_run_service, ("run.googleapis.com/Service", "CREATE")),
     (("PATCH",), r"^/v2/projects/([^/]+)/locations/([^/]+)/services/([^/]+)/?$", _h_run_service, ("run.googleapis.com/Service", "UPDATE")),
     (("POST",), r"^/v[12]/projects/([^/]+)/locations/([^/]+)/functions/?$", _h_function, ("cloudfunctions.googleapis.com/CloudFunction", "CREATE")),
+    (("POST",), r"^/compute/[^/]+/projects/([^/]+)/enableXpnResource/?$", _h_xpn_enable_resource, None),
+    (("POST", "PATCH", "PUT"), r"^/compute/[^/]+/projects/([^/]+)/regions/([^/]+)/subnetworks(?:/[^/]+)?/?$", _h_subnet, None),
+    (("POST",), r"^/v1/projects/([^/]+)/contacts/?$", _h_contact, None),
+    (("POST",), r"^/v1/projects/([^/]+)/locations/[^/]+/workloadIdentityPools/[^/]+/providers/?$", _h_wif_provider, None),
+    (("POST",), r"^/v1/projects/([^/]+)/(?:locations/[^/]+/)?triggers/?$", _h_trigger, None),
+    (("POST",), r"^/v2/projects/([^/]+)/locations/([^/]+)/instances/?$", _h_workbench, None),
     (("POST",), r"^/v1/projects/([^/]+)/serviceAccounts/?$", _h_sa_create, None),
     (("POST",), r"^/v1/projects/([^/]+)/serviceAccounts/([^/]+)/keys/?$", _h_sa_key, None),
     (("POST",), r"^/v1/projects/([^/]+)/serviceAccounts/([^/]+)/keys:upload$", _h_sa_key_upload, None),

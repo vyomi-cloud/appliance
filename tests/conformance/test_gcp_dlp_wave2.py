@@ -90,7 +90,7 @@ st, d = deid([{"fields": [{"name": "d"}], "primitiveTransformation": {"timePartC
 check(d["item"]["table"]["rows"][0]["values"][0] == {"integerValue": "2024"}, "timePart year")
 check(deid([{"fields": [{"name": "d"}], "primitiveTransformation": {"timePartConfig": {"partToExtract": "NOPE"}}}], ["d"], [[S("2024-05-06")]])[0] == 400, "timePart validated")
 check(call("POST", P + "/content:deidentify", {"item": {"value": "a@b.io"}, "deidentifyConfig": {"infoTypeTransformations": {"transformations": [{"primitiveTransformation": {"dateShiftConfig": {"lowerBoundDays": 1, "upperBoundDays": 2}}}]}}})[0] == 400, "dateShift on free text refused")
-check(deid([{"fields": [{"name": "id"}], "primitiveTransformation": {"cryptoDeterministicConfig": {}}}], ["id"], [[S("1")]])[0] == 400, "AES-SIV refused honestly")
+check(deid([{"fields": [{"name": "id"}], "primitiveTransformation": {"cryptoDeterministicConfig": {}}}], ["id"], [[S("1")]])[0] == 400, "AES-SIV without a cryptoKey is refused")
 
 # ---- KMS-wrapped key
 K = "/v1/projects/vyomi-p/locations/global/keyRings"

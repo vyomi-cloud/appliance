@@ -21,10 +21,17 @@ unwrapped through the GCP KMS core), risk analysis jobs (riskJob: k-anonymity an
 generate table / column / Cloud Storage bucket data profiles (synchronously, when a RUNNING config is created or updated), and hybrid inspection
 (job triggers / jobs with storageConfig.hybridOptions + :hybridInspect + :finish).
 
+Built-in infoTypes: the default set (no infoTypes in the request) is twelve validated detectors plus IPv6; ~35 more deterministic ones (checksum /
+format validated: DATE, TIME, DOMAIN_NAME, JSON_WEB_TOKEN, US_* IDs, UK NI / NHS, Canada SIN, India Aadhaar / PAN / GSTIN, France NIR, ...) are
+detected when named. ML / dictionary-backed infoTypes (PERSON_NAME, STREET_ADDRESS, DATE_OF_BIRTH, MEDICAL_TERM, ...) and country rule sets not built here
+are refused with an explicit INVALID_ARGUMENT naming the reason (never silently ignored); a truly unknown name keeps the real "Invalid built-in info
+type name" error. cryptoDeterministicConfig is AES-SIV (RFC 5297, `cryptography` package; Nano without that package returns 501 UNIMPLEMENTED); its
+output format (base64 of tag+ciphertext, SURROGATE(len):text) follows the documentation and is not verified against a real call.
+
 Honest limits (nothing here claims Google's ML detectors): no name / address / date-of-birth / medical detectors
 (they need Google's models), no hotwordRule/exclusionRule rule sets, no Datastore storage source, no scheduled firing of job triggers or discovery
 configs (a trigger runs when `:activate` is called; profiles are generated when a RUNNING config is created or updated), jobs finish synchronously
-(DONE on create; hybrid jobs stay ACTIVE until `:finish`), no cryptoDeterministicConfig (AES-SIV). FPE is a Feistel construction over the chosen
+(DONE on create; hybrid jobs stay ACTIVE until `:finish`). FPE is a Feistel construction over the chosen
 alphabet (reversible, format-preserving) and is NOT NIST FF1 / Google ciphertext compatible. Risk analysis supports kAnonymityConfig and
 lDiversityConfig only (bucket boundaries, l = distinct sensitive values per class: unverified against Google); numerical / categorical stats,
 k-map and delta-presence are refused. Data profiles are Vyomi heuristics: a column's predicted infoType needs >= 50% of non-null values to match,
@@ -210,6 +217,269 @@ INFO_TYPES = {
     "ENCRYPTION_KEY": "PEM private key", "IP_ADDRESS": "IPv4 address", "IBAN_CODE": "International Bank Account Number (mod-97)",
     "MAC_ADDRESS": "MAC address",
 }
+# ── deterministic built-in infoTypes beyond the default set (checksum / format validated, hotword context moves likelihood) ──
+def _digits(s):
+    return re.sub(r"\D", "", s)
+
+
+def _verhoeff(num):
+    d = [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [1, 2, 3, 4, 0, 6, 7, 8, 9, 5], [2, 3, 4, 0, 1, 7, 8, 9, 5, 6], [3, 4, 0, 1, 2, 8, 9, 5, 6, 7], [4, 0, 1, 2, 3, 9, 5, 6, 7, 8],
+         [5, 9, 8, 7, 6, 0, 4, 3, 2, 1], [6, 5, 9, 8, 7, 1, 0, 4, 3, 2], [7, 6, 5, 9, 8, 2, 1, 0, 4, 3], [8, 7, 6, 5, 9, 3, 2, 1, 0, 4], [9, 8, 7, 6, 5, 4, 3, 2, 1, 0]]
+    p = [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [1, 5, 7, 6, 2, 8, 3, 0, 9, 4], [5, 8, 0, 3, 7, 9, 6, 1, 4, 2], [8, 9, 1, 6, 0, 4, 3, 5, 2, 7], [9, 4, 5, 3, 1, 2, 6, 8, 7, 0],
+         [4, 2, 8, 6, 5, 7, 3, 9, 0, 1], [2, 7, 9, 3, 8, 0, 6, 4, 1, 5], [7, 0, 4, 6, 9, 1, 3, 2, 5, 8]]
+    c = 0
+    for i, ch in enumerate(reversed(num)):
+        c = d[c][p[i % 8][int(ch)]]
+    return c == 0
+
+
+def _aba_ok(s):
+    if len(s) != 9 or not s.isdigit():
+        return False
+    d = [int(x) for x in s]
+    return (3 * (d[0] + d[3] + d[6]) + 7 * (d[1] + d[4] + d[7]) + (d[2] + d[5] + d[8])) % 10 == 0 and (0 <= int(s[:2]) <= 12 or 21 <= int(s[:2]) <= 32 or 61 <= int(s[:2]) <= 72 or s[:2] == "80")
+
+
+def _vin_ok(v):
+    tr = {**{str(i): i for i in range(10)}, **dict(zip("ABCDEFGH", range(1, 9))), **dict(zip("JKLMN", range(1, 6))), "P": 7, "R": 9, **dict(zip("STUVWXYZ", range(2, 10)))}
+    w = [8, 7, 6, 5, 4, 3, 2, 10, 0, 9, 8, 7, 6, 5, 4, 3, 2]
+    if len(v) != 17 or any(c not in tr for c in v):
+        return False
+    t = sum(tr[c] * w[i] for i, c in enumerate(v)) % 11
+    return v[8] == ("X" if t == 10 else str(t))
+
+
+def _valid_date(y, m, d):
+    try:
+        datetime(int(y), int(m), int(d))
+        return True
+    except ValueError:
+        return False
+
+
+_HOT = {
+    "swift": ("swift", "bic", "bank identifier"), "imei": ("imei", "device id", "hardware id"), "ein": ("ein", "employer identification", "tax id", "fein"),
+    "routing": ("routing", "aba", "micr", "rtn"), "npi": ("npi", "provider", "national provider"), "nhs": ("nhs", "health service"),
+    "sin": ("sin", "social insurance"), "bsn": ("bsn", "burgerservice", "burger service"), "passport": ("passport",), "iccid": ("iccid", "sim card", "sim "),
+    "id": ("id", "number", "no.", "identification"),
+}
+
+
+def _hot(t, m, key, hit="VERY_LIKELY", miss="UNLIKELY"):
+    return hit if _ctx(t, m.start(), _HOT[key], 40, 12) else miss
+
+
+def _x_ip6(t, m):
+    s = m.group(0)
+    if "::" not in s and s.count(":") != 7:
+        return None
+    try:
+        import ipaddress
+        ipaddress.IPv6Address(s)
+    except ValueError:
+        return None
+    return "LIKELY"
+
+
+_TLDS = {"com", "org", "net", "edu", "gov", "mil", "int", "io", "co", "ai", "app", "dev", "cloud", "info", "biz", "us", "uk", "de", "fr", "in", "jp", "cn", "au", "ca", "ru", "br", "nl", "es", "it", "se", "ch"}
+
+
+def _x_domain(t, m):
+    s = m.group(0).lower()
+    tld = s.rsplit(".", 1)[1]
+    if tld in _TLDS:
+        return "LIKELY"
+    return None
+
+
+def _x_swift(t, m):
+    s = m.group(0)
+    if not re.match(r"^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$", s):
+        return None
+    return _hot(t, m, "swift")
+
+
+def _x_iccid(t, m):
+    d = m.group(0)
+    return ("VERY_LIKELY" if _ctx(t, m.start(), _HOT["iccid"], 40, 12) else "LIKELY") if _luhn(d) and len(d) in (19, 20) else None
+
+
+def _x_imei(t, m):
+    d = _digits(m.group(0))
+    return _hot(t, m, "imei") if len(d) == 15 and _luhn(d) else None
+
+
+_EIN_PREFIX = {f"{i:02d}" for i in list(range(1, 7)) + list(range(10, 17)) + list(range(20, 28)) + list(range(30, 49)) + list(range(50, 69)) + list(range(71, 78)) + list(range(80, 89)) + list(range(90, 100))}
+
+
+def _x_ein(t, m):
+    return (_hot(t, m, "ein", "VERY_LIKELY", "POSSIBLE")) if m.group(0)[:2] in _EIN_PREFIX else None
+
+
+def _x_aba(t, m):
+    return _hot(t, m, "routing") if _aba_ok(m.group(0)) else None
+
+
+def _x_dea(t, m):
+    s = m.group(0).upper()
+    d = [int(x) for x in s[2:]]
+    return "VERY_LIKELY" if (d[0] + d[2] + d[4] + 2 * (d[1] + d[3] + d[5])) % 10 == d[6] else None
+
+
+def _x_npi(t, m):
+    d = m.group(0)
+    return _hot(t, m, "npi") if d[0] in "12" and _luhn("80840" + d) else None
+
+
+def _x_vin(t, m):
+    return "VERY_LIKELY" if _vin_ok(m.group(0).upper()) else None
+
+
+_NI_BAD = {"BG", "GB", "NK", "KN", "TN", "NT", "ZZ"}
+
+
+def _x_ni(t, m):
+    s = re.sub(r"\s", "", m.group(0)).upper()
+    return None if s[:2] in _NI_BAD else "VERY_LIKELY"
+
+
+def _x_nhs(t, m):
+    d = _digits(m.group(0))
+    if len(d) != 10:
+        return None
+    chk = 11 - sum(int(d[i]) * (10 - i) for i in range(9)) % 11
+    chk = 0 if chk == 11 else chk
+    return _hot(t, m, "nhs") if chk != 10 and chk == int(d[9]) else None
+
+
+def _x_sin(t, m):
+    d = _digits(m.group(0))
+    return _hot(t, m, "sin", "VERY_LIKELY", "POSSIBLE") if len(d) == 9 and _luhn(d) else None
+
+
+def _x_aadhaar(t, m):
+    d = _digits(m.group(0))
+    return "VERY_LIKELY" if len(d) == 12 and d[0] in "23456789" and _verhoeff(d) else None
+
+
+def _x_nir(t, m):
+    d = _digits(m.group(0))
+    return "VERY_LIKELY" if len(d) == 15 and 97 - int(d[:13]) % 97 == int(d[13:]) else None
+
+
+def _x_bsn(t, m):
+    d = _digits(m.group(0))
+    if len(d) != 9 or d == "0" * 9:
+        return None
+    return _hot(t, m, "bsn") if (sum(int(d[i]) * (9 - i) for i in range(8)) - int(d[8])) % 11 == 0 else None
+
+
+def _x_se(t, m):
+    d = _digits(m.group(0))
+    if len(d) != 10 or not _luhn(d) or not _valid_date("19" + d[:2], d[2:4], d[4:6]) and not _valid_date("20" + d[:2], d[2:4], d[4:6]):
+        return None
+    return "LIKELY"
+
+
+def _x_es_nif(t, m):
+    s = m.group(0).upper()
+    return "VERY_LIKELY" if "TRWAGMYFPDXBNJZSQVHLCKE"[int(s[:8]) % 23] == s[8] else None
+
+
+def _x_date_iso(t, m):
+    return "LIKELY" if _valid_date(m.group(1), m.group(2), m.group(3)) else None
+
+
+def _x_date_us(t, m):
+    return "LIKELY" if _valid_date(m.group(3), m.group(1), m.group(2)) else None
+
+
+_MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+
+
+def _x_date_text(t, m):
+    mo = _MONTHS.index(m.group(1)[:3].lower()) + 1
+    return "LIKELY" if _valid_date(m.group(3), mo, m.group(2)) else None
+
+
+def _x_mac_local(t, m):
+    return "LIKELY" if int(m.group(0)[1], 16) & 2 else None
+
+
+_GST_STATES = {f"{i:02d}" for i in range(1, 39)} | {"97", "99"}
+
+
+def _x_gst(t, m):
+    s = m.group(0)
+    if s[:2] not in _GST_STATES:
+        return None
+    a = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    f, tot = 2, 0
+    for ch in reversed(s[:14]):
+        p = f * a.index(ch)
+        tot += p // 36 + p % 36
+        f = 1 if f == 2 else 2
+    return "VERY_LIKELY" if a[(36 - tot % 36) % 36] == s[14] else None
+
+
+def _x_us_passport(t, m):
+    return _hot(t, m, "passport") if _ctx(t, m.start(), _HOT["passport"], 40, 12) else None
+
+
+_X = [
+    ("IP_ADDRESS", "IPv4 or IPv6 address", re.compile(r"(?<![\w:.])(?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4}(?![\w:.])"), _x_ip6),
+    ("DOMAIN_NAME", "Domain name (known TLDs)", re.compile(r"(?<![\w@.\-/])(?:[A-Za-z0-9](?:[A-Za-z0-9\-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,24}(?![\w@\-])(?!\.[A-Za-z0-9])"), _x_domain),
+    ("JSON_WEB_TOKEN", "JSON Web Token", re.compile(r"(?<![A-Za-z0-9_\-])eyJ[A-Za-z0-9_\-]{8,}\.eyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}"), _always("VERY_LIKELY")),
+    ("BASIC_AUTH_HEADER", "HTTP Basic authentication header", re.compile(r"(?i)\bAuthorization:\s*Basic\s+[A-Za-z0-9+/]{8,}={0,2}"), _always("VERY_LIKELY")),
+    ("STORAGE_SIGNED_URL", "Cloud Storage / S3 signed URL", re.compile(r"https?://[^\s\"'<>]+[?&](?:X-Goog-Signature|X-Amz-Signature)=[0-9A-Fa-f]{16,}[^\s\"'<>]*"), _always("VERY_LIKELY")),
+    ("SSL_CERTIFICATE", "PEM X.509 certificate", re.compile(r"-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----"), _always("VERY_LIKELY")),
+    ("SWIFT_CODE", "SWIFT/BIC code (needs context)", re.compile(r"(?<![A-Za-z0-9])[A-Z]{6}[A-Z0-9]{2}(?:[A-Z0-9]{3})?(?![A-Za-z0-9])"), _x_swift),
+    ("ICCID_NUMBER", "SIM card ICCID (Luhn)", re.compile(r"(?<!\d)89\d{17,18}(?!\d)"), _x_iccid),
+    ("IMEI_HARDWARE_ID", "IMEI (Luhn, needs context)", re.compile(r"(?<![\d-])\d{2}[ -]?\d{6}[ -]?\d{6}[ -]?\d(?![\d-])"), _x_imei),
+    ("CREDIT_CARD_TRACK_NUMBER", "Credit card magnetic stripe track data", re.compile(r"%B\d{13,19}\^[^\^\n]{2,26}\^\d{4}[^\n?]*\?|;\d{13,19}=\d{4}[0-9=]*\?"), _always("VERY_LIKELY")),
+    ("MAC_ADDRESS_LOCAL", "Locally administered MAC address", re.compile(r"(?<![0-9A-Fa-f:\-])(?:[0-9A-Fa-f]{2}[:\-]){5}[0-9A-Fa-f]{2}(?![0-9A-Fa-f:\-])"), _x_mac_local),
+    ("US_EMPLOYER_IDENTIFICATION_NUMBER", "US EIN (valid prefixes)", re.compile(r"(?<![\d-])\d{2}-\d{7}(?![\d-])"), _x_ein),
+    ("US_INDIVIDUAL_TAXPAYER_IDENTIFICATION_NUMBER", "US ITIN", re.compile(r"(?<![\d-])9\d{2}-(?:5\d|6[0-5]|7\d|8[0-8]|9[0-2]|9[4-9])-\d{4}(?![\d-])"), _always("VERY_LIKELY")),
+    ("US_BANK_ROUTING_MICR", "US ABA routing number (checksum, needs context)", re.compile(r"(?<!\d)\d{9}(?!\d)"), _x_aba),
+    ("US_DEA_NUMBER", "US DEA registration number (checksum)", re.compile(r"(?<![A-Za-z0-9])[ABCDEFGHJKLMNPRSTUXabcdefghjklmnprstux][A-Za-z]\d{7}(?!\d)"), _x_dea),
+    ("US_NATIONAL_PROVIDER_IDENTIFIER", "US NPI (Luhn with 80840 prefix, needs context)", re.compile(r"(?<!\d)[12]\d{9}(?!\d)"), _x_npi),
+    ("US_VEHICLE_IDENTIFICATION_NUMBER", "US VIN (check digit)", re.compile(r"(?<![A-Za-z0-9])[A-HJ-NPR-Za-hj-npr-z0-9]{17}(?![A-Za-z0-9])"), _x_vin),
+    ("US_PASSPORT", "US passport number (needs context)", re.compile(r"(?<![A-Za-z0-9])[A-Z]?\d{8,9}(?![A-Za-z0-9])"), _x_us_passport),
+    ("UK_NATIONAL_INSURANCE_NUMBER", "UK National Insurance number", re.compile(r"(?<![A-Za-z0-9])[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z] ?\d{2} ?\d{2} ?\d{2} ?[A-D](?![A-Za-z0-9])"), _x_ni),
+    ("UK_NATIONAL_HEALTH_SERVICE_NUMBER", "UK NHS number (mod 11, needs context)", re.compile(r"(?<![\d-])\d{3}[ -]?\d{3}[ -]?\d{4}(?![\d-])"), _x_nhs),
+    ("CANADA_SOCIAL_INSURANCE_NUMBER", "Canada SIN (Luhn)", re.compile(r"(?<![\d-])\d{3}[- ]\d{3}[- ]\d{3}(?![\d-])"), _x_sin),
+    ("INDIA_AADHAAR_INDIVIDUAL", "India Aadhaar (Verhoeff)", re.compile(r"(?<![\d-])[2-9]\d{3} ?\d{4} ?\d{4}(?![\d-])"), _x_aadhaar),
+    ("INDIA_PAN_INDIVIDUAL", "India PAN (individual)", re.compile(r"(?<![A-Za-z0-9])[A-Z]{3}P[A-Z]\d{4}[A-Z](?![A-Za-z0-9])"), _always("LIKELY")),
+    ("INDIA_GST_INDIVIDUAL", "India GSTIN (check character)", re.compile(r"(?<![A-Za-z0-9])\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z](?![A-Za-z0-9])"), _x_gst),
+    ("FRANCE_NIR", "France NIR / INSEE number (key 97)", re.compile(r"(?<!\d)[12] ?\d{2} ?(?:0[1-9]|1[0-2]) ?\d{2} ?\d{3} ?\d{3} ?\d{2}(?!\d)"), _x_nir),
+    ("NETHERLANDS_BSN_NUMBER", "Netherlands BSN (11-proof, needs context)", re.compile(r"(?<![\d-])\d{9}(?![\d-])"), _x_bsn),
+    ("SWEDEN_NATIONAL_ID_NUMBER", "Sweden personnummer (Luhn, valid date)", re.compile(r"(?<!\d)\d{6}[-+]?\d{4}(?!\d)"), _x_se),
+    ("SPAIN_NIF_NUMBER", "Spain NIF/DNI (check letter)", re.compile(r"(?<![A-Za-z0-9])\d{8}[A-Za-z](?![A-Za-z0-9])"), _x_es_nif),
+    ("DATE", "Date (ISO, US numeric, or month name)", re.compile(r"(?<![\d-])(\d{4})-(\d{2})-(\d{2})(?![\d-])"), _x_date_iso),
+    ("DATE", "Date (ISO, US numeric, or month name)", re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})/(\d{4})(?![\d/])"), _x_date_us),
+    ("DATE", "Date (ISO, US numeric, or month name)", re.compile(r"(?i)\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})\b"), _x_date_text),
+    ("TIME", "Time of day (HH:MM[:SS])", re.compile(r"(?<![\d:.])(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?(?![\d:.])"), _always("LIKELY")),
+]
+# the default set (no infoTypes in the request) stays the twelve above plus IPv6; everything in _X is detected only when asked for by name
+DEFAULT_INFO_TYPES = frozenset(INFO_TYPES)
+for _n, _d, _rx, _fn in _X:
+    INFO_TYPES.setdefault(_n, _d)
+    _DETECTORS.append((_n, _rx, _fn))
+# IP_ADDRESS (IPv6) belongs to the default set (same infoType as IPv4); the default scan simply runs its detectors
+# Real built-in infoTypes Vyomi cannot detect: they are backed by Google's ML models / curated dictionaries, or by country rule sets not built here.
+UNSUPPORTED_ML_INFO_TYPES = frozenset({
+    "PERSON_NAME", "FIRST_NAME", "LAST_NAME", "FEMALE_NAME", "MALE_NAME", "STREET_ADDRESS", "LOCATION", "LOCATION_COORDINATES", "ORGANIZATION_NAME",
+    "DATE_OF_BIRTH", "AGE", "GENDER", "ETHNIC_GROUP", "MARITAL_STATUS", "MEDICAL_TERM", "MEDICAL_RECORD_NUMBER", "PASSWORD", "GENERIC_ID", "FINANCIAL_ID",
+    "OAUTH_CLIENT_SECRET", "AZURE_AUTH_TOKEN", "HTTP_COOKIE", "XSRF_TOKEN", "STORAGE_SIGNED_POLICY_DOCUMENT", "WEAK_PASSWORD_HASH", "VAT_NUMBER",
+    "SENSITIVE_PERSONAL_INFORMATION", "EMPLOYEE_ID", "VEHICLE_IDENTIFICATION_NUMBER", "ICD9_CODE", "ICD10_CODE", "FDA_CODE", "SPOKEN_LANGUAGE"})
+_COUNTRY_PREFIX = re.compile(r"^(?:US|UK|CANADA|CANADIAN|GERMANY|FRANCE|SPAIN|ITALY|INDIA|JAPAN|CHINA|KOREA|AUSTRALIA|BRAZIL|MEXICO|NETHERLANDS|SWEDEN|NORWAY|DENMARK|FINLAND|POLAND|PORTUGAL|IRELAND|BELGIUM|AUSTRIA|SWITZERLAND|ARGENTINA|CHILE|COLOMBIA|PERU|TURKEY|ISRAEL|INDONESIA|SINGAPORE|THAILAND|NEW_ZEALAND|SOUTH_AFRICA|SCOTLAND|PARAGUAY|URUGUAY|VENEZUELA)_[A-Z0-9_]+$")
+
+
+def unsupported_info_type(name):
+    """True for a name that is (or has the shape of) a real built-in infoType Vyomi does not detect."""
+    return name in UNSUPPORTED_ML_INFO_TYPES or bool(_COUNTRY_PREFIX.match(name))
+
+
 _PRIORITY_OVER_PHONE = {"CREDIT_CARD_NUMBER", "US_SOCIAL_SECURITY_NUMBER", "IBAN_CODE", "AWS_CREDENTIALS", "GCP_API_KEY", "IP_ADDRESS", "AUTH_TOKEN"}
 
 
@@ -231,10 +501,13 @@ def _scan(text, cfg):
     wanted = [x.get("name") for x in (cfg.get("infoTypes") or []) if isinstance(x, dict)]
     for n in wanted:
         if n not in INFO_TYPES and not any((c.get("infoType") or {}).get("name") == n for c in cfg.get("customInfoTypes") or []):
+            if unsupported_info_type(n):
+                raise _bad("Built-in info type \"%s\" is a real Sensitive Data Protection infoType that Vyomi does not detect (it needs Google's ML models or a country rule set Vyomi does not carry); "
+                           "use a custom regex or dictionary infoType instead." % n)
             raise _bad("Invalid built-in info type name \"%s\"." % n)
-    use_builtin = set(wanted) if wanted else (set(INFO_TYPES) if not cfg.get("customInfoTypes") else set())
+    use_builtin = set(wanted) if wanted else (set(DEFAULT_INFO_TYPES) if not cfg.get("customInfoTypes") else set())
     if not wanted and cfg.get("customInfoTypes"):
-        use_builtin = set(INFO_TYPES) if cfg.get("includeBuiltin", False) else set()
+        use_builtin = set(DEFAULT_INFO_TYPES) if cfg.get("includeBuiltin", False) else set()
     found = []
     for name, rx, fn in _DETECTORS:
         if name not in use_builtin:
@@ -344,19 +617,19 @@ _ALPHABETS = {"NUMERIC": "0123456789", "HEXADECIMAL": "0123456789ABCDEF", "UPPER
               "ALPHA_NUMERIC": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"}
 
 
-def _key_bytes(ck, ctx):
+def _key_bytes(ck, ctx, sizes=(16, 24, 32), transient_len=16):
     ck = ck or {}
     if "unwrapped" in ck:
         try:
             k = base64.b64decode((ck["unwrapped"] or {}).get("key") or "")
         except Exception:
             raise _bad("cryptoKey.unwrapped.key is not valid base64.")
-        if len(k) not in (16, 24, 32):
-            raise _bad("cryptoKey.unwrapped.key must be 16, 24 or 32 bytes.")
+        if len(k) not in sizes:
+            raise _bad("cryptoKey.unwrapped.key must be %s bytes." % ", ".join(map(str, sizes)))
         return k
     if "transient" in ck:
         nm = (ck["transient"] or {}).get("name") or "transient"
-        return ctx.setdefault("transient", {}).setdefault(nm, uuid.uuid4().bytes)
+        return ctx.setdefault("transient%d" % transient_len, {}).setdefault(nm, (uuid.uuid4().bytes * 4)[:transient_len])
     if "kmsWrapped" in ck:
         kw = ck["kmsWrapped"] or {}
         if not kw.get("cryptoKeyName") or not kw.get("wrappedKey"):
@@ -370,10 +643,28 @@ def _key_bytes(ck, ctx):
             raise
         except Exception as e:
             raise _E(400, "INVALID_ARGUMENT", "Failed to unwrap cryptoKey.kmsWrapped with %s: %s" % (kw["cryptoKeyName"], e))
-        if len(k) not in (16, 24, 32):
-            raise _bad("The unwrapped KMS key must be 16, 24 or 32 bytes (got %d)." % len(k))
+        if len(k) not in sizes:
+            raise _bad("The unwrapped KMS key must be %s bytes (got %d)." % (", ".join(map(str, sizes)), len(k)))
         return k
     raise _bad("A cryptoKey (unwrapped or transient) is required.")
+
+
+def _siv(cfg, ctx, enc, data):
+    """cryptoDeterministicConfig: AES-SIV (RFC 5297) with the request's cryptoKey (32, 48 or 64 bytes), `context.name` as associated data.
+    Encrypt -> base64 of SIV tag + ciphertext; decrypt takes that base64 text back to the original. Needs the `cryptography` package."""
+    try:
+        from cryptography.hazmat.primitives.ciphers.aead import AESSIV
+    except Exception:  # noqa: BLE001
+        raise _E(501, "UNIMPLEMENTED", "cryptoDeterministicConfig (AES-SIV) needs the `cryptography` package, which this runtime (Nano / Pyodide) does not provide; "
+                                       "use cryptoReplaceFfxFpeConfig or cryptoHashConfig, or run the offline appliance.")
+    key = _key_bytes(cfg.get("cryptoKey"), ctx, sizes=(32, 48, 64), transient_len=32)
+    ad = [(cfg.get("context") or {}).get("name", "").encode()] if (cfg.get("context") or {}).get("name") else None
+    try:
+        if enc:
+            return base64.b64encode(AESSIV(key).encrypt(data, ad)).decode()
+        return AESSIV(key).decrypt(base64.b64decode(data, validate=True), ad)
+    except Exception:  # noqa: BLE001
+        raise _bad("AES-SIV decryption failed: the value was not produced by this key and context.")
 
 
 def _radix_alpha(cfg):
@@ -471,7 +762,10 @@ def _primitive(prim, value, itype, ctx):
         s = (c.get("surrogateInfoType") or {}).get("name")
         return ("%s(%d):%s" % (s, len(ct), ct)) if s else ct, "cryptoReplaceFfxFpeConfig"
     if "cryptoDeterministicConfig" in prim:
-        raise _bad("cryptoDeterministicConfig (AES-SIV) is not supported by Vyomi's Sensitive Data Protection.")
+        c = prim["cryptoDeterministicConfig"] or {}
+        ct = _siv(c, ctx, True, value.encode())
+        s = (c.get("surrogateInfoType") or {}).get("name")
+        return ("%s(%d):%s" % (s, len(ct), ct)) if s else ct, "cryptoDeterministicConfig"
     for k in _TYPED:
         if k in prim:
             cell = {"stringValue": value}
@@ -714,9 +1008,24 @@ def _reidentify(p, templates, kms=None):
     ctx, count = {"_kms": kms}, 0
     text = item.get("value", "")
     for tr in trs:
-        c = (tr.get("primitiveTransformation") or {}).get("cryptoReplaceFfxFpeConfig")
+        prim_ = tr.get("primitiveTransformation") or {}
+        sc = prim_.get("cryptoDeterministicConfig")
+        if sc is not None:
+            sur = (sc.get("surrogateInfoType") or {}).get("name")
+            if not sur:
+                raise _bad("cryptoDeterministicConfig re-identification requires surrogateInfoType (the surrogate that marks the encrypted spans).")
+
+            def rep_siv(m, sc=sc):
+                nonlocal count
+                if len(m.group(2)) != int(m.group(1)):
+                    return m.group(0)
+                count += 1
+                return _siv(sc, ctx, False, m.group(2)).decode("utf-8", "replace")
+            text = re.sub(re.escape(sur) + r"\((\d+)\):([A-Za-z0-9+/=]+)", rep_siv, text)
+            continue
+        c = prim_.get("cryptoReplaceFfxFpeConfig")
         if not c:
-            raise _bad("reidentify supports only cryptoReplaceFfxFpeConfig.")
+            raise _bad("reidentify supports only cryptoReplaceFfxFpeConfig and cryptoDeterministicConfig.")
         k = _key_bytes(c.get("cryptoKey"), ctx)
         alpha = _radix_alpha(c)
         sur = (c.get("surrogateInfoType") or {}).get("name")

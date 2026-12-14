@@ -28,8 +28,17 @@ Cloud KMS-backed attestor keys (key id ``//cloudkms.googleapis.com/v1/...cryptoK
 the KMS core (``store._ba_kms``): the version must be ENABLED and its current public key verifies the signature.
 
 Honest limits: only ECDSA P-256 / SHA-256 keys verify (RSA and other curves are rejected at attestor write time); tags are resolved to digests
-through the Artifact Registry (an image that cannot be resolved has no attestations and so fails REQUIRE_ATTESTATION); slsaCheck and
-Cloud Build / Cloud Deploy attestation hooks are not modelled.
+through the Artifact Registry (an image that cannot be resolved has no attestations and so fails REQUIRE_ATTESTATION); Cloud Deploy
+attestation hooks are not modelled.
+
+SLSA (``slsaCheck`` of a GKE platform policy): Cloud Build (core/gcp_cloudbuild_core) hands every image a successful build pushed to
+``record_build_provenance``, which stores a Container Analysis BUILD occurrence (in-toto SLSA provenance v0.1 statement in a DSSE envelope,
+signed by this appliance's simulated Cloud Build builder key, generated on first use and never exposed). ``slsaCheck`` rules are then verified
+per Google's documented fields: the occurrence must come from ``attestationSource.containerAnalysisAttestationProjects``, its envelope signature
+must verify against the trusted builder (GOOGLE_CLOUD_BUILD = the simulated builder key; Vyomi cannot hold Google's real signing key, so provenance
+of a real Cloud Build build is never accepted), its subject must be the image digest, ``configBasedBuildRequired`` demands a build that ran from a
+config file in a repository, and ``trustedSourceRepoPatterns`` must match the source repository (scheme and @ref stripped). An image passes when any
+rule is satisfied. BUILD occurrences cannot be created through the occurrences API (ATTESTATION only), so provenance cannot be forged.
 """
 from __future__ import annotations
 
@@ -372,13 +381,129 @@ def _verify_occurrence(attestor, occ, digest, kms=None):
     return False
 
 
+# ── SLSA build provenance (Cloud Build -> Container Analysis BUILD occurrence) ───────────────────────────
+BUILDER_ID = "https://cloudbuild.googleapis.com/GoogleHostedWorker"
+SLSA_PREDICATE = "https://slsa.dev/provenance/v0.1"
+INTOTO_TYPE = "application/vnd.in-toto+json"
+TRUSTED_BUILDERS = ("GOOGLE_CLOUD_BUILD",)
+
+
+def _builder_priv(st):
+    """The simulated Cloud Build builder signing key (P-256), generated on first use and kept in the Binary Authorization state."""
+    k = st.get("builderKey")
+    if not k:
+        import secrets
+        k = st["builderKey"] = "%064x" % (secrets.randbelow(_N - 1) + 1)
+    return int(k, 16)
+
+
+def builder_public_pem(store):
+    return point_to_pem(public_point(_builder_priv(state(store))))
+
+
+def _pae(ptype: str, payload: bytes) -> bytes:
+    return b"DSSEv1 %d %s %d %s" % (len(ptype), ptype.encode(), len(payload), payload)
+
+
+def record_build_provenance(store, info):
+    """Store the SLSA provenance of one image a Cloud Build build pushed (info from core/gcp_cloudbuild_core._record_provenance)."""
+    st = state(store)
+    dg = str(info["digest"])
+    ref = re.sub(r"@sha256:[0-9a-f]{64}$", "", re.sub(r":[^/:@]+$", "", str(info["image"])))
+    uri = "https://%s@%s" % (ref, dg)
+    mat = []
+    if info.get("sourceUri"):
+        mat.append({"uri": "git+" + info["sourceUri"] + ("@" + info["sourceRef"] if info.get("sourceRef") else ""),
+                    "digest": {"sha1": info["sourceCommit"]} if info.get("sourceCommit") else {}})
+    recipe = {"type": "https://cloudbuild.googleapis.com/CloudBuildYaml@v0.1", "arguments": {}, "environment": {"projectId": info["project"]}}
+    if info.get("configFile") and mat:
+        recipe.update({"definedInMaterial": "0", "entryPoint": info["configFile"]})
+    stmt = {"_type": "https://in-toto.io/Statement/v0.1", "predicateType": SLSA_PREDICATE,
+            "subject": [{"name": ref, "digest": {"sha256": dg.split(":", 1)[-1]}}],
+            "predicate": {"builder": {"id": BUILDER_ID + "@v0.3"}, "recipe": recipe,
+                          "metadata": {"buildInvocationId": info["buildId"], "buildStartedOn": info.get("startTime") or _now(), "buildFinishedOn": info.get("finishTime") or _now(),
+                                       "completeness": {"parameters": True, "environment": False, "materials": False}, "reproducible": False},
+                          "materials": mat}}
+    payload = json.dumps(stmt, separators=(",", ":"), sort_keys=True).encode()
+    priv = _builder_priv(st)
+    sig = ecdsa_sign(priv, _pae(INTOTO_TYPE, payload))
+    kid = key_id(point_to_pem(public_point(priv)))
+    name = "projects/%s/occurrences/%s" % (info["project"], hashlib.sha256((uri + info["buildId"]).encode()).hexdigest()[:16])
+    st["occurrences"][name] = {"name": name, "resourceUri": uri, "noteName": "projects/%s/notes/build-%s" % (info["project"], info["buildId"]), "kind": "BUILD",
+                               "build": {"intotoStatement": stmt, "provenance": {"id": info["buildId"], "projectId": info["project"], "builderVersion": "v0.3"}},
+                               "envelope": {"payload": base64.b64encode(payload).decode(), "payloadType": INTOTO_TYPE,
+                                            "signatures": [{"sig": base64.b64encode(sig).decode(), "keyid": kid}]},
+                               "createTime": _now(), "updateTime": _now()}
+    return name
+
+
+def _slsa_repo_ok(patterns, uri):
+    """Patterns match the repository URL without scheme (and without the @ref), as documented for trustedSourceRepoPatterns."""
+    u = re.sub(r"@(?:refs/.*|[^/@]*)$", "", re.sub(r"^(?:git\+)?[a-z+]+://", "", str(uri)))
+    return any(_pattern_re(p).match(u) or _pattern_re(p).match(u + "/") for p in patterns)
+
+
+def _verify_provenance(st, occ, digest, rule):
+    """-> (ok, why) for one BUILD occurrence against one slsaCheck rule."""
+    env = occ.get("envelope") or {}
+    try:
+        payload = base64.b64decode(env["payload"])
+        sig = base64.b64decode(env["signatures"][0]["sig"])
+        stmt = json.loads(payload)
+    except Exception:  # noqa: BLE001
+        return False, "provenance envelope is malformed"
+    if env.get("payloadType") != INTOTO_TYPE or not ecdsa_verify(public_point(_builder_priv(st)), _pae(INTOTO_TYPE, payload), sig):
+        return False, "provenance signature does not verify against the trusted builder %s" % rule.get("trustedBuilder")
+    if not any(sj.get("digest", {}).get("sha256") == digest.split(":", 1)[-1] for sj in stmt.get("subject") or []):
+        return False, "provenance subject does not name %s" % digest
+    pred = stmt.get("predicate") or {}
+    if not str((pred.get("builder") or {}).get("id", "")).startswith(BUILDER_ID):
+        return False, "provenance builder %s is not the trusted builder" % (pred.get("builder") or {}).get("id")
+    mats = pred.get("materials") or []
+    recipe = pred.get("recipe") or {}
+    if rule.get("configBasedBuildRequired"):
+        dim = recipe.get("definedInMaterial")
+        if dim is None or not str(dim).isdigit() or int(dim) >= len(mats) or not recipe.get("entryPoint"):
+            return False, "the build was not run from a top-level build configuration (configBasedBuildRequired)"
+        cfg_uris = [mats[int(dim)]["uri"]]
+    else:
+        cfg_uris = [m_["uri"] for m_ in mats]
+    pats = rule.get("trustedSourceRepoPatterns") or []
+    if pats and not any(_slsa_repo_ok(pats, u) for u in cfg_uris):
+        return False, "source repository %s does not match trustedSourceRepoPatterns" % (", ".join(cfg_uris) or "(none)")
+    return True, "SLSA provenance verified (build %s, source %s)" % (occ["build"]["provenance"]["id"], ", ".join(cfg_uris) or "none")
+
+
+def _slsa_check(st, body, digest):
+    if not digest:
+        return False, "image has no resolvable digest, so no SLSA provenance can match"
+    why = []
+    for i, rule in enumerate(body.get("rules") or []):
+        projects = set((rule.get("attestationSource") or {}).get("containerAnalysisAttestationProjects") or [])
+        found = False
+        for occ in st["occurrences"].values():
+            if occ.get("kind") != "BUILD" or not occ.get("resourceUri", "").endswith(digest):
+                continue
+            op = occ.get("name", "").split("/")[1] if occ.get("name", "").startswith("projects/") else ""
+            if projects and op not in projects:
+                continue
+            found = True
+            ok, w = _verify_provenance(st, occ, digest, rule)
+            if ok:
+                return True, "rule %d: %s" % (i, w)
+            why.append("rule %d: %s" % (i, w))
+        if not found:
+            why.append("rule %d: no SLSA provenance attestation for %s in the attestation source projects" % (i, digest))
+    return False, "; ".join(why) or "no slsaCheck rule"
+
+
 def attested_by(st, attestor_name, digest, kms=None):
     a = st["attestors"].get(attestor_name)
     if a is None:
         return False
     note = a["userOwnedGrafeasNote"]["noteReference"]
     for occ in st["occurrences"].values():
-        if occ.get("noteName") == note and occ.get("resourceUri", "").endswith(digest) and _verify_occurrence(a, occ, digest, kms):
+        if occ.get("kind", "ATTESTATION") == "ATTESTATION" and occ.get("noteName") == note and occ.get("resourceUri", "").endswith(digest) and _verify_occurrence(a, occ, digest, kms):
             return True
     return False
 
@@ -622,9 +747,20 @@ def _validate_gke_policy(gp):
             if len(kinds) != 1:
                 raise BaError(400, "INVALID_ARGUMENT", "%s.checks[%d] needs exactly one of %s." % (w, j, ", ".join(_CHECK_KEYS)))
             k = kinds[0]
-            if k == "slsaCheck":
-                raise BaError(400, "INVALID_ARGUMENT", "slsaCheck is not supported by this simulator.")
             body = ck[k]
+            if k == "slsaCheck":
+                rules = body.get("rules") if isinstance(body, dict) else None
+                if not isinstance(rules, list) or not rules:
+                    raise BaError(400, "INVALID_ARGUMENT", "%s.checks[%d].slsaCheck.rules is required (at least one rule)." % (w, j))
+                for ri, ru in enumerate(rules):
+                    rw = "%s.checks[%d].slsaCheck.rules[%d]" % (w, j, ri)
+                    if not isinstance(ru, dict) or ru.get("trustedBuilder") not in TRUSTED_BUILDERS:
+                        raise BaError(400, "INVALID_ARGUMENT", "%s.trustedBuilder must be one of %s." % (rw, ", ".join(TRUSTED_BUILDERS)))
+                    for fld in ("trustedSourceRepoPatterns",):
+                        if not all(isinstance(x, str) and x and "://" not in x for x in ru.get(fld) or []):
+                            raise BaError(400, "INVALID_ARGUMENT", "%s.%s patterns must be non-empty and must not include a scheme." % (rw, fld))
+                    if ru.get("configBasedBuildRequired") is not None and not isinstance(ru["configBasedBuildRequired"], bool):
+                        raise BaError(400, "INVALID_ARGUMENT", "%s.configBasedBuildRequired must be a boolean." % rw)
             if k == "imageFreshnessCheck" and not isinstance(body.get("maxUploadAgeDays"), int):
                 raise BaError(400, "INVALID_ARGUMENT", "%s.checks[%d].imageFreshnessCheck.maxUploadAgeDays must be an integer." % (w, j))
             if k == "trustedDirectoryCheck" and not body.get("trustedDirPatterns"):
@@ -673,7 +809,7 @@ def _check_image(st, kind, body, image, digest, ctx):
         projects = set(body.get("containerAnalysisAttestationProjects") or [])
         for occ in st["occurrences"].values():
             op = occ.get("name", "").split("/")[1] if occ.get("name", "").startswith("projects/") else ""
-            if projects and op not in projects or not occ.get("resourceUri", "").endswith(digest):
+            if occ.get("kind", "ATTESTATION") != "ATTESTATION" or projects and op not in projects or not occ.get("resourceUri", "").endswith(digest):
                 continue
             for au in body.get("attestationAuthenticators") or []:
                 keys = [{"id": k.get("keyId") or "", "pkixPublicKey": {"publicKeyPem": k["publicKeyPem"]}}
@@ -681,6 +817,8 @@ def _check_image(st, kind, body, image, digest, ctx):
                 if _verify_occurrence({"userOwnedGrafeasNote": {"publicKeys": keys}}, occ, digest, ctx.get("kms")):
                     return True, "attestation verified by authenticator %s" % au.get("displayName", "")
         return False, "no verifiable attestation by a trusted authenticator for %s" % digest
+    if kind == "slsaCheck":
+        return _slsa_check(st, body, digest)
     if kind == "vulnerabilityCheck":
         vulns = ctx["vuln"](None) if callable(ctx.get("vuln")) else []
         mine = [o for o in vulns if digest and str(o.get("resourceUri", "")).endswith(digest) or o.get("resourceUri", "").endswith(image)]
@@ -978,8 +1116,8 @@ def _dispatch(store, method, path, query, body, resolver, vuln=None, kms=None, c
             kind = (re.search(r'kind\s*=\s*"?(\w+)"?', flt) or [None, ""])[1]
             res = (re.search(r'resource_?[uU](?:rl|ri)\s*=\s*"([^"]+)"', flt) or [None, ""])[1].replace("https://", "")
             occs = []
-            if kind in ("", "ATTESTATION"):
-                occs += [v for k, v in sorted(st["occurrences"].items()) if k.startswith(pre)]
+            if kind in ("", "ATTESTATION", "BUILD"):
+                occs += [v for k, v in sorted(st["occurrences"].items()) if k.startswith(pre) and kind in ("", v.get("kind", "ATTESTATION"))]
             if kind in ("", "VULNERABILITY") and callable(vuln):
                 occs += vuln(project)
             if res:

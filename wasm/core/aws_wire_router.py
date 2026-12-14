@@ -1222,7 +1222,7 @@ class AwsWireRouter:
         name = (self.gcp_fs.databases.get(db) or {}).get("name", "projects/-/databases/%s" % db)
         gcp_eventarc.on_firestore_write(self.gcp_mon, self.gcp_run, name.split("/")[1], db, rel, old, new, log_fn=self._run_log)
 
-    def gcp_audit(self, method, path, query, headers, body, status):
+    def gcp_audit(self, method, path, query, headers, body, status, response=None):
         """Describe a served GCP mutation as an Admin Activity audit log entry (core/gcp_audit_core.py) in Cloud
         Logging, then fire Eventarc Cloud Audit Logs triggers on it. Best effort, never raises."""
         try:
@@ -1242,6 +1242,19 @@ class AwsWireRouter:
             entry = gcp_audit.build_entry(method, path, status, query, headers, bj if isinstance(bj, dict) else None)
             if entry is None:
                 return
+            try:   # constraints/gcp.detailedAuditLoggingMode: the audit entry carries the request and response payloads
+                m_ = re.search(r"projects/([^/]+)", entry["protoPayload"]["resourceName"])
+                if m_ and getattr(self.gcp_rm, "org_policies", None):
+                    from core import gcp_orgpolicy_core as _op
+                    if _op.enforced(self.gcp_rm, "projects/" + m_.group(1), "gcp.detailedAuditLoggingMode"):
+                        entry["protoPayload"]["request"] = bj if isinstance(bj, dict) else {}
+                        try:
+                            rj = json.loads(response.decode()) if isinstance(response, (bytes, bytearray)) and response else response
+                        except Exception:
+                            rj = None
+                        entry["protoPayload"]["response"] = rj if isinstance(rj, dict) else {}
+            except Exception:
+                pass
             gcp_logging.write_entries(self.gcp_logging, None, {"entries": [entry]})
             gcp_eventarc.on_audit_entry(self.gcp_mon, self.gcp_run, entry, log_fn=self._run_log)
         except Exception:
@@ -2982,7 +2995,8 @@ class AwsWireRouter:
             elif svc == "gcp-artifactregistry":   # a repository's CMEK key is checked/used through the real KMS core
                 r = mod.dispatch(store, method, path, query or {}, headers or {}, bytes(body), kms_store=self.gcp_kms)
             elif svc == "gcp-cloudbuild":   # docker build/push steps run on the CI seam and push into the simulated Artifact Registry
-                r = mod.dispatch(store, method, path, query or {}, headers or {}, bytes(body), ar_store=self.gcp_ar, gcs_read=self._gcs_read_object, run_deploy=self._cb_run_deploy)
+                r = mod.dispatch(store, method, path, query or {}, headers or {}, bytes(body), ar_store=self.gcp_ar, gcs_read=self._gcs_read_object, run_deploy=self._cb_run_deploy,
+                                  on_provenance=lambda info: gcp_binauthz.record_build_provenance(self.gcp_run, info))
             elif svc == "gcp-hub":   # Marketplace / Cloud Hub / Privacy & Security — derived from live state
                 r = mod.dispatch(store, method, path, query or {}, headers or {}, bytes(body), inputs=self.hub_inputs)
             elif svc == "gcp-eventarc":   # triggers validate their Cloud Run destination / bucket / topic for real
@@ -3010,7 +3024,7 @@ class AwsWireRouter:
             if r.media_type and not any(k.lower() == "content-type" for k in hdrs):
                 hdrs["content-type"] = r.media_type
             if method.upper() != "GET":
-                self.gcp_audit(method, path, query or {}, headers or {}, bytes(body), r.status)
+                self.gcp_audit(method, path, query or {}, headers or {}, bytes(body), r.status, getattr(r, "body", None))
             _rb = r.body or b""
             if svc == "gcp-run":
                 from core import public_origin as _po   # `*.run.app` URLs -> the /_run/ front door on the host the client reached

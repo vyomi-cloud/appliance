@@ -338,7 +338,7 @@ def dispatch_service(service: str, method: str, path: str, query: dict, headers:
     out = _dispatch_service(service, method, path, query, headers, body, router, account, on_publish)
     if service.startswith("gcp") and method.upper() != "GET":
         try:   # Admin Activity audit log + Eventarc audit triggers (core/gcp_audit_core.py); never affects the response
-            (router or appliance_router()).gcp_audit(method, path, query, headers, body, out.get("status", 200))
+            (router or appliance_router()).gcp_audit(method, path, query, headers, body, out.get("status", 200), out.get("body"))
         except Exception:
             pass
     if service not in ("securityhub", "guardduty") and not service.startswith("azure"):
