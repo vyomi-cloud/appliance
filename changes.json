@@ -1,13 +1,13 @@
 {
- "at": "2026-12-14T17:51:46+00:00",
+ "at": "2026-12-14T18:51:43+00:00",
  "baseline": false,
  "changes": [
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.delete:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.delete:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.delete",
    "detail": {
     "params": [
      "certificateBundle",
@@ -19,14 +19,14 @@
     "http": "DELETE",
     "deprecated": false
    },
-   "actionable": false
+   "actionable": true
   },
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.list:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.list removed",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.list:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.list",
    "detail": {
     "params": [
      "instance",
@@ -37,14 +37,14 @@
     "http": "GET",
     "deprecated": false
    },
-   "actionable": false
+   "actionable": true
   },
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.update:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.update removed",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.update:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.update",
    "detail": {
     "params": [
      "certificateBundle",
@@ -56,14 +56,14 @@
     "http": "PATCH",
     "deprecated": false
    },
-   "actionable": false
+   "actionable": true
   },
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.executeSqlReadOnly:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.executeSqlReadOnly:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.instances.executeSqlReadOnly",
    "detail": {
     "params": [
      "instance",
@@ -80,9 +80,9 @@
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.start:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.instances.start removed",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.start:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.instances.start",
    "detail": {
     "params": [
      "instance",
@@ -99,9 +99,9 @@
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.stop:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.instances.stop removed",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.stop:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.instances.stop",
    "detail": {
     "params": [
      "instance",
@@ -118,9 +118,9 @@
   {
    "cloud": "gcp",
    "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.projects.instances.reconcileNetworking:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.projects.instances.reconcileNetworking:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.projects.instances.reconcileNetworking",
    "detail": {
     "params": [
      "instance",
@@ -132,10 +132,22 @@
     "deprecated": false
    },
    "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "DynamoDB",
+   "kind": "announcement",
+   "key": "feed:aws:eb5a8abf6d28",
+   "title": "Amazon DynamoDB global tables with multi-Region strong consistency now support converting single-Region tables with data",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/dynamodb-mrsc-convert-tables-data/",
+   "detail": "Amazon DynamoDB now supports converting an existing single-Region table that contains data into a global table with multi-Region strong consistency (MRSC). DynamoDB copies the existing data to the new replicas while the original table continues serving reads and writes, so you can adopt MRSC for an existing application without creating a replacement table, building a data migration pipeline, or moving application traffic. After the conversion completes, MRSC provides strongly consistent reads across Regions and a recovery point objective (RPO) of zero for acknowledged writes. This supports app",
+   "actionable": false
   }
  ],
  "errors": [
-  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
-  "maven/com.azure:azure-cosmos: The read operation timed out"
+  "maven/com.azure:azure-cosmos: The read operation timed out",
+  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
+  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
  ]
 }
