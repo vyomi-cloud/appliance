@@ -174,21 +174,22 @@ export function FirewallPanel({ a }) {
 /* Simulator action (not a real ARM action): POST .../azureFirewalls/{fw}/evaluate runs one connection through the firewall's policy
  * (DNAT -> network -> application rules, priority order, implicit deny) - core/azure_firewall_eval.py. */
 function EvaluateRule({ fw, onClose }) {
-  const [f, setF] = useState({ protocol: "TCP", src: "10.0.0.4", dst: "93.184.216.34", port: "443", fqdn: "" });
+  const [f, setF] = useState({ protocol: "TCP", src: "10.0.0.4", dst: "93.184.216.34", port: "443", fqdn: "", url: "" });
   const [res, setRes] = useState(null);
   const [err, setErr] = useState(null);
   const run = async () => {
     setErr(null); setRes(null);
-    try { setRes(await restJson("POST", `${fw.id}/evaluate`, { query: { "api-version": "2023-09-01" }, body: { protocol: f.protocol, sourceAddress: f.src, destinationAddress: f.dst, destinationPort: f.port, destinationFqdn: f.fqdn } })); }
+    try { setRes(await restJson("POST", `${fw.id}/evaluate`, { query: { "api-version": "2023-09-01" }, body: { protocol: f.protocol, sourceAddress: f.src, destinationAddress: f.dst, destinationPort: f.port, destinationFqdn: f.fqdn, ...(f.url ? { destinationUrl: f.url } : {}) } })); }
     catch (e) { setErr(e); }
   };
   const row = (label, key, ph) => <label style={{ display: "block", marginBottom: 8, fontSize: 13 }}>{label}<Input aria-label={label} value={f[key]} placeholder={ph} onChange={(_, d) => setF({ ...f, [key]: d.value })} style={{ display: "block", width: "100%" }} /></label>;
   return (
     <Modal title={`Evaluate rule - ${fw.name}`} goLabel="Evaluate" valid busy={false} onClose={onClose} onGo={run}>
-      {row("Protocol", "protocol", "TCP, UDP, ICMP, Http, Https")}{row("Source address", "src")}{row("Destination address", "dst")}{row("Destination port", "port")}{row("Destination FQDN (optional)", "fqdn", "www.example.com")}
+      {row("Protocol", "protocol", "TCP, UDP, ICMP, Http, Https")}{row("Source address", "src")}{row("Destination address", "dst")}{row("Destination port", "port")}{row("Destination FQDN (optional)", "fqdn", "www.example.com")}{row("Destination URL (Premium URL filtering, optional)", "url", "https://www.example.com/docs/a")}
       {err && <ErrorBar error={err} title="Evaluation failed" />}
       {res && <div data-testid="fw-eval-result" style={{ marginTop: 12, fontSize: 13 }}>
         <b>{res.action}</b>{res.rule ? <> by {res.ruleType} <b>{res.rule}</b> in collection {res.ruleCollection} (group {res.ruleCollectionGroup})</> : <> - {res.reason}</>}
+        {res.urlFiltered && <div>URL filter matched {res.matchedUrl}</div>}
         {res.translatedAddress && <div>Translated to {res.translatedAddress}:{res.translatedPort}</div>}
         {(res.notes || []).map((n, i) => <div key={i} className="vy-muted">{n}</div>)}</div>}
     </Modal>

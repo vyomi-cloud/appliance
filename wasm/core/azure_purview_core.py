@@ -30,8 +30,18 @@ the matching share of its non-null values reaches the threshold (system rules an
 columnPatterns match the column name). Other kinds register but their runs fail. The Blob store is one namespace so every container is
 scanned unless the scan lists properties.vyomiContainers; blob files are classified as text (Parquet/Avro/Office skipped). Runs finish
 synchronously (no Queued/Running). Lineage is the stored Atlas relationship graph (nothing is harvested from Data Factory or Synapse),
-insights are computed from the scan state, access policies are stored and never enforced, no data policy / DevOps policy, no managed-vnet
-integration runtimes. publicNetworkAccess=Disabled blocks the data plane except through an approved private endpoint (x-vyomi-private-endpoint).
+insights are computed from the scan state, collection metadata policies are stored and never enforced, no managed-vnet
+integration runtimes.
+
+Access policies (Vyomi model, grade C: Microsoft publishes no public REST for data policies): ``/policystore/dataPolicies[/{id}]`` holds data-owner policies
+(kind ``data-owner``, roles ``Read``/``Modify``, Storage / ADLS Gen2 sources) and DevOps policies (kind ``devops``, SQL sources only, roles
+``SQL Performance Monitor`` / ``SQL Security Auditor``). Effect is always Permit (Purview policies only GRANT, on top of Azure RBAC; there is no Deny).
+ENFORCEMENT: Blob data plane only, via ``blob_access_denied`` (core/azure_blob_core.py calls it). It applies when the request carries an Entra
+bearer token AND the storage account is registered as a Purview source with ``properties.dataUseGovernance = Enabled`` (Data use management). The
+request is then allowed when a Permit policy covers the principal (oid / UPN / a ``groups`` claim) + the action (GET/HEAD = Read, other = Modify) + the
+resource path, or when Azure RBAC data actions already grant it; otherwise 403 ``AuthorizationPermissionMismatch``. SharedKey / SAS / anonymous requests
+bypass it, exactly as in real Azure. DOCUMENTED LIMIT: Azure SQL / PostgreSQL DevOps and data-owner policies are STORED and validated but NOT enforced,
+because the simulator SQL data plane has no Entra principal on connections; the policy view says ``vyomiEnforcement: stored-only`` there. publicNetworkAccess=Disabled blocks the data plane except through an approved private endpoint (x-vyomi-private-endpoint).
 System classification names follow the MICROSOFT.* convention but are not verified against a real account.
 """
 from __future__ import annotations
@@ -1396,8 +1406,10 @@ def _policies(dp, method, parts, payload):
     if parts[:1] == ["collections"] and len(parts) == 3 and parts[2] == "metadataPolicy":
         pol = next((p for p in dp["policies"].values() if (p["properties"].get("collection") or {}).get("referenceName") == parts[1]), None)
         return _resp(_ok(pol)) if pol else _derr(404, "NotFound", "Collection '%s' was not found." % parts[1])
+    if parts[:1] == ["dataPolicies"]:
+        return _data_policies(dp, method, parts[1:], payload)
     if parts[:1] != ["metadataPolicies"]:
-        return _derr(404, "NotFound", "Unsupported policy store operation (Vyomi stores metadata policies only; data and DevOps policies are not simulated).")
+        return _derr(404, "NotFound", "Unsupported policy store operation (metadata policies and Vyomi data/DevOps policies only).")
     if len(parts) == 1:
         if method != "GET":
             return _derr(405, "MethodNotAllowed", "Use GET to list metadata policies.")
@@ -1426,6 +1438,118 @@ def _policies(dp, method, parts, payload):
         cur["version"] += 1
         return _resp(_ok(cur))
     return _derr(405, "MethodNotAllowed", "Unsupported method %s." % method)
+
+
+DATA_KINDS = {"data-owner": ("Read", "Modify"), "devops": ("SQL Performance Monitor", "SQL Security Auditor")}
+STORAGE_KINDS = ("AzureStorage", "AdlsGen2")
+
+
+def _policy_enforcement(dp, pol):
+    ds = dp["datasources"].get(pol["properties"].get("dataSource"))
+    if ds is None:
+        return "no-data-source"
+    if str((ds["properties"] or {}).get("dataUseGovernance", "Disabled")) != "Enabled":
+        return "data-use-management-disabled"
+    return "enforced-blob" if ds["kind"] in STORAGE_KINDS else "stored-only"
+
+
+def _data_policies(dp, method, parts, payload):
+    """/policystore/dataPolicies[/{id}] (Vyomi model of Purview data-owner and DevOps policies)."""
+    store = dp.setdefault("dataPolicies", {})
+    view = lambda pol: dict(pol, properties=dict(pol["properties"], vyomiEnforcement=_policy_enforcement(dp, pol)))
+    if not parts:
+        if method != "GET":
+            return _derr(405, "MethodNotAllowed", "Use GET to list data policies.")
+        vals = [view(v) for _, v in sorted(store.items())]
+        return _resp(_ok({"values": vals, "count": len(vals)}))
+    pid = parts[0]
+    cur = store.get(pid)
+    if method == "GET":
+        return _resp(_ok(view(cur))) if cur else _derr(404, "NotFound", "Data policy '%s' was not found." % pid)
+    if method == "DELETE":
+        if cur is None:
+            return _derr(404, "NotFound", "Data policy '%s' was not found." % pid)
+        store.pop(pid)
+        return _resp(_ok(None, 204))
+    if method != "PUT":
+        return _derr(405, "MethodNotAllowed", "Unsupported method %s." % method)
+    pr = dict(payload.get("properties") or {})
+    kind = payload.get("kind") or (cur or {}).get("kind")
+    if kind not in DATA_KINDS:
+        return _derr(400, "BadRequest", "kind must be 'data-owner' or 'devops'.")
+    if str(pr.get("effect") or "Permit") != "Permit":
+        return _derr(400, "BadRequest", "Purview access policies only support effect Permit (there is no Deny policy).")
+    ds = dp["datasources"].get(pr.get("dataSource"))
+    if ds is None:
+        return _derr(400, "BadRequest", "properties.dataSource must name a registered data source.")
+    if kind == "devops" and ds["kind"] not in SQL_KINDS and ds["kind"] != "AzureSqlDatabase":
+        return _derr(400, "BadRequest", "DevOps policies apply to SQL data sources only (not %s)." % ds["kind"])
+    if kind == "data-owner" and ds["kind"] not in STORAGE_KINDS + SQL_KINDS:
+        return _derr(400, "BadRequest", "Data owner policies are not supported on a %s data source." % ds["kind"])
+    bad = [r for r in pr.get("roles") or [] if r not in DATA_KINDS[kind]]
+    if not pr.get("roles") or bad:
+        return _derr(400, "BadRequest", "roles must be a non-empty list from %s." % ", ".join(DATA_KINDS[kind]))
+    pr["principals"] = [x if isinstance(x, dict) else {"id": str(x)} for x in pr.get("principals") or []]
+    if not pr["principals"] or any(not x.get("id") for x in pr["principals"]):
+        return _derr(400, "BadRequest", "principals must list at least one {id} (Entra object id, UPN or group id).")
+    pr["resourceScope"] = [str(x) for x in pr.get("resourceScope") or []]
+    pr["effect"] = "Permit"
+    pol = {"id": "dataPolicies/%s" % pid, "name": pid, "kind": kind, "version": ((cur or {}).get("version") or 0) + 1, "properties": pr}
+    store[pid] = pol
+    return _resp(_ok(view(pol), 200 if cur else 201))
+
+
+def _scope_covers(scope, path):
+    sc, pt = scope.lower().rstrip("/"), path.lower().rstrip("/")
+    return pt == sc or pt.startswith(sc + "/")
+
+
+def blob_access_denied(arm_state, acct, headers, method, container=None):
+    """Enforcement hook for the Blob data plane. -> None (not governed / permitted) or (status, code, message)."""
+    auth = str((headers or {}).get("authorization") or (headers or {}).get("Authorization") or "")
+    if not auth.lower().startswith("bearer "):
+        return None                                   # SharedKey / SAS / anonymous bypass Purview policies, like real Azure
+    acct_l = str(acct or "").lower()
+    governed = []
+    for rec in _accounts(arm_state):
+        dp = rec.get("_dp") or {}
+        for ds in (dp.get("datasources") or {}).values():
+            pr = ds.get("properties") or {}
+            rid = str(pr.get("resourceId") or "").rstrip("/")
+            nm = rid.split("/")[-1].lower() or str(pr.get("resourceName") or "").lower() or str(pr.get("endpoint") or "").split("//")[-1].split(".")[0].lower()
+            if ds.get("kind") in STORAGE_KINDS and nm == acct_l and str(pr.get("dataUseGovernance")) == "Enabled":
+                governed.append((dp, ds["name"], rid))
+    if not governed:
+        return None
+    try:
+        from core import azure_entra_tokens_core as _tok
+        dec = _tok.decode(auth.split(None, 1)[1])
+    except Exception:
+        dec = None
+    if not dec:
+        return 401, "InvalidAuthenticationInfo", "Server failed to authenticate the request. The bearer token could not be parsed."
+    claims = dec[1]
+    ids = {str(claims.get(k, "")).lower() for k in ("oid", "upn", "preferred_username", "appid", "azp", "sub")} | {str(g).lower() for g in claims.get("groups") or []}
+    ids.discard("")
+    need = "Read" if (method or "GET").upper() in ("GET", "HEAD", "OPTIONS") else "Modify"
+    for dp, dsname, rid in governed:
+        path = "%s/blobServices/default/containers/%s" % (rid, container) if container else rid
+        for pol in (dp.get("dataPolicies") or {}).values():
+            pr = pol["properties"]
+            grants = need in pr["roles"] or (need == "Read" and "Modify" in pr["roles"])     # Modify implies Read
+            if pol["kind"] != "data-owner" or pr.get("dataSource") != dsname or not grants:
+                continue
+            if any(str(x["id"]).lower() in ids for x in pr["principals"]) and (not pr["resourceScope"] or any(_scope_covers(sc, path) for sc in pr["resourceScope"])):
+                return None
+    try:
+        from core import azure_iam_core as _iam
+        action = "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/" + ("read" if need == "Read" else "write")
+        for _dp, _n, rid in governed:
+            if _iam.arm_check_access(arm_state, None, str(claims.get("oid") or ""), action, rid or "/").get("accessDecision") == "Allowed":
+                return None
+    except Exception:
+        pass
+    return 403, "AuthorizationPermissionMismatch", "This request is not authorized to perform this operation using this permission. No Azure RBAC data role and no Microsoft Purview access policy grants the caller access to this storage account."
 
 
 def _rulesets(dp, method, name, payload):

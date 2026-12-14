@@ -1,8 +1,8 @@
 {
- "$doc": "Vyomi capability registry \u2014 Microsoft Purview (core/azure_purview_core.py). See aws/s3.json for the contract. Detections are Vyomi rules (grade C), not Microsoft's classification engine.",
+ "$doc": "Vyomi capability registry — Microsoft Purview (core/azure_purview_core.py). See aws/s3.json for the contract. Detections are Vyomi rules (grade C), not Microsoft's classification engine.",
  "azure.purview.accounts": {
   "tier": "pro",
-  "title": "Purview accounts \u2014 Microsoft.Purview/accounts create/get/list/patch/delete, catalog/scan/guardian endpoints, managed resource group fields, name check, private endpoint connections and private link resources",
+  "title": "Purview accounts — Microsoft.Purview/accounts create/get/list/patch/delete, catalog/scan/guardian endpoints, managed resource group fields, name check, private endpoint connections and private link resources",
   "level": {
    "nano": "limited",
    "offline": "limited"
@@ -32,7 +32,7 @@
  },
  "azure.purview.collections": {
   "tier": "pro",
-  "title": "Purview collections \u2014 tree under the root collection (parent, friendly name, path, child names), CRUD with cycle, sibling-name and in-use checks",
+  "title": "Purview collections — tree under the root collection (parent, friendly name, path, child names), CRUD with cycle, sibling-name and in-use checks",
   "level": {
    "nano": "limited",
    "offline": "limited"
@@ -54,7 +54,7 @@
  },
  "azure.purview.datasources": {
   "tier": "pro",
-  "title": "Purview data sources and scans \u2014 register Azure Storage / ADLS Gen2 / Azure SQL Database / Azure PostgreSQL as references to simulator resources, scans bound to a collection and scan ruleset, runs",
+  "title": "Purview data sources and scans — register Azure Storage / ADLS Gen2 / Azure SQL Database / Azure PostgreSQL as references to simulator resources, scans bound to a collection and scan ruleset, runs",
   "level": {
    "nano": "limited",
    "offline": "limited"
@@ -83,7 +83,7 @@
  },
  "azure.purview.classification": {
   "tier": "pro",
-  "title": "Purview classification \u2014 system rules (EMAIL, CREDIT CARD, US SSN/ITIN/passport, ABA routing, SWIFT, IBAN, India Aadhaar/PAN, UK NINO, AZURE CLIENT SECRET, storage key, SQL connection string, IP, US phone, private key), custom regex/dictionary/column-name rules, per-column percentage thresholds, scan rulesets",
+  "title": "Purview classification — system rules (EMAIL, CREDIT CARD, US SSN/ITIN/passport, ABA routing, SWIFT, IBAN, India Aadhaar/PAN, UK NINO, AZURE CLIENT SECRET, storage key, SQL connection string, IP, US phone, private key), custom regex/dictionary/column-name rules, per-column percentage thresholds, scan rulesets",
   "level": {
    "nano": "limited",
    "offline": "limited"
@@ -109,7 +109,7 @@
  },
  "azure.purview.glossary": {
   "tier": "pro",
-  "title": "Purview glossary \u2014 default glossary, term create/get/update/delete, list terms, assign terms to scanned assets",
+  "title": "Purview glossary — default glossary, term create/get/update/delete, list terms, assign terms to scanned assets",
   "level": {
    "nano": "limited",
    "offline": "limited"
@@ -133,7 +133,7 @@
  },
  "azure.purview.search": {
   "tier": "pro",
-  "title": "Purview catalog search \u2014 keyword and filter (classification, collection, term, entity type, and/or/not) over scanned assets (blobs, SQL/PostgreSQL databases, tables and columns) and user entities, entity by guid with classifications and relationships",
+  "title": "Purview catalog search — keyword and filter (classification, collection, term, entity type, and/or/not) over scanned assets (blobs, SQL/PostgreSQL databases, tables and columns) and user entities, entity by guid with classifications and relationships",
   "level": {
    "nano": "limited",
    "offline": "limited"
@@ -152,7 +152,7 @@
  },
  "azure.purview.lineage": {
   "tier": "pro",
-  "title": "Purview lineage \u2014 Atlas entities (create/bulk/get/delete/by unique attribute), Process entities with inputs and outputs, relationships, lineage graph (direction, depth)",
+  "title": "Purview lineage — Atlas entities (create/bulk/get/delete/by unique attribute), Process entities with inputs and outputs, relationships, lineage graph (direction, depth)",
   "level": {
    "nano": "limited",
    "offline": "limited"
@@ -179,7 +179,7 @@
  },
  "azure.purview.insights": {
   "tier": "pro",
-  "title": "Purview insights \u2014 asset, classification, scan, glossary, source and lineage rollups computed from the real catalog and scan state",
+  "title": "Purview insights — asset, classification, scan, glossary, source and lineage rollups computed from the real catalog and scan state",
   "level": {
    "nano": "limited",
    "offline": "limited"
@@ -202,13 +202,13 @@
  },
  "azure.purview.policies": {
   "tier": "pro",
-  "title": "Purview access policies (stub) \u2014 per-collection metadata policies (role assignments) listed, read and updated with validation and versioning",
+  "title": "Purview access policies (stub) — per-collection metadata policies (role assignments) listed, read and updated with validation and versioning",
   "level": {
    "nano": "limited",
    "offline": "limited"
   },
   "limitations": [
-   "Stored and validated but NOT enforced: no principal is ever allowed or denied by a metadata policy. Data policies, self-service and DevOps policies are not simulated (404). Policies cannot be created or moved; each collection has one."
+   "Collection metadata policies are stored and validated but NOT enforced: no principal is ever allowed or denied by one. Vyomi models Purview access policies at /policystore/dataPolicies (Microsoft publishes no public REST for them, grade C): data-owner policies (roles Read/Modify, Permit only) are ENFORCED on the Blob data plane for Entra bearer requests to a storage account registered with dataUseGovernance Enabled (allowed by a matching Permit policy or an Azure RBAC data role, else 403 AuthorizationPermissionMismatch; SharedKey and SAS bypass them like real Azure). DevOps and data-owner policies on SQL / PostgreSQL sources are STORED ONLY (vyomiEnforcement: stored-only) because the simulator SQL data plane has no Entra principal. Self-service policies are not simulated."
   ],
   "api": [
    "metadataPolicy.list",

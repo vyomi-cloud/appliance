@@ -47,6 +47,48 @@
    "core/capabilities/azure/acr.json"
   ]
  },
+ "aisearch": {
+  "title": "Azure AI Search",
+  "summary": "Vyomi's own Search core serves services through ARM and the OData data plane (indexes, documents, queries, indexers) over SQLite FTS5 and a local embedding model.",
+  "wire": [
+   "ARM REST (Microsoft.Search/searchServices)",
+   "Search data plane OData (indexes, docs/search, suggest, autocomplete, datasources, indexers, skillsets, synonym maps, aliases)",
+   "azure-search-documents SDK clients (offline appliance only)"
+  ],
+  "offline": {
+   "kind": "hybrid",
+   "tech": [
+    "Python core (core/azure_search_core.py)",
+    "SQLite FTS5 (BM25)",
+    "Local embedding model seam for vectors"
+   ],
+   "notes": "Vector fields are scanned exactly (no HNSW); indexers run on demand over the simulator Blob, Cosmos and SQL stores."
+  },
+  "nano": {
+   "kind": "inhouse",
+   "tech": [
+    "Python core (Pyodide)"
+   ],
+   "notes": "The same query and indexer engine runs in the page; the native azure-search-documents wire is not routed by the Nano shared router."
+  },
+  "differs": [
+   "The semantic ranker is an approximation (embedding similarity plus term coverage), not Microsoft's L2 cross-encoder, so scores and order differ.",
+   "Indexer skillsets run SplitSkill, MergeSkill and AzureOpenAIEmbeddingSkill only; other skill types fail the indexer naming the skill.",
+   "Indexer schedules are not executed (runs are on demand) and the advertised search.windows.net endpoint is not resolvable locally."
+  ],
+  "notInScope": [
+   "Knowledge store",
+   "OCR, entity, language and custom WebApi skills",
+   "SqlIntegratedChangeTracking, azuretable and adlsgen2 indexer sources"
+  ],
+  "sources": [
+   "core/azure_search_core.py",
+   "core/azure_search_sources_core.py",
+   "core/azure_search_vector_core.py",
+   "tests/conformance/test_azure_search_core.py",
+   "core/capabilities/azure/aisearch.json"
+  ]
+ },
  "aks": {
   "title": "Azure Kubernetes Service",
   "summary": "Vyomi's ARM core stores AKS clusters; on the offline appliance with the k3s backend switched on, each cluster is a real k3s Kubernetes control plane and agents in Docker containers.",
@@ -751,6 +793,45 @@
    "core/capabilities/azure/eventgrid.json"
   ]
  },
+ "foundry": {
+  "title": "Microsoft Foundry",
+  "summary": "Vyomi's own Azure OpenAI and Foundry cores serve agents, content filters, evaluations, prompt flow, fine-tuning and the project endpoint over a local llama.cpp model seam.",
+  "wire": [
+   "Azure OpenAI data plane (Assistants agents, Evals, fine_tuning/jobs, chat completions incl. On Your Data)",
+   "Foundry project endpoint (azure-ai-projects agents, Responses, conversations, connections)",
+   "ARM REST (Microsoft.CognitiveServices accounts, deployments, raiPolicies)"
+  ],
+  "offline": {
+   "kind": "hybrid",
+   "tech": [
+    "llama.cpp (llama-server container vyomi-llm)",
+    "Python (core/azure_openai_agents_core.py, core/ai_models_core.py)"
+   ],
+   "notes": "With no model running the data plane returns the native 503; content filters reuse the guardrail engine; fine-tuning trains a small classifier on the trainable bases."
+  },
+  "nano": {
+   "kind": "inhouse",
+   "tech": [
+    "Python core (Pyodide)"
+   ],
+   "notes": "Same cores in the page; model answers come from the local model seam when one is available."
+  },
+  "differs": [
+   "Answers come from a small local model, so quality and token counts differ from the hosted Azure OpenAI models.",
+   "Fine-tuning really trains only the embedding-model and vyomi.head.* bases; custom LoRA import is a Vyomi extension (Azure has no such API).",
+   "Prompt flow runs flow.dag.yaml with inputs, outputs, llm and prompt nodes only."
+  ],
+  "notInScope": [
+   "Hosted model catalogue and real capacity",
+   "Production fine-tuning of the large Azure OpenAI models"
+  ],
+  "sources": [
+   "core/azure_openai_agents_core.py",
+   "core/azure_cognitiveservices_core.py",
+   "tests/conformance/test_azure_foundry_evals_flows.py",
+   "core/capabilities/azure/foundry.json"
+  ]
+ },
  "functionapp": {
   "title": "Function App",
   "summary": "Function apps are Vyomi ARM records whose function code runs in a restricted Python sandbox; other runtimes are not executed.",
@@ -1447,17 +1528,20 @@
    "Accounts are records: no managed storage account, Event Hubs namespace or ingestion endpoints.",
    "Classification uses Vyomi regex and checksum detectors, so results will not match Microsoft's engine exactly.",
    "Lineage is only what is written through the Atlas API; nothing is harvested from Data Factory, Synapse or Databricks.",
-   "Insights have no public Microsoft REST and use Vyomi-defined shapes over real counts; metadata policies are stored but not enforced."
+   "Insights have no public Microsoft REST and use Vyomi-defined shapes over real counts; collection metadata policies are stored but not enforced.",
+   "Data-owner access policies (Vyomi model of /policystore/dataPolicies) are enforced on the Blob data plane for Entra bearer requests to sources with Data use management enabled; SharedKey and SAS bypass them, as in Azure."
   ],
   "notInScope": [
-   "Data policies, self-service and DevOps policies",
+   "Self-service policies",
+   "SQL data-owner and DevOps policy enforcement (stored only; the SQL data plane has no Entra principal)",
    "Real Data Map capacity and billing"
   ],
   "sources": [
    "core/azure_purview_core.py",
    "tests/conformance/test_azure_purview.py",
    "tests/conformance/test_azure_purview_wave2.py",
-   "core/capabilities/azure/purview.json"
+   "core/capabilities/azure/purview.json",
+   "tests/conformance/test_azure_purview_access_policies.py"
   ]
  },
  "resourcegroups": {
@@ -1972,6 +2056,43 @@
    "core/azure_cdn_edge_core.py",
    "core/azure_arm_data.py",
    "core/capabilities/azure/vnets.json"
+  ]
+ },
+ "waf": {
+  "title": "Azure Web Application Firewall",
+  "summary": "Vyomi's own WAF core stores Front Door, Application Gateway and CDN WAF policies and evaluates their custom and managed rules on demand and in front of the APIM gateway.",
+  "wire": [
+   "ARM REST (FrontDoorWebApplicationFirewallPolicies, ApplicationGatewayWebApplicationFirewallPolicies, cdnWebApplicationFirewallPolicies)",
+   "Simulator action POST .../{policy}/vyomiEvaluate",
+   "azure-mgmt-frontdoor, azure-mgmt-network, azure-mgmt-cdn SDKs"
+  ],
+  "offline": {
+   "kind": "inhouse",
+   "tech": [
+    "Python core (core/azure_waf_core.py)"
+   ],
+   "notes": "Custom rules are evaluated in priority order; managed rule sets use a small Vyomi approximation of the CRS with real ids and group names."
+  },
+  "nano": {
+   "kind": "inhouse",
+   "tech": [
+    "Python core (Pyodide)"
+   ],
+   "notes": "Same core in the page."
+  },
+  "differs": [
+   "Managed rule patterns are simplified Vyomi regexes, so they miss and over-match differently from the real OWASP / Microsoft rule sets.",
+   "Associating a policy with Front Door or Application Gateway is stored but has no data-plane effect; only the APIM gateway tagged vyomi-waf-policy is evaluated.",
+   "JSChallenge and CAPTCHA actions are treated as Log."
+  ],
+  "notInScope": [
+   "A real Front Door or Application Gateway data plane",
+   "Microsoft's managed rule set content updates"
+  ],
+  "sources": [
+   "core/azure_waf_core.py",
+   "tests/conformance/test_waf_core.py",
+   "core/capabilities/azure/waf.json"
   ]
  }
 }

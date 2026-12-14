@@ -204,7 +204,7 @@ check(s == 200 and b["version"] == 1 and b["properties"]["decisionRules"][0]["ef
 check(dp("PUT", "/policystore/metadataPolicies/" + pol["id"], {**pol, "properties": pol["properties"]})[0] == 409, "stale version rejected")
 check(dp("PUT", "/policystore/metadataPolicies/" + pol["id"], {"version": 1, "properties": {"collection": {"referenceName": "pwave"}}})[0] == 400, "policy can not change collection")
 check(dp("PUT", "/policystore/metadataPolicies/" + pol["id"], {"version": 1, "properties": {"collection": {"referenceName": "team"}, "decisionRules": [{"kind": "x"}]}})[0] == 400, "bad rule rejected")
-check(dp("GET", "/policystore/dataPolicies")[0] == 404, "data policies are not simulated")
+check(dp("GET", "/policystore/dataPolicies")[0] == 200 and dp("GET", "/policystore/selfServicePolicies")[0] == 404, "data policies are modelled (Vyomi, see test_azure_purview_access_policies); self-service policies are not")
 
 # ---- private endpoint connections via azure_netsvc_core
 VN = f"/subscriptions/{SUB}/resourceGroups/{RG}/providers/Microsoft.Network/virtualNetworks/vn"
