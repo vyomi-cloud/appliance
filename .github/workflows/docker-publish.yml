@@ -248,7 +248,7 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: vyomi/appliance
-          short-description: "Local multi-cloud simulator — AWS/GCP/Azure with real backends"
+          short-description: "Local cloud simulator for AI agents: AWS, Azure and Google Cloud building blocks"
           readme-filepath: ./docs/DOCKERHUB.md
         env:
           HAS_DOCKERHUB: ${{ secrets.DOCKERHUB_TOKEN != '' && 'true' || 'false' }}
