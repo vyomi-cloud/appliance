@@ -1,144 +1,164 @@
 {
- "at": "2026-12-14T04:51:16+00:00",
+ "at": "2026-12-14T05:51:24+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.delete:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed",
-   "detail": {
-    "params": [
-     "certificateBundle",
-     "instance",
-     "project"
-    ],
-    "request": "",
-    "response": "Operation",
-    "http": "DELETE",
-    "deprecated": false
-   },
+   "cloud": "azure",
+   "service": "storage",
+   "kind": "spec-commit",
+   "key": "azure:storage:b021981cc8",
+   "title": "Azure storage: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
    "actionable": false
   },
   {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.list:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.list removed",
-   "detail": {
-    "params": [
-     "instance",
-     "project"
-    ],
-    "request": "",
-    "response": "ListCustomerManagedCertificatesResponse",
-    "http": "GET",
-    "deprecated": false
-   },
+   "cloud": "azure",
+   "service": "compute",
+   "kind": "spec-commit",
+   "key": "azure:compute:b021981cc8",
+   "title": "Azure compute: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
    "actionable": false
   },
   {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.update:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.update removed",
-   "detail": {
-    "params": [
-     "certificateBundle",
-     "instance",
-     "project"
-    ],
-    "request": "UpdateCustomerManagedCertificateRequest",
-    "response": "Operation",
-    "http": "PATCH",
-    "deprecated": false
-   },
+   "cloud": "azure",
+   "service": "sql",
+   "kind": "spec-commit",
+   "key": "azure:sql:9996ffa6a6",
+   "title": "Azure sql: [java] add sdk breaking changes into sdk-suppressions (#48897)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9996ffa6a62e665a11e5acb40beee696ab46c5b5",
+   "actionable": true
+  },
+  {
+   "cloud": "azure",
+   "service": "web",
+   "kind": "spec-commit",
+   "key": "azure:web:b021981cc8",
+   "title": "Azure web: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
    "actionable": false
   },
   {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.executeSqlReadOnly:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed",
-   "detail": {
-    "params": [
-     "instance",
-     "location",
-     "project"
-    ],
-    "request": "ExecuteSqlReadOnlyPayload",
-    "response": "SqlInstancesExecuteSqlReadOnlyResponse",
-    "http": "POST",
-    "deprecated": false
-   },
+   "cloud": "azure",
+   "service": "apimanagement",
+   "kind": "spec-commit",
+   "key": "azure:apimanagement:b021981cc8",
+   "title": "Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "keyvault",
+   "kind": "spec-commit",
+   "key": "azure:keyvault:b021981cc8",
+   "title": "Azure keyvault: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "servicebus",
+   "kind": "spec-commit",
+   "key": "azure:servicebus:b021981cc8",
+   "title": "Azure servicebus: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "cosmos-db",
+   "kind": "spec-commit",
+   "key": "azure:cosmos-db:b021981cc8",
+   "title": "Azure cosmos-db: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "network",
+   "kind": "spec-commit",
+   "key": "azure:network:b021981cc8",
+   "title": "Azure network: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "authorization",
+   "kind": "spec-commit",
+   "key": "azure:authorization:b021981cc8",
+   "title": "Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "resources",
+   "kind": "spec-commit",
+   "key": "azure:resources:b021981cc8",
+   "title": "Azure resources: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "app",
+   "kind": "spec-commit",
+   "key": "azure:app:b021981cc8",
+   "title": "Azure app: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "appconfiguration",
+   "kind": "spec-commit",
+   "key": "azure:appconfiguration:9996ffa6a6",
+   "title": "Azure appconfiguration: [java] add sdk breaking changes into sdk-suppressions (#48897)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9996ffa6a62e665a11e5acb40beee696ab46c5b5",
    "actionable": true
   },
   {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.start:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.instances.start removed",
-   "detail": {
-    "params": [
-     "instance",
-     "location",
-     "project"
-    ],
-    "request": "",
-    "response": "Operation",
-    "http": "POST",
-    "deprecated": false
-   },
+   "cloud": "azure",
+   "service": "cognitiveservices",
+   "kind": "spec-commit",
+   "key": "azure:cognitiveservices:9996ffa6a6",
+   "title": "Azure cognitiveservices: [java] add sdk breaking changes into sdk-suppressions (#48897)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9996ffa6a62e665a11e5acb40beee696ab46c5b5",
    "actionable": true
   },
   {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.stop:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.instances.stop removed",
-   "detail": {
-    "params": [
-     "instance",
-     "location",
-     "project"
-    ],
-    "request": "",
-    "response": "Operation",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
+   "cloud": "azure",
+   "service": "cognitiveservices",
+   "kind": "spec-commit",
+   "key": "azure:cognitiveservices:b021981cc8",
+   "title": "Azure cognitiveservices: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
+   "actionable": false
   },
   {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-removed",
-   "key": "gcp:sqladmin/v1beta4:sql.projects.instances.reconcileNetworking:removed",
-   "title": "GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed",
-   "detail": {
-    "params": [
-     "instance",
-     "project"
-    ],
-    "request": "SqlInstancesReconcileNetworkingRequest",
-    "response": "Operation",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
+   "cloud": "azure",
+   "service": "dns",
+   "kind": "spec-commit",
+   "key": "azure:dns:b021981cc8",
+   "title": "Azure dns: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "monitor",
+   "kind": "spec-commit",
+   "key": "azure:monitor:b021981cc8",
+   "title": "Azure monitor: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
+   "actionable": false
   }
  ],
  "errors": [
-  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
+  "maven/com.azure:azure-storage-blob: The read operation timed out",
   "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out"
  ]
 }
