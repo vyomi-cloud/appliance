@@ -157,6 +157,7 @@ async function bootPyodide() {
     const { loadPyodide } = await import(PYODIDE_INDEX + "pyodide.mjs");
     py = await loadPyodide({ indexURL: PYODIDE_INDEX });   // explicit indexURL: required in a worker
     try { await py.loadPackage("sqlite3"); } catch (e) { log("sqlite3 load skipped: " + e, "dim"); }
+    try { await py.loadPackage("cryptography"); } catch (e) { log("cryptography load skipped (Signer falls back to the HMAC stand-in): " + e, "dim"); }   // real ECDSA/RSA for AWS Signer; before the cores import
     try { py.unpackArchive(await (await fetch(new URL("../pylib/pypdf-7.1.0-py3-none-any.whl", import.meta.url))).arrayBuffer(), "wheel"); }   // pure-Python pypdf for PDF knowledge-base docs (not a Pyodide package)
     catch (e) { log("pypdf unavailable (PDF knowledge-base documents will fail): " + e, "dim"); }
     await installTzdata();

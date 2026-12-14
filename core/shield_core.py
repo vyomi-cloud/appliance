@@ -201,10 +201,47 @@ _NET_VECTORS = ["SYN_FLOOD", "UDP_TRAFFIC", "UDP_FRAGMENT", "GENERIC_UDP_REFLECT
 _APP_VECTORS = ["HTTP_REQUEST_FLOOD"]
 
 
+_CW = [None]   # CloudWatch store the simulated-attack metrics are published to (bound by the router)
+_SAMPLES = 24  # data points per attack: the same N the DescribeAttack counters report
+
+
+def bind_cloudwatch(cw_store):
+    _CW[0] = cw_store
+
+
+def _publish_attack(st, a, upto):
+    """AWS/DDoSProtection DDoSDetected + DDoSAttackBitsPerSecond / PacketsPerSecond / RequestsPerSecond (dimension ResourceArn) for a SIMULATED attack, derived
+    from the attack record only (the same peaks the DescribeAttack counters report: first sample = peak, the rest sized so the average is 62 percent of the
+    peak). Points are published up to ``upto`` (an ongoing attack publishes the remainder when it ends)."""
+    cw_store = _CW[0]
+    if cw_store is None:
+        return
+    try:
+        from core import cloudwatch_core as _cw
+        start = float(a["StartTime"])
+        end = float(a.get("EndTime") if a.get("EndTime") is not None else a.get("_endsAt", start))
+        dims = [{"Name": "ResourceArn", "Value": a["ResourceArn"]}]
+        rest = (0.62 * _SAMPLES - 1) / (_SAMPLES - 1)
+        for i in range(a.get("_pub", 0), _SAMPLES):
+            t = start + (end - start) * i / _SAMPLES
+            if t > upto:
+                break
+            f = 1.0 if i == 0 else rest
+            _cw.ingest_internal_metric(cw_store, "AWS/DDoSProtection", "DDoSDetected", dims, 1.0, unit="Count", ts=t)
+            for name, key, unit in (("DDoSAttackBitsPerSecond", "bps", "Bits/Second"), ("DDoSAttackPacketsPerSecond", "pps", "Count/Second"),
+                                    ("DDoSAttackRequestsPerSecond", "rps", "Count/Second")):
+                if a["Peak"][key]:
+                    _cw.ingest_internal_metric(cw_store, "AWS/DDoSProtection", name, dims, a["Peak"][key] * f, unit=unit, ts=t)
+            a["_pub"] = i + 1
+    except Exception:
+        pass
+
+
 def _attack_tick(st, a):
     if a.get("Ongoing") and _now(st) >= a["_endsAt"]:
         a["Ongoing"] = False
         a["EndTime"] = a["_endsAt"]
+    _publish_attack(st, a, min(_now(st), a["EndTime"] if a.get("EndTime") is not None else a.get("_endsAt", _now(st))))
     return a
 
 
@@ -243,11 +280,13 @@ def _simulate_attack(st, p, now):
         a["EndTime"] = start + dur
     st["attacks"].append(a)
     del st["attacks"][:-500]
+    _attack_tick(st, a)
     return {"AttackId": aid, "Simulated": True, "Note": "Vyomi-simulated attack event: no traffic was observed or mitigated."}
 
 
 def _attack_summary(a):
-    d = {"AttackId": a["AttackId"], "ResourceArn": a["ResourceArn"], "StartTime": a["StartTime"], "AttackVectors": [{"VectorType": a["Vector"]}]}
+    d = {"AttackId": a["AttackId"], "ResourceArn": a["ResourceArn"], "StartTime": a["StartTime"], "AttackVectors": [{"VectorType": a["Vector"]}],
+         "VyomiSimulated": True}
     if a.get("EndTime") is not None and not a.get("Ongoing"):
         d["EndTime"] = a["EndTime"]
     return d
@@ -281,7 +320,8 @@ def _attack_detail(a):
     else:
         sub = {"Type": "IP", "Id": f"203.0.113.{seed}", "AttackVectors": [{"VectorType": a["Vector"], "VectorCounters": [c for c in counters]}], "Counters": counters}
     d = {"AttackId": a["AttackId"], "ResourceArn": a["ResourceArn"], "SubResources": [sub], "StartTime": a["StartTime"], "AttackCounters": counters,
-         "AttackProperties": props, "Mitigations": [{"MitigationName": "VyomiSimulatedMitigation"}]}
+         "AttackProperties": props, "Mitigations": [{"MitigationName": "VyomiSimulatedMitigation"}], "VyomiSimulated": True,
+         "VyomiNote": "Simulated attack event created by VyomiSimulateAttack: Vyomi observes no traffic and has no attack feed."}
     if a.get("EndTime") is not None and not a.get("Ongoing"):
         d["EndTime"] = a["EndTime"]
     return d
@@ -487,7 +527,7 @@ def handle_op(st, op, p):
             if r.get("ToExclusive") is not None:
                 items = [a for a in items if a.get(key) is not None and a[key] < r["ToExclusive"]]
         page, nxt = _paginate(items, p, "InvalidParameterException")
-        return {"AttackSummaries": [_attack_summary(a) for a in page], **({"NextToken": nxt} if nxt else {})}
+        return {"AttackSummaries": [_attack_summary(a) for a in page], "VyomiSimulated": True, **({"NextToken": nxt} if nxt else {})}
     if op == "DescribeAttack":
         a = next((x for x in st["attacks"] if x["AttackId"] == p.get("AttackId")), None)
         if not a:
@@ -499,7 +539,7 @@ def handle_op(st, op, p):
                "PacketsPerSecond": {"Max": max([a["Peak"]["pps"] for a in items], default=0.0)},
                "RequestsPerSecond": {"Max": max([a["Peak"]["rps"] for a in items], default=0.0)}}
         return {"TimeRange": {"FromInclusive": now - 365 * _DAY, "ToExclusive": now},
-                "DataItems": [{"AttackVolume": vol, "AttackCount": len(items)}]}
+                "DataItems": [{"AttackVolume": vol, "AttackCount": len(items)}], "VyomiSimulated": True}
     if op == "VyomiSimulateAttack":
         return _simulate_attack(st, p, now)
     if op == "VyomiClearAttacks":

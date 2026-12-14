@@ -726,6 +726,172 @@ def _tag_list(c):
     return [({"Key": k, "Value": v} if v is not None else {"Key": k}) for k, v in c["Tags"].items()]
 
 
+# ── newer ACM operations (botocore acm model): tags for non-certificate resources, domain validations, revocation, search ──────────────
+_REVOKE_REASONS = ("UNSPECIFIED", "KEY_COMPROMISE", "CA_COMPROMISE", "AFFILIATION_CHANGED", "SUPERCEDED", "SUPERSEDED", "CESSATION_OF_OPERATION",
+                   "CERTIFICATE_HOLD", "REMOVE_FROM_CRL", "PRIVILEGE_WITHDRAWN", "A_A_COMPROMISE")
+_ACM_ARN_RE = re.compile(r"^arn:aws[a-z-]*:acm:([a-z0-9-]+):(\d{12}):([a-z\-]+)/(.+)$")
+_ACME_FAMILY = ("Acme", "Member", "Inventory")
+
+
+def _resource_tags_arn(arn):
+    """TagResource / UntagResource / ListTagsForResource exist for the NON-certificate ACM resource types (ACME endpoints, ACME domain validations, ...).
+    Vyomi has no such resources, so a well-formed ACM ARN of another type is ResourceNotFoundException and a certificate ARN is rejected like AWS does."""
+    m = _ACM_ARN_RE.match(arn) if isinstance(arn, str) else None
+    if not m:
+        raise _Err("ValidationException", f"The ARN '{arn}' is not a valid ACM resource ARN.")
+    if m.group(3) == "certificate":
+        raise _Err("ValidationException", "For certificates use AddTagsToCertificate, RemoveTagsFromCertificate and ListTagsForCertificate.")
+    raise _Err("ResourceNotFoundException", f"Resource {arn} does not exist (Vyomi implements no ACM resource type other than certificates).")
+
+
+def _revoke(st, c, p):
+    reason = p.get("RevocationReason")
+    if reason not in _REVOKE_REASONS:
+        raise _Err("ValidationException", "RevocationReason must be one of " + ", ".join(_REVOKE_REASONS) + ".")
+    if c["Status"] == "REVOKED":
+        raise _Err("ConflictException", f"Certificate {c['CertificateArn']} is already revoked.")
+    if c["Type"] != "AMAZON_ISSUED":
+        raise _Err("ValidationException", "Only public certificates issued by ACM can be revoked (imported certificates are revoked at their CA, private certificates through AWS Private CA).")
+    if c["Status"] != "ISSUED":
+        raise _Err("ValidationException", f"Only ISSUED certificates can be revoked; this certificate is {c['Status']}.")
+    if not c.get("_exported"):
+        raise _Err("ValidationException", "ACM can only revoke certificates that have been previously exported (ExportCertificate).")
+    if c["InUseBy"]:
+        raise _Err("ResourceInUseException", f"Certificate {c['CertificateArn']} is in use by {', '.join(c['InUseBy'])}.")
+    c["Status"], c["RevokedAt"], c["RevocationReason"] = "REVOKED", _now(st), reason
+    if c.get("RenewalSummary"):
+        c["RenewalSummary"] = None
+    return {"CertificateArn": c["CertificateArn"]}
+
+
+def _domain_validations(st, c, p):
+    items = []
+    for o in c.get("DomainValidationOptions") or []:
+        cfg = {"ValidationMethod": o.get("ValidationMethod") or c["ValidationMethod"], "ValidationStatus": o["ValidationStatus"]}
+        if o.get("ResourceRecord"):
+            cfg["ValidationChallenge"] = {"DnsValidationChallenge": {"ResourceRecord": o["ResourceRecord"]}}
+        elif o.get("ValidationEmails"):
+            cfg["ValidationChallenge"] = {"EmailValidationChallenge": {"ValidationEmails": o["ValidationEmails"], "ValidationDomain": o.get("ValidationDomain")}}
+        items.append({"DomainName": o["DomainName"], "ActiveValidationConfiguration": cfg})
+    page, nxt = _paginate(items, p)
+    return {"DomainValidationSummaryList": page, **({"NextToken": nxt} if nxt else {})}
+
+
+def _cert_x509(c):
+    cn = c["DomainName"] if c["Type"] != "IMPORTED" else (str(c.get("Subject") or "").split("CN=")[-1].split(",")[0] or c["DomainName"])
+    return {"Issuer": {"CommonName": str(c.get("Issuer") or "")}, "Subject": {"CommonName": cn}, "SubjectAlternativeNames": [{"DnsName": n} for n in c["SubjectAlternativeNames"]],
+            "ExtendedKeyUsages": list(c["EKU"]), "KeyAlgorithm": c["_alg"], "KeyUsages": list(c["KeyUsages"]), "SerialNumber": c.get("Serial") or "",
+            **({"NotAfter": c["NotAfter"]} if c.get("NotAfter") is not None else {}), **({"NotBefore": c["NotBefore"]} if c.get("NotBefore") is not None else {})}
+
+
+def _cert_meta(c):
+    return {k: v for k, v in {
+        "CreatedAt": c.get("CreatedAt"), "Exported": bool(c.get("_exported")), "ImportedAt": c.get("ImportedAt"), "InUse": bool(c["InUseBy"]), "IssuedAt": c.get("IssuedAt"),
+        "RenewalEligibility": _eligible(c), "RevokedAt": c.get("RevokedAt"), "Status": c["Status"], "RenewalStatus": (c.get("RenewalSummary") or {}).get("RenewalStatus"),
+        "Type": c["Type"], "ExportOption": (c.get("Options") or {}).get("Export", "DISABLED"), "ManagedBy": c.get("ManagedBy"),
+        "ValidationMethod": c["ValidationMethod"] if c["Type"] != "IMPORTED" else None, "CertificateKeyPairOrigin": "CUSTOMER_PROVIDED" if c["Type"] == "IMPORTED" else "AWS_MANAGED"}.items() if v is not None}
+
+
+def _str_filter(f, val):
+    v, op = f.get("Value"), f.get("ComparisonOperator", "EQUALS")
+    if not isinstance(v, str) or op not in ("EQUALS", "CONTAINS"):
+        raise _Err("ValidationException", "A name filter needs a Value and a ComparisonOperator of EQUALS or CONTAINS.")
+    return (v.lower() == str(val).lower()) if op == "EQUALS" else (v.lower() in str(val).lower())
+
+
+def _range_ok(rng, t):
+    if t is None:
+        return False
+    return (rng.get("Start") is None or t >= rng["Start"]) and (rng.get("End") is None or t <= rng["End"])
+
+
+def _match_filter(f, c):
+    if f.get("CertificateArn") is not None and c["CertificateArn"] != f["CertificateArn"]:
+        return False
+    x = f.get("X509AttributeFilter") or {}
+    xa = _cert_x509(c)
+    for k, v in x.items():
+        if k == "Subject":
+            if not _str_filter((v or {}).get("CommonName") or {}, xa["Subject"]["CommonName"]):
+                return False
+        elif k == "SubjectAlternativeName":
+            if not any(_str_filter((v or {}).get("DnsName") or {}, n["DnsName"]) for n in xa["SubjectAlternativeNames"]):
+                return False
+        elif k == "ExtendedKeyUsage":
+            if v not in xa["ExtendedKeyUsages"] and not (v == "NONE" and not xa["ExtendedKeyUsages"]) and v != "ANY":
+                return False
+        elif k == "KeyUsage":
+            if v not in xa["KeyUsages"] and v != "ANY":
+                return False
+        elif k == "KeyAlgorithm":
+            if v != xa["KeyAlgorithm"]:
+                return False
+        elif k == "SerialNumber":
+            if str(v).lower().replace(":", "") != str(xa["SerialNumber"]).lower().replace(":", ""):
+                return False
+        elif k in ("NotAfter", "NotBefore"):
+            if not _range_ok(v or {}, xa.get(k)):
+                return False
+        else:
+            raise _Err("ValidationException", f"X509AttributeFilter.{k} is not a valid filter.")
+    md = _cert_meta(c)
+    for k, v in (f.get("AcmCertificateMetadataFilter") or {}).items():
+        if md.get(k) != v:
+            return False
+    return True
+
+
+def _eval_stmt(stmt, c, depth=0):
+    if depth > 8:
+        raise _Err("ValidationException", "The filter statement is nested too deeply.")
+    keys = [k for k in ("And", "Or", "Not", "Filter") if stmt.get(k) is not None]
+    if len(keys) != 1:
+        raise _Err("ValidationException", "A FilterStatement needs exactly one of And, Or, Not or Filter.")
+    k = keys[0]
+    if k == "And":
+        return all(_eval_stmt(s, c, depth + 1) for s in stmt["And"])
+    if k == "Or":
+        return any(_eval_stmt(s, c, depth + 1) for s in stmt["Or"])
+    if k == "Not":
+        return not _eval_stmt(stmt["Not"], c, depth + 1)
+    return _match_filter(stmt["Filter"], c)
+
+
+_SEARCH_SORT = {"CREATED_AT": lambda c: c["CreatedAt"], "NOT_AFTER": lambda c: c.get("NotAfter") or 0, "NOT_BEFORE": lambda c: c.get("NotBefore") or 0,
+                "STATUS": lambda c: c["Status"], "TYPE": lambda c: c["Type"], "KEY_ALGORITHM": lambda c: c["_alg"], "CERTIFICATE_ARN": lambda c: c["CertificateArn"],
+                "COMMON_NAME": lambda c: c["DomainName"], "REVOKED_AT": lambda c: c.get("RevokedAt") or 0, "ISSUED_AT": lambda c: c.get("IssuedAt") or 0,
+                "IMPORTED_AT": lambda c: c.get("ImportedAt") or 0, "EXPORT_OPTION": lambda c: (c.get("Options") or {}).get("Export", "DISABLED"),
+                "VALIDATION_METHOD": lambda c: c["ValidationMethod"], "IN_USE": lambda c: bool(c["InUseBy"]), "EXPORTED": lambda c: bool(c.get("_exported")),
+                "RENEWAL_ELIGIBILITY": lambda c: _eligible(c), "RENEWAL_STATUS": lambda c: (c.get("RenewalSummary") or {}).get("RenewalStatus", ""),
+                "MANAGED_BY": lambda c: c.get("ManagedBy", ""), "ACME_ENDPOINT_ARN": lambda c: "", "ACME_ACCOUNT_ID": lambda c: "", "CERTIFICATE_KEY_PAIR_ORIGIN": lambda c: "AWS_MANAGED"}
+
+
+def _search(st, p, region):
+    stmt = p.get("FilterStatement")
+    if not isinstance(stmt, dict):
+        raise _Err("ValidationException", "FilterStatement is required.")
+    n = p.get("MaxResults", 100)
+    if not isinstance(n, int) or not 1 <= n <= 500:
+        raise _Err("ValidationException", "MaxResults must be between 1 and 500.")
+    sb = p.get("SortBy")
+    if sb is not None and sb not in _SEARCH_SORT:
+        raise _Err("ValidationException", f"SortBy {sb} is not valid.")
+    if p.get("SortOrder") not in (None, "ASCENDING", "DESCENDING"):
+        raise _Err("ValidationException", "SortOrder must be ASCENDING or DESCENDING.")
+    cs = [_tick(st, c) for c in st["certs"].values() if _ARN_RE.match(c["CertificateArn"]).group(1) == region]
+    cs = [c for c in cs if _eval_stmt(stmt, c)]
+    cs.sort(key=_SEARCH_SORT[sb or "CREATED_AT"], reverse=(p.get("SortOrder") == "DESCENDING"))
+    try:
+        start = int(p.get("NextToken") or 0)
+    except ValueError:
+        raise _Err("ValidationException", "NextToken is not valid.")
+    page = cs[start:start + n]
+    out = {"Results": [{"CertificateArn": c["CertificateArn"], "X509Attributes": _cert_x509(c), "CertificateMetadata": {"AcmCertificateMetadata": _cert_meta(c)}} for c in page]}
+    if start + n < len(cs):
+        out["NextToken"] = str(start + n)
+    return out
+
+
 def handle_op(st, op, p, region):
     if op == "RequestCertificate":
         return _request(st, p, region)
@@ -763,8 +929,19 @@ def handle_op(st, op, p, region):
             raise _Err("ValidationException", "Seconds must be a non-negative number.")
         st["autoValidate"] = s
         return {}
+    if op in ("TagResource", "UntagResource", "ListTagsForResource"):
+        _resource_tags_arn(p.get("ResourceArn"))
+    if op == "SearchCertificates":
+        return _search(st, p, region)
+    if any(f in op for f in _ACME_FAMILY) and not op.startswith("Vyomi"):
+        raise _Err("UnknownOperationException", f"{op} is in the ACM service model but Vyomi does not implement it: ACME endpoints (managed ACME servers), "
+                   "organization member-certificate operations and the certificate inventory are not simulated.")
     arn = p.get("CertificateArn")
     c = _find(st, arn, region)
+    if op == "RevokeCertificate":
+        return _revoke(st, c, p)
+    if op == "ListCertificateDomainValidations":
+        return _domain_validations(st, _tick(st, c), p)
     if op == "DescribeCertificate":
         return {"Certificate": _view(c)}
     if op == "GetCertificate":
@@ -855,7 +1032,8 @@ def associate_usage(store, arn: str, resource_arn: str) -> None:
 
 # Error codes the botocore model does not list for an operation are reported with the nearest modeled code (checked by
 # tests/conformance/test_acm_pca_attach_shield_attacks.py against the service model).
-_MODELED = {("RequestCertificate", "ValidationException"): "InvalidParameterException",
+_MODELED = {("ListCertificateDomainValidations", "InvalidArnException"): "InvalidArgsException",
+            ("RequestCertificate", "ValidationException"): "InvalidParameterException",
             ("RenewCertificate", "InvalidStateException"): "ValidationException"}
 
 

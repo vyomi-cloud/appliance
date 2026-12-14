@@ -124,7 +124,7 @@ check(call("PutConfigRule", ConfigRule={"ConfigRuleName": "cust", "Source": {"Ow
 put_rule("future", "SOME_UNIMPLEMENTED_RULE")
 check({r["ConfigRuleName"]: r["Compliance"]["ComplianceType"] for r in call("DescribeComplianceByConfigRule")[1]["ComplianceByConfigRules"]}["cust"] == "INSUFFICIENT_DATA", "custom rule -> INSUFFICIENT_DATA")
 ev = call("DescribeConfigRuleEvaluationStatus", ConfigRuleNames=["cust", "restricted-ssh"])[1]["ConfigRulesEvaluationStatus"]
-check(ev[0]["LastErrorCode"] == "Vyomi.Unsupported" and "LastSuccessfulEvaluationTime" in ev[1], "evaluation status marks unsupported")
+check(ev[0]["LastErrorCode"] == "Vyomi.NoLambdaRuntime" and "LastSuccessfulEvaluationTime" in ev[1], "evaluation status marks a custom Lambda rule with no runtime wired")
 check(call("DeleteConfigRule", ConfigRuleName="cust")[0] == 200 and call("DeleteConfigRule", ConfigRuleName="cust")[1]["__type"] == "NoSuchConfigRuleException", "DeleteConfigRule")
 check(call("ListDiscoveredResources", resourceType="AWS::S3::Bucket")[1]["resourceIdentifiers"][0]["resourceType"] == "AWS::S3::Bucket", "ListDiscoveredResources")
 arn = call("DescribeConfigRules", ConfigRuleNames=["ports"])[1]["ConfigRules"][0]["ConfigRuleArn"]

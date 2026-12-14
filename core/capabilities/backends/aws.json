@@ -1610,7 +1610,7 @@
       "notes": "Same rules over browser stores."
     },
     "differs": [
-      "72 managed rules are evaluated; any other managed identifier and all custom rules are stored but report INSUFFICIENT_DATA.",
+      "72 managed rules are evaluated; any other managed identifier is stored but reports INSUFFICIENT_DATA. Custom Lambda rules run the Lambda core and keep what it reports through PutEvaluations; custom policy rules run a documented Guard 2.x subset (unsupported syntax is rejected).",
       "Evaluation is live on every read. Configuration items and history are derived from the stores and captured only when a Config API call observes a change while the recorder is recording; nothing is streamed to S3/SNS (DeliverConfigSnapshot writes a snapshot on demand).",
       "SelectResourceConfig is a SQL subset (no sub-selects or JOIN).",
       "Aggregators and organization rules/packs cover one account holding resources; other organization accounts get status records only.",
@@ -1979,7 +1979,7 @@
       "tech": [
         "core/waf_core.py"
       ],
-      "notes": "Same engine as Nano (moto no longer serves wafv2). State lives in the account bag of the simulator S3 store; enforced on API Gateway stage invokes and the local ALB forward path."
+      "notes": "Same engine as Nano (moto no longer serves wafv2). State lives in the account bag of the simulator S3 store; enforced on API Gateway stage invokes, the local ALB forward path and the CloudFront edge (/_cf/<distribution>/...); AWS/WAFV2 CloudWatch metrics are published per evaluation."
     },
     "nano": {
       "kind": "inhouse",
@@ -1990,7 +1990,7 @@
     },
     "differs": [
       "The AWS managed rule groups are Vyomi signature approximations (real label names, small signature sets), not the AWS rule sets.",
-      "CAPTCHA and Challenge accept a Vyomi token convention; CloudWatch metrics are not emitted; bot control, ATP, ACFP and ASN/JA3 matching are not simulated.",
+      "CAPTCHA and Challenge accept a Vyomi token convention; bot control, ATP, ACFP and ASN/JA3 matching are not simulated.",
       "Log records go to an S3 object per request (real WAF batches and gzips)."
     ],
     "notInScope": [

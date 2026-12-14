@@ -71,6 +71,52 @@ def _st():
     return s
 
 
+_CW = [None]   # the CloudWatch store evaluations publish AWS/WAFV2 metrics into (bound by the router; None -> no metrics)
+
+
+def bind_cloudwatch(cw_store):
+    _CW[0] = cw_store
+
+
+def _publish_metrics(st, acl, samples, now):
+    """AWS/WAFV2 AllowedRequests / BlockedRequests / CountedRequests / CaptchaRequests / ChallengeRequests, dimensioned WebACL + Rule + Region
+    (Region=Global for CLOUDFRONT scope), one data point per evaluated request: per rule (its VisibilityConfig MetricName), the Default_Action
+    pseudo-rule and the web-ACL-wide Rule=ALL series. Honours CloudWatchMetricsEnabled on the web ACL and on each rule; never fails a request."""
+    cw_store = _CW[0]
+    if cw_store is None or not samples:
+        return
+    try:
+        from core import cloudwatch_core as _cw
+        acl_vis = acl.get("VisibilityConfig") or {}
+        off = set()
+        rules = list(acl.get("Rules") or [])
+        for ru in list(rules):
+            rg = (ru.get("Statement") or {}).get("RuleGroupReferenceStatement")
+            if rg and rg["ARN"] in st["groups"]:
+                rules += st["groups"][rg["ARN"]].get("Rules") or []
+        for ru in rules:
+            v = ru.get("VisibilityConfig") or {}
+            if v.get("CloudWatchMetricsEnabled") is False:
+                off.add(v.get("MetricName"))
+        region = "Global" if ":global/" in acl["ARN"] else acl["ARN"].split(":")[3]
+        web = acl_vis.get("MetricName") or acl["Name"]
+        name_of = {"ALLOW": "AllowedRequests", "BLOCK": "BlockedRequests", "COUNT": "CountedRequests", "CAPTCHA": "CaptchaRequests", "CHALLENGE": "ChallengeRequests"}
+        for sm in samples:
+            mn = name_of.get(sm["action"])
+            if not mn:
+                continue
+            series = []
+            if acl_vis.get("CloudWatchMetricsEnabled", True):
+                series.append("ALL")
+            if sm["metric"] not in off and (sm["metric"] != "Default_Action" or acl_vis.get("CloudWatchMetricsEnabled", True)):
+                series.append(sm["metric"])
+            for rule in dict.fromkeys(series):
+                _cw.ingest_internal_metric(cw_store, "AWS/WAFV2", mn, [{"Name": "Region", "Value": region}, {"Name": "Rule", "Value": rule},
+                                                                      {"Name": "WebACL", "Value": web}], 1.0, unit="Count", ts=now)
+    except Exception:
+        pass
+
+
 def reset_runtime():
     """Forget the in-memory rate counters, sampled requests and log ring (tests)."""
     _RATE.clear()
@@ -860,6 +906,7 @@ def evaluate(st, acl, req, record=True, now=None):
         "ManagedRuleGroupStatement" in (r.get("Statement") or {}) for r in acl.get("Rules") or []))
     if record:
         _SAMPLES.extend(out["_samples"])
+        _publish_metrics(st, acl, out["_samples"], ctx["now"])
         _log(st, acl, req, res, out)
     return res
 

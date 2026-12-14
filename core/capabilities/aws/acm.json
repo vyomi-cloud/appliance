@@ -9,7 +9,9 @@
   "limitations": [
    "DNS validation does not look up real DNS: a DNS-validated certificate issues after a simulated propagation delay (5 s default) or on the Vyomi-only VyomiApproveCertificate call; EMAIL-validated certificates stay PENDING_VALIDATION until VyomiApproveCertificate (the approver clicking the link) and time out after 72 hours. Public certificates are real X.509 signed by a per-account simulator CA that no browser or client trusts, although DescribeCertificate reports Issuer 'Amazon'. With no `cryptography` package (Nano without it) only RSA_2048 certificates issue, self-signed, and Private CA signing is unavailable.",
    "Attachment: ELBv2 HTTPS/TLS listeners (default + SNI certificates; CertificateNotFound / UnsupportedCertificate), CloudFront ViewerCertificate.ACMCertificateArn (us-east-1, must cover the aliases; InvalidViewerCertificate) and API Gateway v1/v2 custom domains (BadRequestException) validate the certificate (exists, right Region, ISSUED, covers the host names) and keep InUseBy in step; DeleteCertificate of an attached certificate is ResourceInUseException. Other services do not attach certificates by ARN; the Vyomi-only VyomiAssociateCertificate still records a manual use.",
-   "A certificate requested with CertificateAuthorityArn is really signed by the AWS Private CA core (core/acm_pca_core.py) and is revocable there; the CA must exist and be ACTIVE (InvalidArnException otherwise). The service-level `acm:` model also has newer operations (ACME endpoints, inventory, SearchCertificates, member-account certificates, RevokeCertificate, TagResource) that are not simulated."
+   "A certificate requested with CertificateAuthorityArn is really signed by the AWS Private CA core (core/acm_pca_core.py) and is revocable there; the CA must exist and be ACTIVE (InvalidArnException otherwise). The service-level `acm:` model also has newer operations (ACME endpoints, inventory, SearchCertificates, member-account certificates, RevokeCertificate, TagResource) that are not simulated.",
+   "RevokeCertificate follows the documented rules: only ISSUED public (AMAZON_ISSUED) certificates that were previously exported can be revoked (ValidationException otherwise; ConflictException when already revoked; ResourceInUseException while attached); the certificate becomes REVOKED with RevokedAt / RevocationReason and can no longer be attached to services. No CRL / OCSP is published: nothing outside this simulator learns about the revocation. TagResource / UntagResource / ListTagsForResource exist in the model for NON-certificate ACM resources (ACME endpoints, ...): a certificate ARN is a ValidationException (use AddTagsToCertificate) and any other well-formed ACM ARN is ResourceNotFoundException, because Vyomi has no other resource type. ListCertificateDomainValidations reports ActiveValidationConfiguration (DNS CNAME record or validation e-mails) per domain; no validation-method migration, so RequestedValidationConfiguration is never present. SearchCertificates supports And / Or / Not / Filter with CertificateArn, X509AttributeFilter (Subject CommonName, SubjectAlternativeName DnsName, ExtendedKeyUsage, KeyUsage, KeyAlgorithm, SerialNumber, NotAfter / NotBefore ranges) and AcmCertificateMetadataFilter (exact match on the metadata fields); sorting and NextToken paging work; Issuer/Subject are reduced to the CommonName this simulator records.",
+   "NOT SIMULATED (answered with UnknownOperationException and a message that names the reason, never a fake success): the ACME endpoint family (CreateAcmeEndpoint, DescribeAcmeAccount, CreateAcmeDomainValidation, ... 18 operations: a managed ACME server with account/EAB/domain-validation resources is not built), the organization member-certificate family (DeleteMemberCertificate, RevokeMemberCertificate, RenewMemberCertificate, ... which need Organizations delegated administration and the home Region), and the certificate inventory family (PutInventoryConfiguration, SearchInventory, ListInventory*, GetInventory*). These operations are present in the current botocore acm model, so they are part of the real service surface; ACME in the sense of the RFC 8555 protocol (an ACME server answering directory / new-order requests on an endpoint URL) is likewise not served."
   ],
   "api": [
    "RequestCertificate",
@@ -20,11 +22,19 @@
    "AddTagsToCertificate",
    "ListTagsForCertificate",
    "UpdateCertificateOptions",
-   "ResendValidationEmail"
+   "ResendValidationEmail",
+   "RevokeCertificate",
+   "ListCertificateDomainValidations",
+   "SearchCertificates",
+   "RemoveTagsFromCertificate",
+   "TagResource",
+   "UntagResource",
+   "ListTagsForResource"
   ],
   "tests": [
+   "tests/conformance/test_acm_pca_attach_shield_attacks.py",
    "tests/conformance/test_acm_shield_core.py",
-   "tests/conformance/test_acm_pca_attach_shield_attacks.py"
+   "tests/conformance/test_security_gaps_aws_acm.py"
   ]
  },
  "acm.import-export": {
@@ -35,15 +45,17 @@
   },
   "limitations": [
    "Import and export need the `cryptography` package: available on the offline appliance, refused on Nano substrates without it.",
-   "Encrypted private keys cannot be imported (as in real ACM). Imported chains are stored but not path-validated."
+   "Encrypted private keys cannot be imported (as in real ACM). Imported chains are stored but not path-validated.",
+   "ExportCertificate works for private-CA certificates and for public certificates requested with Options.Export=ENABLED; the passphrase-encrypted PKCS#8 private key is returned and the certificate is marked exported (which makes it revocable)."
   ],
   "api": [
    "ImportCertificate",
    "ExportCertificate"
   ],
   "tests": [
+   "tests/conformance/test_acm_pca_attach_shield_attacks.py",
    "tests/conformance/test_acm_shield_core.py",
-   "tests/conformance/test_acm_pca_attach_shield_attacks.py"
+   "tests/conformance/test_security_gaps_aws_acm.py"
   ]
  },
  "acm.renewal": {
