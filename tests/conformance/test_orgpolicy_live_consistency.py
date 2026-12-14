@@ -164,7 +164,12 @@ router = _wi.new_services_router() or _wi.appliance_router()
 c.delete(policy_url("gcp.detailedAuditLoggingMode"))
 
 
+import uuid
+_RUN = uuid.uuid4().hex[:6]   # the space persists between runs: a fresh secret id each time
+
+
 def _sec_entry(sid):
+    sid = f"{sid}-{_RUN}"
     r = c.post(f"/v1/projects/{P}/secrets", params={"secretId": sid}, json={"replication": {"automatic": {}}, "labels": {"probe": sid}})
     es = [e for e in router.gcp_logging.entries if str((e.get("protoPayload") or {}).get("methodName", "")).endswith("CreateSecret")]
     return r.status_code, (es[-1]["protoPayload"] if es else None)
@@ -174,8 +179,8 @@ _st, _pp = _sec_entry("audit-off-sec")
 check("detailedAuditLoggingMode off: the Admin Activity entry has no request/response", _st == 200 and _pp is not None and "request" not in _pp and "response" not in _pp, (_st, _pp))
 c.post(f"/v2/projects/{P}/policies", params={"policyId": "constraints/gcp.detailedAuditLoggingMode"}, json={"spec": ENF})
 _st, _pp = _sec_entry("audit-on-sec")
-check("detailedAuditLoggingMode enforced: the entry carries the request and the response", _pp is not None and (_pp.get("request") or {}).get("labels", {}).get("probe") == "audit-on-sec"
-      and "audit-on-sec" in json.dumps(_pp.get("response")), _pp)
+check("detailedAuditLoggingMode enforced: the entry carries the request and the response", _pp is not None and (_pp.get("request") or {}).get("labels", {}).get("probe") == "audit-on-sec-" + _RUN
+      and "audit-on-sec-" + _RUN in json.dumps(_pp.get("response")), _pp)
 c.delete(policy_url("gcp.detailedAuditLoggingMode"))
 
 # custom constraint: int64 fields arrive as JSON strings from REST clients
