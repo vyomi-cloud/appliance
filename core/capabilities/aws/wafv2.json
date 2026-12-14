@@ -58,7 +58,7 @@
    "offline": "limited"
   },
   "limitations": [
-   "AWS managed rule groups (Common, SQLi, KnownBadInputs, AdminProtection, Linux, AmazonIpReputationList, AnonymousIpList) are Vyomi signature APPROXIMATIONS carrying the real label names, not the AWS rule sets; the IP reputation group only matches the RFC 5737 documentation ranges and AnonymousIpList never matches. CAPTCHA/Challenge treat a request with an aws-waf-token cookie or header starting 'vyomi-' as having solved it. CloudFront-scope ACLs are associated via the distribution's WebACLId (read from the CloudFront store) and evaluated with VyomiEvaluateRequest, not enforced on traffic. ALB enforcement applies to the local /elb/<name>/ forward path, not the *.elb.amazonaws.com name. CloudWatch metrics are not emitted."
+   "AWS managed rule groups (Common, SQLi, KnownBadInputs, AdminProtection, Linux, AmazonIpReputationList, AnonymousIpList) are Vyomi signature APPROXIMATIONS carrying the real label names, not the AWS rule sets; the IP reputation group only matches the RFC 5737 documentation ranges and AnonymousIpList never matches. CAPTCHA/Challenge treat a request with an aws-waf-token cookie or header starting 'vyomi-' as having solved it. CloudFront-scope ACLs are associated via the distribution's WebACLId (read from the CloudFront store) and ARE enforced on the simulator edge /_cf/<distribution id>/<path> (before behavior/origin/method handling; Block/CAPTCHA/Challenge answered like CloudFront, custom responses honoured); the *.cloudfront.net name is not served. ALB enforcement applies to the local /elb/<name>/ forward path, not the *.elb.amazonaws.com name. AWS/WAFV2 CloudWatch metrics (AllowedRequests/BlockedRequests/CountedRequests/CaptchaRequests/ChallengeRequests; dimensions WebACL+Rule+Region, Region=Global for CLOUDFRONT scope; per rule, Default_Action and Rule=ALL) are published for every recorded evaluation (enforced traffic and VyomiEvaluateRequest Record=true), honouring CloudWatchMetricsEnabled; rule-group inner rules report under the referencing rule's MetricName (no RuleGroup/RuleGroupRule dimensions), and bot/ATP/Captcha-response metric families are not emitted."
   ],
   "api": [
    "VyomiEvaluateRequest",
@@ -68,8 +68,9 @@
    "DescribeAllManagedProducts"
   ],
   "tests": [
-   "tests/conformance/test_waf_core.py",
-   "tests/conformance/test_identity_core.py"
+   "tests/conformance/test_identity_core.py",
+   "tests/conformance/test_security_gaps_aws_waf.py",
+   "tests/conformance/test_waf_core.py"
   ]
  },
  "wafv2.associations": {

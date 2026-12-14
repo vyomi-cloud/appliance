@@ -996,6 +996,7 @@ class AwsWireRouter:
             self.events, "AWSEvents.PutEvents", {"Entries": entries}, lam_store=self.lam, kinesis_store=self.kinesis, sfn_store=self.sfn))
         from core import waf_core as _waf_core   # WAFv2 state + S3 log delivery live in the S3 account bag
         _waf_core.bind(self.s3)
+        _waf_core.bind_cloudwatch(self.cw)   # AWS/WAFV2 request metrics
         self.trail_events = []   # CloudTrail LookupEvents ring (never persisted)
         self.sfn = s.get("sfn") or sfn.StepFunctionsStore()   # Step Functions (state machines + executions)
         self.sfn.logs_store = self.logs           # Step Functions loggingConfiguration -> CloudWatch Logs
@@ -2576,7 +2577,7 @@ class AwsWireRouter:
             return elbv2.serve(self.elbv2, method, path, query or {}, lheaders, bytes(body), _call_lambda)
         if svc == "cf-edge":   # /_cf/<distribution id>/<path>: the CloudFront edge over the distribution's S3 origin
             from core import cloudfront_dist_core as _cfd
-            return _cfd.edge(self.s3, method, path, lheaders)
+            return _cfd.edge(self.s3, method, path, lheaders, query=query, body=bytes(body or b""))
         if svc == "cloudfront":
             from core import cloudfront_keys_core
             return cloudfront_keys_core.dispatch(self.s3, method, path, query or {}, headers or {}, bytes(body))
