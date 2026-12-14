@@ -1,11 +1,13 @@
 {
- "at": "2026-12-14T22:51:54+00:00",
+ "at": "2026-12-14T23:52:05+00:00",
  "baseline": false,
  "changes": [],
  "errors": [
   "maven/software.amazon.awssdk:s3: The read operation timed out",
+  "maven/software.amazon.awssdk:sqs: The read operation timed out",
   "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
-  "maven/com.azure:azure-cosmos: The read operation timed out",
+  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
   "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out"
  ]
 }
