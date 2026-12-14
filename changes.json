@@ -1,32 +1,141 @@
 {
- "at": "2026-12-14T02:51:16+00:00",
+ "at": "2026-12-14T03:51:21+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "azure",
-   "service": "resources",
-   "kind": "spec-commit",
-   "key": "azure:resources:2b325aab87",
-   "title": "Azure resources: Enable `@azure-tools/typespec-azure-resource-manager/scope-path-segment-casing` linter rule (#48575)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/2b325aab87016eb19c2a8b88466b32c9baef6403",
-   "actionable": false
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.delete:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.delete",
+   "detail": {
+    "params": [
+     "certificateBundle",
+     "instance",
+     "project"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "DELETE",
+    "deprecated": false
+   },
+   "actionable": true
   },
   {
-   "cloud": "azure",
-   "service": "monitor",
-   "kind": "spec-commit",
-   "key": "azure:monitor:2b325aab87",
-   "title": "Azure monitor: Enable `@azure-tools/typespec-azure-resource-manager/scope-path-segment-casing` linter rule (#48575)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/2b325aab87016eb19c2a8b88466b32c9baef6403",
-   "actionable": false
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.list:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.list",
+   "detail": {
+    "params": [
+     "instance",
+     "project"
+    ],
+    "request": "",
+    "response": "ListCustomerManagedCertificatesResponse",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.update:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.update",
+   "detail": {
+    "params": [
+     "certificateBundle",
+     "instance",
+     "project"
+    ],
+    "request": "UpdateCustomerManagedCertificateRequest",
+    "response": "Operation",
+    "http": "PATCH",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.executeSqlReadOnly:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.instances.executeSqlReadOnly",
+   "detail": {
+    "params": [
+     "instance",
+     "location",
+     "project"
+    ],
+    "request": "ExecuteSqlReadOnlyPayload",
+    "response": "SqlInstancesExecuteSqlReadOnlyResponse",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.start:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.instances.start",
+   "detail": {
+    "params": [
+     "instance",
+     "location",
+     "project"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.stop:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.instances.stop",
+   "detail": {
+    "params": [
+     "instance",
+     "location",
+     "project"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.projects.instances.reconcileNetworking:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.projects.instances.reconcileNetworking",
+   "detail": {
+    "params": [
+     "instance",
+     "project"
+    ],
+    "request": "SqlInstancesReconcileNetworkingRequest",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
   }
  ],
  "errors": [
-  "maven/software.amazon.awssdk:s3: The read operation timed out",
-  "maven/software.amazon.awssdk:sqs: The read operation timed out",
-  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
-  "maven/com.azure:azure-storage-blob: The read operation timed out",
-  "maven/com.azure:azure-cosmos: The read operation timed out",
-  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
+  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out"
  ]
 }
