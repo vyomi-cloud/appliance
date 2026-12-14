@@ -26,7 +26,15 @@ Built:
 Data the KQL sees (honest limits): ``VyomiAuditEvents`` (alias ``AzureActivity``) = the simulator's ARM control-plane audit feed (core/secscan_core:
 TimeGenerated, Caller, Service, OperationName, ResourceId, StatusCode, Tags, Detail), ``SecurityAlert`` = the deterministic Defender detector's alerts,
 ``SecurityIncident`` = this workspace's incidents, ``_GetWatchlist()``, and any table filled with vyomiIngest. There is NO real tenant telemetry,
-no Fusion/ML detection, no UEBA, no playbooks/automation rules, no hunting queries and no entity mapping.
+no Fusion/ML detection, no UEBA and no Logic Apps playbooks (RunPlaybook actions are recorded, never executed). Automation rules, hunting queries and
+entity mapping are built (see the sections below).
+
+Schedule: there is no background timer (the engine is request-driven on both substrates). A Scheduled rule advances whenever the workspace's incidents or analytics
+rules are listed (and on ``vyomiRunAnalytics``); a due rule runs once per elapsed ``queryFrequency`` window, NOT once per missed window. NRT rules run on every
+security-relevant control-plane event. ``properties.vyomiLastRunUtc`` on a rule shows its last evaluation.
+* ``watchlists``: also ``POST watchlists/{alias}/vyomiSearch`` ({text, column?}) searches the items (case-insensitive substring, like the portal's search box).
+* ``dataConnectors``: ``POST dataConnectors/{id}/connect`` / ``disconnect`` (the real ARM actions) enable / disable every data type, ``vyomiStatus`` reports the state.
+  A connector of a kind that needs credentials (APIPolling, GenericUI) cannot connect without ``properties.connectorUiConfig`` / auth: real Sentinel 400s, so does this.
 
 KQL subset: ``Table | where <expr> | extend c = <expr> | project a,b | summarize [n=]count()|dcount(c)|sum|min|max|avg|countif(expr) [by c, bin(c, 5m)] |
 distinct a | sort|order by c [asc|desc] | take|limit N | count``; expressions: and/or/not, ==, !=, =~, !~, <, <=, >, >=, contains, !contains,
@@ -1368,6 +1376,8 @@ def dispatch(state, method, sub, rg, chain, payload=None, query=None, events=Non
         if typ == "bookmarks":
             return _bookmarks(state, method, sub, rg, ws, rest, payload)
         if typ == "alertrules":
+            if method == "GET":
+                run_analytics(state, sub, rg, ws, events, now)           # lazily advance the scheduled rules that are due
             return _rules(state, method, sub, rg, ws, rest, payload)
         if typ == "incidents":
             return _incidents(state, method, sub, rg, ws, rest, payload, events, now)
@@ -1408,16 +1418,23 @@ def _onboarding(state, method, sub, rg, ws, rest, payload):
     raise _E(405, "MethodNotAllowed", "Unsupported method.")
 
 
+def _rule_view(rec):
+    v = _view(rec)
+    if rec.get("kind") in ("Scheduled", "NRT"):
+        v["properties"] = dict(v["properties"], vyomiLastRunUtc=rec.get("_last_run"))
+    return v
+
+
 def _rules(state, method, sub, rg, ws, rest, payload):
     if len(rest) == 1:
-        return _ok({"value": [_view(r) for r in _children(state, sub, rg, ws, "alertrules")]})
+        return _ok({"value": [_rule_view(r) for r in _children(state, sub, rg, ws, "alertrules")]})
     name = rest[1]
     rid = _rid(sub, rg, ws, "alertRules", name)
     rec = state.get(rid.lower())
     if method == "GET":
         if rec is None:
             raise _E(404, "ResourceNotFound", f"Alert rule '{name}' was not found.")
-        return _ok(_view(rec))
+        return _ok(_rule_view(rec))
     if method == "PUT":
         kind = payload.get("kind") or (rec or {}).get("kind")
         props = payload.get("properties") or {}
@@ -1699,6 +1716,14 @@ def _watchlists(state, method, sub, rg, ws, rest, payload):
     alias = rest[1]
     rid = _rid(sub, rg, ws, "watchlists", alias)
     rec = state.get(rid.lower())
+    if len(rest) == 3 and rest[2].lower() == "vyomisearch" and method == "POST":
+        if rec is None:
+            raise _E(404, "ResourceNotFound", f"Watchlist '{alias}' was not found.")
+        text, col = str(payload.get("text") or "").lower(), payload.get("column")
+        pre = rid.lower() + "/watchlistitems/"
+        hits = [r for k, r in sorted(state.items()) if k.startswith(pre) and isinstance(r, dict)
+                and any(text in str(v).lower() for c, v in r["properties"]["itemsKeyValue"].items() if not col or c == col)]
+        return _ok({"value": [_view(r) for r in hits], "count": len(hits)})
     if len(rest) >= 3 and rest[2].lower() == "watchlistitems":
         if rec is None:
             raise _E(404, "ResourceNotFound", f"Watchlist '{alias}' was not found.")
@@ -1775,6 +1800,23 @@ def _connectors(state, method, sub, rg, ws, rest, payload):
     name = rest[1]
     rid = _rid(sub, rg, ws, "dataConnectors", name)
     rec = state.get(rid.lower())
+    if len(rest) == 3:
+        act = rest[2].lower()
+        if rec is None:
+            raise _E(404, "ResourceNotFound", f"Data connector '{name}' was not found.")
+        if act == "vyomistatus" and method == "GET":
+            return _ok(_conn_view(rec)["properties"] | {"kind": rec.get("kind")})
+        if act in ("connect", "disconnect") and method == "POST":
+            if act == "connect" and rec.get("kind") in ("APIPolling", "GenericUI") and not (rec["properties"].get("connectorUiConfig") or payload.get("apiKey") or payload.get("kind")):
+                raise _E(400, "InvalidRequestContent", f"Connector kind {rec.get('kind')} needs connectorUiConfig / credentials to connect.")
+            dts = rec["properties"].setdefault("dataTypes", {})
+            if not dts:
+                dts["default"] = {}
+            for dt in dts:
+                dts[dt] = dict(dts[dt] or {}, state="Enabled" if act == "connect" else "Disabled")
+            rec["etag"] = _etag()
+            return _ok({})
+        raise _E(405, "MethodNotAllowed", "Unsupported data connector action.")
     if method == "GET":
         if rec is None:
             raise _E(404, "ResourceNotFound", f"Data connector '{name}' was not found.")

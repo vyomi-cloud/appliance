@@ -28,7 +28,12 @@ Also modelled (grade C: built from the documented semantics, not differential-te
   policy inheritance  ``basePolicy`` chain: base rule collection groups first, settings (threat intel, IDPS, TLS, allow-list) fall back to the nearest
                     ancestor that sets them; the response lists ``policyChain`` and where each setting came from (``inheritedFrom``)
   DNAT results      the response carries ``translation`` (destination before/after, SNAT source = the firewall private IP when known, implicit network allow)
-Not modelled: real IDPS signature database, URL filtering (targetUrls rule is skipped and reported), forced-tunnelling. The firewall is
+  URL filtering     (Premium) an application rule with ``targetUrls`` ("host[/path][*]", no scheme) matches the request's ``destinationUrl`` (or
+                    ``destinationFqdn`` + ``destinationPath``): host by FQDN rules (leading wildcard), path exact or by a trailing ``*`` prefix
+                    (case-insensitive path, a query string only matches a pattern that ends in ``*``). HTTPS needs TLS inspection (``terminateTLS`` on a
+                    Premium policy with transportSecurity.certificateAuthority) because without it the firewall only sees the SNI FQDN, never the path:
+                    such a rule is NOT matched and the response says why (real behaviour: the rule cannot be applied). Standard/Basic policies skip it.
+Not modelled: real IDPS signature database, forced-tunnelling, Microsoft's real web-category database. The firewall is
 NOT inserted into UDR/netsim routing: this is an evaluator over the rule base, exposed as the simulator actions
 POST .../azureFirewalls/{fw}/evaluate and POST .../firewallPolicies/{policy}/evaluate.
 """
@@ -280,6 +285,48 @@ def _collect(state: dict, fw: dict):
     return out, notes
 
 
+def _split_url(req: dict, fqdn: str):
+    """-> (host, path+query) from ``destinationUrl`` or ``destinationFqdn`` + ``destinationPath``."""
+    u = str(req.get("destinationUrl") or "")
+    if u:
+        u = u.split("://", 1)[-1]
+        host, _, rest = u.partition("/")
+        return host.split(":")[0].lower(), "/" + rest
+    return fqdn.lower(), "/" + str(req.get("destinationPath") or "").lstrip("/")
+
+
+def _url_match(pattern: str, host: str, path: str) -> bool:
+    pat = str(pattern).split("://", 1)[-1]
+    phost, _, ppath = pat.partition("/")
+    if not _fqdn_match([phost], host):
+        return False
+    ppath, path = "/" + ppath, path or "/"
+    if ppath.endswith("*"):
+        return path.lower().startswith(ppath[:-1].lower())
+    if "?" not in ppath:
+        path = path.split("?", 1)[0]
+    return path.rstrip("/").lower() == ppath.rstrip("/").lower()
+
+
+def _url_rule_match(r, proto, fqdn, req, pp, tier, notes):
+    """The matching targetUrl pattern, else None (with a reason in ``notes`` when the rule cannot be applied)."""
+    name = r.get("name")
+    if tier.lower() != "premium":
+        notes.append(f"rule {name}: URL filtering (targetUrls) needs a Premium policy; skipped")
+        return None
+    if proto.lower() == "https":
+        ca = (pp.get("transportSecurity") or {}).get("certificateAuthority")
+        if not (r.get("terminateTLS") and ca):
+            notes.append(f"rule {name}: URL filtering of HTTPS traffic needs terminateTLS and a policy transportSecurity.certificateAuthority; without TLS inspection the firewall sees only the FQDN, so the URL rule does not match")
+            return None
+    elif proto.lower() != "http":
+        return None
+    host, path = _split_url(req, fqdn)
+    if not req.get("destinationUrl") and not req.get("destinationPath"):
+        notes.append(f"rule {name}: no destinationUrl/destinationPath in the request; path evaluated as /")
+    return next((t for t in r.get("targetUrls") or [] if _url_match(t, host, path)), None)
+
+
 def _proto_ok(rule_protos, proto: str) -> bool:
     ps = {str(p).lower() for p in rule_protos or []}
     return not ps or "any" in ps or proto.lower() in ps
@@ -360,8 +407,12 @@ def evaluate(state: dict, firewall_id: str, req: dict) -> dict:
                         continue
                     return done(act, g, c.get("name"), r.get("name"), "NetworkRule")
                 if r.get("targetUrls"):
-                    notes.append(f"rule {r.get('name')}: URL filtering (targetUrls) is not evaluated; skipped")
-                    continue
+                    hit = _url_rule_match(r, proto, fqdn, req, pp, tier, notes)
+                    if not hit:
+                        continue
+                    if not _addr_match(srcs, src) or not any(str(p.get("protocolType", "")).lower() == proto.lower() and (p.get("port") in (None, port)) for p in r.get("protocols") or []):
+                        continue
+                    return done(act, g, c.get("name"), r.get("name"), "ApplicationRule", urlFiltered=True, matchedUrl=hit)
                 if proto.lower() not in ("http", "https", "mssql") or not _addr_match(srcs, src):
                     continue
                 if not any(str(p.get("protocolType", "")).lower() == proto.lower() and (p.get("port") in (None, port)) for p in r.get("protocols") or []):

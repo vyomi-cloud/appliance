@@ -773,6 +773,15 @@ def dispatch(store: AzureBlobStore, method: str, path: str,
     if _SHAREDKEY_RE.match(auth_header) and props.get("allowSharedKeyAccess") is False:
         return _err(403, "KeyBasedAuthenticationNotPermitted",
                     "Key based authentication is not permitted on this storage account.")
+    if auth_header.lower().startswith("bearer ") and arm_state:
+        # Microsoft Purview data-owner policies (Data use management enabled sources): see core/azure_purview_core.blob_access_denied
+        try:
+            from core import azure_purview_core as _pv
+            _pd = _pv.blob_access_denied(arm_state, acct, headers, method, segs[0] if segs and segs[0] != "__website__" else None)
+        except ImportError:
+            _pd = None
+        if _pd:
+            return _err(_pd[0], _pd[1], _pd[2])
     if secondary:
         if not _RA_SKU_RE.match(_account_sku(arm_state, acct)):
             return _err(404, "ResourceNotFound",

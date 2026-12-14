@@ -67,8 +67,8 @@ export function SentinelHome({ params = {} }) {
             {tab === "automation" && <Automation rg={rg} ws={ws} />}
             {tab === "hunting" && <Hunting rg={rg} ws={ws} />}
             {tab === "bookmarks" && <Simple rg={rg} ws={ws} tail="bookmarks" name="bookmark" cols={[["displayName", (r) => r.properties?.displayName], ["query", (r) => r.properties?.query], ["notes", (r) => r.properties?.notes]]} />}
-            {tab === "watchlists" && <Simple rg={rg} ws={ws} tail="watchlists" name="watchlist" cols={[["alias", (r) => r.properties?.watchlistAlias], ["displayName", (r) => r.properties?.displayName], ["searchKey", (r) => r.properties?.itemsSearchKey]]} />}
-            {tab === "connectors" && <Simple rg={rg} ws={ws} tail="dataConnectors" name="data connector" cols={[["name", (r) => r.name], ["kind", (r) => r.kind], ["state", (r) => r.properties?.vyomiConnectionState]]} />}
+            {tab === "watchlists" && <Watchlists rg={rg} ws={ws} />}
+            {tab === "connectors" && <Connectors rg={rg} ws={ws} />}
           </>
         )}
       </div>
@@ -80,6 +80,91 @@ function Simple({ rg, ws, tail, name, cols }) {
   const d = useAsync(async () => (await get(si(rg, ws, tail))).value || [], [rg, ws, tail]);
   return <BrowseGrid resourceName={name} items={d.data || []} loading={d.loading} error={d.error} onRefresh={d.reload} subscriptionLabel="" csvName={`${tail}.csv`}
     columns={cols.map(([key, value]) => ({ key, label: key, value }))} />;
+}
+
+/* ───────────────────────────── watchlists (create from CSV, search, items) ───────────────────────────── */
+function Watchlists({ rg, ws }) {
+  const notify = useNotify();
+  const [dlg, setDlg] = useState(false);
+  const [open, setOpen] = useState(null);
+  const [f, setF] = useState({ alias: "", displayName: "", source: "Local file", key: "", csv: "" });
+  const d = useAsync(async () => (await get(si(rg, ws, "watchlists"))).value || [], [rg, ws]);
+  const s = (k) => (_, x) => setF((v) => ({ ...v, [k]: x.value }));
+  const pickFile = async (e) => { const file = e.target.files?.[0]; if (file) setF((v) => ({ ...v, csv: "", source: file.name })); if (file) { const t = await file.text(); setF((v) => ({ ...v, csv: t, key: v.key || t.split(/\r?\n/)[0].split(",")[0] })); } };
+  const save = async () => {
+    try {
+      await put(si(rg, ws, `watchlists/${f.alias}`), { properties: { displayName: f.displayName || f.alias, provider: "Custom", source: f.source || "Local file", itemsSearchKey: f.key, rawContent: f.csv, contentType: "text/csv", numberOfLinesToSkip: 0 } });
+      notify.success(`Watchlist '${f.alias}' saved. Use it in KQL with _GetWatchlist('${f.alias}').`, "Watchlists"); setDlg(false); d.reload();
+    } catch (e) { notify.error(String(e.message || e), "Watchlists"); }
+  };
+  if (open) return <WatchlistItems rg={rg} ws={ws} alias={open} onBack={() => setOpen(null)} />;
+  return (
+    <>
+      <BrowseGrid resourceName="watchlist" items={d.data || []} loading={d.loading} error={d.error} onRefresh={d.reload} subscriptionLabel="" csvName="watchlists.csv" onCreate={() => setDlg(true)}
+        onDelete={async (rows) => { for (const r of rows) await del(si(rg, ws, `watchlists/${r.name}`)); d.reload(); }}
+        columns={[{ key: "alias", label: "Alias", render: (r) => <Link as="button" onClick={() => setOpen(r.name)}>{r.properties?.watchlistAlias}</Link>, value: (r) => r.properties?.watchlistAlias },
+          { key: "displayName", label: "Name", value: (r) => r.properties?.displayName }, { key: "source", label: "Source", value: (r) => r.properties?.source },
+          { key: "searchKey", label: "Search key", value: (r) => r.properties?.itemsSearchKey }]} />
+      {dlg && (
+        <Modal title="Add watchlist" onClose={() => setDlg(false)} onSubmit={save} submitLabel="Create">
+          <Field label="Alias (used in _GetWatchlist)" required><Input value={f.alias} onChange={s("alias")} aria-label="Watchlist alias" /></Field>
+          <Field label="Name"><Input value={f.displayName} onChange={s("displayName")} aria-label="Watchlist name" /></Field>
+          <Field label="Upload a CSV file"><input type="file" accept=".csv,text/csv" onChange={pickFile} aria-label="Watchlist CSV file" /></Field>
+          <Field label="or paste CSV (first line is the header)"><Textarea rows={5} value={f.csv} onChange={s("csv")} aria-label="Watchlist CSV content" /></Field>
+          <Field label="SearchKey column" required><Input value={f.key} onChange={s("key")} aria-label="Watchlist search key" /></Field>
+        </Modal>)}
+    </>
+  );
+}
+
+function WatchlistItems({ rg, ws, alias, onBack }) {
+  const [q, setQ] = useState("");
+  const [hits, setHits] = useState(null);
+  const d = useAsync(async () => (await get(si(rg, ws, `watchlists/${alias}/watchlistItems`))).value || [], [rg, ws, alias]);
+  const search = async (text) => { setQ(text); setHits(text ? (await post(si(rg, ws, `watchlists/${alias}/vyomiSearch`), { text })).value : null); };
+  const rows = hits || d.data || [];
+  const cols = [...new Set(rows.flatMap((r) => Object.keys(r.properties?.itemsKeyValue || {})))];
+  return (
+    <>
+      <Button size="small" onClick={onBack}>Back to watchlists</Button>
+      <h4 style={{ margin: "8px 0" }}>{alias}</h4>
+      <Input aria-label="Search watchlist items" placeholder="Search items" value={q} onChange={(_, x) => search(x.value)} />
+      <BrowseGrid resourceName="watchlist item" items={rows} loading={d.loading} error={d.error} onRefresh={d.reload} subscriptionLabel="" csvName={`${alias}.csv`}
+        columns={cols.map((c) => ({ key: c, label: c, value: (r) => r.properties?.itemsKeyValue?.[c] }))} />
+    </>
+  );
+}
+
+/* ───────────────────────────── data connectors (connect / disconnect) ───────────────────────────── */
+const CONNECTOR_KINDS = ["AzureActiveDirectory", "AzureSecurityCenter", "Office365", "AzureAdvancedThreatProtection", "MicrosoftCloudAppSecurity", "ThreatIntelligence", "AmazonWebServicesCloudTrail", "Dynamics365", "MicrosoftThreatProtection"];
+function Connectors({ rg, ws }) {
+  const notify = useNotify();
+  const [dlg, setDlg] = useState(false);
+  const [f, setF] = useState({ name: "", kind: "AzureActiveDirectory" });
+  const d = useAsync(async () => (await get(si(rg, ws, "dataConnectors"))).value || [], [rg, ws]);
+  const act = async (row, what) => {
+    try { await post(si(rg, ws, `dataConnectors/${row.name}/${what}`)); notify.success(`${row.name} ${what}ed.`, "Data connectors"); d.reload(); }
+    catch (e) { notify.error(String(e.message || e), "Data connectors"); }
+  };
+  const save = async () => {
+    try { await put(si(rg, ws, `dataConnectors/${f.name}`), { kind: f.kind, properties: { tenantId: getSubscription(), dataTypes: { alerts: { state: "Disabled" } } } }); setDlg(false); d.reload(); notify.success("Connector added. Open it and press Connect.", "Data connectors"); }
+    catch (e) { notify.error(String(e.message || e), "Data connectors"); }
+  };
+  return (
+    <>
+      <InfoBar>Connector state is configuration only: the simulator has no tenant telemetry to ingest. Post rows with vyomiIngest to feed rules.</InfoBar>
+      <BrowseGrid resourceName="data connector" items={d.data || []} loading={d.loading} error={d.error} onRefresh={d.reload} subscriptionLabel="" csvName="dataConnectors.csv" onCreate={() => setDlg(true)}
+        onDelete={async (rows) => { for (const r of rows) await del(si(rg, ws, `dataConnectors/${r.name}`)); d.reload(); }}
+        columns={[{ key: "name", label: "Name", value: (r) => r.name }, { key: "kind", label: "Kind", value: (r) => r.kind }, { key: "state", label: "Status", value: (r) => r.properties?.vyomiConnectionState },
+          { key: "act", label: "", render: (r) => r.properties?.vyomiConnectionState === "Connected"
+            ? <Link as="button" onClick={() => act(r, "disconnect")}>Disconnect</Link> : <Link as="button" onClick={() => act(r, "connect")}>Connect</Link> }]} />
+      {dlg && (
+        <Modal title="Add data connector" onClose={() => setDlg(false)} onSubmit={save} submitLabel="Create">
+          <Field label="Connector name" required><Input value={f.name} onChange={(_, x) => setF({ ...f, name: x.value })} aria-label="Connector name" /></Field>
+          <Field label="Connector"><Select value={f.kind} onChange={(_, x) => setF({ ...f, kind: x.value })} aria-label="Connector kind">{CONNECTOR_KINDS.map((k) => <option key={k}>{k}</option>)}</Select></Field>
+        </Modal>)}
+    </>
+  );
 }
 
 function Modal({ title, onClose, onSubmit, submitLabel = "Save", busy, children }) {
