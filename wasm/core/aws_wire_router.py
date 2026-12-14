@@ -1996,7 +1996,23 @@ class AwsWireRouter:
         def ssm_call(op, payload):
             r = ssm.dispatch(self.ssm, "AmazonSSM." + op, payload, kms_store=self.kms)
             return r.status, (r.body if isinstance(r.body, dict) else {})
-        return {"org": lambda: getattr(self.iam, "extras", {}).get("org"), "emit": emit, "s3": self.s3, "vpc": vpc_model, "ssm_call": ssm_call}
+        def _fn_name(arn):
+            return arn.split(":function:", 1)[1].split(":")[0] if ":function:" in arn else arn
+
+        def lambda_check(arn):   # PutConfigRule on a CUSTOM_LAMBDA rule: the function must exist and allow config.amazonaws.com to invoke it
+            fn = lam._find_fn(self.lam, _fn_name(arn))
+            if not fn:
+                return "missing"
+            return None if lam.can_invoke(fn, principal="config.amazonaws.com", source_account="123456789012") else "permission"
+
+        def lambda_invoke(arn, event):   # synchronous Invoke through the Lambda core (the appliance's real runtime / Nano's sandbox)
+            x = lam.dispatch(self.lam, "POST", f"/2015-03-31/functions/{_fn_name(arn)}/invocations", {}, {}, json.dumps(event).encode())
+            hdrs = {str(k).lower(): v for k, v in (getattr(x, "headers", None) or {}).items()}
+            if x.status != 200 or hdrs.get("x-amz-function-error"):
+                return False, bytes(x.body or b"").decode("utf-8", "replace")[:512]
+            return True, ""
+        return {"org": lambda: getattr(self.iam, "extras", {}).get("org"), "emit": emit, "s3": self.s3, "vpc": vpc_model, "ssm_call": ssm_call,
+                "lambda_check": lambda_check, "lambda_invoke": lambda_invoke}
 
     def secscan_inventory(self) -> dict:
         from core import secscan_core as sc

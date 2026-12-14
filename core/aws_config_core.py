@@ -11,7 +11,9 @@ code. What is built:
   * Conformance packs: PutConformancePack parses a CloudFormation-style template (JSON or the YAML subset AWS's sample packs
     use) for `AWS::Config::ConfigRule` resources and creates one rule per entry, owned by the pack. Two built-in templates
     ship (`PACK_TEMPLATES`, read through the Vyomi-only VyomiListConformancePackTemplates / VyomiGetConformancePackTemplate).
-  * Custom rules (CUSTOM_LAMBDA / CUSTOM_POLICY) are stored and described but never evaluated: they report INSUFFICIENT_DATA.
+  * Custom rules: CUSTOM_POLICY rules are evaluated by core/aws_config_guard_core (a documented Guard 2.x subset; unsupported syntax is rejected at
+    PutConfigRule). CUSTOM_LAMBDA rules invoke the Lambda core on configuration-item changes / StartConfigRulesEvaluation / PutConfigRule and
+    store ONLY what the function reports through PutEvaluations / PutExternalEvaluation (the return value is ignored, like real Config).
     A managed identifier without an evaluator here is stored the same way.
 
 State lives in `store.account["config"]` of the S3 ObjectStore (persisted with the buckets, carried by Nano's store snapshot).
@@ -454,12 +456,18 @@ def _params(rule) -> dict:
 def evaluate_rule(rule: dict, inv: dict) -> list:
     """[(ResourceType, ResourceId, ComplianceType, Annotation)] for one rule over the inventory ([] if not evaluable)."""
     src = rule.get("Source") or {}
-    if src.get("Owner") != "AWS":
+    owner = src.get("Owner")
+    if owner == "CUSTOM_LAMBDA":
+        rows = [(e["rt"], e["rid"], e["ct"], e.get("ann", "")) for _k, e in sorted((rule.get("_customEvals") or {}).items())]
+    elif owner == "CUSTOM_POLICY":
+        rows = _adv_mod().guard_rows(rule, inv)
+    elif owner != "AWS":
         return []
-    spec = MANAGED_RULES.get(src.get("SourceIdentifier"))
-    if not spec:
-        return []
-    rows = spec[1](inv, _params(rule))
+    else:
+        spec = MANAGED_RULES.get(src.get("SourceIdentifier"))
+        if not spec:
+            return []
+        rows = spec[1](inv, _params(rule))
     sc = rule.get("Scope") or {}
     types = sc.get("ComplianceResourceTypes")
     if types:
@@ -471,6 +479,10 @@ def evaluate_rule(rule: dict, inv: dict) -> list:
 
 def evaluable(rule) -> bool:
     src = rule.get("Source") or {}
+    if src.get("Owner") == "CUSTOM_POLICY":
+        return True
+    if src.get("Owner") == "CUSTOM_LAMBDA":
+        return bool(rule.get("_customEvals") or rule.get("_lastInvoke"))
     return src.get("Owner") == "AWS" and src.get("SourceIdentifier") in MANAGED_RULES
 
 
@@ -492,7 +504,9 @@ def _rule_compliance(rule, inv) -> str:
     cts = {e["ComplianceType"] for e in _results(rule, inv)}
     if NONCOMPLIANT in cts:
         return NONCOMPLIANT
-    return COMPLIANT if COMPLIANT in cts else INSUFFICIENT
+    if COMPLIANT in cts:
+        return COMPLIANT
+    return NA if cts == {NA} else INSUFFICIENT
 
 
 def _capped(n):
@@ -591,7 +605,12 @@ def _rule_view(rule):
     return _pub_rule(rule)
 
 
-def _validate_rule(cfg):
+_GUARD_RUNTIME = re.compile(r"^guard-2\.x\.x$")
+_LAMBDA_ARN = re.compile(r"^arn:aws[\w-]*:lambda:[a-z0-9-]+:\d{12}:function:[\w\-]+(:[\w$\-]+)?$")
+_MSG_TYPES = ("ConfigurationItemChangeNotification", "OversizedConfigurationItemChangeNotification", "ScheduledNotification", "ConfigurationSnapshotDeliveryCompleted")
+
+
+def _validate_rule(cfg, ctx=None):
     name = cfg.get("ConfigRuleName")
     if not name or len(name) > 128:
         raise _E("ValidationException", "ConfigRuleName is required and must be at most 128 characters.")
@@ -608,8 +627,29 @@ def _validate_rule(cfg):
     elif owner == "CUSTOM_LAMBDA":
         if not src.get("SourceIdentifier") or not src.get("SourceDetails"):
             raise _E("InvalidParameterValueException", "A custom Lambda rule needs SourceIdentifier (the function ARN) and SourceDetails.")
-    elif not cfg.get("Source", {}).get("CustomPolicyDetails"):
-        raise _E("InvalidParameterValueException", "A custom policy rule needs Source.CustomPolicyDetails.")
+        if not _LAMBDA_ARN.match(str(src["SourceIdentifier"])):
+            raise _E("InvalidParameterValueException", f"SourceIdentifier '{src['SourceIdentifier']}' is not a valid Lambda function ARN.")
+        for d in src["SourceDetails"]:
+            if d.get("EventSource") != "aws.config" or d.get("MessageType") not in _MSG_TYPES:
+                raise _E("InvalidParameterValueException", "SourceDetails needs EventSource aws.config and a MessageType of " + ", ".join(_MSG_TYPES) + ".")
+        chk = (ctx or {}).get("lambda_check")
+        if chk:
+            bad = chk(src["SourceIdentifier"])
+            if bad == "missing":
+                raise _E("InvalidParameterValueException", f"The Lambda function {src['SourceIdentifier']} does not exist.")
+            if bad == "permission":
+                raise _E("InsufficientPermissionsException", f"AWS Config does not have permission to invoke {src['SourceIdentifier']}. "
+                         "Add a resource policy statement for the principal config.amazonaws.com (lambda add-permission).")
+    else:
+        cp = src.get("CustomPolicyDetails")
+        if not cp:
+            raise _E("InvalidParameterValueException", "A custom policy rule needs Source.CustomPolicyDetails.")
+        if not _GUARD_RUNTIME.match(str(cp.get("PolicyRuntime") or "")):
+            raise _E("InvalidParameterValueException", "CustomPolicyDetails.PolicyRuntime must be guard-2.x.x.")
+        try:
+            _adv_mod().guard_parse(cp.get("PolicyText"))
+        except Exception as e:
+            raise _E("InvalidParameterValueException", f"CustomPolicyDetails.PolicyText is not valid: {e}")
     ip = cfg.get("InputParameters")
     if ip:
         try:
@@ -636,10 +676,10 @@ def _new_rule(cfg, created_by=None, pack=None) -> dict:
     return r
 
 
-def _put_rule(store, p):
+def _put_rule(store, p, ctx=None):
     g = _st(store)
     cfg = dict(p.get("ConfigRule") or {})
-    _validate_rule(cfg)
+    _validate_rule(cfg, ctx)
     name = cfg["ConfigRuleName"]
     old = g["rules"].get(name)
     if old and old.get("_pack"):
@@ -656,6 +696,71 @@ def _put_rule(store, p):
         g["rules"][name] = _new_rule(cfg)
     if p.get("Tags"):
         g["tags"][g["rules"][name]["ConfigRuleArn"]] = {t["Key"]: t.get("Value", "") for t in p["Tags"]}
+    store.persist()
+    return {}
+
+
+_COMPLIANCE_PUT = (COMPLIANT, NONCOMPLIANT, NA)
+
+
+def _check_evaluation(e, where):
+    for k in ("ComplianceResourceType", "ComplianceResourceId", "ComplianceType", "OrderingTimestamp"):
+        if e.get(k) in (None, ""):
+            raise _E("ValidationException", f"{where}.{k} is required.")
+    if e["ComplianceType"] not in _COMPLIANCE_PUT:
+        raise _E("InvalidParameterValueException", f"{where}.ComplianceType must be one of COMPLIANT, NON_COMPLIANT, NOT_APPLICABLE (INSUFFICIENT_DATA cannot be reported).")
+    if len(str(e.get("Annotation") or "")) > 256:
+        raise _E("InvalidParameterValueException", f"{where}.Annotation must be at most 256 characters.")
+    try:
+        float(e["OrderingTimestamp"])
+    except (TypeError, ValueError):
+        raise _E("InvalidParameterValueException", f"{where}.OrderingTimestamp is not a valid timestamp.")
+
+
+def _store_evaluation(rule, e):
+    key = f"{e['ComplianceResourceType']}|{e['ComplianceResourceId']}"
+    old = (rule.setdefault("_customEvals", {})).get(key)
+    order = float(e["OrderingTimestamp"])
+    if old and old["order"] > order:                  # an evaluation older than the stored one never overwrites it
+        return
+    rule["_customEvals"][key] = {"rt": e["ComplianceResourceType"], "rid": e["ComplianceResourceId"], "ct": e["ComplianceType"],
+                                 "ann": e.get("Annotation") or "", "order": order, "at": time.time()}
+
+
+def _put_evaluations(store, p):
+    g = _st(store)
+    ev = p.get("Evaluations") or []
+    if not isinstance(ev, list):
+        raise _E("ValidationException", "Evaluations must be a list.")
+    if len(ev) > 100:
+        raise _E("InvalidParameterValueException", "Evaluations must contain at most 100 items.")
+    if not p.get("ResultToken"):
+        raise _E("ValidationException", "ResultToken is required.")
+    for i, e in enumerate(ev):
+        _check_evaluation(e, f"Evaluations[{i}]")
+    if p.get("TestMode"):                             # verifies the call shape; nothing is stored
+        return {"FailedEvaluations": []}
+    tok = g.setdefault("tokens", {}).get(p["ResultToken"])
+    if not tok or tok["rule"] not in g["rules"]:
+        raise _E("InvalidResultTokenException", "The specified ResultToken is invalid.")
+    rule = g["rules"][tok["rule"]]
+    for e in ev:
+        _store_evaluation(rule, e)
+    store.persist()
+    return {"FailedEvaluations": []}
+
+
+def _put_external(store, p):
+    g = _st(store)
+    n = p.get("ConfigRuleName")
+    r = g["rules"].get(n)
+    if not r:
+        raise _E("NoSuchConfigRuleException", f"The ConfigRule '{n}' provided in the request is invalid. Please check the configRule name")
+    if r["Source"].get("Owner") != "CUSTOM_LAMBDA":
+        raise _E("InvalidParameterValueException", "PutExternalEvaluation is only supported for custom (CUSTOM_LAMBDA) rules.")
+    e = p.get("ExternalEvaluation") or {}
+    _check_evaluation(e, "ExternalEvaluation")
+    _store_evaluation(r, e)
     store.persist()
     return {}
 
@@ -713,7 +818,14 @@ def _eval_status(store, p):
             raise _E("NoSuchConfigRuleException", f"The ConfigRule '{n}' provided in the request is invalid. Please check the configRule name")
         st = {"ConfigRuleName": n, "ConfigRuleArn": r["ConfigRuleArn"], "ConfigRuleId": r["ConfigRuleId"],
               "FirstActivatedTime": r["_created"], "FirstEvaluationStarted": True}
-        if evaluable(r):
+        if r["Source"].get("Owner") == "CUSTOM_LAMBDA":
+            if r.get("_lastInvoke"):
+                st["LastSuccessfulInvocationTime"] = r["_lastInvoke"]
+            if r.get("_customEvals"):
+                st["LastSuccessfulEvaluationTime"] = max(e["at"] for e in r["_customEvals"].values())
+            if r.get("_lastError"):
+                st.update({"LastFailedInvocationTime": r["_lastError"]["at"], "LastErrorCode": r["_lastError"]["code"], "LastErrorMessage": r["_lastError"]["msg"]})
+        elif evaluable(r):
             st.update({"LastSuccessfulInvocationTime": r["_evalAt"], "LastSuccessfulEvaluationTime": r["_evalAt"]})
         else:
             st.update({"LastErrorCode": "Vyomi.Unsupported", "LastErrorMessage": "Vyomi does not evaluate this rule (custom rule or managed identifier without an engine); it reports INSUFFICIENT_DATA."})
@@ -1104,8 +1216,16 @@ def handle(store, target: str, body: bytes, inventory=None, read_s3=None, ctx=No
             del g["channels"][n]
             store.persist()
             return _ok()
+        if op == "PutEvaluations":
+            return _ok(_put_evaluations(store, p))
+        if op == "PutExternalEvaluation":
+            return _ok(_put_external(store, p))
         if op == "PutConfigRule":
-            return _ok(_put_rule(store, p))
+            out = _ok(_put_rule(store, p, ctx))
+            if (p.get("ConfigRule") or {}).get("Source", {}).get("Owner") == "CUSTOM_LAMBDA":
+                inv()                                      # baseline items, then the initial evaluation of the rule (real Config evaluates on creation)
+                _adv_mod().invoke_lambda_rules(store, ctx, only=[p["ConfigRule"]["ConfigRuleName"]], trigger="initial")
+            return out
         if op == "DescribeConfigRules":
             return _ok(_describe_rules(store, p))
         if op == "DeleteConfigRule":
@@ -1113,6 +1233,7 @@ def handle(store, target: str, body: bytes, inventory=None, read_s3=None, ctx=No
         if op == "StartConfigRulesEvaluation":
             r = _ok(_start_eval(store, p))
             inv()
+            _adv_mod().invoke_lambda_rules(store, ctx, only=p.get("ConfigRuleNames"), trigger="initial")
             return r
         if op == "DescribeConfigRuleEvaluationStatus":
             return _ok(_eval_status(store, p))

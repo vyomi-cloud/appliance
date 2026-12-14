@@ -219,6 +219,10 @@ def record(store, inv, ctx=None) -> list:
                 "configurationItemDiff": {"changedProperties": diff, "changeType": kind}, "configurationItem": _public_ci(ci) | {"configurationItemCaptureTime": _iso(ci["configurationItemCaptureTime"])}})
     if new:
         store.persist()
+        try:
+            invoke_lambda_rules(store, ctx, items=[c for c, _ in new], trigger="change")
+        except Exception:
+            pass
     return [c for c, _ in new]
 
 
@@ -1467,3 +1471,118 @@ def handle_op(op, store, inv_fn, p, ctx):
     if op in _ORG_OPS:
         return _org_ops(op, store, inv_fn, p, ctx)
     return None
+
+
+# ───────────────────────────── custom rules: Guard policies + Lambda ─────────────────────────────
+def _guard():
+    try:
+        from core import aws_config_guard_core as m
+    except ImportError:
+        import aws_config_guard_core as m                    # type: ignore
+    return m
+
+
+_GUARD_CACHE: dict = {}
+
+
+def guard_parse(text):
+    """Parse (and cache) a Guard policy; raises GuardError for anything outside the supported subset."""
+    ast = _GUARD_CACHE.get(text)
+    if ast is None:
+        ast = _guard().parse(text)
+        if len(_GUARD_CACHE) > 64:
+            _GUARD_CACHE.clear()
+        _GUARD_CACHE[text] = ast
+    return ast
+
+
+def _in_scope(rule, res_type, res_id, tags):
+    sc = rule.get("Scope") or {}
+    if sc.get("ComplianceResourceTypes") and res_type not in sc["ComplianceResourceTypes"]:
+        return False
+    if sc.get("ComplianceResourceId") and res_id != sc["ComplianceResourceId"]:
+        return False
+    if sc.get("TagKey") and (sc["TagKey"] not in tags or (sc.get("TagValue") and tags[sc["TagKey"]] != sc["TagValue"])):
+        return False
+    return True
+
+
+def guard_rows(rule, inv):
+    """[(ResourceType, ResourceId, ComplianceType, Annotation)] of a CUSTOM_POLICY rule over every in-scope resource's configuration item."""
+    ast = guard_parse(rule["Source"]["CustomPolicyDetails"]["PolicyText"])
+    g = _guard()
+    out = []
+    for res in resources(inv):
+        if not _in_scope(rule, res["type"], res["id"], res["tags"]):
+            continue
+        doc = {"resourceType": res["type"], "resourceId": res["id"], "resourceName": res["name"], "arn": res["arn"], "awsRegion": REGION, "accountId": ACCOUNT,
+               "configurationItemStatus": "OK", "configuration": res["configuration"], "supplementaryConfiguration": {}, "tags": dict(res["tags"]),
+               "relationships": list(res["relationships"])}
+        try:
+            ct, ann = g.compliance(ast, doc)
+        except g.GuardError as e:                            # evaluation-time error (e.g. an undefined variable): reported, never a silent pass
+            ct, ann = "NON_COMPLIANT", ("Guard evaluation error: %s" % e)[:256]
+        out.append((res["type"], res["id"], ct, ann))
+    return out
+
+
+def _lambda_event(rule, ci, trigger, token):
+    now = time.time()
+    if ci is not None:
+        invoking = {"configurationItemDiff": {"changedProperties": {}, "changeType": "UPDATE" if ci["configurationItemStatus"] == "OK" else
+                                                                            "DELETE" if ci["configurationItemStatus"] == "ResourceDeleted" else "CREATE"},
+                    "configurationItem": {**{k: v for k, v in ci.items() if not k.startswith("_")}, "configuration": ci.get("_conf") or {},
+                                          "configurationItemCaptureTime": _iso(ci["configurationItemCaptureTime"])},
+                    "notificationCreationTime": _iso(now), "messageType": "ConfigurationItemChangeNotification", "recordVersion": "1.3"}
+    else:
+        invoking = {"awsAccountId": ACCOUNT, "notificationCreationTime": _iso(now), "messageType": "ScheduledNotification", "recordVersion": "1.0"}
+    return {"version": "1.0", "invokingEvent": json.dumps(invoking), "ruleParameters": rule.get("InputParameters") or "{}", "resultToken": token,
+            "eventLeftScope": False, "executionRoleArn": "arn:aws:iam::%s:role/aws-service-role/config.amazonaws.com/AWSServiceRoleForConfig" % ACCOUNT,
+            "configRuleArn": rule["ConfigRuleArn"], "configRuleName": rule["ConfigRuleName"], "configRuleId": rule["ConfigRuleId"], "accountId": ACCOUNT}
+
+
+def _invoke_one(store, ctx, rule, event_builder):
+    g = _g(store)
+    token = "vyomi-" + uuid.uuid4().hex
+    tokens = g.setdefault("tokens", {})
+    tokens[token] = {"rule": rule["ConfigRuleName"], "at": time.time()}
+    if len(tokens) > 500:                                    # bounded: keep the newest
+        for k in sorted(tokens, key=lambda k: tokens[k]["at"])[:100]:
+            del tokens[k]
+    call = (ctx or {}).get("lambda_invoke")
+    if not call:
+        rule["_lastError"] = {"at": time.time(), "code": "Vyomi.NoLambdaRuntime", "msg": "No Lambda runtime is wired to this Config engine; the rule is stored but cannot run."}
+        return
+    try:
+        ok, err = call(rule["Source"]["SourceIdentifier"], event_builder(token))
+    except Exception as e:
+        ok, err = False, str(e)
+    if ok:
+        rule["_lastInvoke"] = time.time()
+        rule.pop("_lastError", None)
+    else:
+        rule["_lastError"] = {"at": time.time(), "code": "Lambda.InvocationFailed", "msg": str(err)[:512]}
+
+
+def invoke_lambda_rules(store, ctx, items=None, only=None, trigger="change"):
+    """Invoke the Lambda of every CUSTOM_LAMBDA rule. trigger="change": once per new configuration item `items` for rules subscribed to
+    ConfigurationItemChangeNotification; trigger="initial": every recorded resource (config-item rules) / a ScheduledNotification (periodic rules).
+    The function reports results through PutEvaluations (ResultToken); its return value is ignored. Invocation is synchronous."""
+    g = _g(store)
+    rules = [r for n, r in sorted(g["rules"].items()) if r.get("Source", {}).get("Owner") == "CUSTOM_LAMBDA" and not r.get("_deleted") and (not only or n in only)]
+    if not rules:
+        return
+    if trigger == "initial":
+        items = [h[-1] for h in g["history"].values() if h and h[-1]["configurationItemStatus"] != "ResourceDeleted"]
+    for r in rules:
+        types = {d.get("MessageType") for d in r["Source"].get("SourceDetails") or []}
+        if types & {"ConfigurationItemChangeNotification", "OversizedConfigurationItemChangeNotification"}:
+            seen = (ctx if ctx is not None else {}).setdefault("_seen", set())   # one invocation per rule and configuration item per API call
+            for ci in items or []:
+                k = (r["ConfigRuleName"], ci["resourceType"], ci["resourceId"], ci["configurationStateId"])
+                if k not in seen and _in_scope(r, ci["resourceType"], ci["resourceId"], ci.get("tags") or {}):
+                    seen.add(k)
+                    _invoke_one(store, ctx, r, lambda tok, ci=ci, r=r: _lambda_event(r, ci, "change", tok))
+        elif trigger == "initial" and "ScheduledNotification" in types:
+            _invoke_one(store, ctx, r, lambda tok, r=r: _lambda_event(r, None, "scheduled", tok))
+    store.persist()
