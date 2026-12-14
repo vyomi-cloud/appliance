@@ -546,7 +546,48 @@ def _execute(store, build, ctx):
             return _finish(build, "FAILURE", "USER_BUILD_STEP", "failed to push %s: %s" % (ref, e.message))
         logs.append("PUSH %s -> %s" % (ref, digest))
         results["images"].append({"name": ref, "digest": digest, "pushTiming": {"startTime": _now(), "endTime": _now()}})
+    _record_provenance(build, results["images"], ctx)
     return _finish(build, "SUCCESS")
+
+
+def _source_material(build):
+    """(uri, ref, commit) of the source the build ran from, as SLSA provenance `materials` name it."""
+    cs = build.get("_configSource") or {}
+    sp = build.get("sourceProvenance") or {}
+    src = build.get("source") or {}
+    if cs.get("github"):
+        g = cs["github"]
+        return "https://github.com/%s/%s" % (g.get("owner"), g.get("name")), cs.get("ref") or "", cs.get("sha") or ""
+    rr = sp.get("resolvedRepoSource")
+    if rr:
+        rs = src.get("repoSource") or {}
+        ref = ("refs/heads/" + rs["branchName"]) if rs.get("branchName") else ("refs/tags/" + rs["tagName"]) if rs.get("tagName") else cs.get("ref") or ""
+        if ref and not ref.startswith("refs/"):
+            ref = ("refs/tags/" if cs.get("kind") == "tag" else "refs/heads/") + ref
+        return "https://source.developers.google.com/p/%s/r/%s" % (rr.get("projectId") or build["projectId"], rr.get("repoName")), ref, rr.get("commitSha") or ""
+    rg = sp.get("resolvedGitSource")
+    if rg:
+        return str(rg.get("url") or ""), str(rg.get("revision") or ""), rg.get("commitSha") or ""
+    rs = sp.get("resolvedStorageSource")
+    if rs:
+        return "gs://%s/%s" % (rs.get("bucket"), rs.get("object")), "", ""
+    return "", "", ""
+
+
+def _record_provenance(build, images, ctx):
+    """Hand each image a successful build pushed to Binary Authorization / Container Analysis as SLSA build provenance
+    (ctx["on_provenance"]; core/gcp_binauthz_core.record_build_provenance signs it with the simulated Cloud Build builder key)."""
+    hook = (ctx or {}).get("on_provenance")
+    if not callable(hook) or not images:
+        return
+    uri, ref, sha = _source_material(build)
+    cs = build.get("_configSource") or {}
+    for im in images:
+        try:
+            hook({"project": build["projectId"], "buildId": build["id"], "image": im["name"], "digest": im["digest"], "triggerId": build.get("buildTriggerId") or "",
+                  "sourceUri": uri, "sourceRef": ref, "sourceCommit": sha, "configFile": cs.get("filename") or "", "startTime": build.get("startTime") or "", "finishTime": _now()})
+        except Exception:
+            pass
 
 
 def _finish(build, status, ftype=None, detail=None):
@@ -560,7 +601,7 @@ def _finish(build, status, ftype=None, detail=None):
     return build
 
 
-def create_build(store, project, location, cfg, ctx=None, trigger=None, subs_extra=None, provenance=None):
+def create_build(store, project, location, cfg, ctx=None, trigger=None, subs_extra=None, provenance=None, config_source=None):
     """Validate, substitute, then run a build to completion. Returns the Build resource (stored)."""
     cfg = copy.deepcopy(cfg)
     _check_config(cfg)
@@ -585,6 +626,8 @@ def create_build(store, project, location, cfg, ctx=None, trigger=None, subs_ext
              "vyomiLogs": []}
     if trigger:
         build["buildTriggerId"] = trigger
+    if config_source:
+        build["_configSource"] = config_source   # hidden (leading underscore): the trigger/repo/config file the build ran from, for SLSA provenance
     for k in ("source",):
         if not build.get(k):
             build.pop(k, None)
@@ -682,7 +725,9 @@ def run_trigger(store, project, trig, repo, ref_kind, ref, sha, ctx, location="g
             "BRANCH_NAME": ref if ref_kind == "branch" else "", "TAG_NAME": ref if ref_kind == "tag" else ""}
     subs.update({k: str(v) for k, v in (trig.get("substitutions") or {}).items()})
     try:
-        return create_build(store, project, location, cfg, ctx, trigger=trig["id"], subs_extra=subs)
+        return create_build(store, project, location, cfg, ctx, trigger=trig["id"], subs_extra=subs,
+                            config_source={"github": trig.get("github"), "ref": ref, "kind": ref_kind, "sha": sha, "repo": repo,
+                                           "filename": "" if trig.get("build") else (trig.get("filename") or "cloudbuild.yaml")})
     except _E as e:
         return _fail_build(store, project, location, trig, e.message)
 
@@ -844,7 +889,7 @@ def _builds(store, method, project, loc, rest, query, payload, ctx):
 _PATH = re.compile(r"^v1/projects/([^/]+)/(?:locations/([^/]+)/)?(builds|triggers)(?:/(.+))?$")
 
 
-def dispatch(store, method, path, query=None, headers=None, body=b"", ar_store=None, gcs_read=None, run_deploy=None):
+def dispatch(store, method, path, query=None, headers=None, body=b"", ar_store=None, gcs_read=None, run_deploy=None, on_provenance=None):
     query, method = dict(query or {}), method.upper()
     try:
         payload = json.loads(body.decode("utf-8")) if body else {}
@@ -864,7 +909,7 @@ def dispatch(store, method, path, query=None, headers=None, body=b"", ar_store=N
         else:
             project, loc, kind, tail = m.group(1), m.group(2), m.group(3), m.group(4)
             rest = tail.split("/") if tail else []
-        ctx = {"ar_store": ar_store, "gcs_read": gcs_read, "run_deploy": run_deploy}
+        ctx = {"ar_store": ar_store, "gcs_read": gcs_read, "run_deploy": run_deploy, "on_provenance": on_provenance}
         if kind == "triggers":
             if loc and loc != "global":
                 raise _E(404, "NOT_FOUND", "Regional triggers are not routed by Vyomi (use the global trigger path).")

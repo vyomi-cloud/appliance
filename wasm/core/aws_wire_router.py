@@ -2976,7 +2976,8 @@ class AwsWireRouter:
             elif svc == "gcp-artifactregistry":   # a repository's CMEK key is checked/used through the real KMS core
                 r = mod.dispatch(store, method, path, query or {}, headers or {}, bytes(body), kms_store=self.gcp_kms)
             elif svc == "gcp-cloudbuild":   # docker build/push steps run on the CI seam and push into the simulated Artifact Registry
-                r = mod.dispatch(store, method, path, query or {}, headers or {}, bytes(body), ar_store=self.gcp_ar, gcs_read=self._gcs_read_object, run_deploy=self._cb_run_deploy)
+                r = mod.dispatch(store, method, path, query or {}, headers or {}, bytes(body), ar_store=self.gcp_ar, gcs_read=self._gcs_read_object, run_deploy=self._cb_run_deploy,
+                                  on_provenance=lambda info: gcp_binauthz.record_build_provenance(self.gcp_run, info))
             elif svc == "gcp-hub":   # Marketplace / Cloud Hub / Privacy & Security — derived from live state
                 r = mod.dispatch(store, method, path, query or {}, headers or {}, bytes(body), inputs=self.hub_inputs)
             elif svc == "gcp-eventarc":   # triggers validate their Cloud Run destination / bucket / topic for real

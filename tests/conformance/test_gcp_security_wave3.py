@@ -393,7 +393,7 @@ CVP = f"/v1/projects/{B}/platforms/gke/policies"
 st, d = call("POST", CVP, {"gkePolicy": {"imageAllowlist": {"allowPattern": ["gcr.io/exempt/*"]}, "checkSets": [{"displayName": "trusted-registry", "checks": [{"displayName": "dir", "trustedDirectoryCheck": {"trustedDirPatterns": [f"{IMG}*"]}}]},
                                                             {"displayName": "sandbox-only", "scope": {"kubernetesNamespace": "sandbox"}, "checks": [{"displayName": "fresh", "imageFreshnessCheck": {"maxUploadAgeDays": 30}}]}]}}, query={"policyId": "cv"})
 check("cv: GKE platform policy (gkePolicy checkSets) is created", st == 200 and "gkePolicy" in d, d)
-check("cv: slsaCheck is refused honestly", call("POST", CVP, {"gkePolicy": {"checkSets": [{"checks": [{"slsaCheck": {}}]}]}}, query={"policyId": "slsa"})[0] == 400)
+check("cv: slsaCheck without rules is refused (rules are required)", call("POST", CVP, {"gkePolicy": {"checkSets": [{"checks": [{"slsaCheck": {}}]}]}}, query={"policyId": "slsa"})[0] == 400)
 check("cv: a cluster policyBinding must be a gke platform policy", call("POST", CL, {"cluster": {"name": "badbind", "binaryAuthorization": {"evaluationMode": "POLICY_BINDINGS", "policyBindings": [{"name": "nope"}]}}})[0] == 400)
 st, d = call("POST", CL, {"cluster": {"name": "cvc", "binaryAuthorization": {"evaluationMode": "POLICY_BINDINGS", "policyBindings": [{"name": f"projects/{B}/platforms/gke/policies/cv"}]}}})
 check("cv: cluster with POLICY_BINDINGS created", st == 200, d)
