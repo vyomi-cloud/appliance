@@ -105,9 +105,28 @@ CASES = {
     "container.managed.disableLegacyAbac": (ENF, "POST", GKE, {"cluster": {"name": "k4", "legacyAbac": {"enabled": True}}}),
     "container.managed.enablePrivateNodes": (ENF, "POST", GKE, {"cluster": {"name": "k5"}}),
     "container.managed.enableBinaryAuthorization": (ENF, "POST", GKE, {"cluster": {"name": "k6", "binaryAuthorization": {"evaluationMode": "DISABLED"}}}),
+    "iam.disableCrossProjectServiceAccountUsage": (ENF, "POST", IP, inst(serviceAccounts=[{"email": "sa@some-other-project.iam.gserviceaccount.com"}])),
+    "iam.workloadIdentityPoolProviders": (allow("https://token.actions.githubusercontent.com"), "POST", f"/v1/projects/{P}/locations/global/workloadIdentityPools/p1/providers",
+                                          {"oidc": {"issuerUri": "https://evil.example.com"}}),
+    "iam.workloadIdentityPoolAwsAccounts": (allow("111111111111"), "POST", f"/v1/projects/{P}/locations/global/workloadIdentityPools/p1/providers",
+                                            {"aws": {"accountId": "222222222222"}}),
+    "compute.disableVpcExternalIpv6": (ENF, "POST", f"/compute/v1/projects/{P}/regions/us-central1/subnetworks", {"name": "s6", "ipv6AccessType": "EXTERNAL"}),
+    "compute.restrictSharedVpcHostProjects": (allow("projects/approved-host"), "POST", f"/compute/v1/projects/{P}/enableXpnResource", {"xpnResource": {"id": P, "type": "PROJECT"}}),   # one project per space: host == service project; the policy is read at the SERVICE project
+    "compute.restrictProtocolForwardingCreationForTypes": (deny("EXTERNAL"), "POST", f"/compute/v1/projects/{P}/regions/us-central1/forwardingRules",
+                                                           {"name": "pf1", "target": f"projects/{P}/zones/us-central1-a/targetInstances/ti", "loadBalancingScheme": "EXTERNAL"}),
+    "essentialcontacts.allowedContactDomains": (allow("@vyomi.test"), "POST", f"/v1/projects/{P}/contacts", {"email": "someone@evil.org"}),
+    "cloudbuild.allowedIntegrations": (allow("gitlab.com"), "POST", f"/v1/projects/{P}/triggers", {"name": "t1", "github": {"owner": "o", "name": "n", "push": {"branch": "main"}}, "filename": "cloudbuild.yaml"}),
+    "ainotebooks.restrictPublicIp": (ENF, "POST", f"/v2/projects/{P}/locations/us-central1/instances", {"gceSetup": {}}),
+    "ainotebooks.accessMode": (deny("single-user"), "POST", f"/v2/projects/{P}/locations/us-central1/instances", {"instanceOwners": ["a@example.org"], "gceSetup": {"disablePublicIp": True}}),
 }
+# enforced outside the request gate (asserted by their own tests below)
+ELSEWHERE = {"gcp.detailedAuditLoggingMode"}
 ENFORCED = [k for k, v in op.CATALOG.items() if v["vyomi"]["enforcedBy"] and not v["vyomi"].get("custom")]
-check(f"a case exists for each of the {len(ENFORCED)} enforced constraints", set(ENFORCED) == set(CASES), sorted(set(ENFORCED) ^ set(CASES)))
+check(f"every enforced constraint has a request-gate case or its own test ({len(ENFORCED)})", set(ENFORCED) - ELSEWHERE == set(CASES) and ELSEWHERE <= set(ENFORCED), sorted(set(ENFORCED) ^ set(CASES)))
+LIMITS = {k for k, v in op.CATALOG.items() if not v["vyomi"]["enforcedBy"]}
+check("every constraint is enforced or listed as not enforceable with its reason (catalog exposes vyomi.limit)",
+      LIMITS == set(op.NOT_ENFORCEABLE) and all(op.CATALOG[k]["vyomi"].get("limit") for k in LIMITS), sorted(LIMITS ^ set(op.NOT_ENFORCEABLE)))
+check(f"catalog size {len(op.CATALOG)} = {len(ENFORCED)} enforced + {len(LIMITS)} documented limits", len(op.CATALOG) == len(ENFORCED) + len(LIMITS))
 
 
 def policy_url(con):
@@ -138,6 +157,26 @@ for con, case in CASES.items():
         c.delete(policy_url(con))
     _a = evaluate(method, path, body, headers)
     check(f"{con}: allowed again once the policy is removed (evaluateRequest)", _a == "ALLOW", _a)
+
+# gcp.detailedAuditLoggingMode: Admin Activity entries carry request and response only while the constraint is enforced
+from core import wire_ingress as _wi
+router = _wi.new_services_router() or _wi.appliance_router()
+c.delete(policy_url("gcp.detailedAuditLoggingMode"))
+
+
+def _sec_entry(sid):
+    r = c.post(f"/v1/projects/{P}/secrets", params={"secretId": sid}, json={"replication": {"automatic": {}}, "labels": {"probe": sid}})
+    es = [e for e in router.gcp_logging.entries if str((e.get("protoPayload") or {}).get("methodName", "")).endswith("CreateSecret")]
+    return r.status_code, (es[-1]["protoPayload"] if es else None)
+
+
+_st, _pp = _sec_entry("audit-off-sec")
+check("detailedAuditLoggingMode off: the Admin Activity entry has no request/response", _st == 200 and _pp is not None and "request" not in _pp and "response" not in _pp, (_st, _pp))
+c.post(f"/v2/projects/{P}/policies", params={"policyId": "constraints/gcp.detailedAuditLoggingMode"}, json={"spec": ENF})
+_st, _pp = _sec_entry("audit-on-sec")
+check("detailedAuditLoggingMode enforced: the entry carries the request and the response", _pp is not None and (_pp.get("request") or {}).get("labels", {}).get("probe") == "audit-on-sec"
+      and "audit-on-sec" in json.dumps(_pp.get("response")), _pp)
+c.delete(policy_url("gcp.detailedAuditLoggingMode"))
 
 # custom constraint: int64 fields arrive as JSON strings from REST clients
 ORG = "organizations/908614232548"
