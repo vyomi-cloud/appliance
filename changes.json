@@ -1,23 +1,154 @@
 {
- "at": "2026-12-14T05:51:24+00:00",
+ "at": "2026-12-14T06:51:21+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "azure",
-   "service": "storage",
-   "kind": "spec-commit",
-   "key": "azure:storage:b021981cc8",
-   "title": "Azure storage: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
-   "actionable": false
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.delete:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.delete",
+   "detail": {
+    "params": [
+     "certificateBundle",
+     "instance",
+     "project"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "DELETE",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.list:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.list",
+   "detail": {
+    "params": [
+     "instance",
+     "project"
+    ],
+    "request": "",
+    "response": "ListCustomerManagedCertificatesResponse",
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.update:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.update",
+   "detail": {
+    "params": [
+     "certificateBundle",
+     "instance",
+     "project"
+    ],
+    "request": "UpdateCustomerManagedCertificateRequest",
+    "response": "Operation",
+    "http": "PATCH",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.executeSqlReadOnly:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.instances.executeSqlReadOnly",
+   "detail": {
+    "params": [
+     "instance",
+     "location",
+     "project"
+    ],
+    "request": "ExecuteSqlReadOnlyPayload",
+    "response": "SqlInstancesExecuteSqlReadOnlyResponse",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.start:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.instances.start",
+   "detail": {
+    "params": [
+     "instance",
+     "location",
+     "project"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.instances.stop:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.instances.stop",
+   "detail": {
+    "params": [
+     "instance",
+     "location",
+     "project"
+    ],
+    "request": "",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "gcp",
+   "service": "sqladmin/v1beta4",
+   "kind": "operation-added",
+   "key": "gcp:sqladmin/v1beta4:sql.projects.instances.reconcileNetworking:added",
+   "title": "GCP sqladmin/v1beta4: new operation sql.projects.instances.reconcileNetworking",
+   "detail": {
+    "params": [
+     "instance",
+     "project"
+    ],
+    "request": "SqlInstancesReconcileNetworkingRequest",
+    "response": "Operation",
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
   },
   {
    "cloud": "azure",
    "service": "compute",
    "kind": "spec-commit",
-   "key": "azure:compute:b021981cc8",
-   "title": "Azure compute: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
+   "key": "azure:compute:cf17dcaac5",
+   "title": "Azure compute: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "sql",
+   "kind": "spec-commit",
+   "key": "azure:sql:cf17dcaac5",
+   "title": "Azure sql: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c",
    "actionable": false
   },
   {
@@ -33,81 +164,45 @@
    "cloud": "azure",
    "service": "web",
    "kind": "spec-commit",
-   "key": "azure:web:b021981cc8",
-   "title": "Azure web: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
+   "key": "azure:web:cf17dcaac5",
+   "title": "Azure web: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c",
    "actionable": false
   },
   {
    "cloud": "azure",
    "service": "apimanagement",
    "kind": "spec-commit",
-   "key": "azure:apimanagement:b021981cc8",
-   "title": "Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "keyvault",
-   "kind": "spec-commit",
-   "key": "azure:keyvault:b021981cc8",
-   "title": "Azure keyvault: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "servicebus",
-   "kind": "spec-commit",
-   "key": "azure:servicebus:b021981cc8",
-   "title": "Azure servicebus: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
+   "key": "azure:apimanagement:cf17dcaac5",
+   "title": "Azure apimanagement: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c",
    "actionable": false
   },
   {
    "cloud": "azure",
    "service": "cosmos-db",
    "kind": "spec-commit",
-   "key": "azure:cosmos-db:b021981cc8",
-   "title": "Azure cosmos-db: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
+   "key": "azure:cosmos-db:cf17dcaac5",
+   "title": "Azure cosmos-db: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c",
    "actionable": false
   },
   {
    "cloud": "azure",
    "service": "network",
    "kind": "spec-commit",
-   "key": "azure:network:b021981cc8",
-   "title": "Azure network: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "authorization",
-   "kind": "spec-commit",
-   "key": "azure:authorization:b021981cc8",
-   "title": "Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
+   "key": "azure:network:cf17dcaac5",
+   "title": "Azure network: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c",
    "actionable": false
   },
   {
    "cloud": "azure",
    "service": "resources",
    "kind": "spec-commit",
-   "key": "azure:resources:b021981cc8",
-   "title": "Azure resources: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "app",
-   "kind": "spec-commit",
-   "key": "azure:app:b021981cc8",
-   "title": "Azure app: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
+   "key": "azure:resources:cf17dcaac5",
+   "title": "Azure resources: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c",
    "actionable": false
   },
   {
@@ -123,6 +218,15 @@
    "cloud": "azure",
    "service": "cognitiveservices",
    "kind": "spec-commit",
+   "key": "azure:cognitiveservices:cf17dcaac5",
+   "title": "Azure cognitiveservices: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "cognitiveservices",
+   "kind": "spec-commit",
    "key": "azure:cognitiveservices:9996ffa6a6",
    "title": "Azure cognitiveservices: [java] add sdk breaking changes into sdk-suppressions (#48897)",
    "link": "https://github.com/Azure/azure-rest-api-specs/commit/9996ffa6a62e665a11e5acb40beee696ab46c5b5",
@@ -130,35 +234,26 @@
   },
   {
    "cloud": "azure",
-   "service": "cognitiveservices",
+   "service": "operationalinsights",
    "kind": "spec-commit",
-   "key": "azure:cognitiveservices:b021981cc8",
-   "title": "Azure cognitiveservices: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "dns",
-   "kind": "spec-commit",
-   "key": "azure:dns:b021981cc8",
-   "title": "Azure dns: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
+   "key": "azure:operationalinsights:cf17dcaac5",
+   "title": "Azure operationalinsights: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c",
    "actionable": false
   },
   {
    "cloud": "azure",
    "service": "monitor",
    "kind": "spec-commit",
-   "key": "azure:monitor:b021981cc8",
-   "title": "Azure monitor: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565",
+   "key": "azure:monitor:cf17dcaac5",
+   "title": "Azure monitor: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/com.azure:azure-storage-blob: The read operation timed out",
-  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out"
+  "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
+  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
  ]
 }
