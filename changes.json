@@ -1,10 +1,63 @@
 {
- "at": "2026-12-15T00:51:53+00:00",
+ "at": "2026-12-15T01:52:18+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "gcp",
+   "service": "Firestore",
+   "kind": "announcement",
+   "key": "feed:gcp:7c696a769af3",
+   "title": "Firestore: Feature (December 14, 2026)",
+   "link": "https://docs.cloud.google.com/release-notes#December_14_2026",
+   "detail": "The maximum document size for Firestore Enterprise edition databases has been increased to 16 MiB.",
+   "actionable": false
+  },
+  {
+   "cloud": "gcp",
+   "service": "Firestore",
+   "kind": "announcement",
+   "key": "feed:gcp:fe9ee24319c3",
+   "title": "Firestore: Feature (December 14, 2026)",
+   "link": "https://docs.cloud.google.com/release-notes#December_14_2026",
+   "detail": "Firestore Enterprise edition databases can now enable both the Firestore API and the MongoDB compatibility API. For more information, see Update database configuration .",
+   "actionable": false
+  },
+  {
+   "cloud": "gcp",
+   "service": "Firestore",
+   "kind": "announcement",
+   "key": "feed:gcp:711e94c7266c",
+   "title": "Firestore: Feature (December 14, 2026)",
+   "link": "https://docs.cloud.google.com/release-notes#December_14_2026",
+   "detail": "Firestore databases using the Firestore API can now enable or disable real-time updates. For more information, see Enable or disable real-time updates .",
+   "actionable": false
+  },
+  {
+   "cloud": "gcp",
+   "service": "Google Kubernetes Engine",
+   "kind": "announcement",
+   "key": "feed:gcp:2e3bff08301e",
+   "title": "Google Kubernetes Engine: Feature (December 14, 2026)",
+   "link": "https://docs.cloud.google.com/release-notes#December_14_2026",
+   "detail": "The reconcileConnections field on the ServiceAttachment custom resource is generally available in Standard and Autopilot clusters that run GKE version 1.36.0-gke.2459000 or later. Use this field to control whether updates to the Private Service Connect consumer allow and reject lists apply to existing connections as well as new ones. For more information, see ServiceAttachment fields .",
+   "actionable": false
+  },
+  {
+   "cloud": "gcp",
+   "service": "Identity and Access Management",
+   "kind": "announcement",
+   "key": "feed:gcp:e8d9fce77472",
+   "title": "Identity and Access Management: Feature (December 14, 2026)",
+   "link": "https://docs.cloud.google.com/release-notes#December_14_2026",
+   "detail": "When you use extended session length for Workforce Identity Federation, you can define the attribute sync interval to configure how often user attributes are synced from your OIDC workforce identity provider. For more information, see Configure the attribute sync interval .",
+   "actionable": false
+  }
+ ],
  "errors": [
-  "maven/com.azure:azure-storage-blob: The read operation timed out",
-  "maven/com.azure:azure-data-appconfiguration: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out"
+  "pypi/azure-mgmt-cognitiveservices: <urlopen error _ssl.c:994: The handshake operation timed out>",
+  "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
+  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
  ]
 }
