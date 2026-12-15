@@ -1,63 +1,41 @@
 {
- "at": "2026-12-15T01:52:18+00:00",
+ "at": "2026-12-15T02:51:54+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "gcp",
-   "service": "Firestore",
+   "cloud": "aws",
+   "service": "Amazon S3",
    "kind": "announcement",
-   "key": "feed:gcp:7c696a769af3",
-   "title": "Firestore: Feature (December 14, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_14_2026",
-   "detail": "The maximum document size for Firestore Enterprise edition databases has been increased to 16 MiB.",
+   "key": "feed:aws:30f329753dd6",
+   "title": "Amazon MSK Express brokers, including data delivery to streaming tables for Apache Iceberg, are now available in the AWS European Sovereign Cloud (Germany) region",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-msk-express-streaming-tables-for-apache-iceberg-additional-regions",
+   "detail": "You can now create provisioned Amazon Managed Streaming for Apache Kafka (Amazon MSK) clusters with Express brokers in the AWS European Sovereign Cloud (Germany) region, on both M7g and AWS Graviton4-based M8g instances. You can also use Express brokers to deliver data to streaming tables for Apache Iceberg on Amazon S3 Tables. Express brokers are a broker type for Amazon MSK Provisioned designed to deliver up to 3x more throughput per broker, scale up to 20x faster, and reduce recovery time by 90% compared to Standard brokers running Apache Kafka. Express brokers come pre-configured with Kafk",
    "actionable": false
   },
   {
-   "cloud": "gcp",
-   "service": "Firestore",
+   "cloud": "aws",
+   "service": "Amazon S3",
    "kind": "announcement",
-   "key": "feed:gcp:fe9ee24319c3",
-   "title": "Firestore: Feature (December 14, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_14_2026",
-   "detail": "Firestore Enterprise edition databases can now enable both the Firestore API and the MongoDB compatibility API. For more information, see Update database configuration .",
+   "key": "feed:aws:dd0442696557",
+   "title": "Amazon S3 Express One Zone is now available in 6 additional AWS Regions",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/s3-express-one-zone-6-additional-regions/",
+   "detail": "The Amazon S3 Express One Zone storage class is now available in 6 additional AWS Regions: Asia Pacific (Osaka), Europe (Milan), Israel (Tel Aviv), Asia Pacific (Hyderabad), Asia Pacific (Melbourne), and Asia Pacific (Thailand). Amazon S3 Express One Zone is a high-performance, single-Availability Zone storage class purpose-built to deliver consistent single-digit millisecond data access for your most frequently accessed data and latency-sensitive applications. S3 Express One Zone delivers data access speed up to 10x faster and request costs up to 80% lower than S3 Standard. It enables workloa",
    "actionable": false
   },
   {
-   "cloud": "gcp",
-   "service": "Firestore",
+   "cloud": "aws",
+   "service": "Aurora",
    "kind": "announcement",
-   "key": "feed:gcp:711e94c7266c",
-   "title": "Firestore: Feature (December 14, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_14_2026",
-   "detail": "Firestore databases using the Firestore API can now enable or disable real-time updates. For more information, see Enable or disable real-time updates .",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:2e3bff08301e",
-   "title": "Google Kubernetes Engine: Feature (December 14, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_14_2026",
-   "detail": "The reconcileConnections field on the ServiceAttachment custom resource is generally available in Standard and Autopilot clusters that run GKE version 1.36.0-gke.2459000 or later. Use this field to control whether updates to the Private Service Connect consumer allow and reject lists apply to existing connections as well as new ones. For more information, see ServiceAttachment fields .",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Identity and Access Management",
-   "kind": "announcement",
-   "key": "feed:gcp:e8d9fce77472",
-   "title": "Identity and Access Management: Feature (December 14, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_14_2026",
-   "detail": "When you use extended session length for Workforce Identity Federation, you can define the attribute sync interval to configure how often user attributes are synced from your OIDC workforce identity provider. For more information, see Configure the attribute sync interval .",
+   "key": "feed:aws:4d2df54c9949",
+   "title": "Amazon Aurora DSQL now supports multi-Region clusters in three additional regions",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-expands-to-three-regions/",
+   "detail": "Amazon Aurora DSQL now supports Multi-Region peering between Melbourne and Sydney. Aurora DSQL is a serverless, distributed relational database optimized for transactional workloads with an active-active, highly available architecture. Customers building distributed applications can now choose these two Asia Pacific Regions as peer or witness Regions when creating multi-Region clusters. Multi-Region peered clusters in Aurora DSQL provide active Regional endpoints that present a single logical database for concurrent read and write operations with strong data consistency. Customers can now crea",
    "actionable": false
   }
  ],
  "errors": [
-  "pypi/azure-mgmt-cognitiveservices: <urlopen error _ssl.c:994: The handshake operation timed out>",
-  "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
-  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
+  "maven/software.amazon.awssdk:s3: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
  ]
 }
