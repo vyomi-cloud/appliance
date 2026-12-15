@@ -1,57 +1,20 @@
 {
- "at": "2026-12-15T21:52:15+00:00",
+ "at": "2026-12-15T22:52:22+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "aws",
-   "service": "EventBridge",
-   "kind": "announcement",
-   "key": "feed:aws:b03855ce9bcc",
-   "title": "Amazon EKS now publishes cluster lifecycle events to Amazon EventBridge ",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-eks-event-notifications-eventbridge/",
-   "detail": "Amazon Elastic Kubernetes Service (Amazon EKS) now publishes events to Amazon EventBridge when you create, update, or delete a cluster, and when Amazon EKS updates your cluster\u2019s platform version or automatically upgrades its Kubernetes version. These events help cluster administrators and platform teams monitor cluster changes, alert the right owners, and respond automatically, without polling Amazon EKS APIs. As part of managing your cluster\u2019s control plane, Amazon EKS regularly rolls out new platform versions with security fixes and enhancements, and automatically upgrades clusters that rea",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Compute Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:03c1bff11484",
-   "title": "Compute Engine: Feature (December 15, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_15_2026",
-   "detail": "Generally available : High performance networking (HPN) toolkit distributes Google-qualified Cloud RDMA kernel drivers and rdma-core user-space packages across supported Linux distributions (Ubuntu LTS, Debian, Rocky Linux, and RHEL) on Compute Engine instances, including coexistence mode with NVIDIA DOCA-OFED on multi-NIC GPU instances. For more information, see Install HPN toolkit for Cloud RDMA drivers and Using the IRDMA Cloud RDMA driver .",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:8fccccbca922",
-   "title": "Google Kubernetes Engine: Issue (December 15, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_15_2026",
-   "detail": "In GKE 1.37 clusters, multi-packet TCP traffic forwarded off Container-Optimized OS nodes running versions 1.37.1-gke.3011000 through 1.37.3-gke.1214000 on third-generation or newer gVNIC machine families might be silently dropped due to corrupted checksums. Workloads are exposed only when all of the following conditions apply: Node version and OS: Container-Optimized OS nodes running GKE version 1.37.1-gke.3011000 through 1.37.3-gke.1214000. Machine family: Third-generation or newer non-bare-metal gVNIC machine families that support hardware Generic Receive Offload, including C3, C3D, C4, C4A",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:52e5301840e0",
-   "title": "Google Kubernetes Engine: Issue (December 15, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_15_2026",
-   "detail": "On high-vCPU nodes, such as 180+ vCPU TPU or GPU machine types like ct6e-standard-4t , tpu7x-standard-4t , and a3-ultragpu-8g , certain Go-based containers in the gcsfusecsi-node and pdcsi-node DaemonSets don't cap GOMAXPROCS . Because the Go runtime scales its baseline memory with the host vCPU count, especially when transparent hugepages (THP) are set to always , these containers can exceed their memory limits and restart repeatedly with the OOMKilled status: Cloud Storage FUSE CSI driver ( gcs-fuse-csi-driver and csi-driver-registrar ): while these containers restart, new Pods that mount Cl",
+   "cloud": "azure",
+   "service": "cognitiveservices",
+   "kind": "spec-commit",
+   "key": "azure:cognitiveservices:d350d1cdfe",
+   "title": "Azure cognitiveservices: Correct Cost Control PATCH comments (#48650)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/d350d1cdfed3a83fa68e0e5f0c0dd2935ae5094b",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
-  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
+  "maven/software.amazon.awssdk:s3: The read operation timed out",
   "maven/com.azure:azure-storage-blob: The read operation timed out",
-  "maven/com.azure:azure-cosmos: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
-  "maven/com.azure:azure-data-appconfiguration: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out",
   "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
  ]
 }
