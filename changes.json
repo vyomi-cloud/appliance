@@ -1,8 +1,8 @@
 {
- "at": "2026-12-15T06:52:01+00:00",
+ "at": "2026-12-15T07:52:01+00:00",
  "baseline": false,
  "changes": [],
  "errors": [
-  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
+  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out"
  ]
 }
