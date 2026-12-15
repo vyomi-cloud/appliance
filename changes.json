@@ -1,164 +1,39 @@
 {
- "at": "2026-12-15T18:52:15+00:00",
+ "at": "2026-12-15T19:52:15+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.delete:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.delete",
-   "detail": {
-    "params": [
-     "certificateBundle",
-     "instance",
-     "project"
-    ],
-    "request": "",
-    "response": "Operation",
-    "http": "DELETE",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.list:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.list",
-   "detail": {
-    "params": [
-     "instance",
-     "project"
-    ],
-    "request": "",
-    "response": "ListCustomerManagedCertificatesResponse",
-    "http": "GET",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.customerManagedCertificates.update:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.update",
-   "detail": {
-    "params": [
-     "certificateBundle",
-     "instance",
-     "project"
-    ],
-    "request": "UpdateCustomerManagedCertificateRequest",
-    "response": "Operation",
-    "http": "PATCH",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.executeSqlReadOnly:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.instances.executeSqlReadOnly",
-   "detail": {
-    "params": [
-     "instance",
-     "location",
-     "project"
-    ],
-    "request": "ExecuteSqlReadOnlyPayload",
-    "response": "SqlInstancesExecuteSqlReadOnlyResponse",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.start:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.instances.start",
-   "detail": {
-    "params": [
-     "instance",
-     "location",
-     "project"
-    ],
-    "request": "",
-    "response": "Operation",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.instances.stop:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.instances.stop",
-   "detail": {
-    "params": [
-     "instance",
-     "location",
-     "project"
-    ],
-    "request": "",
-    "response": "Operation",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "sqladmin/v1beta4",
-   "kind": "operation-added",
-   "key": "gcp:sqladmin/v1beta4:sql.projects.instances.reconcileNetworking:added",
-   "title": "GCP sqladmin/v1beta4: new operation sql.projects.instances.reconcileNetworking",
-   "detail": {
-    "params": [
-     "instance",
-     "project"
-    ],
-    "request": "SqlInstancesReconcileNetworkingRequest",
-    "response": "Operation",
-    "http": "POST",
-    "deprecated": false
-   },
-   "actionable": true
-  },
-  {
-   "cloud": "aws",
-   "service": "EventBridge",
-   "kind": "announcement",
-   "key": "feed:aws:c5e9baea9a10",
-   "title": "AWS Marketplace launches Buyer Eligibility Level events for SaaS sellers",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/marketplace-buyer-eligibility-events/",
-   "detail": "AWS Marketplace now sends Buyer Eligibility Level events through Amazon EventBridge to software as a service (SaaS) sellers. When sellers have a better understanding of their customers, they can better protect against bad actors, mitigate transaction risk, or otherwise adjust access controls or service limits as they see fit. Buyer Eligibility Levels give sellers an additional account-level indicator. Sellers can use the level as one input when deciding how much initial access to provide and what service limits, rate limits, or monitoring to apply within their SaaS product. When a buyer create",
+   "cloud": "sdk",
+   "service": "cli:aws",
+   "kind": "release",
+   "key": "ver:cli:aws:2.44.1",
+   "title": "cli:aws: 2.44.0 \u2192 2.44.1",
    "actionable": false
   },
   {
-   "cloud": "gcp",
-   "service": "Cloud Scheduler",
-   "kind": "lifecycle",
-   "key": "feed:gcp:6e35a649d6ba",
-   "title": "Cloud Scheduler: Deprecated (December 15, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_15_2026",
-   "detail": "Cloud Scheduler is deprecating a legacy authentication method used by some jobs that target Pub/Sub. Starting January 19, 2027, Cloud Scheduler will authenticate to Pub/Sub only by using the Cloud Scheduler service agent. This change takes effect gradually across regions. If your service agent already has the Cloud Scheduler Service Agent role ( roles/cloudscheduler.serviceAgent ), no action is required. For more information, see Cloud Scheduler deprecations .",
-   "actionable": true
+   "cloud": "aws",
+   "service": "Amazon S3",
+   "kind": "announcement",
+   "key": "feed:aws:cc59391b2f28",
+   "title": "AWS Billing and Cost Management now delivers your cost and usage data sooner",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/14/cost-data-delivery-preference/",
+   "detail": "AWS Billing and Cost Management now offers Prioritize timeliness, a new option on the Cost Management Preferences page that delivers your cost and usage data sooner. When you select Prioritize timeliness, 95% of a typical customer's costs arrive in your AWS Cost and Usage Report and FOCUS exports within 14 hours of usage, so you can spot unexpected spend while it is still accruing and stop a runaway workload before its costs grow. With Prioritize timeliness, your cost and usage arrive first, and blended rate, cost allocation tags, account names and cost categories follow, in most cases within ",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "Azure SQL, Azure Monitor",
+   "kind": "announcement",
+   "key": "feed:azure:25ad3d88e9c0",
+   "title": "[Launched] Generally Available: Measure Synchronization Lag for Azure SQL Database Geo Replicas in the Azure Portal",
+   "link": "https://azure.microsoft.com/updates?id=583252",
+   "detail": "Use the *replication_lag_seconds* metric in Azure Monitor to determine the length of time a secondary lags behind the primary database.Learn more.",
+   "actionable": false
   }
  ],
  "errors": [
   "maven/software.amazon.awssdk:sqs: The read operation timed out",
   "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
-  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
-  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out"
+  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
  ]
 }
