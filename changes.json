@@ -1,20 +1,32 @@
 {
- "at": "2026-12-15T22:52:22+00:00",
+ "at": "2026-12-15T23:52:21+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "azure",
-   "service": "cognitiveservices",
-   "kind": "spec-commit",
-   "key": "azure:cognitiveservices:d350d1cdfe",
-   "title": "Azure cognitiveservices: Correct Cost Control PATCH comments (#48650)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/d350d1cdfed3a83fa68e0e5f0c0dd2935ae5094b",
+   "cloud": "aws",
+   "service": "Amazon S3, Amazon SNS, AWS Lambda",
+   "kind": "announcement",
+   "key": "feed:aws:b7e24a606ebc",
+   "title": "Amazon SES Mail Manager now logs SMTP relay rejections",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/ses-mail-manager-smtp-relay-logs/",
+   "detail": "Amazon Simple Email Service (SES) Mail Manager rule set logs now identify each recipient that a destination mail server rejects during an SMTP relay action, and include details about the resources each rule action used. SES Mail Manager provides a centralized gateway to manage inbound and outbound email traffic with routing, filtering, and archiving capabilities. Organizations commonly use it to replace legacy hosted SMTP relays or to simplify integration with third-party mailbox providers. Previously, SMTP relay log entries didn't identify which recipients the destination rejected or why, so ",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "CloudWatch",
+   "kind": "announcement",
+   "key": "feed:aws:f3a7b2af74d2",
+   "title": "Amazon FSx for Lustre improves observability of automatic export and import with new Amazon CloudWatch metrics",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-fsx-lustre-cloudwatch-metrics/",
+   "detail": "Amazon FSx for Lustre now provides four additional Amazon CloudWatch metrics for automatic export and import on data repository associations (DRAs). With these metrics, you gain visibility into how many exports and imports have completed successfully, and how many failed. Amazon FSx for Lustre provides fully managed file systems built on Lustre, the world's most popular open-source high-performance file system. You can use the CompletedOperations and FailedOperations metrics alongside the existing AgeOfOldestQueuedMessage and RepositoryRenameOperations metrics to improve the observability of a",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/software.amazon.awssdk:s3: The read operation timed out",
-  "maven/com.azure:azure-storage-blob: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
+  "maven/com.azure:azure-cosmos: The read operation timed out",
+  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
+  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
  ]
 }
