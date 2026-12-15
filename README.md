@@ -1,6 +1,6 @@
 # Vyomi service pipeline
 
-_Updated 2026-12-15 19:59 UTC · refreshes after every pipeline run_
+_Updated 2026-12-15 20:58 UTC · refreshes after every pipeline run_
 
 ## At a glance
 
@@ -10,7 +10,7 @@ _Updated 2026-12-15 19:59 UTC · refreshes after every pipeline run_
 - **Queued:** 62 services (P1 first, then P2)
 - **Consoles really implemented:** offline not measured yet · Nano not measured yet
 - **Hourly tests:** 0 of 0 suites passing
-- **Upstream watch:** 280 open changes from the real clouds to adopt
+- **Upstream watch:** 282 open changes from the real clouds to adopt
 
 ## By cloud
 
@@ -37,7 +37,7 @@ _Updated 2026-12-15 19:59 UTC · refreshes after every pipeline run_
 | EC2 | — | not audited | — | – · – | ⚠️ 72 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+ec2) | before gate |
 | S3 | — | not audited | — | – · – | ⚠️ 8 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+s3) | before gate |
 | IAM | — | not audited | — | – · – | ⚠️ 39 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+iam) | before gate |
-| RDS | — | not audited | — | – · – | ⚠️ 36 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+rds) | before gate |
+| RDS | — | not audited | — | – · – | ⚠️ 38 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+rds) | before gate |
 | DynamoDB | — | not audited | — | – · – | ✅ watched | before gate |
 | SQS | — | not audited | — | – · – | ✅ watched | before gate |
 | Lambda | — | not audited | — | – · – | ⚠️ 12 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+lambda) | before gate |
