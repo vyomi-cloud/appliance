@@ -1,30 +1,9 @@
 {
- "at": "2026-12-15T04:51:54+00:00",
+ "at": "2026-12-15T05:52:03+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "gcp",
-   "service": "API Gateway",
-   "kind": "announcement",
-   "key": "feed:gcp:eb1efd30c2a1",
-   "title": "API Gateway: Feature (December 14, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_14_2026",
-   "detail": "Post-quantum key exchange for connections to backends API Gateway is rolling out hybrid post-quantum key exchange ( X25519MLKEM768 ) on TLS 1.3 connections from gateways to backend services. It protects backend traffic against \"store now, decrypt later\" attacks, in which an attacker records encrypted traffic now and decrypts it later with a quantum computer. New gateways offer post-quantum key exchange first, followed by existing gateways in phases. Backends that don't support post-quantum key exchange continue to use a classical key exchange. No configuration is required. If a backend, or a d",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "API Gateway",
-   "kind": "announcement",
-   "key": "feed:gcp:702e4bf8ea93",
-   "title": "API Gateway: Feature (December 14, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_14_2026",
-   "detail": "TLS version and key exchange group in request logs API Gateway request logs include the TLS version and the key exchange group of the connection to your backend, in the jsonPayload.backendRequest.tlsVersion and jsonPayload.backendRequest.tlsGroup fields. You can use these fields to see which TLS version and key exchange group your backend negotiates. For more information, see Request logs .",
-   "actionable": false
-  }
- ],
+ "changes": [],
  "errors": [
-  "maven/software.amazon.awssdk:sqs: The read operation timed out",
-  "maven/com.azure:azure-storage-blob: The read operation timed out"
+  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out"
  ]
 }
