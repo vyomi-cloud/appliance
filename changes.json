@@ -1,6 +1,17 @@
 {
- "at": "2026-12-15T08:51:59+00:00",
+ "at": "2026-12-15T09:52:02+00:00",
  "baseline": false,
- "changes": [],
- "errors": []
+ "changes": [
+  {
+   "cloud": "sdk",
+   "service": "pypi:azure-mgmt-loganalytics",
+   "kind": "release",
+   "key": "ver:pypi:azure-mgmt-loganalytics:14.1.0",
+   "title": "pypi:azure-mgmt-loganalytics: 14.0.0 \u2192 14.1.0",
+   "actionable": false
+  }
+ ],
+ "errors": [
+  "maven/com.azure:azure-cosmos: The read operation timed out"
+ ]
 }
