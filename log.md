@@ -1,3 +1,20 @@
+### Upstream watch — 2026-12-15T17:52:12+00:00
+
+Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**7 change(s), 4 actionable.**
+- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed
+- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.start removed
+- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.stop removed
+- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed
+- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed
+- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.list removed
+- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.update removed
+
+Sources that failed this run (1): maven/software.amazon.awssdk:dynamodb: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-15T16:52:09+00:00
 
 Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3015,3 @@ Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.operations.cancel removed
 - 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.operations.get removed
 - 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.operations.list removed
-- · `spec-commit` Azure cosmos-db: Ensure one tag per Cosmos DB operation (#48657) ([link](https://github.com/Azure/azure-rest-api-specs/commit/fdcafe9a796d2871351c4fa09c63771860f28832))
-
-Sources that failed this run (2): maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-07T06:40:14+00:00
-
-Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
