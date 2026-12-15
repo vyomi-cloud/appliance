@@ -1,3 +1,11 @@
+### Upstream watch — 2026-12-15T15:52:11+00:00
+
+Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-15T14:52:30+00:00
 
 Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3006,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 ### Upstream watch — 2026-12-07T05:40:12+00:00
 
-Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**9 change(s), 9 actionable.**
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.create
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.delete
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.get
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.list
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.patch
