@@ -389,7 +389,7 @@
   function place() {
     // the strip lives in the wrapper, under the Mesh card; while the Vyomi Mesh drawer is collapsed it is parked in the drawer's ribbon (.md-tchost) instead
     // so the tunnel can still be checked and re-configured without expanding anything
-    if (tc && tcView && tcView.kind !== "hide" && wrap) { var tw = document.querySelector("#vy-md:not(.open) .md-tchost") || wrap; if (tc.parentElement !== tw) tw.appendChild(tc); }
+    var tv = tc && tcShown(); if (tv && tv.kind !== "hide" && wrap) { var tw = document.querySelector("#vy-md:not(.open) .md-tchost") || wrap; if (tc.parentElement !== tw) tw.appendChild(tc); }
     var vid = document.querySelector(".vy-nano-video"), h = vid ? null : findHeading();
     if (!vid && !h) { if (wrap.isConnected) wrap.remove(); return; }
     // The banner wrapper is a React-owned empty div whose children are script-injected: the card joins it, side by side with the video banner.
@@ -405,7 +405,7 @@
   // ── tunnel credentials sync ─────────────────────────────────────────────────────────────────────────────────────────────────
   // A slim strip under the Mesh card: does the key the LOCAL tunnel holds (its /health) match an active key of the account signed in here
   // (portal check)? If not: say so and offer Reset (re-pairs the tunnel with this account), or reset by itself when the toggle is on.
-  var TC_LOCAL = "http://127.0.0.1:8090", tc = null, tcView = null, tcBusy = false, tcAutoAt = 0, tcAutoFails = 0;
+  var TC_LOCAL = "http://127.0.0.1:8090", tc = null, tcView = null, tcUp = false, tcBusy = false, tcAutoAt = 0, tcAutoFails = 0;
   function tcAuto() { try { return localStorage.getItem("vyomi.tunnelAutoReset") === "1"; } catch (_) { return false; } }
   function tcSetAuto(on) { try { localStorage.setItem("vyomi.tunnelAutoReset", on ? "1" : "0"); } catch (_) {} }
   // Pure: what to show. in = {health: tunnel /health JSON or null, check: portal check JSON or null (null = signed out / unreachable)}
@@ -421,6 +421,24 @@
     if (check.state === "active") return { kind: "ok", text: "Tunnel key matches your account." };
     if (check.state === "revoked") return { kind: "bad", text: "The tunnel’s access key was revoked on your account.", action: "Reset tunnel" };
     return { kind: "bad", text: "Your tunnel is signed in to a different account.", action: "Reset tunnel" };
+  }
+  // Collapsed drawer: the ribbon always carries a tunnel bar. Where tcDecide has nothing to say (the expanded Mesh card covers that),
+  // the collapsed ribbon still shows the status, or the way to set the tunnel up.
+  function tcShown() {
+    if (!tcView || tcView.kind !== "hide") return tcView;
+    if (!document.querySelector("#vy-md:not(.open) .md-tchost")) return null;
+    if (tcUp) return { kind: "grey", text: "Tunnel is running." };
+    return { kind: "grey", text: tunnelSeen() ? "Tunnel is not running." : "Tunnel is not set up.", setup: true };
+  }
+  // the collapsed ribbon is one line: a shorter wording there, the full sentence stays on hover and in the expanded panel
+  function tcShort(text) {
+    if (/different account/.test(text)) return "Tunnel is on another account.";
+    if (/revoked/.test(text) && !/Access Key/.test(text)) return "Tunnel key was revoked.";
+    if (/Access Key revocation/.test(text)) return "Reset the tunnel.";
+    if (/not valid/.test(text)) return "Tunnel key is not valid.";
+    if (/no access key/.test(text)) return "Tunnel has no key.";
+    if (/matches your account/.test(text)) return "Tunnel key matches.";
+    return text;
   }
   function tcProbe() {
     var t = function (url, opt) { var c = new AbortController(), id = setTimeout(function () { c.abort(); }, 4000); opt = opt || {}; opt.signal = c.signal; return fetch(url, opt).finally(function () { clearTimeout(id); }); };
@@ -441,7 +459,7 @@
   }
   function tcRefresh() {
     return tcProbe().then(function (p) {
-      tcView = tcDecide(p.h, p.check);
+      tcView = tcDecide(p.h, p.check); tcUp = !!(p.h && p.h.ok);
       if (tcView.kind === "bad" && tcAuto() && !tcBusy && tcAutoFails < 3 && Date.now() - tcAutoAt > 300000) { tcAutoAt = Date.now(); tcReset(); }   // at most once per 5 min, gives up after 3 failures
       tcPaint();
     });
@@ -455,14 +473,15 @@
     install: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2v8M4.8 7.2L8 10.4l3.2-3.2M2.8 13.2h10.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' };
   function tcPaint() {
     if (!tc) return;
-    var v = tcView;
+    var v = tcShown();
     if (!v || v.kind === "hide") { if (tc.isConnected) tc.remove(); return; }
-    tc.setAttribute("data-k", v.kind); tc.setAttribute("data-cloud", CLOUD);
+    tc.setAttribute("data-k", v.kind); tc.toggleAttribute("data-setup", !!v.setup); tc.setAttribute("data-cloud", CLOUD);
     var IB = function (attr, label, tip, svg, dis) { return '<button type="button" class="ib" ' + attr + ' aria-label="' + label + '" title="' + tip + '"' + (dis ? " disabled" : "") + '>' + svg + '</button>'; };
     var btn = v.action ? IB("data-tcr", "Reset tunnel", tcBusy ? "Resetting the tunnel\u2026" : "Reset tunnel: re-pair it with this account", TC_BTN.reset, tcBusy) : "";
     var tog = v.kind === "bad" ? '<label class="ta" title="Reset the tunnel by itself when a problem is detected (at most once every 5 minutes)"><input type="checkbox" role="switch" data-tca ' + (tcAuto() ? "checked" : "") + '><span class="sw" aria-hidden="true"></span>Auto-reset</label>' : "";
-    tc.innerHTML = TC_ICON[v.kind === "ok" ? "ok" : v.kind === "grey" ? "grey" : "warn"] + '<span class="tt">' + esc(v.text) + '</span><span class="ctl">' + tog + '<span class="ibs">' + btn
-      + IB("data-tcinst", "Reinstall tunnel", "Reinstall tunnel: get the one-line install command", TC_BTN.install, false) + '</span></span>';
+    tc.innerHTML = TC_ICON[v.kind === "ok" ? "ok" : v.kind === "grey" ? "grey" : "warn"] + '<span class="tt" title="' + esc(v.text) + '"><span class="lg">' + esc(v.text) + '</span><span class="sh">' + esc(tcShort(v.text)) + '</span></span><span class="ctl">' + tog + '<span class="ibs">' + btn
+      + (v.setup ? '<button type="button" class="ib txt" data-tcinst title="Get the one-line install command">Set up tunnel</button>'
+        : IB("data-tcinst", "Reinstall tunnel", "Reinstall tunnel: get the one-line install command", TC_BTN.install, false)) + '</span></span>';
     place();
   }
   function tcBoot() {
@@ -507,6 +526,16 @@
       + "@media (prefers-color-scheme:dark){#vy-tc[data-cloud=aws]{--tc-fg:#e9ebed}#vy-tc[data-cloud=aws][data-k=ok]{--tc-bg:#0a2a10}#vy-tc[data-cloud=aws][data-k=bad],#vy-tc[data-cloud=aws][data-k=old]{--tc-bg:#2c2610;--tc-ic:#f5c518;--tc-bd:#f5c518}#vy-tc[data-cloud=aws] .ib{background:transparent;color:#89bdee;border-color:#89bdee}"
       + "#vy-tc[data-cloud=gcp]{--tc-fg:#e3e3e3;--tc-bg:#28292a}#vy-tc[data-cloud=gcp][data-k=bad],#vy-tc[data-cloud=gcp][data-k=old]{--tc-bg:#3a3000;--tc-ic:#fdd663}#vy-tc[data-cloud=gcp] .ib{color:#a8c7fa}"
       + "#vy-tc[data-cloud=azure]{--tc-fg:#fff;--tc-bg:#292827}#vy-tc[data-cloud=azure][data-k=bad],#vy-tc[data-cloud=azure][data-k=old]{--tc-bg:#433519;--tc-ic:#fde300}#vy-tc[data-cloud=azure] .ib{background:#3b3a39;color:#fff;border-color:#8a8886}}";
+    // collapsed ribbon: one line, the height of the Vyomi Mesh button beside it (#vy-md outranks the per-cloud card rules)
+    var R = "#vy-md .md-tchost>#vy-tc[data-cloud]";
+    st.textContent += R + "{flex-wrap:nowrap;white-space:nowrap;box-sizing:border-box;height:var(--md-bh,32px);min-height:0;gap:8px;padding:0 4px 0 10px;font-size:12.5px;line-height:1}"
+      + R + " .ic{width:15px;height:15px}" + R + " .tt{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.4}"
+      + R + " .ctl{gap:8px}" + R + " .ta{font-size:12px;gap:6px}" + R + " .ibs{padding-left:8px;gap:4px;align-self:center;height:20px}"
+      + R + " .sw{width:30px;height:16px;border-radius:8px}" + R + " .sw::after{left:2px;top:2px;width:12px;height:12px;margin-top:0}"
+      + R + " input:checked+.sw::after{transform:translateX(14px)}"
+      + R + " .ib{width:24px;height:24px;border-width:1px}" + R + " .ib svg{width:13px;height:13px}" + R + " .ib.txt{width:auto;padding:0 10px}";
+    st.textContent += "#vy-tc .tt .sh{display:none}" + R + " .tt .lg{display:none}" + R + " .tt .sh{display:inline}";
+    st.textContent += "#vy-tc[data-setup]{flex-wrap:nowrap;white-space:nowrap}#vy-tc[data-setup] .tt{flex:0 0 auto}#vy-tc[data-cloud] .ib.txt{width:auto;padding:0 12px;border-radius:999px;font:600 12.5px/1 inherit;font-family:inherit;white-space:nowrap}";
     document.head.appendChild(st);
     tc = document.createElement("div"); tc.id = "vy-tc"; tc.setAttribute("data-vyb-keep", "1");
     tc.addEventListener("click", function (e) {
@@ -539,7 +568,7 @@
     var pending = false;
     new MutationObserver(function () { if (pending) return; pending = true; requestAnimationFrame(function () { pending = false; place(); }); })
       .observe(document.body, { childList: true, subtree: true });
-    window.addEventListener("vyomi-mesh-drawer", place);
+    window.addEventListener("vyomi-mesh-drawer", function () { tcPaint(); place(); });
     tcBoot(); place(); paint();
     window.addEventListener("vyomi-mesh-session", paint); window.addEventListener("vyomi-mesh-account", paint); window.addEventListener("vyomi-tunnel", function () { paint(); paintModal(); }); window.addEventListener("vyomi-mesh-checks", paint);
     window.VyomiMeshWidget = { tcDecide: tcDecide, agreed: agreed, accept: function () { try { localStorage.setItem(termsKey(), "1"); } catch (_) {} }, show: function (v) { view = v; paint(); place(); if (card.scrollIntoView) card.scrollIntoView({ block: "center", behavior: "smooth" }); } };

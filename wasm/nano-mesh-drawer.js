@@ -96,6 +96,12 @@
     "#vy-md.c-azure.nav .md-outer{max-width:none;padding-left:20px;padding-right:20px}" +
     "#vy-md.c-gcp.nav:not(.open) .md-tabrow{height:0}" +
     "#vy-md.c-gcp.nav:not(.open) .md-tab{position:absolute;top:0;left:50%;transform:translateX(-50%);height:var(--md-bh);z-index:5}" +
+    /* AWS / GCP service pages: the left nav runs from the header to the bottom; the drawer sits only above the content column.
+       The drawer gives back its height (negative margin) so the layout starts at the header, and the content alone moves down by it. */
+    "#vy-md.c-aws.nav,#vy-md.c-gcp.nav{margin-left:var(--md-nav,0px);width:calc(100% - var(--md-nav,0px));margin-bottom:calc(-1 * var(--mesh-drawer-h,0px));z-index:3}" +
+    "html[data-vy-md-nav=aws] main>[class*=awsui_notifications_]{margin-top:var(--mesh-drawer-h,0px)}" +
+    "html[data-vy-md-nav=gcp] main.MuiBox-root{margin-top:var(--mesh-drawer-h,0px)}" +
+    "#vy-md.c-azure.blade{width:auto;margin:0 -20px}" +
     "@media(max-width:687px){#vy-md.c-aws{--md-px:20px}}" +
     "@media(min-width:600px) and (max-width:899px){#vy-md.c-gcp{--md-px:40px}}" +
     "@media(max-width:599px){#vy-md.c-gcp{--md-px:24px}}" +
@@ -153,7 +159,11 @@
     var h = header(), sc = CLOUD === "azure" && document.querySelector("main.vy-main");
     // Azure scrolls INSIDE main.vy-main (the page itself is a fixed-height flex column), so a drawer between the header and it would freeze while
     // the content scrolled behind it: put it first inside the scroller so it scrolls away with the page like AWS / GCP.
-    if (sc) { if (sc.firstElementChild !== box) sc.insertBefore(box, sc.firstChild); }
+    // A page with a resource menu: the drawer sits at the top of the content column beside it, so the menu stays right under the title.
+    var col = sc && sc.querySelector(".vy-blade > .vy-bcontent");
+    box.classList.toggle("blade", !!col);
+    if (col) { if (col.firstElementChild !== box) col.insertBefore(box, col.firstChild); }
+    else if (sc) { if (sc.firstElementChild !== box) sc.insertBefore(box, sc.firstChild); }
     else if (h && h.parentNode) { if (h.nextElementSibling !== box) h.parentNode.insertBefore(box, h.nextSibling); }
     else if (box.parentNode !== document.body) document.body.insertBefore(box, document.body.firstChild);
     if (CLOUD === "aws") {   // side navigation open -> the drawer spans the whole section (nav + content), like the page below it
@@ -164,10 +174,11 @@
       // row spans it), not at the window edge, so the drawer lines up with the cards below it. Falls back to the 24px gutter.
       // When the column is capped (wide window: it floats clear of the nav) the drawer takes the column's left edge too, so it is exactly as
       // wide as the section below it; on narrower windows the column runs from the nav to the edge and the drawer keeps the nav's gutter.
+      var navW = on ? Math.round(nv.getBoundingClientRect().right) : 0; beside(navW);
       var bc = on && document.querySelector('main [class*="awsui_breadcrumbs_"]'), pr = 24, pl = 24;
       if (bc) {
         var bb = bc.getBoundingClientRect(); if (bb.right > 300) pr = Math.max(24, Math.round(document.documentElement.clientWidth - bb.right));
-        if (bb.width >= 1270 && bb.left > 330) pl = Math.round(bb.left);
+        if (bb.width >= 1270 && bb.left > 330) pl = Math.round(bb.left) - navW;
       }
       if (box.style.getPropertyValue("--md-pr") !== pr + "px") box.style.setProperty("--md-pr", pr + "px");
       if (box.style.getPropertyValue("--md-pl") !== pl + "px") box.style.setProperty("--md-pl", pl + "px");
@@ -198,13 +209,19 @@
       var gm = document.querySelector("main"), gl = 16, gr = 16;
       if (gm) {
         var gb = gm.getBoundingClientRect();   // the white content sheet's OUTER edges: the Mesh card is exactly as wide as the sheet below it
-        gl = Math.max(0, Math.round(gb.left));
+        var navR = gon ? Math.round(gn.getBoundingClientRect().right) : 0; beside(navR);
+        gl = Math.max(0, Math.round(gb.left) - navR);
         gr = Math.max(0, Math.round(document.documentElement.clientWidth - gb.right));
       }
       if (box.style.getPropertyValue("--md-pl") !== gl + "px") box.style.setProperty("--md-pl", gl + "px");
       if (box.style.getPropertyValue("--md-pr") !== gr + "px") box.style.setProperty("--md-pr", gr + "px");
     }
     publish();
+  }
+  function beside(navW) {   // navW = right edge of an open left nav (0 = none): the drawer starts there instead of pushing the nav down
+    if (box.style.getPropertyValue("--md-nav") !== navW + "px") box.style.setProperty("--md-nav", navW + "px");
+    var root = document.documentElement;
+    if (!navW) root.removeAttribute("data-vy-md-nav"); else if (root.getAttribute("data-vy-md-nav") !== CLOUD) root.setAttribute("data-vy-md-nav", CLOUD);
   }
   function publish() { if (box) document.documentElement.style.setProperty("--mesh-drawer-h", box.offsetHeight + "px"); }
   function init() {
