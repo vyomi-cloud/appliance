@@ -1,19 +1,153 @@
 {
- "at": "2026-12-16T21:53:01+00:00",
+ "at": "2026-12-16T22:52:43+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "aws",
-   "service": "Amazon RDS",
-   "kind": "announcement",
-   "key": "feed:aws:2ff592a9b958",
-   "title": "Amazon RDS for MariaDB supports MariaDB minor version 10.11.20, 11.4.14, 11.8.10, and 12.3.4",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-mariadb-community-versions/",
-   "detail": "Starting today, Amazon Relational Database Service (Amazon RDS) for MariaDB supports MariaDB minor version 10.11.20, 11.4.14, 11.8.10, and 12.3.4, the latest minor released by community MariaDB. We recommend upgrading to the newer minor versions to accept fixes for Common Vulnerabilities and Exposures (CVEs) in prior versions of MariaDB and to benefit from bug fixes, and performance improvements added by the MariaDB community. Learn more about the enhancements in RDS for MariaDB 10.11.20, 11.4.14, 11.8.10, and 12.3.4 in the Amazon RDS user guide and MariaDB 10.11.20, 11.4.14, 11.8.10, and 12.3",
+   "cloud": "azure",
+   "service": "storage",
+   "kind": "spec-commit",
+   "key": "azure:storage:6ac69a587b",
+   "title": "Azure storage: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "sql",
+   "kind": "spec-commit",
+   "key": "azure:sql:6ac69a587b",
+   "title": "Azure sql: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "web",
+   "kind": "spec-commit",
+   "key": "azure:web:6ac69a587b",
+   "title": "Azure web: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "apimanagement",
+   "kind": "spec-commit",
+   "key": "azure:apimanagement:6ac69a587b",
+   "title": "Azure apimanagement: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "keyvault",
+   "kind": "spec-commit",
+   "key": "azure:keyvault:6ac69a587b",
+   "title": "Azure keyvault: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "eventgrid",
+   "kind": "spec-commit",
+   "key": "azure:eventgrid:6ac69a587b",
+   "title": "Azure eventgrid: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "cosmos-db",
+   "kind": "spec-commit",
+   "key": "azure:cosmos-db:6ac69a587b",
+   "title": "Azure cosmos-db: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "network",
+   "kind": "spec-commit",
+   "key": "azure:network:6ac69a587b",
+   "title": "Azure network: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "authorization",
+   "kind": "spec-commit",
+   "key": "azure:authorization:6ac69a587b",
+   "title": "Azure authorization: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "resources",
+   "kind": "spec-commit",
+   "key": "azure:resources:6ac69a587b",
+   "title": "Azure resources: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "app",
+   "kind": "spec-commit",
+   "key": "azure:app:6ac69a587b",
+   "title": "Azure app: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "appconfiguration",
+   "kind": "spec-commit",
+   "key": "azure:appconfiguration:6ac69a587b",
+   "title": "Azure appconfiguration: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "cognitiveservices",
+   "kind": "spec-commit",
+   "key": "azure:cognitiveservices:6ac69a587b",
+   "title": "Azure cognitiveservices: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "dns",
+   "kind": "spec-commit",
+   "key": "azure:dns:6ac69a587b",
+   "title": "Azure dns: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "operationalinsights",
+   "kind": "spec-commit",
+   "key": "azure:operationalinsights:6ac69a587b",
+   "title": "Azure operationalinsights: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "monitor",
+   "kind": "spec-commit",
+   "key": "azure:monitor:6ac69a587b",
+   "title": "Azure monitor: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out"
+  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out"
  ]
 }
