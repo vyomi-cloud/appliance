@@ -1,6 +1,17 @@
 {
- "at": "2026-12-16T14:52:37+00:00",
+ "at": "2026-12-16T15:52:34+00:00",
  "baseline": false,
- "changes": [],
- "errors": []
+ "changes": [
+  {
+   "cloud": "sdk",
+   "service": "pypi:azure-cosmos",
+   "kind": "release",
+   "key": "ver:pypi:azure-cosmos:4.17.2",
+   "title": "pypi:azure-cosmos: 4.17.1 \u2192 4.17.2",
+   "actionable": false
+  }
+ ],
+ "errors": [
+  "maven/com.azure:azure-cosmos: The read operation timed out"
+ ]
 }
