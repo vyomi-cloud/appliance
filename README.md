@@ -2,12 +2,14 @@
 
 Hourly diff of the real clouds for the services Vyomi simulates. Actionable changes are filed as [`upstream-drift` issues](https://github.com/vyomi-cloud/appliance/issues?q=label%3Aupstream-drift) and worked by the conformance agent. Every run: [log.md](log.md).
 
-### Upstream watch — 2026-12-16T18:52:48+00:00
+### Upstream watch — 2026-12-16T19:53:01+00:00
 
 Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
-**0 change(s), 0 actionable.**
+**2 change(s), 0 actionable.**
+- · `announcement` Amazon EC2 M8a instances now available in the Europe (Stockholm) Region ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-ec2-m8a-europe-stockholm/))
+- · `release` cli:aws: 2.44.1 → 2.44.2
 
-Sources that failed this run (15): maven/software.amazon.awssdk:s3: HTTP Error 403: Forbidden; maven/software.amazon.awssdk:dynamodb: HTTP Error 403: Forbidden; maven/software.amazon.awssdk:sqs: HTTP Error 403: Forbidden; maven/com.google.cloud:google-cloud-storage: HTTP Error 403: Forbidden; maven/com.google.cloud:google-cloud-pubsub: HTTP Error 403: Forbidden; maven/com.google.cloud:google-cloud-firestore: HTTP Error 403: Forbidden; maven/com.azure:azure-storage-blob: HTTP Error 403: Forbidden; maven/com.azure:azure-cosmos: HTTP Error 403: Forbidden; maven/com.azure:azure-security-keyvault-secrets: HTTP Error 403: Forbidden; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: HTTP Error 403: Forbidden
+Sources that failed this run (2): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.

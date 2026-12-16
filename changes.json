@@ -1,22 +1,28 @@
 {
- "at": "2026-12-16T18:52:48+00:00",
+ "at": "2026-12-16T19:53:01+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "sdk",
+   "service": "cli:aws",
+   "kind": "release",
+   "key": "ver:cli:aws:2.44.2",
+   "title": "cli:aws: 2.44.1 \u2192 2.44.2",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Amazon EC2",
+   "kind": "announcement",
+   "key": "feed:aws:ec8243bcfaa9",
+   "title": "Amazon EC2 M8a instances now available in the Europe (Stockholm) Region",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-ec2-m8a-europe-stockholm/",
+   "detail": "Starting today, general-purpose Amazon EC2 M8a instances are available in the AWS Europe (Stockholm) Region. M8a instances are powered by 5th Gen AMD EPYC processors (formerly code named Turin) with a maximum frequency of 4.5 GHz, deliver up to 30% higher performance, and up to 19% better price-performance compared to M7a instances. M8a instances deliver 45% more memory bandwidth compared to M7a instances, making these instances ideal for even latency sensitive workloads. M8a instances deliver even higher performance gains for specific workloads. M8a instances are up to 60% faster for GroovyJV",
+   "actionable": false
+  }
+ ],
  "errors": [
-  "maven/software.amazon.awssdk:s3: HTTP Error 403: Forbidden",
-  "maven/software.amazon.awssdk:dynamodb: HTTP Error 403: Forbidden",
-  "maven/software.amazon.awssdk:sqs: HTTP Error 403: Forbidden",
-  "maven/com.google.cloud:google-cloud-storage: HTTP Error 403: Forbidden",
-  "maven/com.google.cloud:google-cloud-pubsub: HTTP Error 403: Forbidden",
-  "maven/com.google.cloud:google-cloud-firestore: HTTP Error 403: Forbidden",
-  "maven/com.azure:azure-storage-blob: HTTP Error 403: Forbidden",
-  "maven/com.azure:azure-cosmos: HTTP Error 403: Forbidden",
-  "maven/com.azure:azure-security-keyvault-secrets: HTTP Error 403: Forbidden",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: HTTP Error 403: Forbidden",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: HTTP Error 403: Forbidden",
-  "maven/com.azure:azure-data-appconfiguration: HTTP Error 403: Forbidden",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: HTTP Error 403: Forbidden",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: HTTP Error 403: Forbidden",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: HTTP Error 403: Forbidden"
+  "maven/software.amazon.awssdk:s3: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out"
  ]
 }
