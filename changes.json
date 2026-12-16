@@ -1,28 +1,294 @@
 {
- "at": "2026-12-16T19:53:01+00:00",
+ "at": "2026-12-16T20:52:42+00:00",
  "baseline": false,
  "changes": [
   {
+   "cloud": "aws",
+   "service": "lambda",
+   "kind": "operation-added",
+   "key": "aws:lambda:CancelDurableExecutionJob:added",
+   "title": "AWS lambda: new operation CancelDurableExecutionJob",
+   "detail": {
+    "in": [
+     "FunctionName",
+     "JobId"
+    ],
+    "required": [
+     "FunctionName",
+     "JobId"
+    ],
+    "out": [
+     "JobId",
+     "JobStatus",
+     "JobType"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "lambda",
+   "kind": "operation-added",
+   "key": "aws:lambda:GetDurableExecutionJob:added",
+   "title": "AWS lambda: new operation GetDurableExecutionJob",
+   "detail": {
+    "in": [
+     "FunctionName",
+     "JobId"
+    ],
+    "required": [
+     "FunctionName",
+     "JobId"
+    ],
+    "out": [
+     "EndTimestamp",
+     "FailureReason",
+     "JobId",
+     "JobStatus",
+     "JobType",
+     "StartTimestamp",
+     "StopDurableExecutionsByFunctionDetails"
+    ],
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "lambda",
+   "kind": "operation-added",
+   "key": "aws:lambda:ListDurableExecutionJobs:added",
+   "title": "AWS lambda: new operation ListDurableExecutionJobs",
+   "detail": {
+    "in": [
+     "DryRun",
+     "FunctionName",
+     "JobStatuses",
+     "JobType",
+     "Marker",
+     "MaxItems",
+     "Qualifier"
+    ],
+    "required": [
+     "FunctionName"
+    ],
+    "out": [
+     "Jobs",
+     "NextMarker"
+    ],
+    "http": "GET",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "lambda",
+   "kind": "operation-added",
+   "key": "aws:lambda:StopDurableExecutionsByFunction:added",
+   "title": "AWS lambda: new operation StopDurableExecutionsByFunction",
+   "detail": {
+    "in": [
+     "DryRun",
+     "ExecutionStatuses",
+     "FunctionName",
+     "Qualifier",
+     "StartedBefore",
+     "StopReason"
+    ],
+    "required": [
+     "ExecutionStatuses",
+     "FunctionName"
+    ],
+    "out": [
+     "JobId",
+     "JobStatus",
+     "JobType",
+     "StartTimestamp"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "ec2",
+   "kind": "operation-added",
+   "key": "aws:ec2:ModifySecurityGroupAttribute:added",
+   "title": "AWS ec2: new operation ModifySecurityGroupAttribute",
+   "detail": {
+    "in": [
+     "DryRun",
+     "GroupId",
+     "MaxRules"
+    ],
+    "required": [
+     "GroupId"
+    ],
+    "out": [
+     "GroupId",
+     "MaxRulesUpdate"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "ec2",
+   "kind": "operation-added",
+   "key": "aws:ec2:ResetSecurityGroupAttribute:added",
+   "title": "AWS ec2: new operation ResetSecurityGroupAttribute",
+   "detail": {
+    "in": [
+     "Attribute",
+     "DryRun",
+     "GroupId"
+    ],
+    "required": [
+     "Attribute",
+     "GroupId"
+    ],
+    "out": [
+     "GroupId",
+     "MaxRulesUpdate"
+    ],
+    "http": "POST",
+    "deprecated": false
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "ec2",
+   "kind": "operation-changed",
+   "key": "aws:ec2:CreateSecurityGroup:8af790204a25",
+   "title": "AWS ec2: operation CreateSecurityGroup changed",
+   "detail": {
+    "in": {
+     "was": [
+      "Description",
+      "DryRun",
+      "GroupName",
+      "TagSpecifications",
+      "VpcId"
+     ],
+     "now": [
+      "Description",
+      "DryRun",
+      "GroupName",
+      "MaxRules",
+      "TagSpecifications",
+      "VpcId"
+     ]
+    },
+    "out": {
+     "was": [
+      "GroupId",
+      "SecurityGroupArn",
+      "Tags"
+     ],
+     "now": [
+      "GroupId",
+      "MaxRules",
+      "SecurityGroupArn",
+      "Tags"
+     ]
+    }
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "aws",
+   "service": "logs",
+   "kind": "operation-changed",
+   "key": "aws:logs:PutSubscriptionFilter:cf4af86494fb",
+   "title": "AWS logs: operation PutSubscriptionFilter changed",
+   "detail": {
+    "in": {
+     "was": [
+      "applyOnTransformedLogs",
+      "destinationArn",
+      "distribution",
+      "emitSystemFields",
+      "fieldSelectionCriteria",
+      "filterName",
+      "filterPattern",
+      "logGroupName",
+      "roleArn"
+     ],
+     "now": [
+      "applyOnTransformedLogs",
+      "destinationArn",
+      "distribution",
+      "emitSystemFields",
+      "fieldSelectionCriteria",
+      "filterName",
+      "filterPattern",
+      "logGroupName",
+      "otlpDestination",
+      "roleArn"
+     ]
+    },
+    "required": {
+     "was": [
+      "destinationArn",
+      "filterName",
+      "filterPattern",
+      "logGroupName"
+     ],
+     "now": [
+      "filterName",
+      "filterPattern",
+      "logGroupName"
+     ]
+    }
+   },
+   "actionable": true
+  },
+  {
+   "cloud": "azure",
+   "service": "compute",
+   "kind": "spec-commit",
+   "key": "azure:compute:375dc925d9",
+   "title": "Azure compute: Adds metadata based on ARM feedback (#48786)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/375dc925d90cc8f0d7fe2edbd3c5f12600952b39",
+   "actionable": false
+  },
+  {
    "cloud": "sdk",
-   "service": "cli:aws",
+   "service": "pypi:boto3",
    "kind": "release",
-   "key": "ver:cli:aws:2.44.2",
-   "title": "cli:aws: 2.44.1 \u2192 2.44.2",
+   "key": "ver:pypi:boto3:1.45.2",
+   "title": "pypi:boto3: 1.45.1 \u2192 1.45.2",
+   "actionable": false
+  },
+  {
+   "cloud": "sdk",
+   "service": "pypi:botocore",
+   "kind": "release",
+   "key": "ver:pypi:botocore:1.45.2",
+   "title": "pypi:botocore: 1.45.1 \u2192 1.45.2",
    "actionable": false
   },
   {
    "cloud": "aws",
-   "service": "Amazon EC2",
+   "service": "AWS IAM",
    "kind": "announcement",
-   "key": "feed:aws:ec8243bcfaa9",
-   "title": "Amazon EC2 M8a instances now available in the Europe (Stockholm) Region",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-ec2-m8a-europe-stockholm/",
-   "detail": "Starting today, general-purpose Amazon EC2 M8a instances are available in the AWS Europe (Stockholm) Region. M8a instances are powered by 5th Gen AMD EPYC processors (formerly code named Turin) with a maximum frequency of 4.5 GHz, deliver up to 30% higher performance, and up to 19% better price-performance compared to M7a instances. M8a instances deliver 45% more memory bandwidth compared to M7a instances, making these instances ideal for even latency sensitive workloads. M8a instances deliver even higher performance gains for specific workloads. M8a instances are up to 60% faster for GroovyJV",
+   "key": "feed:aws:161472a6a636",
+   "title": "AWS IAM Identity Center now supports multiple external identity providers",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/iam-identity-center-multiple-idps/",
+   "detail": "AWS IAM Identity Center now lets you connect up to three external identity providers (IdPs) to a single IAM Identity Center instance. You can connect SAML 2.0 IdPs, such as Okta, Microsoft Entra ID, or Ping Identity, and each IdP provisions its own users and groups. Your users sign in with their existing credentials to access their assigned AWS accounts and applications. Previously, IAM Identity Center supported one external IdP per instance. Organizations with users in more than one IdP had to consolidate them into a single IdP, use a third-party IdP broker, or create a separate IAM Identity ",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/software.amazon.awssdk:s3: The read operation timed out",
-  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out"
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
+  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
  ]
 }
