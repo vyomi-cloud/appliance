@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-16T12:52:37+00:00
+
+Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (2): maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-16T11:52:46+00:00
 
 Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4403 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 
 **7 change(s), 6 actionable.**
 - 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.create
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.delete
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.get
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.list
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.patch
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.undelete
-- · `release` cli:aws: 2.43.3 → 2.43.4
-
-Sources that failed this run (2): maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out
-
-Filed 6 backlog issue(s) labelled `upstream-drift`; 0 pending.
