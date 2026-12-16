@@ -1,3 +1,15 @@
+### Upstream watch — 2026-12-16T00:52:19+00:00
+
+Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**2 change(s), 0 actionable.**
+- · `announcement` AWS HealthOmics private workflows now support Requester Pays for Amazon S3 buckets ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-healthomics-s3-requester-pays/))
+- · `announcement` Amazon VPC Flow Logs adds support for AWS Transit Gateway NAT, routing policy, and firewall context ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/vpc-flow-logs-tgw-nat-routing-firewall/))
+
+Sources that failed this run (3): maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-15T23:52:21+00:00
 
 Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,15 +3010,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
-**9 change(s), 9 actionable.**
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.create
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.delete
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.get
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.list
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.patch
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.restore
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.cancel
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.get
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.operations.list
-
-Sources that failed this run (6): maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out
