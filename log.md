@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-16T04:52:28+00:00
+
+Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (3): maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-16T03:52:23+00:00
 
 Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `spec-commit` Azure cognitiveservices: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
 - · `spec-commit` Azure cosmos-db: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
 - · `spec-commit` Azure dns: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
-- · `spec-commit` Azure eventgrid: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
-- · `spec-commit` Azure keyvault: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
-- · `spec-commit` Azure operationalinsights: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
-- · `spec-commit` Azure servicebus: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
-- · `spec-commit` Azure web: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
-
-Sources that failed this run (3): maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
