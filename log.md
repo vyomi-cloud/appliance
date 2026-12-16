@@ -1,3 +1,22 @@
+### Upstream watch — 2026-12-16T13:52:36+00:00
+
+Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**9 change(s), 0 actionable.**
+- · `spec-commit` Azure apimanagement: Restore legacy Swagger coverage in service manifests (#49000) ([link](https://github.com/Azure/azure-rest-api-specs/commit/3f3e5988373890a06403c3132ffc4279682568a4))
+- · `spec-commit` Azure authorization: Restore legacy Swagger coverage in service manifests (#49000) ([link](https://github.com/Azure/azure-rest-api-specs/commit/3f3e5988373890a06403c3132ffc4279682568a4))
+- · `spec-commit` Azure cognitiveservices: Restore legacy Swagger coverage in service manifests (#49000) ([link](https://github.com/Azure/azure-rest-api-specs/commit/3f3e5988373890a06403c3132ffc4279682568a4))
+- · `spec-commit` Azure compute: Restore legacy Swagger coverage in service manifests (#49000) ([link](https://github.com/Azure/azure-rest-api-specs/commit/3f3e5988373890a06403c3132ffc4279682568a4))
+- · `spec-commit` Azure eventgrid: Restore legacy Swagger coverage in service manifests (#49000) ([link](https://github.com/Azure/azure-rest-api-specs/commit/3f3e5988373890a06403c3132ffc4279682568a4))
+- · `spec-commit` Azure keyvault: Restore legacy Swagger coverage in service manifests (#49000) ([link](https://github.com/Azure/azure-rest-api-specs/commit/3f3e5988373890a06403c3132ffc4279682568a4))
+- · `spec-commit` Azure monitor: Restore legacy Swagger coverage in service manifests (#49000) ([link](https://github.com/Azure/azure-rest-api-specs/commit/3f3e5988373890a06403c3132ffc4279682568a4))
+- · `spec-commit` Azure network: Restore legacy Swagger coverage in service manifests (#49000) ([link](https://github.com/Azure/azure-rest-api-specs/commit/3f3e5988373890a06403c3132ffc4279682568a4))
+- · `spec-commit` Azure storage: Restore legacy Swagger coverage in service manifests (#49000) ([link](https://github.com/Azure/azure-rest-api-specs/commit/3f3e5988373890a06403c3132ffc4279682568a4))
+
+Sources that failed this run (1): maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-16T12:52:37+00:00
 
 Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3017,3 @@ Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `release` pypi:botocore: 1.44.19 → 1.44.20
 - · `release` pypi:google-cloud-secret-manager: 2.33.0 → 2.34.0
 
-Sources that failed this run (3): maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-07T19:40:39+00:00
-
-Tracking 4403 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**7 change(s), 6 actionable.**
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.create
