@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T22:52:43+00:00",
+ "at": "2026-12-16T23:52:48+00:00",
  "baseline": false,
  "changes": [
   {
@@ -145,9 +145,29 @@
    "title": "Azure monitor: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936)",
    "link": "https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7",
    "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Aurora",
+   "kind": "announcement",
+   "key": "feed:aws:10e046b8d24c",
+   "title": "Amazon Aurora DSQL now supports savepoints",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-savepoints/",
+   "detail": "Amazon Aurora DSQL now supports savepoints with the PostgreSQL SAVEPOINT, RELEASE SAVEPOINT, and ROLLBACK TO SAVEPOINT commands. You can undo part of a transaction, or recover from an error, without restarting the whole transaction. A savepoint marks a point inside a transaction. If a later statement fails, for example with a unique key violation, ROLLBACK TO SAVEPOINT undoes the statements that ran after the savepoint, and the transaction continues from there. You can define multiple savepoints in one transaction, release a savepoint to keep its changes, and roll back to the same savepoint mo",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "CloudWatch",
+   "kind": "announcement",
+   "key": "feed:aws:2b78324ef12a",
+   "title": "Amazon ElastiCache now supports Valkey 9.2",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-elasticache-valkey-9-2/",
+   "detail": "Amazon ElastiCache now supports Valkey 9.2, bringing the latest community-driven innovations from the Valkey open source project. Customers use ElastiCache to cache in front of databases and AI applications, and to run latency-sensitive, read-heavy workloads like gaming leaderboards, ad-tech bidding, and real-time session stores. As these applications scale, teams often build logic around the cache to fill gaps in it, such as client code to match prefixes or merge search results, keyspace scans to track down an overloaded node, and scripts to keep simple updates safe. Valkey 9.2 moves more of ",
+   "actionable": false
   }
  ],
  "errors": [
-  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out"
+  "maven/software.amazon.awssdk:s3: The read operation timed out"
  ]
 }
