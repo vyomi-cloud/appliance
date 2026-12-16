@@ -1,3 +1,15 @@
+### Upstream watch — 2026-12-16T05:52:25+00:00
+
+Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**2 change(s), 0 actionable.**
+- · `announcement` Compute Engine: Feature (December 15, 2026) ([link](https://docs.cloud.google.com/release-notes#December_15_2026))
+- · `announcement` Google Kubernetes Engine: Fixed (December 15, 2026) ([link](https://docs.cloud.google.com/release-notes#December_15_2026))
+
+Sources that failed this run (4): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-16T04:52:28+00:00
 
 Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3010,3 @@ Sources that failed this run (5): maven/software.amazon.awssdk:s3: The read oper
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
-### Upstream watch — 2026-12-07T15:40:38+00:00
-
-Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**10 change(s), 0 actionable.**
-- · `spec-commit` Azure apimanagement: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
-- · `spec-commit` Azure appconfiguration: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
-- · `spec-commit` Azure cognitiveservices: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
-- · `spec-commit` Azure cosmos-db: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))
-- · `spec-commit` Azure dns: Remove API versions from provisioning configurations (#48769) ([link](https://github.com/Azure/azure-rest-api-specs/commit/bfe1b51adbf5e637c42b789da8eb4001ae4e7bd6))

@@ -1,10 +1,32 @@
 {
- "at": "2026-12-16T04:52:28+00:00",
+ "at": "2026-12-16T05:52:25+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "gcp",
+   "service": "Compute Engine",
+   "kind": "announcement",
+   "key": "feed:gcp:b72e13ba4701",
+   "title": "Compute Engine: Feature (December 15, 2026)",
+   "link": "https://docs.cloud.google.com/release-notes#December_15_2026",
+   "detail": "Generally available : C4D bare metal instances support the creation of up to 10 network interfaces per instance. Generally available : Two C4D bare metal machine types are also available. These machine types provide 12,000 GiB of Titanium SSD and up to 200 Gbps network bandwidth with per VM Tier_1 networking performance: c4d-standard-384-lssd-metal c4d-highmem-384-lssd-metal For more information, see C4D machine series .",
+   "actionable": false
+  },
+  {
+   "cloud": "gcp",
+   "service": "Google Kubernetes Engine",
+   "kind": "announcement",
+   "key": "feed:gcp:d7eb0ad8e21b",
+   "title": "Google Kubernetes Engine: Fixed (December 15, 2026)",
+   "link": "https://docs.cloud.google.com/release-notes#December_15_2026",
+   "detail": "This is an update to the November 11, 2026 release note regarding Cloud Storage FUSE CSI driver volume mount deadlocks on nodes with Linux syscall auditing ( auditd ) enabled. This issue has been resolved. Upgrade your cluster control plane to one of the following GKE versions to apply the fix to existing nodes and recover stuck Pods without a node pool upgrade or node reboot: 1.34.13-gke.1430000 and later 1.35.11-gke.1143000 and later 1.36.6-gke.1258000 and later 1.37.2-gke.1325000 and later For more information, including upgrading to a fixed patch from a newer release channel and temporary ",
+   "actionable": false
+  }
+ ],
  "errors": [
-  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
-  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
+  "maven/software.amazon.awssdk:s3: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
  ]
 }
