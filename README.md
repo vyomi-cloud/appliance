@@ -2,13 +2,11 @@
 
 Hourly diff of the real clouds for the services Vyomi simulates. Actionable changes are filed as [`upstream-drift` issues](https://github.com/vyomi-cloud/appliance/issues?q=label%3Aupstream-drift) and worked by the conformance agent. Every run: [log.md](log.md).
 
-### Upstream watch — 2026-12-16T15:52:34+00:00
+### Upstream watch — 2026-12-16T16:52:46+00:00
 
 Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
 **1 change(s), 0 actionable.**
-- · `release` pypi:azure-cosmos: 4.17.1 → 4.17.2
-
-Sources that failed this run (1): maven/com.azure:azure-cosmos: The read operation timed out
+- · `announcement` Compute Engine: Feature (December 16, 2026) ([link](https://docs.cloud.google.com/release-notes#December_16_2026))
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.

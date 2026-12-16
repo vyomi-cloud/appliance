@@ -1,17 +1,17 @@
 {
- "at": "2026-12-16T15:52:34+00:00",
+ "at": "2026-12-16T16:52:46+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "sdk",
-   "service": "pypi:azure-cosmos",
-   "kind": "release",
-   "key": "ver:pypi:azure-cosmos:4.17.2",
-   "title": "pypi:azure-cosmos: 4.17.1 \u2192 4.17.2",
+   "cloud": "gcp",
+   "service": "Compute Engine",
+   "kind": "announcement",
+   "key": "feed:gcp:32dfa5924849",
+   "title": "Compute Engine: Feature (December 16, 2026)",
+   "link": "https://docs.cloud.google.com/release-notes#December_16_2026",
+   "detail": "Generally available : C4D instances support multi-writer mode for Hyperdisk Balanced, Hyperdisk Extreme, and Hyperdisk Balanced High Availability volumes. For more information, see Sharing a disk between instances .",
    "actionable": false
   }
  ],
- "errors": [
-  "maven/com.azure:azure-cosmos: The read operation timed out"
- ]
+ "errors": []
 }
