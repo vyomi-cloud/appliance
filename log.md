@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-16T11:52:46+00:00
+
+Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (1): maven/com.azure:azure-security-keyvault-secrets: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-16T10:52:51+00:00
 
 Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4403 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 Sources that failed this run (2): maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out
 
 Filed 6 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-07T18:40:48+00:00
-
-Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**10 change(s), 9 actionable.**
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.create
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.delete
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.get
-- 🔧 `operation-added` GCP secretmanager/v1: new operation secretmanager.projects.locations.backups.list
