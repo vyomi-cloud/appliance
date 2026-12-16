@@ -68,12 +68,29 @@ def test_method_integration_responses_and_gateway_responses():
     assert r["path"] == "/new"
 
 
+def _self_signed(name):
+    """A real self-signed certificate: ACM only attaches ISSUED certificates, and an import is ISSUED at once."""
+    import datetime
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    k = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    n = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, name)])
+    now = datetime.datetime.now(datetime.timezone.utc)
+    c = (x509.CertificateBuilder().subject_name(n).issuer_name(n).public_key(k.public_key()).serial_number(x509.random_serial_number())
+         .not_valid_before(now).not_valid_after(now + datetime.timedelta(days=90)).sign(k, hashes.SHA256()))
+    return (c.public_bytes(serialization.Encoding.PEM),
+            k.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+
+
 def test_domains_vpclinks_tags_docs():
     _, client = make_clients()
     ag = client("apigateway")
     api, root = _api(ag)
     ag.create_deployment(restApiId=api, stageName="prod")
-    d = ag.create_domain_name(domainName="api.example.com", regionalCertificateArn="arn:aws:acm:us-east-1:000000000000:certificate/x", endpointConfiguration={"types": ["REGIONAL"]})
+    pem, key = _self_signed("api.example.com")
+    cert = client("acm").import_certificate(Certificate=pem, PrivateKey=key)["CertificateArn"]
+    d = ag.create_domain_name(domainName="api.example.com", regionalCertificateArn=cert, endpointConfiguration={"types": ["REGIONAL"]})
     assert d["regionalDomainName"]
     ag.create_base_path_mapping(domainName="api.example.com", basePath="v1", restApiId=api, stage="prod")
     assert ag.get_base_path_mappings(domainName="api.example.com")["items"][0]["basePath"] == "v1"

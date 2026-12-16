@@ -3,22 +3,22 @@
  "enforce_pct": 90.0,
  "totals": {
   "aws": {
-   "services": 37,
-   "enforceable": 35,
+   "services": 39,
+   "enforceable": 38,
    "catalog_none": 1,
-   "permissions": 5323
+   "permissions": 5448
   },
   "gcp": {
-   "services": 30,
+   "services": 32,
    "enforceable": 22,
    "catalog_none": 0,
-   "permissions": 13893
+   "permissions": 16198
   },
   "azure": {
-   "services": 33,
+   "services": 35,
    "enforceable": 28,
    "catalog_none": 1,
-   "permissions": 11614
+   "permissions": 11689
   }
  },
  "services": [
@@ -351,6 +351,31 @@
   },
   {
    "cloud": "aws",
+   "id": "acm",
+   "title": "Certificate Manager",
+   "catalog": [
+    "acm",
+    "acm-pca"
+   ],
+   "permissions": 85,
+   "mapped_pct": 100.0,
+   "floor": 100,
+   "enforceable": true
+  },
+  {
+   "cloud": "aws",
+   "id": "shield",
+   "title": "Shield",
+   "catalog": [
+    "shield"
+   ],
+   "permissions": 40,
+   "mapped_pct": 100.0,
+   "floor": 100,
+   "enforceable": true
+  },
+  {
+   "cloud": "aws",
    "id": "macie",
    "title": "Amazon Macie",
    "catalog": [
@@ -405,9 +430,9 @@
     "verifiedpermissions"
    ],
    "permissions": 31,
-   "mapped_pct": 0.0,
+   "mapped_pct": 100.0,
    "floor": 100,
-   "enforceable": false
+   "enforceable": true
   },
   {
    "cloud": "aws",
@@ -893,6 +918,22 @@
   },
   {
    "cloud": "gcp",
+   "id": "security/dlp",
+   "title": "Sensitive Data Protection",
+   "catalog": [
+    "dlp"
+   ],
+   "permissions": 1997,
+   "mapped_pct": 0.0,
+   "floor": 0,
+   "enforceable": false,
+   "strict_pct": 14.1,
+   "strict_floor": 14,
+   "surface_methods": 0,
+   "surface_mapped": 0
+  },
+  {
+   "cloud": "gcp",
    "id": "security/scc",
    "title": "Security Command Center",
    "catalog": [
@@ -906,6 +947,26 @@
    "strict_floor": 15,
    "surface_methods": 172,
    "surface_mapped": 144
+  },
+  {
+   "cloud": "gcp",
+   "id": "security/controls",
+   "title": "Security controls",
+   "catalog": [
+    "accesscontextmanager",
+    "orgpolicy",
+    "binaryauthorization",
+    "iap",
+    "privateca"
+   ],
+   "permissions": 308,
+   "mapped_pct": 83.3,
+   "floor": 83,
+   "enforceable": false,
+   "strict_pct": 28.6,
+   "strict_floor": 28,
+   "surface_methods": 108,
+   "surface_mapped": 90
   },
   {
    "cloud": "gcp",
@@ -1017,6 +1078,34 @@
    "mapped_pct": 98.8,
    "floor": 98,
    "enforceable": true
+  },
+  {
+   "cloud": "azure",
+   "id": "managedhsm",
+   "title": "Managed HSMs",
+   "catalog": [
+    "Microsoft.KeyVault"
+   ],
+   "permissions": 28,
+   "mapped_pct": 85.7,
+   "floor": 85,
+   "enforceable": false,
+   "filters": [
+    "Microsoft.KeyVault/managedHSMs",
+    "Microsoft.KeyVault/locations"
+   ]
+  },
+  {
+   "cloud": "azure",
+   "id": "purview",
+   "title": "Microsoft Purview",
+   "catalog": [
+    "Microsoft.Purview"
+   ],
+   "permissions": 47,
+   "mapped_pct": 88.6,
+   "floor": 88,
+   "enforceable": false
   },
   {
    "cloud": "azure",

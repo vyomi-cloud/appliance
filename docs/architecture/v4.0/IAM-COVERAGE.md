@@ -5,7 +5,7 @@ Mapped % = share of the catalog slice the request->permission map reproduces (de
 Enforceable = catalog slice exists AND mapped >= 90%. Floor = recorded minimum mapped % (only goes up).
 GCP (see the script header): Mapped % is measured over the service's request surface (methods of its APIs; a method counts when a synthesized request round-trips to its permission). `Catalog reach %` is the strict measure (share of the slice's permissions emitted by some REST method; low because many catalog permissions are console/gcloud/internal-only) and has its own floor. The enforceable bar stays 90%; what changed is what is measured, not the bar.
 
-## AWS: 35/37 services enforceable, 1 without a catalog slice, 5323 catalog permissions
+## AWS: 38/39 services enforceable, 1 without a catalog slice, 5448 catalog permissions
 
 | Service | Catalog slice | Permissions | Mapped % | Floor | Enforceable |
 |---|---|---:|---:|---:|---|
@@ -36,18 +36,20 @@ GCP (see the script header): Mapped % is measured over the service's request sur
 | Systems Manager (`ssm`) | ssm | 166 | 100.0 | 100 | yes |
 | Security Hub & GuardDuty (`securityhub`) | securityhub | 141 | 100.0 | 100 | yes |
 | AWS Config (`config`) | config | 103 | 95.1 | 95 | yes |
+| Certificate Manager (`acm`) | acm, acm-pca | 85 | 100.0 | 100 | yes |
+| Shield (`shield`) | shield | 40 | 100.0 | 100 | yes |
 | Amazon Macie (`macie`) | macie2 | 81 | 100.0 | 100 | yes |
 | Amazon Detective (`detective`) | detective | 36 | 100.0 | 100 | yes |
 | AWS Audit Manager (`auditmanager`) | auditmanager | 62 | 100.0 | 100 | yes |
 | AWS Signer (`signer`) | signer | 19 | 100.0 | 100 | yes |
-| Verified Permissions (`verifiedpermissions`) | verifiedpermissions | 31 | 0.0 | 100 | no |
+| Verified Permissions (`verifiedpermissions`) | verifiedpermissions | 31 | 100.0 | 100 | yes |
 | Security Lake (`securitylake`) | securitylake | 31 | 100.0 | 100 | yes |
 | Firewall Manager (`fms`) | fms | 42 | 100.0 | 100 | yes |
 | WAF (`wafv2`) | wafv2 | 69 | 100.0 | 100 | yes |
 | Security Incident Response (`securityir`) | security-ir | 25 | 100.0 | 100 | yes |
 | AWS Backup (`backup`) | backup | 123 | 100.0 | 100 | yes |
 
-## GCP: 22/30 services enforceable, 0 without a catalog slice, 13893 catalog permissions
+## GCP: 22/32 services enforceable, 0 without a catalog slice, 16198 catalog permissions
 
 | Service | Catalog slice | Permissions | Mapped % | Floor | Methods mapped | Catalog reach % | Reach floor | Enforceable |
 |---|---|---:|---:|---:|---:|---:|---:|---|
@@ -77,12 +79,14 @@ GCP (see the script header): Mapped % is measured over the service's request sur
 | Backup and DR (`backupdr`) | backupdr | 310 | 70.3 | 70 | 64/91 | 36.5 | 36 | no |
 | Cloud Build (`cloudbuild`) | cloudbuild | 158 | 93.0 | 93 | 53/57 | 60.1 | 60 | yes |
 | Binary Authorization (`security/binauthz`) | binaryauthorization | 38 | 100.0 | 100 | 21/21 | 55.3 | 55 | yes |
+| Sensitive Data Protection (`security/dlp`) | dlp | 1997 | 0.0 | 0 | 0/0 | 14.1 | 14 | no |
 | Security Command Center (`security/scc`) | securitycenter | 1080 | 83.7 | 83 | 144/172 | 15.7 | 15 | no |
+| Security controls (`security/controls`) | accesscontextmanager, orgpolicy, binaryauthorization, iap, privateca | 308 | 83.3 | 83 | 90/108 | 28.6 | 28 | no |
 | Agent Platform (`vertex-ai`) | aiplatform | 924 | 87.1 | 87 | 1010/1159 | 50.1 | 50 | no |
 | Monitoring (`monitoring`) | monitoring | 94 | 100.0 | 100 | 56/56 | 59.6 | 59 | yes |
 | Logging (`logs`) | logging | 84 | 96.9 | 96 | 246/254 | 70.2 | 70 | yes |
 
-## AZURE: 28/33 services enforceable, 1 without a catalog slice, 11614 catalog permissions
+## AZURE: 28/35 services enforceable, 1 without a catalog slice, 11689 catalog permissions
 
 | Service | Catalog slice | Permissions | Mapped % | Floor | Enforceable |
 |---|---|---:|---:|---:|---|
@@ -91,6 +95,8 @@ GCP (see the script header): Mapped % is measured over the service's request sur
 | Virtual machines (`vms`) | Microsoft.Compute | 123 | 92.5 | 92 | yes |
 | SQL databases (`sql`) | Microsoft.Sql | 606 | 97.4 | 97 | yes |
 | Azure Cosmos DB (`cosmos`) | Microsoft.DocumentDB | 484 | 98.8 | 98 | yes |
+| Managed HSMs (`managedhsm`) | Microsoft.KeyVault | 28 | 85.7 | 85 | no |
+| Microsoft Purview (`purview`) | Microsoft.Purview | 47 | 88.6 | 88 | no |
 | Key vaults (`keyvaults`) | Microsoft.KeyVault | 123 | 88.6 | 88 | no |
 | Service Bus (`servicebus`) | Microsoft.ServiceBus | 103 | 93.9 | 93 | yes |
 | Function App (`functionapp`) | Microsoft.Web | 379 | 97.9 | 97 | yes |

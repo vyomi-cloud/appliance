@@ -63,7 +63,11 @@ def gen_aws():
         if pre not in idx:
             print("  !! not in the AWS Service Reference:", pre); continue
         doc = aws_service(idx[pre]); total += len(doc["actions"])
-        with open(os.path.join(out, pre + ".json"), "w") as f:
+        path = os.path.join(out, pre + ".json")
+        if not doc["operations"] and os.path.exists(path):  # AWS publishes no operation map for some services: keep the committed one
+            with open(path) as f:
+                doc["operations"] = json.load(f).get("operations", {})
+        with open(path, "w") as f:
             json.dump(doc, f, indent=0, sort_keys=False, separators=(",", ":")); f.write("\n")
         print(f"  {pre:22} {len(doc['actions']):5} actions {len(doc['operations']):5} operations")
     print("aws total actions:", total)
@@ -124,7 +128,7 @@ GCP_SLUGS = ["storage", "compute", "container", "cloudsql", "firestore", "redis"
              "cloudbuild", "aiplatform", "monitoring", "logging", "cloudkms", "secretmanager", "firebaseauth", "dns", "serviceusage",
              "servicenetworking", "securitycenter", "orgpolicy", "iap", "vpcaccess", "cloudtasks", "bigquery", "workflows",
              # added by WP gcp-coverage: Binary Authorization, Marketplace (consumer procurement + offer catalog), Cloud Hub (Service Health + App Hub)
-             "binaryauthorization", "consumerprocurement", "commerceoffercatalog", "servicehealth", "apphub", "config"]
+             "binaryauthorization", "consumerprocurement", "commerceoffercatalog", "servicehealth", "apphub", "config", "dlp", "accesscontextmanager", "privateca"]
 # Per-permission stage = the "Custom roles support level" of Google's published permission list (same data the public
 # iam.googleapis.com/v1/permissions:queryTestablePermissions returns as customRolesSupportLevel; absent there == SUPPORTED).
 # Real console labels: SUPPORTED -> "Supported", TESTING -> "Testing", NOT_SUPPORTED -> "Not applicable".

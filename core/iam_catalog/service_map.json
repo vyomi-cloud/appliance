@@ -226,6 +226,19 @@
      "fms"
     ],
     "floor": 100
+   },
+   "acm": {
+    "catalog": [
+     "acm",
+     "acm-pca"
+    ],
+    "floor": 100
+   },
+   "shield": {
+    "catalog": [
+     "shield"
+    ],
+    "floor": 100
    }
   },
   "gcp": {
@@ -567,6 +580,34 @@
     ],
     "floor": 95,
     "strict_floor": 66
+   },
+   "security/dlp": {
+    "catalog": [
+     "dlp"
+    ],
+    "apis": [
+     "dlp"
+    ],
+    "floor": 0,
+    "strict_floor": 14
+   },
+   "security/controls": {
+    "catalog": [
+     "accesscontextmanager",
+     "orgpolicy",
+     "binaryauthorization",
+     "iap",
+     "privateca"
+    ],
+    "apis": [
+     "accesscontextmanager",
+     "orgpolicy",
+     "binaryauthorization",
+     "iap",
+     "privateca"
+    ],
+    "floor": 83,
+    "strict_floor": 28
    }
   },
   "azure": {
@@ -797,6 +838,22 @@
      "Microsoft.Management"
     ],
     "floor": 96
+   },
+   "managedhsm": {
+    "catalog": [
+     "Microsoft.KeyVault"
+    ],
+    "filters": [
+     "Microsoft.KeyVault/managedHSMs",
+     "Microsoft.KeyVault/locations"
+    ],
+    "floor": 85
+   },
+   "purview": {
+    "catalog": [
+     "Microsoft.Purview"
+    ],
+    "floor": 88
    }
   }
  }
