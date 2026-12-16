@@ -1,17 +1,21 @@
 {
- "at": "2026-12-16T16:52:46+00:00",
+ "at": "2026-12-16T17:52:42+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "gcp",
-   "service": "Compute Engine",
+   "cloud": "aws",
+   "service": "DynamoDB",
    "kind": "announcement",
-   "key": "feed:gcp:32dfa5924849",
-   "title": "Compute Engine: Feature (December 16, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_16_2026",
-   "detail": "Generally available : C4D instances support multi-writer mode for Hyperdisk Balanced, Hyperdisk Extreme, and Hyperdisk Balanced High Availability volumes. For more information, see Sharing a disk between instances .",
+   "key": "feed:aws:bdc1957d69a9",
+   "title": "Amazon DynamoDB caching is now available in the AWS European Sovereign Cloud ",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/dynamodb-caching-eusc/",
+   "detail": "DynamoDB caching with Amazon ElastiCache Serverless for Valkey is now available in the AWS European Sovereign Cloud (Germany) Region. DynamoDB caching is a serverless alternative to Amazon DynamoDB Accelerator (DAX) that delivers sub-millisecond read latency for frequently accessed DynamoDB data. Previously, if you needed faster reads than the single-digit millisecond latency of DynamoDB, you had to provision and scale DAX nodes or run your own cache and keep it in sync with DynamoDB. Now you can access DynamoDB table data from a write-through cache that updates as data changes and scales auto",
    "actionable": false
   }
  ],
- "errors": []
+ "errors": [
+  "maven/com.azure:azure-cosmos: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
+ ]
 }
