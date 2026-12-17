@@ -1,6 +1,20 @@
 {
- "at": "2026-12-17T15:53:07+00:00",
+ "at": "2026-12-17T16:53:09+00:00",
  "baseline": false,
- "changes": [],
- "errors": []
+ "changes": [
+  {
+   "cloud": "azure",
+   "service": "cognitiveservices",
+   "kind": "spec-commit",
+   "key": "azure:cognitiveservices:fec8bb7523",
+   "title": "Azure cognitiveservices: [CognitiveServices] Fix cost control name pattern and maxLength for 2026-11-15-preview (#48371)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/fec8bb7523e78258f3e84a9c0d799584c5b414cf",
+   "actionable": true
+  }
+ ],
+ "errors": [
+  "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
+  "maven/com.azure:azure-cosmos: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
+ ]
 }
