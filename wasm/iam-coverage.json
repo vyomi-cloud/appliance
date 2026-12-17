@@ -11,8 +11,8 @@
   "gcp": {
    "services": 32,
    "enforceable": 22,
-   "catalog_none": 1,
-   "permissions": 14201
+   "catalog_none": 0,
+   "permissions": 16198
   },
   "azure": {
    "services": 35,
@@ -798,7 +798,7 @@
    "mapped_pct": 88.2,
    "floor": 88,
    "enforceable": false,
-   "strict_pct": 20.5,
+   "strict_pct": 20.8,
    "strict_floor": 20,
    "surface_methods": 144,
    "surface_mapped": 127
@@ -920,16 +920,17 @@
    "cloud": "gcp",
    "id": "security/dlp",
    "title": "Sensitive Data Protection",
-   "catalog": "none",
-   "reason": "DLP API methods are not yet in the GCP request map (core/iam_catalog/gcp/_methods.json), so IAM is not enforced on DLP calls; the dlp permission catalog is committed for when they are.",
-   "permissions": 0,
-   "mapped_pct": null,
-   "floor": 0,
+   "catalog": [
+    "dlp"
+   ],
+   "permissions": 1997,
+   "mapped_pct": 72.7,
+   "floor": 72,
    "enforceable": false,
-   "strict_pct": null,
-   "strict_floor": 0,
-   "surface_methods": 0,
-   "surface_mapped": 0
+   "strict_pct": 16.1,
+   "strict_floor": 16,
+   "surface_methods": 150,
+   "surface_mapped": 109
   },
   {
    "cloud": "gcp",
@@ -942,7 +943,7 @@
    "mapped_pct": 83.7,
    "floor": 83,
    "enforceable": false,
-   "strict_pct": 15.7,
+   "strict_pct": 19.4,
    "strict_floor": 15,
    "surface_methods": 172,
    "surface_mapped": 144

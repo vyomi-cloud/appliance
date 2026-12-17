@@ -49,7 +49,7 @@ GCP (see the script header): Mapped % is measured over the service's request sur
 | Security Incident Response (`securityir`) | security-ir | 25 | 100.0 | 100 | yes |
 | AWS Backup (`backup`) | backup | 123 | 100.0 | 100 | yes |
 
-## GCP: 22/32 services enforceable, 1 without a catalog slice, 14201 catalog permissions
+## GCP: 22/32 services enforceable, 0 without a catalog slice, 16198 catalog permissions
 
 | Service | Catalog slice | Permissions | Mapped % | Floor | Methods mapped | Catalog reach % | Reach floor | Enforceable |
 |---|---|---:|---:|---:|---:|---:|---:|---|
@@ -71,7 +71,7 @@ GCP (see the script header): Mapped % is measured over the service's request sur
 | API Gateway (`apigateway`) | apigateway | 64 | 100.0 | 100 | 30/30 | 57.8 | 57 | yes |
 | Secret Manager (`security/secret-manager`) | secretmanager | 40 | 100.0 | 100 | 36/36 | 60.0 | 60 | yes |
 | Cloud KMS (`security/kms`) | cloudkms | 92 | 97.7 | 97 | 85/87 | 70.7 | 70 | yes |
-| IAM & Admin (`iam-admin`) | iam | 3053 | 88.2 | 88 | 127/144 | 20.5 | 20 | no |
+| IAM & Admin (`iam-admin`) | iam | 3053 | 88.2 | 88 | 127/144 | 20.8 | 20 | no |
 | Manage resources (`resource-manager`) | resourcemanager, orgpolicy | 884 | 92.8 | 92 | 128/138 | 7.2 | 7 | yes |
 | Infrastructure Manager (`infra-manager`) | config | 78 | 95.7 | 95 | 45/47 | 66.7 | 66 | yes |
 | Artifact Registry (`artifacts`) | artifactregistry | 78 | 94.2 | 94 | 65/69 | 80.8 | 80 | yes |
@@ -79,8 +79,8 @@ GCP (see the script header): Mapped % is measured over the service's request sur
 | Backup and DR (`backupdr`) | backupdr | 310 | 70.3 | 70 | 64/91 | 36.5 | 36 | no |
 | Cloud Build (`cloudbuild`) | cloudbuild | 158 | 93.0 | 93 | 53/57 | 60.1 | 60 | yes |
 | Binary Authorization (`security/binauthz`) | binaryauthorization | 38 | 100.0 | 100 | 21/21 | 55.3 | 55 | yes |
-| Sensitive Data Protection (`security/dlp`) | none: DLP API methods are not yet in the GCP request map (core/iam_catalog/gcp/_methods.json), so IAM is not enforced on DLP calls; the dlp permission catalog is committed for when they are. | 0 | - | 0 | - | - | 0 | no |
-| Security Command Center (`security/scc`) | securitycenter | 1080 | 83.7 | 83 | 144/172 | 15.7 | 15 | no |
+| Sensitive Data Protection (`security/dlp`) | dlp | 1997 | 72.7 | 72 | 109/150 | 16.1 | 16 | no |
+| Security Command Center (`security/scc`) | securitycenter | 1080 | 83.7 | 83 | 144/172 | 19.4 | 15 | no |
 | Security controls (`security/controls`) | accesscontextmanager, orgpolicy, binaryauthorization, iap, privateca | 308 | 83.3 | 83 | 90/108 | 28.6 | 28 | no |
 | Agent Platform (`vertex-ai`) | aiplatform | 924 | 87.1 | 87 | 1010/1159 | 50.1 | 50 | no |
 | Monitoring (`monitoring`) | monitoring | 94 | 100.0 | 100 | 56/56 | 59.6 | 59 | yes |
