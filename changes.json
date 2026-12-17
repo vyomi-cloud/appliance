@@ -1,19 +1,28 @@
 {
- "at": "2026-12-17T21:53:18+00:00",
+ "at": "2026-12-17T22:53:36+00:00",
  "baseline": false,
  "changes": [
   {
+   "cloud": "azure",
+   "service": "appconfiguration",
+   "kind": "spec-commit",
+   "key": "azure:appconfiguration:c3ac69fc97",
+   "title": "Azure appconfiguration: App Configuration - Allocation Name Updates (#49052)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/c3ac69fc9791f83f6a16e2adb6d4666d271883b0",
+   "actionable": false
+  },
+  {
    "cloud": "aws",
-   "service": "Amazon RDS, CloudWatch",
+   "service": "Amazon RDS, Aurora",
    "kind": "announcement",
-   "key": "feed:aws:46db142fd817",
-   "title": "Amazon RDS for Db2 now supports CloudWatch Database Insights",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-db2-cloudwatch-database-insights",
-   "detail": "Amazon Relational Database Service (Amazon RDS) for Db2 now supports Amazon CloudWatch Database Insights \u2013 Standard and Advanced modes. You can now monitor your RDS for Db2 instances in one view, with curated dashboards for database load, wait events, top SQL, and operating system metrics. This helps you find and fix performance problems faster. Standard mode provides the core performance monitoring you need to see database load and its main causes. Advanced mode adds features such as slow SQL query monitoring, which finds queries that run longer than a threshold you set, along with fleet-wide",
+   "key": "feed:aws:902637f391f3",
+   "title": "Announcing database cluster groups for Amazon Aurora PostgreSQL (Preview)",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/database-cluster-groups-aurora-postgresql-preview",
+   "detail": "Today, AWS announces the preview of database cluster groups for Amazon Aurora PostgreSQL, a new capability to manage multiple database clusters as a group, simplifying operations and scaling while preserving the flexibility and control of independent database clusters. With database cluster group, you can coordinate operations across related database clusters, including rolling minor version upgrades, maintenance, monitoring, and backups that restore them to a consistent point in time, making it easier to keep your database clusters up to date. As demand changes, you can add database clusters ",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out"
  ]
 }
