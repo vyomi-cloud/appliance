@@ -1,3 +1,12 @@
+### Upstream watch — 2026-12-17T17:53:38+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**1 change(s), 0 actionable.**
+- · `announcement` Amazon SES now helps identify auto-replies in event notifications ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-ses-adds-autoreply-event/))
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-17T16:53:09+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,14 +3007,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
-**0 change(s), 0 actionable.**
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-08T16:41:14+00:00
-
-Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**6 change(s), 0 actionable.**
-- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.create removed
-- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.delete removed
