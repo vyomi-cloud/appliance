@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-17T11:52:59+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (2): maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-17T10:53:03+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.delete removed
 - · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.get removed
 - · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.list removed
-- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.patch removed
-- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.undelete removed
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-08T11:40:59+00:00
-
-Tracking 4403 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**6 change(s), 6 actionable.**
