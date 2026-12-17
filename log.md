@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-17T18:53:11+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**2 change(s), 0 actionable.**
+- · `announcement` Amazon EC2 High Memory U7i instances now available in AWS Asia Pacific (Thailand) region ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/ec2-u7i-instances-thailand/))
+- · `announcement` [Launched] Generally Available: SqlClient | AI Skill for SDS to MDS migration and MDS to latest MDS ([link](https://azure.microsoft.com/updates?id=583435))
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-17T17:53:38+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2995,15 +3005,6 @@ Tracking 4403 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 ### Upstream watch — 2026-12-08T18:41:19+00:00
-
-Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**1 change(s), 0 actionable.**
-- · `announcement` Identity and Access Management: Change (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-08T17:41:25+00:00
 
 Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 

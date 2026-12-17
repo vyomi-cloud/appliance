@@ -1,15 +1,25 @@
 {
- "at": "2026-12-17T17:53:38+00:00",
+ "at": "2026-12-17T18:53:11+00:00",
  "baseline": false,
  "changes": [
   {
    "cloud": "aws",
-   "service": "Amazon SNS",
+   "service": "Amazon EC2",
    "kind": "announcement",
-   "key": "feed:aws:62bcecc46341",
-   "title": "Amazon SES now helps identify auto-replies in event notifications",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-ses-adds-autoreply-event/",
-   "detail": "Amazon Simple Email Service (SES) now helps you identify auto-replies, such as out-of-office messages through a new bounce subtype. Previously, SES reported an auto-reply the same way as a temporary delivery problem, which made it hard to know whether an email actually reached the recipient. The new bounce subtype AutoReply reported under the Transient bounce type can now be used to inform if an email is an auto reply. You can use this field as a signal to help you better understand which emails reached the recipient, and focus on the emails that actually failed to deliver. The subtype is incl",
+   "key": "feed:aws:47fda728cb30",
+   "title": "Amazon EC2 High Memory U7i instances now available in AWS Asia Pacific (Thailand) region",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/ec2-u7i-instances-thailand/",
+   "detail": "Amazon EC2 High Memory U7i-8TB instances (u7i-8tb.112xlarge) are now available in the AWS Asia Pacific (Thailand) region. U7i instances are part of the AWS 7th generation and are powered by custom fourth generation Intel Xeon Scalable processors (Sapphire Rapids). U7i-8TB instances offer 8 TiB of DDR5 memory, enabling customers to scale transaction processing throughput in a fast growing data environment. U7i-8TB instances provide 448 vCPUs, up to 100 Gbps of Amazon EBS bandwidth for faster data loading and backups, and 100 Gbps of network bandwidth with support for ENA Express. U7i instances ",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "Azure SQL",
+   "kind": "announcement",
+   "key": "feed:azure:2a2e80eedaf6",
+   "title": "[Launched] Generally Available: SqlClient | AI Skill for SDS to MDS migration and MDS to latest MDS",
+   "link": "https://azure.microsoft.com/updates?id=583435",
+   "detail": "A new agent skill for GitHub Copilot, Claude Code, Codex, and Cursor migrates .NET applications from System.Data.SqlClient to Microsoft.Data.SqlClient, or upgrades older Microsoft.Data.SqlClient versions. It builds a baseline, maps release-note changes to",
    "actionable": false
   }
  ],
