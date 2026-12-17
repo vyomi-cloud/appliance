@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-17T10:53:03+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (1): maven/com.google.cloud:google-cloud-firestore: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-17T09:53:08+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 Tracking 4403 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
 **6 change(s), 6 actionable.**
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.create
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.delete
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.get
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.list
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.patch
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.undelete
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-08T10:40:58+00:00
