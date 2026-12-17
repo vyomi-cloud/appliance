@@ -1,25 +1,31 @@
 {
- "at": "2026-12-17T18:53:11+00:00",
+ "at": "2026-12-17T19:53:19+00:00",
  "baseline": false,
  "changes": [
+  {
+   "cloud": "sdk",
+   "service": "go:github.com/aws/aws-sdk-go-v2/service/s3",
+   "kind": "release",
+   "key": "ver:go:github.com/aws/aws-sdk-go-v2/service/s3:v1.119.2",
+   "title": "go:github.com/aws/aws-sdk-go-v2/service/s3: v1.119.1 \u2192 v1.119.2",
+   "actionable": false
+  },
+  {
+   "cloud": "sdk",
+   "service": "cli:aws",
+   "kind": "release",
+   "key": "ver:cli:aws:2.44.3",
+   "title": "cli:aws: 2.44.2 \u2192 2.44.3",
+   "actionable": false
+  },
   {
    "cloud": "aws",
    "service": "Amazon EC2",
    "kind": "announcement",
-   "key": "feed:aws:47fda728cb30",
-   "title": "Amazon EC2 High Memory U7i instances now available in AWS Asia Pacific (Thailand) region",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/ec2-u7i-instances-thailand/",
-   "detail": "Amazon EC2 High Memory U7i-8TB instances (u7i-8tb.112xlarge) are now available in the AWS Asia Pacific (Thailand) region. U7i instances are part of the AWS 7th generation and are powered by custom fourth generation Intel Xeon Scalable processors (Sapphire Rapids). U7i-8TB instances offer 8 TiB of DDR5 memory, enabling customers to scale transaction processing throughput in a fast growing data environment. U7i-8TB instances provide 448 vCPUs, up to 100 Gbps of Amazon EBS bandwidth for faster data loading and backups, and 100 Gbps of network bandwidth with support for ENA Express. U7i instances ",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "Azure SQL",
-   "kind": "announcement",
-   "key": "feed:azure:2a2e80eedaf6",
-   "title": "[Launched] Generally Available: SqlClient | AI Skill for SDS to MDS migration and MDS to latest MDS",
-   "link": "https://azure.microsoft.com/updates?id=583435",
-   "detail": "A new agent skill for GitHub Copilot, Claude Code, Codex, and Cursor migrates .NET applications from System.Data.SqlClient to Microsoft.Data.SqlClient, or upgrades older Microsoft.Data.SqlClient versions. It builds a baseline, maps release-note changes to",
+   "key": "feed:aws:9edced08b747",
+   "title": "Amazon EVS now supports i7ie.metal-24xl instances and introduces the Amazon EVS Sizer",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-evs-i7ie-metal-24xl-sizer/",
+   "detail": "Today, we're announcing that Amazon Elastic VMware Service (Amazon EVS) now supports the i7ie.metal-24xl Amazon Elastic Compute Cloud (Amazon EC2) bare metal instance type. We're also launching the Amazon EVS Sizer, a new tool that helps you plan your Amazon EVS host and storage needs based on your existing VMware footprint. Amazon EC2 i7ie instances are powered by 5th generation Intel Xeon Scalable processors. Each i7ie.metal-24xl host offers 96 vCPUs, 768 GiB of memory and 60 TB of local NVMe storage for vSAN, giving you a new VMware Cloud Foundation (VCF) 9.x cluster option for storage-heav",
    "actionable": false
   }
  ],
