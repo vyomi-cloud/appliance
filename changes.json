@@ -1,27 +1,6 @@
 {
- "at": "2026-12-17T07:53:01+00:00",
+ "at": "2026-12-17T08:53:09+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "azure",
-   "service": "web",
-   "kind": "spec-commit",
-   "key": "azure:web:f986471ee1",
-   "title": "Azure web: [Microsoft.Web] Fix C# client.tsp naming and compatibility for AppService 1.6.0 (#48846)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/f986471ee1c7b90b4a0f894b6f721e78b693fb0b",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "eventgrid",
-   "kind": "spec-commit",
-   "key": "azure:eventgrid:cb7e9e2543",
-   "title": "Azure eventgrid: [EventGrid] Add C# clientName customizations for namespace autoscale and IP address types (#48977)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/cb7e9e25430e279b3c5fae808ebfccae8e41ca94",
-   "actionable": false
-  }
- ],
- "errors": [
-  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
- ]
+ "changes": [],
+ "errors": []
 }
