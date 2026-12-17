@@ -1,3 +1,12 @@
+### Upstream watch — 2026-12-17T12:53:07+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**1 change(s), 0 actionable.**
+- · `release` go:cloud.google.com/go/storage: v1.71.1 → v1.72.0
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-17T11:52:59+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3007,3 @@ Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 **0 change(s), 0 actionable.**
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-08T12:40:59+00:00
-
-Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**6 change(s), 0 actionable.**
-- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.create removed
-- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.delete removed
-- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.get removed
-- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.list removed
