@@ -1,15 +1,8 @@
 {
- "at": "2026-12-17T12:53:07+00:00",
+ "at": "2026-12-17T13:53:11+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "sdk",
-   "service": "go:cloud.google.com/go/storage",
-   "kind": "release",
-   "key": "ver:go:cloud.google.com/go/storage:v1.72.0",
-   "title": "go:cloud.google.com/go/storage: v1.71.1 \u2192 v1.72.0",
-   "actionable": false
-  }
- ],
- "errors": []
+ "changes": [],
+ "errors": [
+  "maven/com.azure:azure-storage-blob: The read operation timed out"
+ ]
 }
