@@ -1,3 +1,12 @@
+### Upstream watch — 2026-12-17T06:52:57+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**1 change(s), 0 actionable.**
+- · `release` pypi:google-cloud-storage: 3.18.1 → 3.18.2
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-17T05:52:52+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,12 +3007,3 @@ Tracking 4388 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.backups.restore removed
 - 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.operations.cancel removed
 - 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.operations.get removed
-- 🔧 `operation-removed` GCP secretmanager/v1: operation secretmanager.projects.locations.operations.list removed
-- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.create removed
-- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.delete removed
-- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.get removed
-- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.list removed
-- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.patch removed
-- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.undelete removed
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.

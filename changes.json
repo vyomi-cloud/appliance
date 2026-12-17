@@ -1,14 +1,13 @@
 {
- "at": "2026-12-17T05:52:52+00:00",
+ "at": "2026-12-17T06:52:57+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "azure",
-   "service": "network",
-   "kind": "spec-commit",
-   "key": "azure:network:2dac1eeed1",
-   "title": "Azure network: Scope NSP CloudError suppression to its operations interface (#49092)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/2dac1eeed15b09e8d0f91c8cf6fbbf1b9959aac3",
+   "cloud": "sdk",
+   "service": "pypi:google-cloud-storage",
+   "kind": "release",
+   "key": "ver:pypi:google-cloud-storage:3.18.2",
+   "title": "pypi:google-cloud-storage: 3.18.1 \u2192 3.18.2",
    "actionable": false
   }
  ],
