@@ -49,7 +49,7 @@ GCP (see the script header): Mapped % is measured over the service's request sur
 | Security Incident Response (`securityir`) | security-ir | 25 | 100.0 | 100 | yes |
 | AWS Backup (`backup`) | backup | 123 | 100.0 | 100 | yes |
 
-## GCP: 22/32 services enforceable, 0 without a catalog slice, 16198 catalog permissions
+## GCP: 22/32 services enforceable, 1 without a catalog slice, 14201 catalog permissions
 
 | Service | Catalog slice | Permissions | Mapped % | Floor | Methods mapped | Catalog reach % | Reach floor | Enforceable |
 |---|---|---:|---:|---:|---:|---:|---:|---|
@@ -79,7 +79,7 @@ GCP (see the script header): Mapped % is measured over the service's request sur
 | Backup and DR (`backupdr`) | backupdr | 310 | 70.3 | 70 | 64/91 | 36.5 | 36 | no |
 | Cloud Build (`cloudbuild`) | cloudbuild | 158 | 93.0 | 93 | 53/57 | 60.1 | 60 | yes |
 | Binary Authorization (`security/binauthz`) | binaryauthorization | 38 | 100.0 | 100 | 21/21 | 55.3 | 55 | yes |
-| Sensitive Data Protection (`security/dlp`) | dlp | 1997 | 0.0 | 0 | 0/0 | 14.1 | 14 | no |
+| Sensitive Data Protection (`security/dlp`) | none: DLP API methods are not yet in the GCP request map (core/iam_catalog/gcp/_methods.json), so IAM is not enforced on DLP calls; the dlp permission catalog is committed for when they are. | 0 | - | 0 | - | - | 0 | no |
 | Security Command Center (`security/scc`) | securitycenter | 1080 | 83.7 | 83 | 144/172 | 15.7 | 15 | no |
 | Security controls (`security/controls`) | accesscontextmanager, orgpolicy, binaryauthorization, iap, privateca | 308 | 83.3 | 83 | 90/108 | 28.6 | 28 | no |
 | Agent Platform (`vertex-ai`) | aiplatform | 924 | 87.1 | 87 | 1010/1159 | 50.1 | 50 | no |

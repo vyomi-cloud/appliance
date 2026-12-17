@@ -582,14 +582,9 @@
     "strict_floor": 66
    },
    "security/dlp": {
-    "catalog": [
-     "dlp"
-    ],
-    "apis": [
-     "dlp"
-    ],
-    "floor": 0,
-    "strict_floor": 14
+    "catalog": "none",
+    "reason": "DLP API methods are not yet in the GCP request map (core/iam_catalog/gcp/_methods.json), so IAM is not enforced on DLP calls; the dlp permission catalog is committed for when they are.",
+    "floor": 0
    },
    "security/controls": {
     "catalog": [

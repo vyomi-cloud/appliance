@@ -11,8 +11,8 @@
   "gcp": {
    "services": 32,
    "enforceable": 22,
-   "catalog_none": 0,
-   "permissions": 16198
+   "catalog_none": 1,
+   "permissions": 14201
   },
   "azure": {
    "services": 35,
@@ -920,15 +920,14 @@
    "cloud": "gcp",
    "id": "security/dlp",
    "title": "Sensitive Data Protection",
-   "catalog": [
-    "dlp"
-   ],
-   "permissions": 1997,
-   "mapped_pct": 0.0,
+   "catalog": "none",
+   "reason": "DLP API methods are not yet in the GCP request map (core/iam_catalog/gcp/_methods.json), so IAM is not enforced on DLP calls; the dlp permission catalog is committed for when they are.",
+   "permissions": 0,
+   "mapped_pct": null,
    "floor": 0,
    "enforceable": false,
-   "strict_pct": 14.1,
-   "strict_floor": 14,
+   "strict_pct": null,
+   "strict_floor": 0,
    "surface_methods": 0,
    "surface_mapped": 0
   },
