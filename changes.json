@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T00:52:49+00:00",
+ "at": "2026-12-17T01:52:48+00:00",
  "baseline": false,
  "changes": [
   {
@@ -13,26 +13,17 @@
   },
   {
    "cloud": "aws",
-   "service": "Identity and Access Management",
+   "service": "AWS KMS, Amazon RDS",
    "kind": "announcement",
-   "key": "feed:aws:4747daacac2f",
-   "title": "AWS Identity and Access Management launches Cross Organization Delegation and Access",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-iam-crossorgdelegationaccess/",
-   "detail": "AWS Partners, Managed Service Providers (MSPs), and central IT teams can now use Cross Organization Delegation and Access (CODA), a new feature of AWS Identity and Access Management, to securely manage multiple customer AWS accounts at scale. Previously, providers had to manually set up IAM roles in each account. With CODA, they request access once, and customers approve what they share and for how long. CODA enables the day-to-day work after setup, like monitoring, security, patching and incident response, across every account a provider manages. A service provider requests access to an accou",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:5e0a5463981e",
-   "title": "Google Kubernetes Engine: Feature (December 16, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_16_2026",
-   "detail": "Agent Identity for GKE is now generally available. New clusters require version 1.37.3-gke.1094000 or later in the Rapid channel, or 1.37.2-gke.1803000 or later in the Regular and Extended channels. Agent identities give each AI agent workload its own identity, with automatically rotated X.509 certificates and certificate-bound access and ID tokens. For more information, see About Agent Identity for GKE . ID tokens that agents get from the GKE metadata server can use the full format, which includes claims about the requesting workload, such as the project ID, the Pod name, and the Pod UID. Goo",
+   "key": "feed:aws:844e33656ba4",
+   "title": "Amazon RDS simplifies encryption changes and cross-account snapshot restores",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-simplifies-encryption-changes-cross-account-snapshot-restores/",
+   "detail": "Amazon RDS now supports encrypting an unencrypted DB instance, or changing the AWS KMS key of an encrypted one, when you restore from a DB snapshot, restore to a point in time, or create a read replica. Separately, you can now restore a DB instance directly from an encrypted DB snapshot that another AWS account shared with you. Previously, you could turn on storage encryption only when you created a DB instance, so changing it meant taking a snapshot, copying the snapshot with a new key, and restoring the copy. Now you pass KmsKeyId to RestoreDBInstanceFromDBSnapshot, RestoreDBInstanceToPointI",
    "actionable": false
   }
  ],
  "errors": [
+  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
   "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
  ]
 }
