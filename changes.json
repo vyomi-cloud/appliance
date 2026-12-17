@@ -1,180 +1,19 @@
 {
- "at": "2026-12-17T20:53:17+00:00",
+ "at": "2026-12-17T21:53:18+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "azure",
-   "service": "compute",
-   "kind": "spec-commit",
-   "key": "azure:compute:07dc4c52e6",
-   "title": "Azure compute: CRS add stable 2026-12-05 API version - Spot priority property, promote compute placement scores API to stable (#48617)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/07dc4c52e66a1fea817e2a96a0f3281eab8f7d12",
-   "actionable": true
-  },
-  {
-   "cloud": "sdk",
-   "service": "pypi:boto3",
-   "kind": "release",
-   "key": "ver:pypi:boto3:1.45.3",
-   "title": "pypi:boto3: 1.45.2 \u2192 1.45.3",
-   "actionable": false
-  },
-  {
-   "cloud": "sdk",
-   "service": "pypi:botocore",
-   "kind": "release",
-   "key": "ver:pypi:botocore:1.45.3",
-   "title": "pypi:botocore: 1.45.2 \u2192 1.45.3",
-   "actionable": false
-  },
-  {
-   "cloud": "sdk",
-   "service": "go:github.com/aws/aws-sdk-go-v2/service/dynamodb",
-   "kind": "release",
-   "key": "ver:go:github.com/aws/aws-sdk-go-v2/service/dynamodb:v1.76.2",
-   "title": "go:github.com/aws/aws-sdk-go-v2/service/dynamodb: v1.76.1 \u2192 v1.76.2",
-   "actionable": false
-  },
-  {
-   "cloud": "sdk",
-   "service": "go:github.com/aws/aws-sdk-go-v2/service/sqs",
-   "kind": "release",
-   "key": "ver:go:github.com/aws/aws-sdk-go-v2/service/sqs:v1.55.2",
-   "title": "go:github.com/aws/aws-sdk-go-v2/service/sqs: v1.55.1 \u2192 v1.55.2",
-   "actionable": false
-  },
-  {
    "cloud": "aws",
-   "service": "AWS Lambda",
+   "service": "Amazon RDS, CloudWatch",
    "kind": "announcement",
-   "key": "feed:aws:b0354065465c",
-   "title": "AWS Lambda now supports layers with tag-based access control for all layer versions",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-lambda-layers-resource-tags-abac/",
-   "detail": "AWS Lambda now supports layers as an AWS resource. A layer is the parent of its layer versions. Platform and security teams can create, view, update, and delete a layer, tag the layer, and use IAM policies, including attribute-based access control (ABAC), to manage permissions for the layer and its layer versions. Previously, layer versions existed as standalone resources in a shared namespace, and you had to manage each layer version individually. Layer versions also didn't support tags or tag-based policies. Now you can manage layer versions within a layer, and you can share or delete a laye",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:a65863ce1ebf",
-   "title": "Google Kubernetes Engine: Change (December 16, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_16_2026",
-   "detail": "(2026-R54) Version updates GKE cluster versions have been updated. New versions available for upgrades and new clusters. The following versions are now available for new GKE clusters, and for manual control plane upgrades and node upgrades for existing clusters. For more information about versioning and upgrades, see GKE versioning and support and About GKE cluster upgrades .",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:f592144609f9",
-   "title": "Google Kubernetes Engine: Rapid channel (December 16, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_16_2026",
-   "detail": "Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. The following versions are now available in the Rapid channel: 1.34.13-gke.1419000 1.35.12-gke.1052000 1.36.8-gke.1088000 1.37.4-gke.1117000 Alpha version 1.38.0-gke.6318000+preview is now available for GKE alpha clusters in the Rapid channel. Alpha version 1.38.0-gke.5695000+preview is no longer available in the Rapid channel.",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:6ad6d97e9ed6",
-   "title": "Google Kubernetes Engine: Regular channel (December 16, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_16_2026",
-   "detail": "Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. The following versions are now available in the Regular channel: 1.34.13-gke.1260000 1.35.11-gke.1059000 1.36.6-gke.1403000 1.37.3-gke.1094000",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:cfd9d920f5cb",
-   "title": "Google Kubernetes Engine: Stable channel (December 16, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_16_2026",
-   "detail": "Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. There are no new releases in the Stable channel.",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:f3a1797adb05",
-   "title": "Google Kubernetes Engine: Extended channel (December 16, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_16_2026",
-   "detail": "Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. The following versions are now available in the Extended channel: 1.32.13-gke.3519000 1.33.13-gke.2792000",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "lifecycle",
-   "key": "feed:gcp:a3c54fd3ba63",
-   "title": "Google Kubernetes Engine: No channel (deprecated) (December 16, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_16_2026",
-   "detail": "Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. The following versions are now available: 1.34.13-gke.1419000 1.35.12-gke.1052000 1.36.8-gke.1088000 1.37.4-gke.1117000 The following node versions are now available: 1.32.13-gke.3519000 1.33.13-gke.2792000 1.34.13-gke.1419000 1.35.12-gke.1052000 1.36.8-gke.1088000 1.37.4-gke.1117000",
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:a06dac371baa",
-   "title": "Google Kubernetes Engine: Security (December 16, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_16_2026",
-   "detail": "(2026-R54) Security updates This release includes new GKE versions that use updated Container-Optimized OS images. These updated images are cumulative, incorporating security fixes from all Container-Optimized OS versions released since the previous GKE release. To identify the specific vulnerabilities that were resolved in each updated Container-Optimized OS image, see the Security release notes for that image. The following table includes links to the release notes for each updated Container-Optimized OS image: GKE version Container-Optimized OS version Details 1.32.13-gke.3519000 cos-121-18",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:9d2a524f6ba9",
-   "title": "Google Kubernetes Engine: Change (December 16, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_16_2026",
-   "detail": "(2026-R54) Version updates Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. There are no new releases in the Stable channel.",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:b93d7d3526ee",
-   "title": "Google Kubernetes Engine: Change (December 16, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_16_2026",
-   "detail": "(2026-R54) Version updates Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. The following versions are now available in the Regular channel: 1.34.13-gke.1260000 1.35.11-gke.1059000 1.36.6-gke.1403000 1.37.3-gke.1094000",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:d95e6755b475",
-   "title": "Google Kubernetes Engine: Change (December 16, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_16_2026",
-   "detail": "(2026-R54) Version updates Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. The following versions are now available in the Rapid channel: 1.34.13-gke.1419000 1.35.12-gke.1052000 1.36.8-gke.1088000 1.37.4-gke.1117000 Alpha version 1.38.0-gke.6318000+preview is now available for GKE alpha clusters in the Rapid channel. Alpha version 1.38.0-gke.5695000+preview is no longer available in the Rapid channel.",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:80fda0e1af4f",
-   "title": "Google Kubernetes Engine: Change (December 16, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_16_2026",
-   "detail": "(2026-R54) Version updates Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. The following versions are now available: 1.34.13-gke.1419000 1.35.12-gke.1052000 1.36.8-gke.1088000 1.37.4-gke.1117000 The following node versions are now available: 1.32.13-gke.3519000 1.33.13-gke.2792000 1.34.13-gke.1419000 1.35.12-gke.1052000 1.36.8-gke.1088000 1.37.4-gke.1117000",
-   "actionable": false
-  },
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:4d4f1822968e",
-   "title": "Google Kubernetes Engine: Change (December 16, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_16_2026",
-   "detail": "(2026-R54) Version updates Note : Your clusters might not have these versions available. Rollouts are already in progress when we publish the release notes, and can take multiple days to complete across all Google Cloud zones. The following versions are now available in the Extended channel: 1.32.13-gke.3519000 1.33.13-gke.2792000",
+   "key": "feed:aws:46db142fd817",
+   "title": "Amazon RDS for Db2 now supports CloudWatch Database Insights",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-db2-cloudwatch-database-insights",
+   "detail": "Amazon Relational Database Service (Amazon RDS) for Db2 now supports Amazon CloudWatch Database Insights \u2013 Standard and Advanced modes. You can now monitor your RDS for Db2 instances in one view, with curated dashboards for database load, wait events, top SQL, and operating system metrics. This helps you find and fix performance problems faster. Standard mode provides the core performance monitoring you need to see database load and its main causes. Advanced mode adds features such as slow SQL query monitoring, which finds queries that run longer than a threshold you set, along with fleet-wide",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/com.azure:azure-cosmos: The read operation timed out"
+  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
  ]
 }
