@@ -1,26 +1,6 @@
 {
- "at": "2026-12-17T03:52:54+00:00",
+ "at": "2026-12-17T04:52:51+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "azure",
-   "service": "apimanagement",
-   "kind": "spec-commit",
-   "key": "azure:apimanagement:60432dfd80",
-   "title": "Azure apimanagement: [AIGateway] Add C# client customizations in client.tsp (#48812)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/60432dfd80b8dcee0c2a64c294572e66fa77e445",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "AWS Lambda, CloudWatch Logs, CloudWatch, Kinesis",
-   "kind": "announcement",
-   "key": "feed:aws:6fdf4bfbf811",
-   "title": "Amazon CloudWatch Logs subscription filters now support OpenTelemetry Protocol delivery",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/cloudwatch-logs-otlp-delivery/",
-   "detail": "Amazon CloudWatch Logs subscription filters can now deliver logs and traces directly to OpenTelemetry Protocol (OTLP) endpoints over HTTP. Subscription filters give you near real-time delivery of log and trace events from CloudWatch to destinations such as Amazon Kinesis Data Streams, Amazon Data Firehose, and AWS Lambda. Teams that standardize on OpenTelemetry send telemetry to their chosen backend over OTLP. Getting CloudWatch data into these tools meant building and operating custom solutions, or converting streamed data to OTLP using an OpenTelemetry Collector. Now you can point a subscrip",
-   "actionable": false
-  }
- ],
+ "changes": [],
  "errors": []
 }
