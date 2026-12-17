@@ -1,3 +1,16 @@
+### Upstream watch — 2026-12-17T00:52:49+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**3 change(s), 0 actionable.**
+- · `announcement` AWS Identity and Access Management launches Cross Organization Delegation and Access ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-iam-crossorgdelegationaccess/))
+- · `spec-commit` Azure apimanagement: Suppress use-operation-decorator for legacy HEAD operations (#49064) ([link](https://github.com/Azure/azure-rest-api-specs/commit/0693fc2c54bc396265c477e0345f140af657c3d7))
+- · `announcement` Google Kubernetes Engine: Feature (December 16, 2026) ([link](https://docs.cloud.google.com/release-notes#December_16_2026))
+
+Sources that failed this run (1): maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-16T23:52:48+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,31 +3011,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 ### Upstream watch — 2026-12-08T06:40:50+00:00
 
 Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
-
-Sources that failed this run (1): maven/software.amazon.awssdk:sqs: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-08T05:40:56+00:00
-
-Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
-
-Sources that failed this run (3): maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-08T04:40:48+00:00
-
-Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**7 change(s), 0 actionable.**
-- · `announcement` AWS Free Tier adds new ways to earn credits with AWS Amplify and Amazon DynamoDB ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/free-tier-credits-amplify-dynamodb/))
-- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.create removed
-- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.delete removed
-- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.get removed
-- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.list removed
-- · `operation-removed` GCP iam/v1: operation iam.locations.workforcePools.installedApps.patch removed

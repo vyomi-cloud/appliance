@@ -2,30 +2,15 @@
 
 Hourly diff of the real clouds for the services Vyomi simulates. Actionable changes are filed as [`upstream-drift` issues](https://github.com/vyomi-cloud/appliance/issues?q=label%3Aupstream-drift) and worked by the conformance agent. Every run: [log.md](log.md).
 
-### Upstream watch — 2026-12-16T23:52:48+00:00
+### Upstream watch — 2026-12-17T00:52:49+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
-**18 change(s), 0 actionable.**
-- · `announcement` Amazon Aurora DSQL now supports savepoints ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-savepoints/))
-- · `announcement` Amazon ElastiCache now supports Valkey 9.2 ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-elasticache-valkey-9-2/))
-- · `spec-commit` Azure apimanagement: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure app: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure appconfiguration: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure authorization: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure cognitiveservices: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure cosmos-db: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure dns: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure eventgrid: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure keyvault: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure monitor: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure network: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure operationalinsights: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure resources: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure sql: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure storage: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure web: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
+**3 change(s), 0 actionable.**
+- · `announcement` AWS Identity and Access Management launches Cross Organization Delegation and Access ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-iam-crossorgdelegationaccess/))
+- · `spec-commit` Azure apimanagement: Suppress use-operation-decorator for legacy HEAD operations (#49064) ([link](https://github.com/Azure/azure-rest-api-specs/commit/0693fc2c54bc396265c477e0345f140af657c3d7))
+- · `announcement` Google Kubernetes Engine: Feature (December 16, 2026) ([link](https://docs.cloud.google.com/release-notes#December_16_2026))
 
-Sources that failed this run (1): maven/software.amazon.awssdk:s3: The read operation timed out
+Sources that failed this run (1): maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
