@@ -1,28 +1,39 @@
 {
- "at": "2026-12-17T22:53:36+00:00",
+ "at": "2026-12-17T23:53:50+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "azure",
-   "service": "appconfiguration",
-   "kind": "spec-commit",
-   "key": "azure:appconfiguration:c3ac69fc97",
-   "title": "Azure appconfiguration: App Configuration - Allocation Name Updates (#49052)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/c3ac69fc9791f83f6a16e2adb6d4666d271883b0",
+   "cloud": "aws",
+   "service": "CloudWatch Logs, CloudWatch",
+   "kind": "announcement",
+   "key": "feed:aws:bb9e3f3f9b3a",
+   "title": "Amazon CloudWatch now supports AWS Config configuration items",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/cloudwatch-aws-config-items/",
+   "detail": "Amazon CloudWatch now supports ingestion of AWS Config configuration items (CIs), so you can analyze changes to AWS resource configurations alongside operational telemetry in CloudWatch and Amazon CloudWatch Omni . AWS Config records a CI each time a resource changes, giving security, compliance, and operations teams a complete history of how resources are configured. AWS Config delivers CIs to a CloudWatch Logs log group after it records the change, so you can query changes with CloudWatch Omni, Logs Insights, or set up alarms on specific changes, such as an opened security group rule. In Clo",
    "actionable": false
   },
   {
    "cloud": "aws",
-   "service": "Amazon RDS, Aurora",
+   "service": "Amazon S3, CloudWatch Logs, CloudWatch",
    "kind": "announcement",
-   "key": "feed:aws:902637f391f3",
-   "title": "Announcing database cluster groups for Amazon Aurora PostgreSQL (Preview)",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/database-cluster-groups-aurora-postgresql-preview",
-   "detail": "Today, AWS announces the preview of database cluster groups for Amazon Aurora PostgreSQL, a new capability to manage multiple database clusters as a group, simplifying operations and scaling while preserving the flexibility and control of independent database clusters. With database cluster group, you can coordinate operations across related database clusters, including rolling minor version upgrades, maintenance, monitoring, and backups that restore them to a consistent point in time, making it easier to keep your database clusters up to date. As demand changes, you can add database clusters ",
+   "key": "feed:aws:2a35e2c9f5fe",
+   "title": "Amazon S3 server access logs now support field selection through Amazon CloudWatch",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-s3-server-access-logs-field-selection-cloudwatch",
+   "detail": "Amazon S3 server access logs delivered through Amazon CloudWatch Logs let you choose which logging fields to include. Leave out the fields you don't need to reduce the size of your logs and the cost of storing and ingesting them. Keep only the details that matter for security, auditing, or cost analysis. Field selection for S3 server access logs through Amazon CloudWatch is rolling out to all AWS Regions over the next few weeks. To learn more, visit the server access logging section of the Amazon S3 User Guide .",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Amazon EC2",
+   "kind": "announcement",
+   "key": "feed:aws:39846c1b283c",
+   "title": "Amazon EC2 C9g, C9gd, M9g, and M9gd instances are now available in AWS Asia Pacific (Mumbai) region",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/ec2-c9g-m9g-instances-aws-asia-pacific-mumbai/",
+   "detail": "Starting today, Amazon Elastic Compute Cloud (Amazon EC2) C9g, C9gd, M9g, and M9gd instances are available in the AWS Asia Pacific (Mumbai) region. These instances are powered by AWS Graviton5 processors, the fifth generation of custom-designed CPUs, which deliver the best price performance for a broad range of workloads running on Amazon EC2. C9g and C9gd instances and M9g and M9gd instances deliver up to 25% better compute performance than AWS Graviton4-based C8g, C8gd, M8g, and M8gd instances. They are up to 30% faster for databases, up to 35% faster for web applications, and up to 35% fast",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out"
+  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
  ]
 }

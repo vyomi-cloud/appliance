@@ -1,3 +1,16 @@
+### Upstream watch — 2026-12-17T23:53:50+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**3 change(s), 0 actionable.**
+- · `announcement` Amazon CloudWatch now supports AWS Config configuration items ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/cloudwatch-aws-config-items/))
+- · `announcement` Amazon EC2 C9g, C9gd, M9g, and M9gd instances are now available in AWS Asia Pacific (Mumbai) region ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/ec2-c9g-m9g-instances-aws-asia-pacific-mumbai/))
+- · `announcement` Amazon S3 server access logs now support field selection through Amazon CloudWatch ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-s3-server-access-logs-field-selection-cloudwatch))
+
+Sources that failed this run (1): maven/com.azure:azure-data-appconfiguration: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-17T22:53:36+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,15 +3011,3 @@ Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 
 **3 change(s), 0 actionable.**
 - · `announcement` Amazon Aurora DSQL previews always-online upgrade to MVR 2026.1 ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-major-version-upgrades-preview/))
-- · `announcement` Amazon RDS for Oracle now supports October 2026 Release Update and Supplemental Patch Bundle ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/rds-oracle-oct-2026-ru-spb/))
-- · `announcement` Amazon S3 Tables now support up to 100,000 tables per table bucket ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/s3-tables-100k-per-bucket/))
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-08T23:41:14+00:00
-
-Tracking 4397 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
