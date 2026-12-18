@@ -1,20 +1,6 @@
 {
- "at": "2026-12-18T13:53:39+00:00",
+ "at": "2026-12-18T14:53:59+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "gcp",
-   "service": "Compute Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:f933bdee5993",
-   "title": "Compute Engine: Feature (December 18, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_18_2026",
-   "detail": "Preview : Before you create Flex-start virtual machine (VM) instances, you can view real-time resource availability and estimated wait durations across supported GPU machine types and locations. This information helps you choose a machine configuration and location with shorter wait times. For more information, see View resource availability .",
-   "actionable": false
-  }
- ],
- "errors": [
-  "maven/software.amazon.awssdk:sqs: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
- ]
+ "changes": [],
+ "errors": []
 }
