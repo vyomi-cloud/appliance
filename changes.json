@@ -1,53 +1,10 @@
 {
- "at": "2026-12-18T20:54:03+00:00",
+ "at": "2026-12-18T21:53:45+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "sdk",
-   "service": "pypi:boto3",
-   "kind": "release",
-   "key": "ver:pypi:boto3:1.45.4",
-   "title": "pypi:boto3: 1.45.3 \u2192 1.45.4",
-   "actionable": false
-  },
-  {
-   "cloud": "sdk",
-   "service": "pypi:botocore",
-   "kind": "release",
-   "key": "ver:pypi:botocore:1.45.4",
-   "title": "pypi:botocore: 1.45.3 \u2192 1.45.4",
-   "actionable": false
-  },
-  {
-   "cloud": "sdk",
-   "service": "cli:aws",
-   "kind": "release",
-   "key": "ver:cli:aws:2.44.4",
-   "title": "cli:aws: 2.44.3 \u2192 2.44.4",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "Amazon EC2",
-   "kind": "announcement",
-   "key": "feed:aws:6af9e066d840",
-   "title": "Amazon EC2 G7 instances now available in AWS GovCloud (US-West) Region",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-g7-govcloud-west/",
-   "detail": "Amazon Elastic Compute Cloud (Amazon EC2) G7 instances powered by NVIDIA RTX PRO 4500 Blackwell Server Edition GPUs are now available in AWS GovCloud (US-West) Region. G7 instances deliver up to 4.6x AI inference performance and up to 2.1 graphics performance compared to G6 instances. G7 instances also deliver faster performance for GPU-accelerated data analytics workloads. Customers can use G7 instances for deploying AI models for language translation, video and image analysis, speech recognition and recommender systems. They also accelerate graphics workloads such as creating and rendering r",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "Amazon EC2",
-   "kind": "announcement",
-   "key": "feed:aws:1a6991d876bc",
-   "title": "Amazon EC2 G7 instances now available in additional Regions",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-g7-additional-regions/",
-   "detail": "Amazon Elastic Compute Cloud (Amazon EC2) G7 instances powered by NVIDIA RTX PRO 4500 Blackwell Server Edition GPUs are now available in AWS Israel (Tel Aviv), Asia Pacific (Seoul, Tokyo) and Canada (Central) Regions. G7 instances deliver up to 4.6x AI inference performance and up to 2.1 graphics performance compared to G6 instances. Customers can use G7 instances for deploying AI models for language translation, video and image analysis, speech recognition and recommender systems. They also accelerate graphics workloads such as creating and rendering real-time, cinematic-quality graphics and ",
-   "actionable": false
-  }
- ],
+ "changes": [],
  "errors": [
-  "maven/software.amazon.awssdk:sqs: The read operation timed out"
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
  ]
 }

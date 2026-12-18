@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-18T21:53:45+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (3): maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-18T20:54:03+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,18 +3008,3 @@ Tracking 4412 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 
 **22 change(s), 14 actionable.**
 - 🔧 `operation-added` AWS ec2: new operation DisableAwsOrganizationsFeature
-- 🔧 `operation-added` AWS ec2: new operation DisableAwsOrganizationsManagement
-- 🔧 `operation-added` AWS ec2: new operation EnableAwsOrganizationsFeature
-- 🔧 `operation-added` AWS ec2: new operation EnableAwsOrganizationsManagement
-- 🔧 `operation-added` AWS ec2: new operation GetAwsOrganizationsFeatureState
-- 🔧 `operation-added` AWS lambda: new operation CreateLayer
-- 🔧 `operation-added` AWS lambda: new operation DeleteLayer
-- 🔧 `operation-added` AWS lambda: new operation GetLayer
-- 🔧 `operation-added` AWS lambda: new operation UpdateLayer
-- 🔧 `operation-changed` AWS lambda: operation ListLayers changed
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.start removed
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.stop removed
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed
-- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed
-- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.list removed
