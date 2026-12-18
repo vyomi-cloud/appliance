@@ -1,17 +1,8 @@
 {
- "at": "2026-12-18T03:53:28+00:00",
+ "at": "2026-12-18T04:53:45+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "sdk",
-   "service": "cli:gcloud",
-   "kind": "release",
-   "key": "ver:cli:gcloud:596.0.1",
-   "title": "cli:gcloud: 596.0.0 \u2192 596.0.1",
-   "actionable": false
-  }
- ],
+ "changes": [],
  "errors": [
-  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out"
+  "maven/com.azure:azure-storage-blob: The read operation timed out"
  ]
 }
