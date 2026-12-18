@@ -1,3 +1,14 @@
+### Upstream watch — 2026-12-18T22:54:06+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**1 change(s), 0 actionable.**
+- · `release` cli:aws: 2.44.4 → 2.44.5
+
+Sources that failed this run (3): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-18T21:53:45+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3009,3 @@ Tracking 4413 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `announcement` Google Kubernetes Engine: Security (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
 - · `announcement` Google Kubernetes Engine: Stable channel (December 08, 2026) ([link](https://docs.cloud.google.com/release-notes#December_08_2026))
 
-Sources that failed this run (4): pypi/boto3: <urlopen error _ssl.c:994: The handshake operation timed out>; maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out
-
-Filed 2 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-09T20:41:52+00:00
-
-Tracking 4412 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**22 change(s), 14 actionable.**
-- 🔧 `operation-added` AWS ec2: new operation DisableAwsOrganizationsFeature
