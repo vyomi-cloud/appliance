@@ -1,3 +1,14 @@
+### Upstream watch — 2026-12-18T13:53:39+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**1 change(s), 0 actionable.**
+- · `announcement` Compute Engine: Feature (December 18, 2026) ([link](https://docs.cloud.google.com/release-notes#December_18_2026))
+
+Sources that failed this run (2): maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-18T12:53:35+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3009,3 @@ Sources that failed this run (5): maven/software.amazon.awssdk:s3: The read oper
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 ### Upstream watch — 2026-12-09T16:41:45+00:00
-
-Tracking 4403 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**1 change(s), 0 actionable.**
-- · `announcement` Google Kubernetes Engine: Feature (December 09, 2026) ([link](https://docs.cloud.google.com/release-notes#December_09_2026))
-
-Sources that failed this run (2): maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out
-
