@@ -1,29 +1,17 @@
 {
- "at": "2026-12-18T02:53:18+00:00",
+ "at": "2026-12-18T03:53:28+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "azure",
-   "service": "cognitiveservices",
-   "kind": "spec-commit",
-   "key": "azure:cognitiveservices:afb74ace02",
-   "title": "Azure cognitiveservices: Add 2026-11-15-preview for Text and Conversation PII (#48373)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/afb74ace02d658da40c6f3271a9c9b7390a65de0",
-   "actionable": true
-  },
-  {
-   "cloud": "gcp",
-   "service": "Compute Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:4d2dcb8c87bf",
-   "title": "Compute Engine: Feature (December 17, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_17_2026",
-   "detail": "Generally available : You can add a customer-managed encryption key (CMEK) to an existing disk, standard snapshot, or archive snapshot that's protected by a Google-owned and managed key. Adding a CMEK to an existing resource doesn't require downtime. For more information, see Add CMEKs to resources that are protected by Google-owned and managed keys .",
+   "cloud": "sdk",
+   "service": "cli:gcloud",
+   "kind": "release",
+   "key": "ver:cli:gcloud:596.0.1",
+   "title": "cli:gcloud: 596.0.0 \u2192 596.0.1",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/com.azure:azure-storage-blob: The read operation timed out",
-  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
+  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out"
  ]
 }
