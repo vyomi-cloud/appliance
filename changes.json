@@ -1,358 +1,144 @@
 {
- "at": "2026-12-18T08:54:07+00:00",
+ "at": "2026-12-18T09:53:43+00:00",
  "baseline": false,
  "changes": [
   {
    "cloud": "azure",
    "service": "storage",
    "kind": "spec-commit",
-   "key": "azure:storage:8d26a90e00",
-   "title": "Azure storage: Enable `@azure-tools/typespec-azure-resource-manager/no-unsafe-patch-body-properties` linter rule (#49034)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/8d26a90e002e0d93d4f557a1affe5b70d9331458",
+   "key": "azure:storage:0d6fbf4528",
+   "title": "Azure storage: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9",
    "actionable": false
   },
   {
    "cloud": "azure",
    "service": "compute",
    "kind": "spec-commit",
-   "key": "azure:compute:8d26a90e00",
-   "title": "Azure compute: Enable `@azure-tools/typespec-azure-resource-manager/no-unsafe-patch-body-properties` linter rule (#49034)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/8d26a90e002e0d93d4f557a1affe5b70d9331458",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "compute",
-   "kind": "spec-commit",
-   "key": "azure:compute:9c68b8e6cd",
-   "title": "Azure compute: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-resource-path` linter rule (#49030)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9c68b8e6cd8aadc070d63e264301a6621f49e848",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "compute",
-   "kind": "spec-commit",
-   "key": "azure:compute:803383fab1",
-   "title": "Azure compute: Enable `@azure-tools/typespec-azure-core/no-localized-doc-links` linter rule (#49029)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/803383fab1b3ae9d1096a39295c8d809d532a479",
+   "key": "azure:compute:0d6fbf4528",
+   "title": "Azure compute: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9",
    "actionable": false
   },
   {
    "cloud": "azure",
    "service": "sql",
    "kind": "spec-commit",
-   "key": "azure:sql:8d26a90e00",
-   "title": "Azure sql: Enable `@azure-tools/typespec-azure-resource-manager/no-unsafe-patch-body-properties` linter rule (#49034)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/8d26a90e002e0d93d4f557a1affe5b70d9331458",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "sql",
-   "kind": "spec-commit",
-   "key": "azure:sql:803383fab1",
-   "title": "Azure sql: Enable `@azure-tools/typespec-azure-core/no-localized-doc-links` linter rule (#49029)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/803383fab1b3ae9d1096a39295c8d809d532a479",
+   "key": "azure:sql:0d6fbf4528",
+   "title": "Azure sql: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9",
    "actionable": false
   },
   {
    "cloud": "azure",
    "service": "web",
    "kind": "spec-commit",
-   "key": "azure:web:8d26a90e00",
-   "title": "Azure web: Enable `@azure-tools/typespec-azure-resource-manager/no-unsafe-patch-body-properties` linter rule (#49034)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/8d26a90e002e0d93d4f557a1affe5b70d9331458",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "web",
-   "kind": "spec-commit",
-   "key": "azure:web:9c68b8e6cd",
-   "title": "Azure web: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-resource-path` linter rule (#49030)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9c68b8e6cd8aadc070d63e264301a6621f49e848",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "web",
-   "kind": "spec-commit",
-   "key": "azure:web:3edf4c9a8b",
-   "title": "Azure web: Enable @azure-tools/typespec-azure-resource-manager/missing-error-response linter rule (#49031)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/3edf4c9a8ba1730ce1c9630169272d8b74845ebb",
+   "key": "azure:web:0d6fbf4528",
+   "title": "Azure web: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9",
    "actionable": false
   },
   {
    "cloud": "azure",
    "service": "apimanagement",
    "kind": "spec-commit",
-   "key": "azure:apimanagement:8d26a90e00",
-   "title": "Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/no-unsafe-patch-body-properties` linter rule (#49034)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/8d26a90e002e0d93d4f557a1affe5b70d9331458",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "apimanagement",
-   "kind": "spec-commit",
-   "key": "azure:apimanagement:9c68b8e6cd",
-   "title": "Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-resource-path` linter rule (#49030)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9c68b8e6cd8aadc070d63e264301a6621f49e848",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "apimanagement",
-   "kind": "spec-commit",
-   "key": "azure:apimanagement:3edf4c9a8b",
-   "title": "Azure apimanagement: Enable @azure-tools/typespec-azure-resource-manager/missing-error-response linter rule (#49031)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/3edf4c9a8ba1730ce1c9630169272d8b74845ebb",
+   "key": "azure:apimanagement:0d6fbf4528",
+   "title": "Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9",
    "actionable": false
   },
   {
    "cloud": "azure",
    "service": "keyvault",
    "kind": "spec-commit",
-   "key": "azure:keyvault:8d26a90e00",
-   "title": "Azure keyvault: Enable `@azure-tools/typespec-azure-resource-manager/no-unsafe-patch-body-properties` linter rule (#49034)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/8d26a90e002e0d93d4f557a1affe5b70d9331458",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "keyvault",
-   "kind": "spec-commit",
-   "key": "azure:keyvault:3edf4c9a8b",
-   "title": "Azure keyvault: Enable @azure-tools/typespec-azure-resource-manager/missing-error-response linter rule (#49031)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/3edf4c9a8ba1730ce1c9630169272d8b74845ebb",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "eventgrid",
-   "kind": "spec-commit",
-   "key": "azure:eventgrid:8d26a90e00",
-   "title": "Azure eventgrid: Enable `@azure-tools/typespec-azure-resource-manager/no-unsafe-patch-body-properties` linter rule (#49034)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/8d26a90e002e0d93d4f557a1affe5b70d9331458",
+   "key": "azure:keyvault:0d6fbf4528",
+   "title": "Azure keyvault: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9",
    "actionable": false
   },
   {
    "cloud": "azure",
    "service": "servicebus",
    "kind": "spec-commit",
-   "key": "azure:servicebus:8d26a90e00",
-   "title": "Azure servicebus: Enable `@azure-tools/typespec-azure-resource-manager/no-unsafe-patch-body-properties` linter rule (#49034)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/8d26a90e002e0d93d4f557a1affe5b70d9331458",
+   "key": "azure:servicebus:0d6fbf4528",
+   "title": "Azure servicebus: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9",
    "actionable": false
   },
   {
    "cloud": "azure",
    "service": "cosmos-db",
    "kind": "spec-commit",
-   "key": "azure:cosmos-db:8d26a90e00",
-   "title": "Azure cosmos-db: Enable `@azure-tools/typespec-azure-resource-manager/no-unsafe-patch-body-properties` linter rule (#49034)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/8d26a90e002e0d93d4f557a1affe5b70d9331458",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "cosmos-db",
-   "kind": "spec-commit",
-   "key": "azure:cosmos-db:9c68b8e6cd",
-   "title": "Azure cosmos-db: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-resource-path` linter rule (#49030)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9c68b8e6cd8aadc070d63e264301a6621f49e848",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "cosmos-db",
-   "kind": "spec-commit",
-   "key": "azure:cosmos-db:3edf4c9a8b",
-   "title": "Azure cosmos-db: Enable @azure-tools/typespec-azure-resource-manager/missing-error-response linter rule (#49031)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/3edf4c9a8ba1730ce1c9630169272d8b74845ebb",
+   "key": "azure:cosmos-db:0d6fbf4528",
+   "title": "Azure cosmos-db: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9",
    "actionable": false
   },
   {
    "cloud": "azure",
    "service": "network",
    "kind": "spec-commit",
-   "key": "azure:network:8d26a90e00",
-   "title": "Azure network: Enable `@azure-tools/typespec-azure-resource-manager/no-unsafe-patch-body-properties` linter rule (#49034)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/8d26a90e002e0d93d4f557a1affe5b70d9331458",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "network",
-   "kind": "spec-commit",
-   "key": "azure:network:9c68b8e6cd",
-   "title": "Azure network: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-resource-path` linter rule (#49030)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9c68b8e6cd8aadc070d63e264301a6621f49e848",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "network",
-   "kind": "spec-commit",
-   "key": "azure:network:803383fab1",
-   "title": "Azure network: Enable `@azure-tools/typespec-azure-core/no-localized-doc-links` linter rule (#49029)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/803383fab1b3ae9d1096a39295c8d809d532a479",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "network",
-   "kind": "spec-commit",
-   "key": "azure:network:ef6ed5aed3",
-   "title": "Azure network: Enable @azure-tools/typespec-azure-resource-manager/resource-envelope-schema linter rule (#49028)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/ef6ed5aed3ed8e4910d82e059dea64d86014c58d",
+   "key": "azure:network:0d6fbf4528",
+   "title": "Azure network: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9",
    "actionable": false
   },
   {
    "cloud": "azure",
    "service": "authorization",
    "kind": "spec-commit",
-   "key": "azure:authorization:8d26a90e00",
-   "title": "Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/no-unsafe-patch-body-properties` linter rule (#49034)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/8d26a90e002e0d93d4f557a1affe5b70d9331458",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "authorization",
-   "kind": "spec-commit",
-   "key": "azure:authorization:9c68b8e6cd",
-   "title": "Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-resource-path` linter rule (#49030)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9c68b8e6cd8aadc070d63e264301a6621f49e848",
+   "key": "azure:authorization:0d6fbf4528",
+   "title": "Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9",
    "actionable": false
   },
   {
    "cloud": "azure",
    "service": "resources",
    "kind": "spec-commit",
-   "key": "azure:resources:8d26a90e00",
-   "title": "Azure resources: Enable `@azure-tools/typespec-azure-resource-manager/no-unsafe-patch-body-properties` linter rule (#49034)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/8d26a90e002e0d93d4f557a1affe5b70d9331458",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "resources",
-   "kind": "spec-commit",
-   "key": "azure:resources:9c68b8e6cd",
-   "title": "Azure resources: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-resource-path` linter rule (#49030)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9c68b8e6cd8aadc070d63e264301a6621f49e848",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "resources",
-   "kind": "spec-commit",
-   "key": "azure:resources:ec73bf235a",
-   "title": "Azure resources: Enable `@azure-tools/typespec-azure-resource-manager/require-error-decorator` linter rule (#48833)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/ec73bf235a91e706c35b58ab1edb8554353eeb1c",
+   "key": "azure:resources:0d6fbf4528",
+   "title": "Azure resources: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9",
    "actionable": false
   },
   {
    "cloud": "azure",
    "service": "app",
    "kind": "spec-commit",
-   "key": "azure:app:8d26a90e00",
-   "title": "Azure app: Enable `@azure-tools/typespec-azure-resource-manager/no-unsafe-patch-body-properties` linter rule (#49034)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/8d26a90e002e0d93d4f557a1affe5b70d9331458",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "appconfiguration",
-   "kind": "spec-commit",
-   "key": "azure:appconfiguration:8d26a90e00",
-   "title": "Azure appconfiguration: Enable `@azure-tools/typespec-azure-resource-manager/no-unsafe-patch-body-properties` linter rule (#49034)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/8d26a90e002e0d93d4f557a1affe5b70d9331458",
+   "key": "azure:app:0d6fbf4528",
+   "title": "Azure app: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9",
    "actionable": false
   },
   {
    "cloud": "azure",
    "service": "cognitiveservices",
    "kind": "spec-commit",
-   "key": "azure:cognitiveservices:8d26a90e00",
-   "title": "Azure cognitiveservices: Enable `@azure-tools/typespec-azure-resource-manager/no-unsafe-patch-body-properties` linter rule (#49034)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/8d26a90e002e0d93d4f557a1affe5b70d9331458",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "cognitiveservices",
-   "kind": "spec-commit",
-   "key": "azure:cognitiveservices:9c68b8e6cd",
-   "title": "Azure cognitiveservices: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-resource-path` linter rule (#49030)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9c68b8e6cd8aadc070d63e264301a6621f49e848",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "cognitiveservices",
-   "kind": "spec-commit",
-   "key": "azure:cognitiveservices:803383fab1",
-   "title": "Azure cognitiveservices: Enable `@azure-tools/typespec-azure-core/no-localized-doc-links` linter rule (#49029)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/803383fab1b3ae9d1096a39295c8d809d532a479",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "cognitiveservices",
-   "kind": "spec-commit",
-   "key": "azure:cognitiveservices:3edf4c9a8b",
-   "title": "Azure cognitiveservices: Enable @azure-tools/typespec-azure-resource-manager/missing-error-response linter rule (#49031)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/3edf4c9a8ba1730ce1c9630169272d8b74845ebb",
+   "key": "azure:cognitiveservices:0d6fbf4528",
+   "title": "Azure cognitiveservices: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9",
    "actionable": false
   },
   {
    "cloud": "azure",
    "service": "operationalinsights",
    "kind": "spec-commit",
-   "key": "azure:operationalinsights:8d26a90e00",
-   "title": "Azure operationalinsights: Enable `@azure-tools/typespec-azure-resource-manager/no-unsafe-patch-body-properties` linter rule (#49034)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/8d26a90e002e0d93d4f557a1affe5b70d9331458",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "operationalinsights",
-   "kind": "spec-commit",
-   "key": "azure:operationalinsights:803383fab1",
-   "title": "Azure operationalinsights: Enable `@azure-tools/typespec-azure-core/no-localized-doc-links` linter rule (#49029)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/803383fab1b3ae9d1096a39295c8d809d532a479",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "operationalinsights",
-   "kind": "spec-commit",
-   "key": "azure:operationalinsights:ec73bf235a",
-   "title": "Azure operationalinsights: Enable `@azure-tools/typespec-azure-resource-manager/require-error-decorator` linter rule (#48833)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/ec73bf235a91e706c35b58ab1edb8554353eeb1c",
+   "key": "azure:operationalinsights:0d6fbf4528",
+   "title": "Azure operationalinsights: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9",
    "actionable": false
   },
   {
    "cloud": "azure",
    "service": "monitor",
    "kind": "spec-commit",
-   "key": "azure:monitor:8d26a90e00",
-   "title": "Azure monitor: Enable `@azure-tools/typespec-azure-resource-manager/no-unsafe-patch-body-properties` linter rule (#49034)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/8d26a90e002e0d93d4f557a1affe5b70d9331458",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "monitor",
-   "kind": "spec-commit",
-   "key": "azure:monitor:9c68b8e6cd",
-   "title": "Azure monitor: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-resource-path` linter rule (#49030)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/9c68b8e6cd8aadc070d63e264301a6621f49e848",
+   "key": "azure:monitor:0d6fbf4528",
+   "title": "Azure monitor: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9",
    "actionable": false
   }
  ],
- "errors": []
+ "errors": [
+  "maven/com.azure:azure-cosmos: The read operation timed out"
+ ]
 }
