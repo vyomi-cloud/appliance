@@ -1,3 +1,18 @@
+### Upstream watch — 2026-12-18T20:54:03+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**5 change(s), 0 actionable.**
+- · `announcement` Amazon EC2 G7 instances now available in AWS GovCloud (US-West) Region ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-g7-govcloud-west/))
+- · `announcement` Amazon EC2 G7 instances now available in additional Regions ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-g7-additional-regions/))
+- · `release` cli:aws: 2.44.3 → 2.44.4
+- · `release` pypi:boto3: 1.45.3 → 1.45.4
+- · `release` pypi:botocore: 1.45.3 → 1.45.4
+
+Sources that failed this run (1): maven/software.amazon.awssdk:sqs: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-18T18:53:49+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,15 +3013,3 @@ Tracking 4412 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed
 - · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed
 - · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.list removed
-- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.update removed
-- · `release` go:github.com/aws/aws-sdk-go-v2/service/dynamodb: v1.74.5 → v1.75.0
-- · `release` go:github.com/aws/aws-sdk-go-v2/service/s3: v1.117.2 → v1.118.0
-- · `release` go:github.com/aws/aws-sdk-go-v2/service/sqs: v1.53.4 → v1.54.0
-- · `release` pypi:boto3: 1.44.21 → 1.44.22
-- · `release` pypi:botocore: 1.44.21 → 1.44.22
-
-Sources that failed this run (3): maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out
-
-Filed 10 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-09T19:41:53+00:00

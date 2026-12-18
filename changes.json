@@ -1,29 +1,53 @@
 {
- "at": "2026-12-18T18:53:49+00:00",
+ "at": "2026-12-18T20:54:03+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "aws",
-   "service": "AWS Lambda",
-   "kind": "announcement",
-   "key": "feed:aws:a34758e11d77",
-   "title": "AWS Lambda durable functions now supports stopping executions in bulk",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/lambda-bulk-stop-executions/",
-   "detail": "AWS Lambda durable functions now supports stopping durable executions in bulk. When a bug or operational incident results in the need to stop multiple durable executions, you can now stop a set of executions with a single API request, simplifying operations when running at scale in production. With Lambda durable functions, you can build resilient multi-step applications and AI workflows that run for up to one year, with built-in checkpointing and automatic retries. With this launch, you can now stop executions in bulk by calling the new StopDurableExecutionsByFunction API. The new API starts ",
+   "cloud": "sdk",
+   "service": "pypi:boto3",
+   "kind": "release",
+   "key": "ver:pypi:boto3:1.45.4",
+   "title": "pypi:boto3: 1.45.3 \u2192 1.45.4",
    "actionable": false
   },
   {
-   "cloud": "azure",
-   "service": "Virtual Network",
+   "cloud": "sdk",
+   "service": "pypi:botocore",
+   "kind": "release",
+   "key": "ver:pypi:botocore:1.45.4",
+   "title": "pypi:botocore: 1.45.3 \u2192 1.45.4",
+   "actionable": false
+  },
+  {
+   "cloud": "sdk",
+   "service": "cli:aws",
+   "kind": "release",
+   "key": "ver:cli:aws:2.44.4",
+   "title": "cli:aws: 2.44.3 \u2192 2.44.4",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Amazon EC2",
    "kind": "announcement",
-   "key": "feed:azure:b18afc04494e",
-   "title": "[Launched] Generally Available: Azure Databricks Private network gateway",
-   "link": "https://azure.microsoft.com/updates?id=583590",
-   "detail": "Private network gateway for Azure Databricks is now generally available. It connects Azure Databricks serverless compute to resources in a customer's virtual network (VNet), and to networks connected to it, through a single managed gateway. Customers can",
+   "key": "feed:aws:6af9e066d840",
+   "title": "Amazon EC2 G7 instances now available in AWS GovCloud (US-West) Region",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-g7-govcloud-west/",
+   "detail": "Amazon Elastic Compute Cloud (Amazon EC2) G7 instances powered by NVIDIA RTX PRO 4500 Blackwell Server Edition GPUs are now available in AWS GovCloud (US-West) Region. G7 instances deliver up to 4.6x AI inference performance and up to 2.1 graphics performance compared to G6 instances. G7 instances also deliver faster performance for GPU-accelerated data analytics workloads. Customers can use G7 instances for deploying AI models for language translation, video and image analysis, speech recognition and recommender systems. They also accelerate graphics workloads such as creating and rendering r",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Amazon EC2",
+   "kind": "announcement",
+   "key": "feed:aws:1a6991d876bc",
+   "title": "Amazon EC2 G7 instances now available in additional Regions",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-g7-additional-regions/",
+   "detail": "Amazon Elastic Compute Cloud (Amazon EC2) G7 instances powered by NVIDIA RTX PRO 4500 Blackwell Server Edition GPUs are now available in AWS Israel (Tel Aviv), Asia Pacific (Seoul, Tokyo) and Canada (Central) Regions. G7 instances deliver up to 4.6x AI inference performance and up to 2.1 graphics performance compared to G6 instances. Customers can use G7 instances for deploying AI models for language translation, video and image analysis, speech recognition and recommender systems. They also accelerate graphics workloads such as creating and rendering real-time, cinematic-quality graphics and ",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
+  "maven/software.amazon.awssdk:sqs: The read operation timed out"
  ]
 }
