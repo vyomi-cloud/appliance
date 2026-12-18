@@ -1,3 +1,15 @@
+### Upstream watch — 2026-12-18T18:53:49+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**2 change(s), 0 actionable.**
+- · `announcement` AWS Lambda durable functions now supports stopping executions in bulk ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/lambda-bulk-stop-executions/))
+- · `announcement` [Launched] Generally Available: Azure Databricks Private network gateway ([link](https://azure.microsoft.com/updates?id=583590))
+
+Sources that failed this run (1): maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-18T17:53:49+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,15 +3010,3 @@ Sources that failed this run (3): maven/com.google.cloud:google-cloud-storage: T
 Filed 10 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 ### Upstream watch — 2026-12-09T19:41:53+00:00
-
-Tracking 4410 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**15 change(s), 13 actionable.**
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.create
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.delete
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.get
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.list
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.patch
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.undelete
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.delete
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.list

@@ -1,30 +1,29 @@
 {
- "at": "2026-12-18T17:53:49+00:00",
+ "at": "2026-12-18T18:53:49+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "azure",
-   "service": "compute",
-   "kind": "spec-commit",
-   "key": "azure:compute:2293cdf414",
-   "title": "Azure compute: [BulkActions] client tsp changes for dot NET sdk customizations for 1.2.0 (#48960)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/2293cdf4146b06b57f9038aa93d17c67d25023d7",
+   "cloud": "aws",
+   "service": "AWS Lambda",
+   "kind": "announcement",
+   "key": "feed:aws:a34758e11d77",
+   "title": "AWS Lambda durable functions now supports stopping executions in bulk",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/lambda-bulk-stop-executions/",
+   "detail": "AWS Lambda durable functions now supports stopping durable executions in bulk. When a bug or operational incident results in the need to stop multiple durable executions, you can now stop a set of executions with a single API request, simplifying operations when running at scale in production. With Lambda durable functions, you can build resilient multi-step applications and AI workflows that run for up to one year, with built-in checkpointing and automatic retries. With this launch, you can now stop executions in bulk by calling the new StopDurableExecutionsByFunction API. The new API starts ",
    "actionable": false
   },
   {
-   "cloud": "aws",
-   "service": "Amazon RDS",
+   "cloud": "azure",
+   "service": "Virtual Network",
    "kind": "announcement",
-   "key": "feed:aws:9104467051cf",
-   "title": "Amazon RDS for Oracle now supports the December 2026 Monthly Recommended Patch",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/rds-oracle-december-2026-mrp/",
-   "detail": "Amazon Relational Database Service (Amazon RDS) for Oracle now supports the December 2026 Monthly Recommended Patch (MRP) for Oracle Database version 19c and 26ai. The December 2026 MRP is applied on top of the October 2026 Release Update (RU) and includes the Oracle December Critical Security Patch Update (CSPU) . The December 2026 MRP addresses CVE-2026-127506, CVE-2026-127507, and CVE-2026-127508, and is available as engine versions 19.0.0.0.ru-2026-10.mrp-2026-12.r1 for 19c and 26.0.0.0.ru-2026-10.mrp-2026-12.r1 for 26ai. For Oracle Database 21c, the fixes for CVE-2026-127506 and CVE-2026-",
+   "key": "feed:azure:b18afc04494e",
+   "title": "[Launched] Generally Available: Azure Databricks Private network gateway",
+   "link": "https://azure.microsoft.com/updates?id=583590",
+   "detail": "Private network gateway for Azure Databricks is now generally available. It connects Azure Databricks serverless compute to resources in a customer's virtual network (VNet), and to networks connected to it, through a single managed gateway. Customers can",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
-  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out"
+  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
  ]
 }
