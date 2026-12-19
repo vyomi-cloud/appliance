@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-19T19:54:15+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (2): maven/software.amazon.awssdk:s3: The read operation timed out; maven/software.amazon.awssdk:sqs: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-19T18:54:38+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4412 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `spec-commit` Azure app: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627) ([link](https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0))
 - · `spec-commit` Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627) ([link](https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0))
 - · `spec-commit` Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639) ([link](https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778))
-- · `spec-commit` Azure cognitiveservices: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627) ([link](https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0))
-- · `spec-commit` Azure compute: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627) ([link](https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0))
-- · `spec-commit` Azure cosmos-db: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639) ([link](https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778))
-- · `spec-commit` Azure monitor: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627) ([link](https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0))
-- · `spec-commit` Azure network: Enable `@azure-tools/typespec-azure-resource-manager/use-scope-path-standard-name`  linter rule (#48637) ([link](https://github.com/Azure/azure-rest-api-specs/commit/422cffa14d5b461ffc3c16ff978ca6150211b79a))
-- · `spec-commit` Azure operationalinsights: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639) ([link](https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778))
-- · `spec-commit` Azure resources: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639) ([link](https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778))
-- · `spec-commit` Azure servicebus: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627) ([link](https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0))
-- · `spec-commit` Azure sql: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627) ([link](https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0))
-- · `spec-commit` Azure sql: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639) ([link](https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778))
