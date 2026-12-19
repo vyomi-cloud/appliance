@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-19T20:54:18+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (2): maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/com.google.cloud:google-cloud-firestore: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-19T19:54:15+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Sources that failed this run (7): maven/software.amazon.awssdk:s3: The read oper
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
-### Upstream watch — 2026-12-10T09:42:08+00:00
-
-Tracking 4412 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**19 change(s), 0 actionable.**
-- · `spec-commit` Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627) ([link](https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0))
-- · `spec-commit` Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639) ([link](https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778))
-- · `spec-commit` Azure app: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627) ([link](https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0))
-- · `spec-commit` Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/no-empty-post-response` linter rule (#48627) ([link](https://github.com/Azure/azure-rest-api-specs/commit/a260d3c14e4d2821c9369849e55b914aed50a7a0))
-- · `spec-commit` Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/no-repeated-path-info` linter rule (#48639) ([link](https://github.com/Azure/azure-rest-api-specs/commit/53d67c29f249077d7451a92bb75fd6da122fd778))
