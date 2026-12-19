@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-19T16:54:08+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (5): maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-19T15:54:02+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Sources that failed this run (7): maven/software.amazon.awssdk:sqs: The read ope
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
-### Upstream watch — 2026-12-10T07:42:03+00:00
-
-Tracking 4412 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**6 change(s), 6 actionable.**
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.create
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.delete
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.get
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.list
-- 🔧 `operation-added` GCP iam/v1: new operation iam.locations.workforcePools.installedApps.patch
