@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-19T03:53:59+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (2): maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-19T02:54:05+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4406 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - 🔧 `spec-commit` Azure compute: .net customizations for ga-version 2026-10-16 (#48865) ([link](https://github.com/Azure/azure-rest-api-specs/commit/cdd63e29d74ae5f887e0fa430dcd7cd6481bd9f5))
 - 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed
 - 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.start removed
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.stop removed
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed
-- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed
-- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.list removed
-- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.update removed
-
-Sources that failed this run (5): maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out
-
-Filed 1 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
