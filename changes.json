@@ -1,69 +1,22 @@
 {
- "at": "2026-12-18T23:54:14+00:00",
+ "at": "2026-12-19T01:54:10+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "sdk",
-   "service": "pypi:boto3",
-   "kind": "release",
-   "key": "ver:pypi:boto3:1.45.5",
-   "title": "pypi:boto3: 1.45.4 \u2192 1.45.5",
-   "actionable": false
-  },
-  {
-   "cloud": "sdk",
-   "service": "pypi:botocore",
-   "kind": "release",
-   "key": "ver:pypi:botocore:1.45.5",
-   "title": "pypi:botocore: 1.45.4 \u2192 1.45.5",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "Aurora",
+   "cloud": "gcp",
+   "service": "Cloud Storage",
    "kind": "announcement",
-   "key": "feed:aws:1aa00a315d38",
-   "title": "Amazon Aurora DSQL now supports three-active multi-Region cluster peering",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-three-active-multi-region-cluster-peering/",
-   "detail": "Amazon Aurora DSQL now supports three-active multi-Region cluster peering. Each of the three peered Regions has its own endpoint and a full copy of your data, and applications in all three Regions read and write to one strongly consistent database. Until now, a multi-Region cluster had two peer Regions and a witness Region, which stores encrypted transaction logs but has no endpoint and no data access. A three-active cluster provides three Regional endpoints, so every Region in the cluster serves reads and writes. You choose the topology when you create a multi-Region cluster. Three-active mul",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "Aurora",
-   "kind": "announcement",
-   "key": "feed:aws:9729eb61ee68",
-   "title": "Amazon Aurora DSQL now supports PostgreSQL triggers",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-triggers/",
-   "detail": "Amazon Aurora DSQL now supports PostgreSQL triggers. A trigger runs a function automatically when an INSERT, UPDATE, or DELETE changes a table or view. You can run a trigger before or after the operation, once for each modified row or once for each statement and use INSTEAD OF triggers on views. Triggers support WHEN conditions, UPDATE OF column lists, and transition tables, and constraint triggers can be deferred to the end of the transaction. You write trigger functions in PL/pgSQL, for example to record every status change on an orders table in an audit table. Triggers are available in all ",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "Amazon RDS",
-   "kind": "announcement",
-   "key": "feed:aws:228baf5f7e3a",
-   "title": "Amazon RDS for Db2 now supports major version upgrades to Db2 12.1 ",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-db2-major-version-upgrade",
-   "detail": "Amazon Relational Database Service (Amazon RDS) for Db2 now supports in-place major version upgrades from Db2 11.5 to Db2 12.1.5 and later.\u200b \u200b\u200b\u200bYou can upgrade by modifying the DB instance using the AWS Management Console, the AWS Command Line Interface (AWS CLI), or the Amazon RDS API. A major version upgrade can change how your applications behave, so we recommend that you test the upgrade before you apply it to your production DB instances. \u200b \u200bMajor version upgrades to Db2 12.1 are supported in all AWS Regions where Amazon RDS for Db2 is offered. To learn more, see the Amazon RDS User Guide",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "Amazon VPC",
-   "kind": "announcement",
-   "key": "feed:aws:927e19aa52ca",
-   "title": "Amazon VPC IPAM policies now support Network Load Balancers",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/vpc-ipam-policies-support-nlb/",
-   "detail": "Amazon Virtual Private Cloud (VPC) IP Address Manager (IPAM) policies now let you control which public IPv4 addresses your internet-facing Network Load Balancers (NLBs) use. You can now centrally configure and enforce IP allocation strategies for NLBs across AWS accounts and AWS Regions, improving operational posture and simplifying network and security management. Using IPAM policies, network administrators can centrally define public IP allocation rules for AWS resources that use public IPv4 addresses, such as load balancers, databases, NAT gateways, and Elastic IP addresses. Before this fea",
+   "key": "feed:gcp:fd7d9c359080",
+   "title": "Cloud Storage: Feature (December 18, 2026)",
+   "link": "https://docs.cloud.google.com/release-notes#December_18_2026",
+   "detail": "In Storage Insights datasets, the object_live_metadata_catalog_view view lets you query the latest state of object metadata at a faster refresh rate than daily snapshots, including short-lived objects that are created and deleted within the same day. For more information, see Query frequently updated object metadata .",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/software.amazon.awssdk:s3: The read operation timed out",
-  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
+  "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
   "maven/com.azure:azure-storage-blob: The read operation timed out",
-  "maven/com.azure:azure-cosmos: The read operation timed out",
-  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out"
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out"
  ]
 }
