@@ -1,8 +1,12 @@
 {
- "at": "2026-12-20T06:54:25+00:00",
+ "at": "2026-12-20T07:54:21+00:00",
  "baseline": false,
  "changes": [],
  "errors": [
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out"
+  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out"
  ]
 }
