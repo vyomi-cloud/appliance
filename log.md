@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-21T01:46:08+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (4): maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-21T00:46:07+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - 🔧 `operation-added` GCP iam/v1: new operation iam.organizations.locations.workloadIdentityPools.get
 - 🔧 `operation-added` GCP iam/v1: new operation iam.organizations.locations.workloadIdentityPools.list
 - 🔧 `operation-added` GCP iam/v1: new operation iam.organizations.locations.workloadIdentityPools.patch
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.start removed
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.stop removed
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed
-- · `announcement` AWS Advanced Rust Driver Wrapper is generally available ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-rust-driver-wrapper-ga/))
-- · `announcement` Amazon SES introduces Autonomous Replies to enable AI-powered email conversations ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-ses-autonomous-replies/))
-- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed
-- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.list removed
-- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.update removed
-
