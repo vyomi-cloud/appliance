@@ -1,10 +1,44 @@
 {
- "at": "2026-12-21T17:46:30+00:00",
+ "at": "2026-12-21T18:46:32+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "aws",
+   "service": "AWS IAM",
+   "kind": "announcement",
+   "key": "feed:aws:508fb21c315e",
+   "title": "AWS IAM Identity Center now supports disabling and enabling users through the Identity Store API",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/iam-identity-store-disable-enable-users/",
+   "detail": "AWS IAM Identity Center helps you configure the single sign-on experience of your workforce to AWS accounts and applications. You can now disable and enable users in your Identity Center directory through the Identity Store UpdateUser API. Previously, you could disable or enable a user only in the IAM Identity Center console. With this launch, you can also manage user status programmatically through the AWS SDKs and AWS CLI. Disabling a user prevents them from accessing the AWS access portal, so you can temporarily remove their access and restore it when needed. For example, you can automate o",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "Azure SQL",
+   "kind": "announcement",
+   "key": "feed:azure:dca8c2fdc59b",
+   "title": "[Launched] Generally Available: Vector data type support in mssql-python",
+   "link": "https://azure.microsoft.com/updates?id=583697",
+   "detail": "mssql-python 1.20.0 adds native support for the SQL Server vector data type, including float32 and float16 vectors, bulk copy, and Arrow. Python applications can read and write embeddings natively instead of as JSON strings, giving them the foundation for",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "Azure SQL",
+   "kind": "announcement",
+   "key": "feed:azure:f59f65edd8eb",
+   "title": "[Launched] Generally Available: Vector data type support in tedious for Node.js",
+   "link": "https://azure.microsoft.com/updates?id=583702",
+   "detail": "The tedious driver for Node.js now supports the SQL Server vector data type. Applications can send vector parameters and read vector columns natively, giving Node.js and TypeScript libraries the foundation to support vector search on Azure SQL Database an",
+   "actionable": false
+  }
+ ],
  "errors": [
+  "maven/software.amazon.awssdk:s3: The read operation timed out",
+  "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
   "maven/software.amazon.awssdk:sqs: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
   "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
-  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
+  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
  ]
 }
