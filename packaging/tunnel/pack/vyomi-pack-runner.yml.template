@@ -1,0 +1,45 @@
+# Vyomi security pack: runner workflow. Copy this file to .github/workflows/vyomi-pack-runner.yml in YOUR template repo.
+# The portal dispatches it when you press Start in the Nano tab; keep that tab open for the whole run. Not for unattended CI/CD.
+# Also copy pack/ (lockdown.sh, lockdown_nft.py, selfcheck.sh, agent.sh) from packaging/tunnel/pack/ into the repo, and put your workload in pack/workload.sh.
+name: vyomi-pack-runner
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: "Single-use pairing code (set by the portal)"
+        required: true
+      relay_url:
+        description: "Portal base URL (set by the portal)"
+        required: true
+        default: "https://vyomi.cloud"
+      ttl_minutes:
+        description: "Minutes to keep the session (set by the portal)"
+        required: false
+        default: "120"
+permissions:
+  contents: read
+concurrency:
+  group: vyomi-pack-runner
+  cancel-in-progress: true
+jobs:
+  workload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355   # fits the 6 hour Actions cap
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false   # the workload runs as another uid, but never leave a token in .git/config
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Pair, lock down and self-check
+        env:
+          PACK_CODE: ${{ inputs.code }}
+          PACK_RELAY: ${{ inputs.relay_url }}
+        run: sudo env "PATH=$PATH" bash pack/agent.sh "$PACK_CODE" "$PACK_RELAY"
+      - name: Workload (inside the lockdown, only the simulator is reachable)
+        timeout-minutes: 350
+        run: sudo env "PATH=$PATH" bash pack/lockdown.sh exec -- bash pack/workload.sh
+      - name: Tear down
+        if: always()
+        run: sudo bash pack/lockdown.sh down

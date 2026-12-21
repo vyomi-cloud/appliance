@@ -70,6 +70,29 @@ Point the workload's `--endpoint-url` at the workload port and firewall everythi
 Browser pages can no longer register as the tab: `/register`, `/vm` and `/db` refuse any `Origin` other than vyomi.cloud, localhost and 127.0.0.1
 (extra origins: `VYOMI_TUNNEL_ORIGINS=https://a.example,https://b.example`). Command-line clients send no `Origin` and are unaffected.
 
+## Pack mode: a locked-down workload on a GitHub Actions runner, simulator in your browser tab (VYOMI_PACK_RELAY)
+
+Sandbox mode plus a link out. A runner cannot be dialled and a browser tab cannot be dialled, so the tunnel on the runner dials OUT to the portal's
+rendezvous relay and the Nano tab dials the same relay (docs/architecture/v4.0/branches/security-pack-compute.md). Set, in addition to
+`VYOMI_WORKLOAD_PORT` (required):
+
+| Variable | Meaning |
+|---|---|
+| `VYOMI_PACK_RELAY` | `wss://<portal>/pack/relay/runner` (`ws://` only for loopback tests) |
+| `VYOMI_PACK_SESSION` | session id from the pairing-code redemption |
+| `VYOMI_PACK_SECRET_FILE` | file holding the runner secret (root-only, read once at start; never taken from the environment, never logged) |
+
+Workload requests are sent over that one socket as the Nano tab frames and answered by `id`. If the relay link is down, or the relay reports the tab
+down, every workload call answers 503: there is no queue and no fallback to a tab registered on the control port. The dialler reconnects with
+backoff 1, 2, 4, ... 30 s and exits the process on relay close codes 4001, 4003, 4004, 4005 and 4006 so the workload port goes dead.
+`/health` on the control port shows `pack: {link, peer, expires_at, reconnects}`.
+
+The runner side lives in `pack/`: `agent.sh <code> <relay_base>` (redeem, lock down, start the tunnel outside the namespace, wait for tab, self-check),
+`lockdown.sh up|selfcheck|exec|down|print` (netns `wl` + veth + nft table `inet vyomi`; the workload runs as uid 65534 with a clean environment),
+`selfcheck.sh` (prints `RESULT|name|blocked|open|skip` lines, non-zero if anything escapes), `vyomi-pack-runner.yml.template` (copy into your template
+repo as `.github/workflows/vyomi-pack-runner.yml`) and `cloudshell.sh` (Google Cloud Shell: NO network lockdown, guardrails apply only to calls that use
+the pinned endpoint). Real netns/nft needs a root Linux runner; `lockdown.sh print` shows exactly what it would run.
+
 ## SSH into Nano VMs (1.1.0+)
 
 With in-browser VM compute on in Nano, every EC2 instance, Compute Engine

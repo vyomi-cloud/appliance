@@ -38,6 +38,7 @@
 import { egress } from "./egress.mjs";
 import { createLazySshHub } from "./mesh-lazy-hub.mjs";
 import { createLocalGw } from "./gw-egress-node.mjs";
+import { createPackLink, readSecretFile, checkRelayUrl } from "./sandbox-dial.mjs";
 import { createCredsSync, originAllowed, hostIsLoopback } from "./creds-sync.mjs";
 import { Readable } from "node:stream";
 import http from "node:http";
@@ -104,6 +105,7 @@ const pending = new Map();     // id -> {resolve}
 // tab answers consistently — no need to force-close others (which would war with
 // their auto-reconnect).
 const tabs = new Set();        // live registrant sockets, insertion-ordered
+let packLink = null;           // pack mode (VYOMI_PACK_RELAY): the dialled runner link to the portal relay; set below, null otherwise
 // Extra origins that may register (comma-separated), on top of vyomi.cloud / localhost / 127.0.0.1.
 const EXTRA_ORIGINS = (process.env.VYOMI_TUNNEL_ORIGINS || "").split(",").map((o) => o.trim()).filter(Boolean);
 const tabOriginOk = (origin) => originAllowed(origin) || EXTRA_ORIGINS.includes(origin);
@@ -132,7 +134,23 @@ function cors(res, status, extra) {
 }
 
 // Forward one external request (body already buffered) to the registered Nano tab and relay the tab's answer.
+// Pack mode: the workload talks to a Nano tab through the portal relay over the dialled link. Down link or down tab: 503, never a local tab.
+const HOP_BY_HOP = new Set(["transfer-encoding", "connection", "keep-alive", "upgrade", "proxy-connection", "te", "trailer"]);
+function forwardViaPack(req, res, url, chunks) {
+  packLink.request({ method: req.method, path: url.pathname, query: url.searchParams.toString(), headers: req.headers, body: Buffer.concat(chunks) }).then((r) => {
+    const headers = { "access-control-allow-origin": "*" };
+    let declared = null;
+    for (const [k, v] of Object.entries(r.headers || {})) { if (k === "content-length") { declared = v; continue; } if (!HOP_BY_HOP.has(k)) headers[k] = v; }
+    const head = req.method === "HEAD";
+    headers["content-length"] = head && declared != null ? String(declared) : String(r.body.length);
+    try { res.writeHead(r.status, headers); }   // a bad status or header value from the far side must not crash the tunnel
+    catch { res.writeHead(502, { "content-type": "application/json", "access-control-allow-origin": "*" }); return res.end(JSON.stringify({ error: "bad_response_from_tab" })); }
+    res.end(head ? undefined : r.body);
+  }).catch(() => { try { res.writeHead(502, { "content-type": "application/json" }); res.end(JSON.stringify({ error: "pack_error" })); } catch { /* */ } });
+}
+
 function forwardToTab(req, res, url, chunks) {
+  if (packLink) return forwardViaPack(req, res, url, chunks);
   const tab = pickTab();
   if (!tab) {
     cors(res, 503, { "content-type": "text/plain" });
@@ -183,6 +201,7 @@ const server = http.createServer((req, res) => {
     return res.end(JSON.stringify({
       ok: true, relay: "vyomi-local", version: VERSION,
       tab: open > 0, tabs: open,
+      ...(packLink ? { pack: packLink.state() } : {}),
       // vm-tcp: this tunnel bridges host TCP ports to in-browser VMs (ssh to Nano EC2/GCE/Azure VMs).
       features: ["http", "vm-tcp", "vm-egress", "db-tcp", ...(gw.enabled ? ["gw-egress"] : []), "mesh-link", "mesh-shell", "creds-sync"],
       credentials: (({ state, key_id, portal, checked_at, error }) => ({ state, key_id, portal, checked_at, error }))(credsSync.state()),
@@ -394,7 +413,7 @@ credsSync.start();
 // The tab and every control client keep using RELAY_PORT; give the workload only VYOMI_WORKLOAD_PORT (bind it to the sandbox-facing address).
 const WORKLOAD_PORT = process.env.VYOMI_WORKLOAD_PORT ? Number(process.env.VYOMI_WORKLOAD_PORT) : 0;
 const WORKLOAD_HOST = process.env.VYOMI_WORKLOAD_HOST || "127.0.0.1";
-const WORKLOAD_MAX_BODY = 64 * 1024 * 1024;
+const WORKLOAD_MAX_BODY = process.env.VYOMI_PACK_RELAY ? 6_000_000 : 64 * 1024 * 1024;   // pack mode: one relay frame carries the body (see sandbox-dial MAX_BODY)
 let workload = null;
 if (WORKLOAD_PORT) {
   if (!Number.isInteger(WORKLOAD_PORT) || WORKLOAD_PORT < 1 || WORKLOAD_PORT > 65535 || WORKLOAD_PORT === PORT) {
@@ -414,7 +433,26 @@ if (WORKLOAD_PORT) {
   workload.on("error", (e) => { console.error(`vyomi-tunnel: workload port: ${friendlyError(e)}`); process.exit(1); });
 }
 
+// Pack mode (security pack): dial OUT to the portal rendezvous relay and serve the workload port from there. Needs the workload port. If the relay
+// ends the session (close 4001/4003/4004/4005/4006) the process exits so the workload port goes dead.
+if (process.env.VYOMI_PACK_RELAY) {
+  const die = (m) => { console.error("vyomi-tunnel: " + m); process.exit(2); };
+  if (!workload) die("pack mode (VYOMI_PACK_RELAY) needs VYOMI_WORKLOAD_PORT.");
+  let secret;
+  try {
+    checkRelayUrl(process.env.VYOMI_PACK_RELAY);
+    if (!process.env.VYOMI_PACK_SECRET_FILE) throw new Error("VYOMI_PACK_SECRET_FILE is required (the secret is never taken from the environment)");
+    secret = readSecretFile(process.env.VYOMI_PACK_SECRET_FILE);
+  } catch (e) { die(e.message); }
+  packLink = createPackLink({
+    relay: process.env.VYOMI_PACK_RELAY, session: process.env.VYOMI_PACK_SESSION, secret,
+    log: (m) => console.log(`[pack] ${m}`),
+    onFatal: (code) => { try { workload.close(); } catch (_) {} process.exit(code === 4001 ? 3 : 4); },
+  });
+}
+
 server.listen(PORT, HOST, () => {
+  if (packLink) packLink.start();
   if (workload) workload.listen(WORKLOAD_PORT, WORKLOAD_HOST, () => console.log(`  sandbox  http://${WORKLOAD_HOST}:${WORKLOAD_PORT}   (simulator API only, for the locked-down workload)`));
   const shown = HOST === "0.0.0.0" ? "<this-machine-ip>" : HOST;
   console.log(`Vyomi-Nano local tunnel v${VERSION}`);
