@@ -54,6 +54,22 @@ localStorage.setItem("nano_local_ws",     "ws://127.0.0.1:9000/register");
 localStorage.setItem("nano_local_ext",    "http://127.0.0.1:9000");
 ```
 
+## Sandbox mode: run untrusted code against the simulator
+
+The control port (`RELAY_PORT`) can reach the internet (`/egress`), re-pair the tunnel (`/reset`) and register as the Nano tab. Code that must only
+call the simulator (a locked-down CI job, a security test run) should never be given it. Add a second port that serves the simulator API and nothing else:
+
+```bash
+VYOMI_WORKLOAD_PORT=8091 VYOMI_WORKLOAD_HOST=10.200.0.1 vyomi-tunnel
+```
+
+The workload port forwards every request to the registered Nano tab. It has no control routes and no WebSocket upgrades, and it caps request bodies
+at 64 MiB. The tab and every other client keep using `RELAY_PORT`, which must stay on loopback in this mode (the tunnel refuses to start otherwise).
+Point the workload's `--endpoint-url` at the workload port and firewall everything else (docs/architecture/v4.0/branches/tunnel-sandbox-mode.md).
+
+Browser pages can no longer register as the tab: `/register`, `/vm` and `/db` refuse any `Origin` other than vyomi.cloud, localhost and 127.0.0.1
+(extra origins: `VYOMI_TUNNEL_ORIGINS=https://a.example,https://b.example`). Command-line clients send no `Origin` and are unaffected.
+
 ## SSH into Nano VMs (1.1.0+)
 
 With in-browser VM compute on in Nano, every EC2 instance, Compute Engine

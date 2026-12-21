@@ -104,6 +104,9 @@ const pending = new Map();     // id -> {resolve}
 // tab answers consistently — no need to force-close others (which would war with
 // their auto-reconnect).
 const tabs = new Set();        // live registrant sockets, insertion-ordered
+// Extra origins that may register (comma-separated), on top of vyomi.cloud / localhost / 127.0.0.1.
+const EXTRA_ORIGINS = (process.env.VYOMI_TUNNEL_ORIGINS || "").split(",").map((o) => o.trim()).filter(Boolean);
+const tabOriginOk = (origin) => originAllowed(origin) || EXTRA_ORIGINS.includes(origin);
 // Gateway backend egress for Nano (GET /gw-token, POST /gw-egress): mapped backends only — gw-egress-node.mjs
 const gw = createLocalGw();
 function pickTab() {           // most-recently-registered OPEN socket, or null
@@ -126,6 +129,45 @@ function cors(res, status, extra) {
     "access-control-max-age": "600",
     ...(extra || {}),
   });
+}
+
+// Forward one external request (body already buffered) to the registered Nano tab and relay the tab's answer.
+function forwardToTab(req, res, url, chunks) {
+  const tab = pickTab();
+  if (!tab) {
+    cors(res, 503, { "content-type": "text/plain" });
+    return res.end("no Nano tab registered");
+  }
+  const query = Object.fromEntries(url.searchParams.entries());
+  const id = crypto.randomUUID();
+  const body = Buffer.concat(chunks);
+  const timer = setTimeout(() => {
+    if (pending.delete(id)) { cors(res, 504); res.end("tab timeout"); }
+  }, 15000);
+  pending.set(id, (resp) => {
+    clearTimeout(timer);
+    const buf = Buffer.from(resp.body || "", "base64");
+    // Normalize to lowercase keys and drop any content-length from the handler —
+    // the relay is authoritative for the actual byte count (a duplicate
+    // Content-Length makes undici/fetch reject the response).
+    const headers = { "access-control-allow-origin": "*" };
+    let declared = null;
+    for (const [k, v] of Object.entries(resp.headers || {})) {
+      if (k.toLowerCase() === "content-length") { declared = v; continue; }
+      headers[k.toLowerCase()] = v;
+    }
+    // A HEAD answer has no body but declares the size of what GET would return (S3's
+    // object size): keep the handler's value there. Clients size downloads from it —
+    // aws-cli 2.3x writes nothing for an object a HEAD says is 0 bytes.
+    const head = req.method === "HEAD";
+    headers["content-length"] = head && declared != null ? String(declared) : String(buf.length);
+    res.writeHead(resp.status || 200, headers);
+    res.end(head ? undefined : buf);
+  });
+  tab.send(JSON.stringify({
+    id, method: req.method, path: url.pathname, query,
+    headers: req.headers, body: body.toString("base64"),
+  }));
 }
 
 const server = http.createServer((req, res) => {
@@ -189,41 +231,7 @@ const server = http.createServer((req, res) => {
   req.on("end", () => {
     if (gw.http(req, res, Buffer.concat(chunks))) return;        // gateway backend egress (mapped origins only)
     if (hub.http(req, res, Buffer.concat(chunks))) return;     // Mesh plane (carries X-Vyomi-Session-Token) -> the simulator in the Codespace
-    const tab = pickTab();
-    if (!tab) {
-      cors(res, 503, { "content-type": "text/plain" });
-      return res.end("no Nano tab registered");
-    }
-    const query = Object.fromEntries(url.searchParams.entries());
-    const id = crypto.randomUUID();
-    const body = Buffer.concat(chunks);
-    const timer = setTimeout(() => {
-      if (pending.delete(id)) { cors(res, 504); res.end("tab timeout"); }
-    }, 15000);
-    pending.set(id, (resp) => {
-      clearTimeout(timer);
-      const buf = Buffer.from(resp.body || "", "base64");
-      // Normalize to lowercase keys and drop any content-length from the handler —
-      // the relay is authoritative for the actual byte count (a duplicate
-      // Content-Length makes undici/fetch reject the response).
-      const headers = { "access-control-allow-origin": "*" };
-      let declared = null;
-      for (const [k, v] of Object.entries(resp.headers || {})) {
-        if (k.toLowerCase() === "content-length") { declared = v; continue; }
-        headers[k.toLowerCase()] = v;
-      }
-      // A HEAD answer has no body but declares the size of what GET would return (S3's
-      // object size): keep the handler's value there. Clients size downloads from it —
-      // aws-cli 2.3x writes nothing for an object a HEAD says is 0 bytes.
-      const head = req.method === "HEAD";
-      headers["content-length"] = head && declared != null ? String(declared) : String(buf.length);
-      res.writeHead(resp.status || 200, headers);
-      res.end(head ? undefined : buf);
-    });
-    tab.send(JSON.stringify({
-      id, method: req.method, path: url.pathname, query,
-      headers: req.headers, body: body.toString("base64"),
-    }));
+    forwardToTab(req, res, url, chunks);
   });
 });
 
@@ -239,6 +247,9 @@ server.on("upgrade", (req, socket, head) => {
   if (p === "/connect") { hub.connectUpgrade(req, socket, head); return; }
   const target = p === "/register" ? wss : (p === "/vm" || p === "/db") ? vmWss : null;
   if (!target) { socket.destroy(); return; }
+  // Only the Nano tab (a browser: it always sends Origin) and command-line clients (no Origin) may register. A web page open in the same
+  // browser sends its own origin; without this check any page could register as the tab and read every SDK request the user makes.
+  if (!tabOriginOk(req.headers.origin)) { socket.write("HTTP/1.1 403 OriginNotAllowed\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"); socket.destroy(); return; }
   target.handleUpgrade(req, socket, head, (ws) => target.emit("connection", ws, req));
 });
 wss.on("connection", (ws) => {
@@ -377,7 +388,34 @@ wss.on("close", () => { clearInterval(liveness); clearInterval(vmLiveness); });
 
 server.on("error", (e) => { console.error(`vyomi-tunnel: ${friendlyError(e)}`); if (process.env.VYOMI_DEBUG) console.error(e && e.stack); process.exit(1); });
 credsSync.start();
+// Sandbox mode: a SECOND listener for code that must not control the tunnel (a locked-down workload, a CI job). It serves the simulator API
+// and nothing else: every request goes to the registered Nano tab, with none of the control routes (/egress, /reload, /reset, the gateway and
+// Mesh routes, /health) and no WebSocket upgrades, so that code cannot reach the internet through the tunnel, re-pair it, or register as the tab.
+// The tab and every control client keep using RELAY_PORT; give the workload only VYOMI_WORKLOAD_PORT (bind it to the sandbox-facing address).
+const WORKLOAD_PORT = process.env.VYOMI_WORKLOAD_PORT ? Number(process.env.VYOMI_WORKLOAD_PORT) : 0;
+const WORKLOAD_HOST = process.env.VYOMI_WORKLOAD_HOST || "127.0.0.1";
+const WORKLOAD_MAX_BODY = 64 * 1024 * 1024;
+let workload = null;
+if (WORKLOAD_PORT) {
+  if (!Number.isInteger(WORKLOAD_PORT) || WORKLOAD_PORT < 1 || WORKLOAD_PORT > 65535 || WORKLOAD_PORT === PORT) {
+    console.error("vyomi-tunnel: VYOMI_WORKLOAD_PORT must be a port from 1 to 65535 other than RELAY_PORT."); process.exit(2);
+  }
+  if (!hostIsLoopback(HOST)) {
+    console.error(`vyomi-tunnel: sandbox mode needs RELAY_HOST on loopback (it is ${HOST}): the control port must not be reachable from the workload.`); process.exit(2);
+  }
+  workload = http.createServer((req, res) => {
+    const chunks = []; let n = 0, over = false;
+    req.on("data", (c) => { n += c.length; if (n > WORKLOAD_MAX_BODY) { over = true; chunks.length = 0; } else if (!over) chunks.push(c); });
+    req.on("end", () => {
+      if (over) { cors(res, 413, { "content-type": "text/plain" }); return res.end("request body too large"); }
+      forwardToTab(req, res, new URL(req.url, "http://x"), chunks);
+    });
+  });
+  workload.on("error", (e) => { console.error(`vyomi-tunnel: workload port: ${friendlyError(e)}`); process.exit(1); });
+}
+
 server.listen(PORT, HOST, () => {
+  if (workload) workload.listen(WORKLOAD_PORT, WORKLOAD_HOST, () => console.log(`  sandbox  http://${WORKLOAD_HOST}:${WORKLOAD_PORT}   (simulator API only, for the locked-down workload)`));
   const shown = HOST === "0.0.0.0" ? "<this-machine-ip>" : HOST;
   console.log(`Vyomi-Nano local tunnel v${VERSION}`);
   console.log(`  health   http://${shown}:${PORT}/health`);
