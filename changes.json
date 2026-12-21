@@ -1,40 +1,33 @@
 {
- "at": "2026-12-21T20:46:31+00:00",
+ "at": "2026-12-21T21:46:33+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "sdk",
-   "service": "pypi:boto3",
-   "kind": "release",
-   "key": "ver:pypi:boto3:1.45.6",
-   "title": "pypi:boto3: 1.45.5 \u2192 1.45.6",
-   "actionable": false
-  },
-  {
-   "cloud": "sdk",
-   "service": "pypi:botocore",
-   "kind": "release",
-   "key": "ver:pypi:botocore:1.45.6",
-   "title": "pypi:botocore: 1.45.5 \u2192 1.45.6",
+   "cloud": "aws",
+   "service": "Amazon S3",
+   "kind": "announcement",
+   "key": "feed:aws:29a84e2bac77",
+   "title": "AWS Storage Gateway now supports LDAPS for Active Directory on S3 File Gateway",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/storage-gateway-ldaps-s3-file-gateway/",
+   "detail": "AWS Storage Gateway now supports LDAP over TLS (LDAPS) between Amazon S3 File Gateway and Microsoft Active Directory for SMB file shares. This encrypts directory traffic between your gateway and your domain controllers. Many organizations require LDAPS for all Active Directory connections as part of their security standards. S3 File Gateway trusts only domain controllers whose certificates are signed by a certificate authority (CA) you provide, and you can enforce LDAPS for all future domain joins. The gateway also sends a health notification 30 days before a CA certificate expires, so you can",
    "actionable": false
   },
   {
    "cloud": "aws",
-   "service": "Amazon VPC",
+   "service": "Amazon SQS, Amazon SNS",
    "kind": "announcement",
-   "key": "feed:aws:d09636b7403a",
-   "title": "Amazon WorkSpaces Applications adds AWS PrivateLink for Windows Desktop OS",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/workspaces-apps-privatelink-windows-byol/",
-   "detail": "Amazon WorkSpaces Applications now supports AWS PrivateLink for Windows Desktop operating system (BYOL) workloads, enabling you to stream business-critical applications requiring Windows Desktop operating systems like Windows 11 while keeping all network traffic on the AWS network. Previously, for Windows Desktop OS workloads, organizations had to use public internet connections or complex VPN setups to access their WorkSpaces Applications. Now, with AWS PrivateLink support capabilities for Windows Desktop operating system through Bring Your Own License (BYOL) , you can deliver secure applicat",
+   "key": "feed:aws:239b55f99720",
+   "title": "Amazon SQS now supports up to 100 message attributes",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-sqs-100-message-attributes/",
+   "detail": "Amazon Simple Queue Service (Amazon SQS) now supports up to 100 message attributes per message, increased from 10, so you can attach richer metadata to messages sent to your standard and FIFO queues. Amazon Simple Notification Service (Amazon SNS) subscriptions that deliver to Amazon SQS queues with raw message delivery enabled also support up to 100 message attributes. Amazon SQS is a fully managed message queuing service that enables you to decouple and scale microservices, distributed systems, and serverless applications. Message attributes carry structured metadata, such as identifiers, ro",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
-  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
+  "maven/software.amazon.awssdk:sqs: The read operation timed out",
   "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
-  "maven/com.azure:azure-data-appconfiguration: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
+  "maven/com.azure:azure-cosmos: The read operation timed out",
+  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out"
  ]
 }
