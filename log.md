@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-21T13:46:19+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (8): maven/software.amazon.awssdk:s3: The read operation timed out; maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-21T12:46:37+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 ### Upstream watch — 2026-12-11T04:43:45+00:00
 
-Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**22 change(s), 0 actionable.**
-- · `spec-commit` Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/no-query-in-point-op` linter rule (#48571) ([link](https://github.com/Azure/azure-rest-api-specs/commit/9dbb58b1e5d96ed1fb3e9df7ca3a8defbfea4c3f))
-- · `spec-commit` Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/use-resource-path-for-put` linter rule (#48576) ([link](https://github.com/Azure/azure-rest-api-specs/commit/f7f6e17cb7a1d60e056eb7a7630d71edd3ce1d95))
-- · `spec-commit` Azure app: Enable `@azure-tools/typespec-azure-resource-manager/no-query-in-point-op` linter rule (#48571) ([link](https://github.com/Azure/azure-rest-api-specs/commit/9dbb58b1e5d96ed1fb3e9df7ca3a8defbfea4c3f))
-- · `spec-commit` Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/no-query-in-point-op` linter rule (#48571) ([link](https://github.com/Azure/azure-rest-api-specs/commit/9dbb58b1e5d96ed1fb3e9df7ca3a8defbfea4c3f))
-- · `spec-commit` Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/use-resource-path-for-put` linter rule (#48576) ([link](https://github.com/Azure/azure-rest-api-specs/commit/f7f6e17cb7a1d60e056eb7a7630d71edd3ce1d95))
-- · `spec-commit` Azure cognitiveservices: Enable `@azure-tools/typespec-azure-resource-manager/no-query-in-point-op` linter rule (#48571) ([link](https://github.com/Azure/azure-rest-api-specs/commit/9dbb58b1e5d96ed1fb3e9df7ca3a8defbfea4c3f))
-- · `spec-commit` Azure compute: Enable `@azure-tools/typespec-azure-resource-manager/no-query-in-point-op` linter rule (#48571) ([link](https://github.com/Azure/azure-rest-api-specs/commit/9dbb58b1e5d96ed1fb3e9df7ca3a8defbfea4c3f))
