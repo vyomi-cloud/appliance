@@ -1,32 +1,10 @@
 {
- "at": "2026-12-21T21:46:33+00:00",
+ "at": "2026-12-21T22:46:45+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "aws",
-   "service": "Amazon S3",
-   "kind": "announcement",
-   "key": "feed:aws:29a84e2bac77",
-   "title": "AWS Storage Gateway now supports LDAPS for Active Directory on S3 File Gateway",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/storage-gateway-ldaps-s3-file-gateway/",
-   "detail": "AWS Storage Gateway now supports LDAP over TLS (LDAPS) between Amazon S3 File Gateway and Microsoft Active Directory for SMB file shares. This encrypts directory traffic between your gateway and your domain controllers. Many organizations require LDAPS for all Active Directory connections as part of their security standards. S3 File Gateway trusts only domain controllers whose certificates are signed by a certificate authority (CA) you provide, and you can enforce LDAPS for all future domain joins. The gateway also sends a health notification 30 days before a CA certificate expires, so you can",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "Amazon SQS, Amazon SNS",
-   "kind": "announcement",
-   "key": "feed:aws:239b55f99720",
-   "title": "Amazon SQS now supports up to 100 message attributes",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-sqs-100-message-attributes/",
-   "detail": "Amazon Simple Queue Service (Amazon SQS) now supports up to 100 message attributes per message, increased from 10, so you can attach richer metadata to messages sent to your standard and FIFO queues. Amazon Simple Notification Service (Amazon SNS) subscriptions that deliver to Amazon SQS queues with raw message delivery enabled also support up to 100 message attributes. Amazon SQS is a fully managed message queuing service that enables you to decouple and scale microservices, distributed systems, and serverless applications. Message attributes carry structured metadata, such as identifiers, ro",
-   "actionable": false
-  }
- ],
+ "changes": [],
  "errors": [
-  "maven/software.amazon.awssdk:sqs: The read operation timed out",
+  "maven/software.amazon.awssdk:s3: The read operation timed out",
   "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
-  "maven/com.azure:azure-cosmos: The read operation timed out",
   "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
   "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out"
  ]
