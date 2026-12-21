@@ -1,21 +1,40 @@
 {
- "at": "2026-12-21T19:46:47+00:00",
+ "at": "2026-12-21T20:46:31+00:00",
  "baseline": false,
  "changes": [
   {
    "cloud": "sdk",
-   "service": "cli:aws",
+   "service": "pypi:boto3",
    "kind": "release",
-   "key": "ver:cli:aws:2.44.6",
-   "title": "cli:aws: 2.44.5 \u2192 2.44.6",
+   "key": "ver:pypi:boto3:1.45.6",
+   "title": "pypi:boto3: 1.45.5 \u2192 1.45.6",
+   "actionable": false
+  },
+  {
+   "cloud": "sdk",
+   "service": "pypi:botocore",
+   "kind": "release",
+   "key": "ver:pypi:botocore:1.45.6",
+   "title": "pypi:botocore: 1.45.5 \u2192 1.45.6",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Amazon VPC",
+   "kind": "announcement",
+   "key": "feed:aws:d09636b7403a",
+   "title": "Amazon WorkSpaces Applications adds AWS PrivateLink for Windows Desktop OS",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/workspaces-apps-privatelink-windows-byol/",
+   "detail": "Amazon WorkSpaces Applications now supports AWS PrivateLink for Windows Desktop operating system (BYOL) workloads, enabling you to stream business-critical applications requiring Windows Desktop operating systems like Windows 11 while keeping all network traffic on the AWS network. Previously, for Windows Desktop OS workloads, organizations had to use public internet connections or complex VPN setups to access their WorkSpaces Applications. Now, with AWS PrivateLink support capabilities for Windows Desktop operating system through Bring Your Own License (BYOL) , you can deliver secure applicat",
    "actionable": false
   }
  ],
  "errors": [
+  "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
   "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
-  "maven/com.azure:azure-storage-blob: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
   "maven/com.azure:azure-data-appconfiguration: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
+  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
  ]
 }
