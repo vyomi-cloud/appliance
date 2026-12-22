@@ -1,0 +1,90 @@
+# DRAFT. Copy to .github/workflows/ only after review. Not wired, not run.
+name: train-vyomi-slm
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      base_model:
+        description: Qwen/Qwen2.5-1.5B-Instruct or Qwen/Qwen2.5-3B-Instruct
+        default: Qwen/Qwen2.5-1.5B-Instruct
+      version:
+        description: model version for the manifest
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regenerate data (stdlib generators; paths per tools/agent-slm/gen, adjust to the real entrypoints)
+        working-directory: tools/agent-slm
+        run: |
+          for g in gen/*.py; do case "$g" in *test*) continue;; esac; python3 "$g"; done   # TODO confirm generator CLI
+      - name: Generator tests
+        working-directory: tools/agent-slm
+        run: python3 -m unittest discover -s gen -v
+      - name: Prepare data (fails on leak)
+        working-directory: tools/agent-slm
+        run: python3 train/prepare_data.py --fail-on-leak
+      - name: Train unit tests
+        working-directory: tools/agent-slm
+        run: python3 -m unittest train.test_train -v
+      - uses: actions/upload-artifact@v4
+        with: { name: slm-data, path: tools/agent-slm/train/out/*.jsonl }
+
+  train:
+    needs: data
+    # TODO: GPU runner label (e.g. a self-hosted/rented-GPU runner). Left blank on purpose.
+    runs-on: ${{ vars.SLM_GPU_RUNNER_LABEL }}   # TODO: set repo variable; provider (RunPod/Lambda/GCP/...) is an OPEN DECISION
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: slm-data, path: tools/agent-slm/train/out }
+      - name: Install training deps (pin versions after the first verified run)
+        run: pip install torch transformers trl peft datasets accelerate bitsandbytes   # TODO pin
+      - name: Train
+        working-directory: tools/agent-slm
+        run: python3 train/lora_sft.py --model "${{ inputs.base_model || 'Qwen/Qwen2.5-1.5B-Instruct' }}"
+      - name: Export to WebLLM
+        working-directory: tools/agent-slm
+        env:
+          MERGED: train/out/run/merged
+          VERSION: ${{ inputs.version || github.event.release.tag_name }}
+        run: |
+          pip install mlc-llm mlc-ai   # TODO UNVERIFIED install method
+          ./train/export_webllm.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: slm-webllm, path: tools/agent-slm/train/out/webllm }
+
+  eval_and_publish:
+    needs: train
+    runs-on: ${{ vars.SLM_GPU_RUNNER_LABEL }}   # TODO eval needs the model running (WebGPU or a transformers path); decide with EVAL slice
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: slm-webllm, path: tools/agent-slm/train/out/webllm }
+      - name: Score against the gate
+        id: gate
+        working-directory: tools/agent-slm
+        # TODO: confirm score.py CLI (--model/--gate/--out). Must exit non-zero when gate.json thresholds are not met.
+        run: python3 eval/score.py --gate eval/gate.json
+      - name: Publish (only reached if the gate step succeeded)
+        if: steps.gate.outcome == 'success'
+        working-directory: tools/agent-slm/train/out/webllm
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}      # https://<account>.r2.cloudflarestorage.com
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          VERSION: ${{ inputs.version || github.event.release.tag_name }}
+        run: |
+          set +x   # never trace: secrets are in env
+          PREFIX="models/vyomi-slm/${VERSION}"
+          # shards + wasm first, manifest LAST so clients never see a manifest pointing at missing files
+          aws s3 cp . "s3://${R2_BUCKET}/${PREFIX}/" --recursive --exclude manifest.json --endpoint-url "$R2_ENDPOINT" >/dev/null
+          aws s3 cp manifest.json "s3://${R2_BUCKET}/${PREFIX}/manifest.json" --endpoint-url "$R2_ENDPOINT" >/dev/null

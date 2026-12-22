@@ -1,0 +1,4 @@
+# regenerated deterministically by gen/*.py (the training workflow runs them); 16 MB, not committed
+qa.jsonl
+tool_calls.jsonl
+refuse.jsonl

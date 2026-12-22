@@ -1,0 +1,2 @@
+{"id":"tool-000001","kind":"tool","cloud":"aws","messages":[{"role":"system","content":"S"},{"role":"user","content":"Create a bucket called demo-logs"},{"role":"assistant","content":"{\"tool\":\"s3_create_bucket\",\"arguments\":{\"name\":\"demo-logs\"}}"}],"source":"x#4","facts":[]}
+{"id":"tool-000002","kind":"tool","cloud":"aws","messages":[{"role":"system","content":"S"},{"role":"user","content":"List my lambda functions"},{"role":"assistant","content":"{\"tool\":\"lambda_list\",\"arguments\":{}}"}],"source":"x#5","facts":[]}

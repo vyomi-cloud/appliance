@@ -1,0 +1,24 @@
+# Flat key: value config (read by lora_sft.py; PyYAML optional, a tiny fallback parser handles this subset).
+model_name: Qwen/Qwen2.5-1.5B-Instruct      # or Qwen/Qwen2.5-3B-Instruct
+train_file: train/out/train.jsonl
+valid_file: train/out/valid.jsonl
+output_dir: train/out/run
+quantization: none            # none | 4bit  (4bit = QLoRA via bitsandbytes; merge still done on a 16-bit reload)
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+max_length: 2048
+epochs: 3
+learning_rate: 0.0002
+per_device_batch_size: 4
+grad_accum_steps: 4
+warmup_ratio: 0.03
+weight_decay: 0.0
+lr_scheduler: cosine
+seed: 1337
+precision: auto               # auto | bf16 | fp16
+gradient_checkpointing: true
+loss_mode: manual_mask        # manual_mask (labels=-100 except assistant turns) | assistant_only_loss (TRL native, needs template with generation markers)
+logging_steps: 10
+save_merged: true

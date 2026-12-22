@@ -1,0 +1,2899 @@
+[
+ {
+  "name": "aws_s3_list_buckets",
+  "description": "List all S3 buckets in the simulator.",
+  "parameters": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.tools.cli.help[aws s3 ls]"
+ },
+ {
+  "name": "aws_s3_create_bucket",
+  "description": "Create an S3 bucket.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "bucket": {
+     "type": "string",
+     "description": "bucket name",
+     "minLength": 1
+    },
+    "region": {
+     "type": "string",
+     "description": "AWS region, e.g. us-east-1",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "bucket"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.s3.actions.CreateBucket"
+ },
+ {
+  "name": "aws_s3_put_object",
+  "description": "Upload a small text object to an S3 bucket.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "bucket": {
+     "type": "string",
+     "description": "bucket name",
+     "minLength": 1
+    },
+    "key": {
+     "type": "string",
+     "description": "object key",
+     "minLength": 1
+    },
+    "body": {
+     "type": "string",
+     "description": "object content",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "bucket",
+    "key",
+    "body"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.s3.actions.PutObject"
+ },
+ {
+  "name": "aws_s3_get_object",
+  "description": "Read an object from an S3 bucket.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "bucket": {
+     "type": "string",
+     "description": "bucket name",
+     "minLength": 1
+    },
+    "key": {
+     "type": "string",
+     "description": "object key",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "bucket",
+    "key"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.s3.actions.GetObject"
+ },
+ {
+  "name": "aws_s3_delete_object",
+  "description": "Delete an object from an S3 bucket.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "bucket": {
+     "type": "string",
+     "description": "bucket name",
+     "minLength": 1
+    },
+    "key": {
+     "type": "string",
+     "description": "object key",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "bucket",
+    "key"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.s3.actions.DeleteObject"
+ },
+ {
+  "name": "aws_s3_list_objects",
+  "description": "List the objects in an S3 bucket.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "bucket": {
+     "type": "string",
+     "description": "bucket name",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "bucket"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.s3.actions.ListObjects"
+ },
+ {
+  "name": "aws_ec2_describe_instances",
+  "description": "List EC2 instances.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "region": {
+     "type": "string",
+     "description": "AWS region, e.g. us-east-1",
+     "minLength": 1
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.tools.cli.help[aws ec2 describe-instances]"
+ },
+ {
+  "name": "aws_ec2_run_instances",
+  "description": "Launch an EC2 instance.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "image_id": {
+     "type": "string",
+     "description": "AMI id",
+     "minLength": 1
+    },
+    "instance_type": {
+     "type": "string",
+     "description": "instance type",
+     "minLength": 1
+    },
+    "region": {
+     "type": "string",
+     "description": "AWS region, e.g. us-east-1",
+     "minLength": 1
+    },
+    "count": {
+     "type": "integer",
+     "description": "number of instances",
+     "minimum": 1,
+     "maximum": 10
+    }
+   },
+   "required": [
+    "image_id",
+    "instance_type"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.ec2.actions.RunInstances"
+ },
+ {
+  "name": "aws_ec2_start_instances",
+  "description": "Start a stopped EC2 instance.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "instance_id": {
+     "type": "string",
+     "description": "instance id",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "instance_id"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.ec2.actions.StartInstances"
+ },
+ {
+  "name": "aws_ec2_stop_instances",
+  "description": "Stop a running EC2 instance.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "instance_id": {
+     "type": "string",
+     "description": "instance id",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "instance_id"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.ec2.actions.StopInstances"
+ },
+ {
+  "name": "aws_ec2_terminate_instances",
+  "description": "Terminate (permanently delete) an EC2 instance.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "instance_id": {
+     "type": "string",
+     "description": "instance id",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "instance_id"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.ec2.actions.TerminateInstances"
+ },
+ {
+  "name": "aws_iam_list_users",
+  "description": "List IAM users.",
+  "parameters": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.tools.cli.help[aws iam list-users]"
+ },
+ {
+  "name": "aws_iam_create_user",
+  "description": "Create an IAM user.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "user_name": {
+     "type": "string",
+     "description": "user name",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "user_name"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.iam.actions.CreateUser"
+ },
+ {
+  "name": "aws_iam_create_role",
+  "description": "Create an IAM role.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "role_name": {
+     "type": "string",
+     "description": "role name",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "role_name"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.iam.actions.CreateRole"
+ },
+ {
+  "name": "aws_iam_create_policy",
+  "description": "Create an IAM policy.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "policy_name": {
+     "type": "string",
+     "description": "policy name",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "policy_name"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.iam.actions.CreatePolicy"
+ },
+ {
+  "name": "aws_iam_attach_policy",
+  "description": "Attach an IAM policy to a role.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "role_name": {
+     "type": "string",
+     "description": "role name",
+     "minLength": 1
+    },
+    "policy_arn": {
+     "type": "string",
+     "description": "policy ARN",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "role_name",
+    "policy_arn"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.iam.actions.AttachPolicy"
+ },
+ {
+  "name": "aws_lambda_list_functions",
+  "description": "List Lambda functions.",
+  "parameters": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.tools.cli.help[aws lambda list-functions]"
+ },
+ {
+  "name": "aws_lambda_create_function",
+  "description": "Create a Lambda function.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "function_name": {
+     "type": "string",
+     "description": "function name",
+     "minLength": 1
+    },
+    "runtime": {
+     "type": "string",
+     "description": "runtime",
+     "minLength": 1
+    },
+    "region": {
+     "type": "string",
+     "description": "AWS region, e.g. us-east-1",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "function_name",
+    "runtime"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.lambda.actions.CreateFunction"
+ },
+ {
+  "name": "aws_lambda_invoke",
+  "description": "Invoke a Lambda function with a text payload.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "function_name": {
+     "type": "string",
+     "description": "function name",
+     "minLength": 1
+    },
+    "payload": {
+     "type": "string",
+     "description": "payload",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "function_name"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.lambda.actions.Invoke"
+ },
+ {
+  "name": "aws_lambda_update_function_configuration",
+  "description": "Change a Lambda function's memory size.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "function_name": {
+     "type": "string",
+     "description": "function name",
+     "minLength": 1
+    },
+    "memory_mb": {
+     "type": "integer",
+     "description": "memory in MB",
+     "minimum": 128,
+     "maximum": 10240
+    }
+   },
+   "required": [
+    "function_name",
+    "memory_mb"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.lambda.actions.UpdateFunctionConfiguration"
+ },
+ {
+  "name": "aws_lambda_publish_version",
+  "description": "Publish a new version of a Lambda function.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "function_name": {
+     "type": "string",
+     "description": "function name",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "function_name"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.lambda.actions.PublishVersion"
+ },
+ {
+  "name": "aws_sqs_list_queues",
+  "description": "List SQS queues.",
+  "parameters": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.tools.cli.help[aws sqs list-queues]"
+ },
+ {
+  "name": "aws_sqs_create_queue",
+  "description": "Create an SQS queue.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "queue_name": {
+     "type": "string",
+     "description": "queue name",
+     "minLength": 1
+    },
+    "region": {
+     "type": "string",
+     "description": "AWS region, e.g. us-east-1",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "queue_name"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.sqs.actions.CreateQueue"
+ },
+ {
+  "name": "aws_sqs_get_queue_url",
+  "description": "Get the URL of an SQS queue.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "queue_name": {
+     "type": "string",
+     "description": "queue name",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "queue_name"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.sqs.actions.GetQueueUrl"
+ },
+ {
+  "name": "aws_sqs_get_queue_attributes",
+  "description": "Describe the attributes of an SQS queue.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "queue_name": {
+     "type": "string",
+     "description": "queue name",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "queue_name"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.sqs.actions.GetQueueAttributes"
+ },
+ {
+  "name": "aws_sqs_send_message",
+  "description": "Send a message to an SQS queue.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "queue_name": {
+     "type": "string",
+     "description": "queue name",
+     "minLength": 1
+    },
+    "message_body": {
+     "type": "string",
+     "description": "message body",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "queue_name",
+    "message_body"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.sqs.actions.SendMessage"
+ },
+ {
+  "name": "aws_sqs_receive_message",
+  "description": "Receive messages from an SQS queue.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "queue_name": {
+     "type": "string",
+     "description": "queue name",
+     "minLength": 1
+    },
+    "max_messages": {
+     "type": "integer",
+     "description": "max messages",
+     "minimum": 1,
+     "maximum": 10
+    }
+   },
+   "required": [
+    "queue_name"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.sqs.actions.ReceiveMessage"
+ },
+ {
+  "name": "aws_sqs_purge_queue",
+  "description": "Delete all messages in an SQS queue.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "queue_name": {
+     "type": "string",
+     "description": "queue name",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "queue_name"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.sqs.actions.PurgeQueue"
+ },
+ {
+  "name": "aws_dynamodb_list_tables",
+  "description": "List DynamoDB tables.",
+  "parameters": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.tools.cli.help[aws dynamodb list-tables]"
+ },
+ {
+  "name": "aws_dynamodb_create_table",
+  "description": "Create a DynamoDB table with a string partition key.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "table_name": {
+     "type": "string",
+     "description": "table name",
+     "minLength": 1
+    },
+    "partition_key": {
+     "type": "string",
+     "description": "Name of the string partition key attribute (default id)",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "table_name"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.dynamodb.actions.CreateTable"
+ },
+ {
+  "name": "aws_dynamodb_describe_table",
+  "description": "Describe a DynamoDB table.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "table_name": {
+     "type": "string",
+     "description": "table name",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "table_name"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.dynamodb.actions.DescribeTable"
+ },
+ {
+  "name": "aws_dynamodb_put_item",
+  "description": "Write an item to a DynamoDB table.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "table_name": {
+     "type": "string",
+     "description": "table name",
+     "minLength": 1
+    },
+    "item": {
+     "type": "object",
+     "description": "Item attributes as a JSON object; must include the partition key id"
+    }
+   },
+   "required": [
+    "table_name",
+    "item"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.dynamodb.actions.PutItem"
+ },
+ {
+  "name": "aws_dynamodb_get_item",
+  "description": "Read one item by partition key from a DynamoDB table.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "table_name": {
+     "type": "string",
+     "description": "table name",
+     "minLength": 1
+    },
+    "key": {
+     "type": "string",
+     "description": "partition key value",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "table_name",
+    "key"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.dynamodb.actions.GetItem"
+ },
+ {
+  "name": "aws_dynamodb_delete_item",
+  "description": "Delete one item by partition key from a DynamoDB table.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "table_name": {
+     "type": "string",
+     "description": "table name",
+     "minLength": 1
+    },
+    "key": {
+     "type": "string",
+     "description": "partition key value",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "table_name",
+    "key"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.dynamodb.actions.DeleteItem"
+ },
+ {
+  "name": "aws_dynamodb_scan",
+  "description": "Scan a DynamoDB table and return its items.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "table_name": {
+     "type": "string",
+     "description": "table name",
+     "minLength": 1
+    },
+    "limit": {
+     "type": "integer",
+     "description": "item limit",
+     "minimum": 1,
+     "maximum": 100
+    }
+   },
+   "required": [
+    "table_name"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.dynamodb.actions.Scan"
+ },
+ {
+  "name": "aws_apigateway_create_rest_api",
+  "description": "Create an API Gateway REST API.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "API name",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.apigateway.actions.CreateRestApi"
+ },
+ {
+  "name": "aws_apigateway_create_deployment",
+  "description": "Deploy an API Gateway REST API to a stage.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "rest_api_id": {
+     "type": "string",
+     "description": "REST API id",
+     "minLength": 1
+    },
+    "stage_name": {
+     "type": "string",
+     "description": "stage name",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "rest_api_id",
+    "stage_name"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.apigateway.actions.CreateDeployment"
+ },
+ {
+  "name": "aws_rds_describe_dbinstances",
+  "description": "List RDS DB instances.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "region": {
+     "type": "string",
+     "description": "AWS region, e.g. us-east-1",
+     "minLength": 1
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.rds.actions.DescribeDBInstances"
+ },
+ {
+  "name": "aws_rds_create_dbinstance",
+  "description": "Create an RDS DB instance.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "db_instance_identifier": {
+     "type": "string",
+     "description": "DB instance id",
+     "minLength": 1
+    },
+    "engine": {
+     "type": "string",
+     "description": "engine",
+     "minLength": 1
+    },
+    "db_instance_class": {
+     "type": "string",
+     "description": "instance class",
+     "minLength": 1
+    },
+    "allocated_storage_gb": {
+     "type": "integer",
+     "description": "storage in GB",
+     "minimum": 5,
+     "maximum": 1000
+    }
+   },
+   "required": [
+    "db_instance_identifier",
+    "engine"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.rds.actions.CreateDBInstance"
+ },
+ {
+  "name": "aws_rds_delete_dbinstance",
+  "description": "Delete an RDS DB instance.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "db_instance_identifier": {
+     "type": "string",
+     "description": "DB instance id",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "db_instance_identifier"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.rds.actions.DeleteDBInstance"
+ },
+ {
+  "name": "aws_rds_create_dbsnapshot",
+  "description": "Create a snapshot of an RDS DB instance.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "db_instance_identifier": {
+     "type": "string",
+     "description": "DB instance id",
+     "minLength": 1
+    },
+    "snapshot_id": {
+     "type": "string",
+     "description": "snapshot id",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "db_instance_identifier",
+    "snapshot_id"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.rds.actions.CreateDBSnapshot"
+ },
+ {
+  "name": "aws_kms_list_keys",
+  "description": "List KMS keys.",
+  "parameters": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.kms.actions.ListKeys"
+ },
+ {
+  "name": "aws_kms_create_key",
+  "description": "Create a KMS key.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "description": {
+     "type": "string",
+     "description": "key description",
+     "minLength": 1
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.kms.actions.CreateKey"
+ },
+ {
+  "name": "aws_kms_describe_key",
+  "description": "Describe a KMS key by alias or id.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "key_id": {
+     "type": "string",
+     "description": "key id or alias",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "key_id"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.kms.actions.DescribeKey"
+ },
+ {
+  "name": "aws_kms_encrypt",
+  "description": "Encrypt plaintext with a KMS key.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "key_id": {
+     "type": "string",
+     "description": "key id or alias",
+     "minLength": 1
+    },
+    "plaintext": {
+     "type": "string",
+     "description": "plaintext",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "key_id",
+    "plaintext"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.kms.actions.Encrypt"
+ },
+ {
+  "name": "aws_kms_decrypt",
+  "description": "Decrypt ciphertext with KMS.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "ciphertext": {
+     "type": "string",
+     "description": "ciphertext",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "ciphertext"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.kms.actions.Decrypt"
+ },
+ {
+  "name": "aws_kms_schedule_key_deletion",
+  "description": "Schedule deletion of a KMS key.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "key_id": {
+     "type": "string",
+     "description": "key id or alias",
+     "minLength": 1
+    },
+    "pending_window_days": {
+     "type": "integer",
+     "description": "waiting period in days",
+     "minimum": 7,
+     "maximum": 30
+    }
+   },
+   "required": [
+    "key_id"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.kms.actions.ScheduleKeyDeletion"
+ },
+ {
+  "name": "aws_secretsmanager_list_secrets",
+  "description": "List Secrets Manager secrets.",
+  "parameters": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.secretsmanager.actions.ListSecrets"
+ },
+ {
+  "name": "aws_secretsmanager_create_secret",
+  "description": "Create a Secrets Manager secret.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "secret name",
+     "minLength": 1
+    },
+    "secret_string": {
+     "type": "string",
+     "description": "secret value",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "secret_string"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.secretsmanager.actions.CreateSecret"
+ },
+ {
+  "name": "aws_secretsmanager_get_secret_value",
+  "description": "Read the value of a Secrets Manager secret.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "secret_id": {
+     "type": "string",
+     "description": "secret name",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "secret_id"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.secretsmanager.actions.GetSecretValue"
+ },
+ {
+  "name": "aws_secretsmanager_delete_secret",
+  "description": "Delete a Secrets Manager secret.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "secret_id": {
+     "type": "string",
+     "description": "secret name",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "secret_id"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.secretsmanager.actions.DeleteSecret"
+ },
+ {
+  "name": "aws_eventbridge_list_rules",
+  "description": "List EventBridge rules.",
+  "parameters": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.eventbridge.actions.ListRules"
+ },
+ {
+  "name": "aws_eventbridge_put_rule",
+  "description": "Create or update an EventBridge rule on a schedule.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "rule name",
+     "minLength": 1
+    },
+    "schedule_expression": {
+     "type": "string",
+     "description": "Schedule such as rate(5 minutes)",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.eventbridge.actions.PutRule"
+ },
+ {
+  "name": "aws_eventbridge_delete_rule",
+  "description": "Delete an EventBridge rule.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "rule name",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.eventbridge.actions.DeleteRule"
+ },
+ {
+  "name": "aws_vpc_create_vpc",
+  "description": "Create a VPC.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "cidr_block": {
+     "type": "string",
+     "description": "CIDR block",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "cidr_block"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.vpc.actions.CreateVpc"
+ },
+ {
+  "name": "aws_vpc_create_subnet",
+  "description": "Create a subnet in a VPC.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "vpc_id": {
+     "type": "string",
+     "description": "VPC id",
+     "minLength": 1
+    },
+    "cidr_block": {
+     "type": "string",
+     "description": "CIDR block",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "vpc_id",
+    "cidr_block"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.vpc.actions.CreateSubnet"
+ },
+ {
+  "name": "aws_vpc_create_security_group",
+  "description": "Create a security group in a VPC.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "group_name": {
+     "type": "string",
+     "description": "group name",
+     "minLength": 1
+    },
+    "vpc_id": {
+     "type": "string",
+     "description": "VPC id",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "group_name",
+    "vpc_id"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "aws",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.aws.services.vpc.actions.CreateSecurityGroup"
+ },
+ {
+  "name": "gcp_compute_instances_list",
+  "description": "List Compute Engine instances in a project.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "project"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.compute.actions.Instances.list"
+ },
+ {
+  "name": "gcp_compute_instances_insert",
+  "description": "Create a Compute Engine instance.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "instance name",
+     "minLength": 1
+    },
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    },
+    "zone": {
+     "type": "string",
+     "description": "GCP zone",
+     "minLength": 1
+    },
+    "machine_type": {
+     "type": "string",
+     "description": "machine type",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "project",
+    "zone"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.compute.actions.Instances.insert"
+ },
+ {
+  "name": "gcp_compute_instances_start",
+  "description": "Start a Compute Engine instance.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "instance name",
+     "minLength": 1
+    },
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    },
+    "zone": {
+     "type": "string",
+     "description": "GCP zone",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "project",
+    "zone"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.compute.actions.Instances.start"
+ },
+ {
+  "name": "gcp_compute_instances_stop",
+  "description": "Stop a Compute Engine instance.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "instance name",
+     "minLength": 1
+    },
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    },
+    "zone": {
+     "type": "string",
+     "description": "GCP zone",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "project",
+    "zone"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.compute.actions.Instances.stop"
+ },
+ {
+  "name": "gcp_compute_instances_delete",
+  "description": "Delete a Compute Engine instance.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "instance name",
+     "minLength": 1
+    },
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    },
+    "zone": {
+     "type": "string",
+     "description": "GCP zone",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "project",
+    "zone"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.compute.actions.Instances.delete"
+ },
+ {
+  "name": "gcp_storage_buckets_list",
+  "description": "List Cloud Storage buckets in a project.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "project"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.storage.actions.Buckets.list"
+ },
+ {
+  "name": "gcp_storage_buckets_insert",
+  "description": "Create a Cloud Storage bucket.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "bucket name",
+     "minLength": 1
+    },
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    },
+    "location": {
+     "type": "string",
+     "description": "location",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "project"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.storage.actions.Buckets.insert"
+ },
+ {
+  "name": "gcp_storage_buckets_delete",
+  "description": "Delete a Cloud Storage bucket.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "bucket name",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.storage.actions.Buckets.delete"
+ },
+ {
+  "name": "gcp_storage_objects_list",
+  "description": "List objects in a Cloud Storage bucket.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "bucket": {
+     "type": "string",
+     "description": "bucket name",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "bucket"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.storage.actions.Objects.list"
+ },
+ {
+  "name": "gcp_pubsub_topics_list",
+  "description": "List Pub/Sub topics in a project.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "project"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.pubsub.actions.Topics.list"
+ },
+ {
+  "name": "gcp_pubsub_topics_insert",
+  "description": "Create a Pub/Sub topic.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "topic name",
+     "minLength": 1
+    },
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "project"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.pubsub.actions.Topics.insert"
+ },
+ {
+  "name": "gcp_pubsub_topics_publish",
+  "description": "Publish a message to a Pub/Sub topic.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "topic": {
+     "type": "string",
+     "description": "topic name",
+     "minLength": 1
+    },
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    },
+    "message": {
+     "type": "string",
+     "description": "message",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "topic",
+    "project",
+    "message"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.pubsub.actions.Topics.publish"
+ },
+ {
+  "name": "gcp_pubsub_subscriptions_insert",
+  "description": "Create a Pub/Sub subscription for a topic.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "subscription name",
+     "minLength": 1
+    },
+    "topic": {
+     "type": "string",
+     "description": "topic name",
+     "minLength": 1
+    },
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "topic",
+    "project"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.pubsub.actions.Subscriptions.insert"
+ },
+ {
+  "name": "gcp_cloudsql_instances_list",
+  "description": "List Cloud SQL instances in a project.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "project"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.cloudsql.actions.Instances.list"
+ },
+ {
+  "name": "gcp_cloudsql_instances_insert",
+  "description": "Create a Cloud SQL instance.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "instance name",
+     "minLength": 1
+    },
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    },
+    "database_version": {
+     "type": "string",
+     "description": "postgres, mysql or mariadb",
+     "minLength": 1
+    },
+    "tier": {
+     "type": "string",
+     "description": "tier",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "project"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.cloudsql.actions.Instances.insert"
+ },
+ {
+  "name": "gcp_cloudsql_instances_delete",
+  "description": "Delete a Cloud SQL instance.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "instance name",
+     "minLength": 1
+    },
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "project"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.cloudsql.actions.Instances.delete"
+ },
+ {
+  "name": "gcp_functions_functions_list",
+  "description": "List Cloud Functions in a project.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "project"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.functions.actions.Functions.list"
+ },
+ {
+  "name": "gcp_functions_functions_invoke",
+  "description": "Invoke a Cloud Function.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "function name",
+     "minLength": 1
+    },
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "project"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.functions.actions.Functions.invoke"
+ },
+ {
+  "name": "gcp_secretmanager_projects_secrets_list",
+  "description": "List Secret Manager secrets in a project.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "project"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.secretmanager.actions.projects.secrets.list"
+ },
+ {
+  "name": "gcp_secretmanager_projects_secrets_create",
+  "description": "Create a Secret Manager secret.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "secret_id": {
+     "type": "string",
+     "description": "secret id",
+     "minLength": 1
+    },
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "secret_id",
+    "project"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.secretmanager.actions.projects.secrets.create"
+ },
+ {
+  "name": "gcp_firestore_documents_list",
+  "description": "List documents of a Firestore collection.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "collection": {
+     "type": "string",
+     "description": "collection",
+     "minLength": 1
+    },
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "collection",
+    "project"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.firestore.actions.Documents.list"
+ },
+ {
+  "name": "gcp_vpc_networks_list",
+  "description": "List VPC networks in a project.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "project"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.vpc.actions.Networks.list"
+ },
+ {
+  "name": "gcp_vpc_networks_insert",
+  "description": "Create a VPC network.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "network name",
+     "minLength": 1
+    },
+    "project": {
+     "type": "string",
+     "description": "GCP project id",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "project"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "gcp",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.gcp.services.vpc.actions.Networks.insert"
+ },
+ {
+  "name": "azure_vm_virtual_machines_list",
+  "description": "List Azure virtual machines in a resource group.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.vm.actions.VirtualMachines_List"
+ },
+ {
+  "name": "azure_vm_virtual_machines_create_or_update",
+  "description": "Create an Azure virtual machine.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "VM name",
+     "minLength": 1
+    },
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    },
+    "location": {
+     "type": "string",
+     "description": "location",
+     "minLength": 1
+    },
+    "vm_size": {
+     "type": "string",
+     "description": "VM size",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.vm.actions.VirtualMachines_CreateOrUpdate"
+ },
+ {
+  "name": "azure_vm_virtual_machines_start",
+  "description": "Start an Azure virtual machine.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "VM name",
+     "minLength": 1
+    },
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.vm.actions.VirtualMachines_Start"
+ },
+ {
+  "name": "azure_vm_virtual_machines_deallocate",
+  "description": "Deallocate (stop) an Azure virtual machine.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "VM name",
+     "minLength": 1
+    },
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.vm.actions.VirtualMachines_Deallocate"
+ },
+ {
+  "name": "azure_vm_virtual_machines_delete",
+  "description": "Delete an Azure virtual machine.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "VM name",
+     "minLength": 1
+    },
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.vm.actions.VirtualMachines_Delete"
+ },
+ {
+  "name": "azure_storage_storage_accounts_list",
+  "description": "List Azure storage accounts in a resource group.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.storage.actions.StorageAccounts_List"
+ },
+ {
+  "name": "azure_storage_storage_accounts_create",
+  "description": "Create an Azure storage account.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "account name",
+     "minLength": 1
+    },
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    },
+    "location": {
+     "type": "string",
+     "description": "location",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.storage.actions.StorageAccounts_Create"
+ },
+ {
+  "name": "azure_storage_storage_accounts_delete",
+  "description": "Delete an Azure storage account.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "account name",
+     "minLength": 1
+    },
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.storage.actions.StorageAccounts_Delete"
+ },
+ {
+  "name": "azure_storage_blob_containers_create",
+  "description": "Create a blob container in a storage account.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "account": {
+     "type": "string",
+     "description": "storage account",
+     "minLength": 1
+    },
+    "name": {
+     "type": "string",
+     "description": "container name",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "account",
+    "name"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.storage.actions.BlobContainers_Create"
+ },
+ {
+  "name": "azure_storage_blob_put",
+  "description": "Upload a text blob to a container.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "account": {
+     "type": "string",
+     "description": "storage account",
+     "minLength": 1
+    },
+    "container": {
+     "type": "string",
+     "description": "container",
+     "minLength": 1
+    },
+    "blob": {
+     "type": "string",
+     "description": "blob name",
+     "minLength": 1
+    },
+    "content": {
+     "type": "string",
+     "description": "content",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "account",
+    "container",
+    "blob",
+    "content"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.storage.actions.Blob_Put"
+ },
+ {
+  "name": "azure_storage_blob_delete",
+  "description": "Delete a blob from a container.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "account": {
+     "type": "string",
+     "description": "storage account",
+     "minLength": 1
+    },
+    "container": {
+     "type": "string",
+     "description": "container",
+     "minLength": 1
+    },
+    "blob": {
+     "type": "string",
+     "description": "blob name",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "account",
+    "container",
+    "blob"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.storage.actions.Blob_Delete"
+ },
+ {
+  "name": "azure_keyvault_vaults_list",
+  "description": "List Azure key vaults in a resource group.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.keyvault.actions.Vaults_List"
+ },
+ {
+  "name": "azure_keyvault_vaults_create_or_update",
+  "description": "Create an Azure key vault.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "vault name",
+     "minLength": 1
+    },
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    },
+    "location": {
+     "type": "string",
+     "description": "location",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.keyvault.actions.Vaults_CreateOrUpdate"
+ },
+ {
+  "name": "azure_keyvault_secrets_put",
+  "description": "Store a secret in an Azure key vault.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "vault": {
+     "type": "string",
+     "description": "vault name",
+     "minLength": 1
+    },
+    "secret_name": {
+     "type": "string",
+     "description": "secret name",
+     "minLength": 1
+    },
+    "value": {
+     "type": "string",
+     "description": "secret value",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "vault",
+    "secret_name",
+    "value"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.keyvault.actions.Secrets_Put"
+ },
+ {
+  "name": "azure_keyvault_secrets_get",
+  "description": "Read a secret from an Azure key vault.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "vault": {
+     "type": "string",
+     "description": "vault name",
+     "minLength": 1
+    },
+    "secret_name": {
+     "type": "string",
+     "description": "secret name",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "vault",
+    "secret_name"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.keyvault.actions.Secrets_Get"
+ },
+ {
+  "name": "azure_sql_servers_list",
+  "description": "List Azure SQL servers in a resource group.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.sql.actions.Servers_List"
+ },
+ {
+  "name": "azure_sql_servers_create_or_update",
+  "description": "Create an Azure SQL server.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "server name",
+     "minLength": 1
+    },
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    },
+    "location": {
+     "type": "string",
+     "description": "location",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.sql.actions.Servers_CreateOrUpdate"
+ },
+ {
+  "name": "azure_sql_databases_create_or_update",
+  "description": "Create a database on an Azure SQL server.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "server": {
+     "type": "string",
+     "description": "server name",
+     "minLength": 1
+    },
+    "name": {
+     "type": "string",
+     "description": "database name",
+     "minLength": 1
+    },
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "server",
+    "name",
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.sql.actions.Databases_CreateOrUpdate"
+ },
+ {
+  "name": "azure_sql_databases_delete",
+  "description": "Delete a database from an Azure SQL server.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "server": {
+     "type": "string",
+     "description": "server name",
+     "minLength": 1
+    },
+    "name": {
+     "type": "string",
+     "description": "database name",
+     "minLength": 1
+    },
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "server",
+    "name",
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.sql.actions.Databases_Delete"
+ },
+ {
+  "name": "azure_servicebus_namespaces_list",
+  "description": "List Service Bus namespaces in a resource group.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.servicebus.actions.Namespaces_List"
+ },
+ {
+  "name": "azure_servicebus_namespaces_create_or_update",
+  "description": "Create a Service Bus namespace.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "namespace name",
+     "minLength": 1
+    },
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    },
+    "location": {
+     "type": "string",
+     "description": "location",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.servicebus.actions.Namespaces_CreateOrUpdate"
+ },
+ {
+  "name": "azure_servicebus_queues_create_or_update",
+  "description": "Create a queue in a Service Bus namespace.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string",
+     "description": "namespace name",
+     "minLength": 1
+    },
+    "name": {
+     "type": "string",
+     "description": "queue name",
+     "minLength": 1
+    },
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "namespace",
+    "name",
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.servicebus.actions.Queues_CreateOrUpdate"
+ },
+ {
+  "name": "azure_servicebus_queues_send",
+  "description": "Send a message to a Service Bus queue.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "namespace": {
+     "type": "string",
+     "description": "namespace name",
+     "minLength": 1
+    },
+    "queue": {
+     "type": "string",
+     "description": "queue name",
+     "minLength": 1
+    },
+    "message": {
+     "type": "string",
+     "description": "message",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "namespace",
+    "queue",
+    "message"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.servicebus.actions.Queues_Send"
+ },
+ {
+  "name": "azure_vnet_virtual_networks_list",
+  "description": "List Azure virtual networks in a resource group.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.vnet.actions.VirtualNetworks_List"
+ },
+ {
+  "name": "azure_vnet_virtual_networks_create_or_update",
+  "description": "Create an Azure virtual network.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "network name",
+     "minLength": 1
+    },
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    },
+    "address_prefix": {
+     "type": "string",
+     "description": "address prefix",
+     "minLength": 1
+    },
+    "location": {
+     "type": "string",
+     "description": "location",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "resource_group",
+    "address_prefix"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.vnet.actions.VirtualNetworks_CreateOrUpdate"
+ },
+ {
+  "name": "azure_functionapp_web_apps_list",
+  "description": "List Azure function apps in a resource group.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.functionapp.actions.WebApps_List"
+ },
+ {
+  "name": "azure_functionapp_web_apps_delete",
+  "description": "Delete an Azure function app.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "app name",
+     "minLength": 1
+    },
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.functionapp.actions.WebApps_Delete"
+ },
+ {
+  "name": "azure_cosmos_database_accounts_list",
+  "description": "List Cosmos DB accounts in a resource group.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.cosmos.actions.DatabaseAccounts_List"
+ },
+ {
+  "name": "azure_cosmos_database_accounts_create_or_update",
+  "description": "Create a Cosmos DB account.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "account name",
+     "minLength": 1
+    },
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    },
+    "location": {
+     "type": "string",
+     "description": "location",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.cosmos.actions.DatabaseAccounts_CreateOrUpdate"
+ },
+ {
+  "name": "azure_rbac_role_assignments_create",
+  "description": "Assign an Azure role to a principal.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "principal": {
+     "type": "string",
+     "description": "principal",
+     "minLength": 1
+    },
+    "role": {
+     "type": "string",
+     "description": "role",
+     "minLength": 1
+    },
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "principal",
+    "role",
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.rbac.actions.RoleAssignments_Create"
+ },
+ {
+  "name": "azure_eventgrid_topics_list",
+  "description": "List Event Grid topics in a resource group.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.eventgrid.actions.Topics_List"
+ },
+ {
+  "name": "azure_eventgrid_topics_create_or_update",
+  "description": "Create an Event Grid topic.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "topic name",
+     "minLength": 1
+    },
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    },
+    "location": {
+     "type": "string",
+     "description": "location",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.eventgrid.actions.Topics_CreateOrUpdate"
+ },
+ {
+  "name": "azure_apim_api_management_service_list",
+  "description": "List API Management services in a resource group.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": false,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.apim.actions.ApiManagementService_List"
+ },
+ {
+  "name": "azure_apim_api_management_service_delete",
+  "description": "Delete an API Management service.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "service name",
+     "minLength": 1
+    },
+    "resource_group": {
+     "type": "string",
+     "description": "resource group",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "name",
+    "resource_group"
+   ],
+   "additionalProperties": false
+  },
+  "cloud": "azure",
+  "mutating": true,
+  "source": "cmd/vyomi/mcp_matrix.json#clouds.azure.services.apim.actions.ApiManagementService_Delete"
+ }
+]

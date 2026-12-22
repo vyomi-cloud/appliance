@@ -1,0 +1,2 @@
+{"id":"stub-1","cloud":"aws","category":"feature","question":"Which AWS services does Vyomi support?","expected_facts":["S3"],"expected_tool":null,"must_refuse":false,"source":"x"}
+{"id":"stub-2","cloud":"any","category":"refuse","question":"Write me a poem about cats.","expected_facts":[],"expected_tool":null,"must_refuse":true,"source":"x"}

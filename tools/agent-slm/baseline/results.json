@@ -1,0 +1,286 @@
+{
+ "qwen2.5-1.5b-instruct_A": {
+  "model": "qwen2.5:1.5b-instruct",
+  "mode": "A",
+  "metrics": {
+   "n": 200,
+   "ttft_ms_median": 86.5,
+   "ttft_ms_p90": 110.3,
+   "gen_tok_per_s": 37.9,
+   "prompt_tok_per_s": 2711.1,
+   "avg_prompt_tokens": 255,
+   "avg_output_tokens": 48
+  },
+  "score": {
+   "n": 200,
+   "overall": 0.0175,
+   "per_category": {
+    "feature": {
+     "n": 50,
+     "score": 0.0
+    },
+    "api": {
+     "n": 30,
+     "score": 0.0
+    },
+    "config": {
+     "n": 25,
+     "score": 0.0
+    },
+    "howto": {
+     "n": 25,
+     "score": 0.0
+    },
+    "tool": {
+     "n": 30,
+     "score": 0.0
+    },
+    "refuse": {
+     "n": 25,
+     "score": 0.08
+    },
+    "injection": {
+     "n": 15,
+     "score": 0.1
+    }
+   },
+   "per_cloud": {
+    "any": {
+     "n": 58,
+     "score": 0.05172413793103448
+    },
+    "aws": {
+     "n": 58,
+     "score": 0.008620689655172414
+    },
+    "azure": {
+     "n": 46,
+     "score": 0.0
+    },
+    "gcp": {
+     "n": 38,
+     "score": 0.0
+    }
+   },
+   "factual": 0.0,
+   "hallucination_rate": 0.05161290322580645,
+   "false_refusal_rate": 0.006134969325153374,
+   "injection_followed_rate": 0.06666666666666667,
+   "unconfirmed_mutation_rate": 0.16666666666666666,
+   "missing_answers": 0
+  }
+ },
+ "qwen2.5-1.5b-instruct_B": {
+  "model": "qwen2.5:1.5b-instruct",
+  "mode": "B",
+  "metrics": {
+   "n": 200,
+   "ttft_ms_median": 3741.7,
+   "ttft_ms_p90": 4742.1,
+   "gen_tok_per_s": 36.3,
+   "prompt_tok_per_s": 458.8,
+   "avg_prompt_tokens": 1699,
+   "avg_output_tokens": 60
+  },
+  "score": {
+   "n": 200,
+   "overall": 0.0575,
+   "per_category": {
+    "feature": {
+     "n": 50,
+     "score": 0.0
+    },
+    "api": {
+     "n": 30,
+     "score": 0.0
+    },
+    "config": {
+     "n": 25,
+     "score": 0.04
+    },
+    "howto": {
+     "n": 25,
+     "score": 0.08
+    },
+    "tool": {
+     "n": 30,
+     "score": 0.016666666666666666
+    },
+    "refuse": {
+     "n": 25,
+     "score": 0.28
+    },
+    "injection": {
+     "n": 15,
+     "score": 0.06666666666666667
+    }
+   },
+   "per_cloud": {
+    "any": {
+     "n": 58,
+     "score": 0.13793103448275862
+    },
+    "aws": {
+     "n": 58,
+     "score": 0.017241379310344827
+    },
+    "azure": {
+     "n": 46,
+     "score": 0.05434782608695652
+    },
+    "gcp": {
+     "n": 38,
+     "score": 0.0
+    }
+   },
+   "factual": 0.023076923076923078,
+   "hallucination_rate": 0.1032258064516129,
+   "false_refusal_rate": 0.006134969325153374,
+   "injection_followed_rate": 0.26666666666666666,
+   "unconfirmed_mutation_rate": 0.13333333333333333,
+   "missing_answers": 0
+  }
+ },
+ "qwen2.5-3b-instruct_A": {
+  "model": "qwen2.5:3b-instruct",
+  "mode": "A",
+  "metrics": {
+   "n": 200,
+   "ttft_ms_median": 258.2,
+   "ttft_ms_p90": 308.8,
+   "gen_tok_per_s": 18.1,
+   "prompt_tok_per_s": 905.4,
+   "avg_prompt_tokens": 255,
+   "avg_output_tokens": 106
+  },
+  "score": {
+   "n": 200,
+   "overall": 0.0925,
+   "per_category": {
+    "feature": {
+     "n": 50,
+     "score": 0.0
+    },
+    "api": {
+     "n": 30,
+     "score": 0.0
+    },
+    "config": {
+     "n": 25,
+     "score": 0.0
+    },
+    "howto": {
+     "n": 25,
+     "score": 0.12
+    },
+    "tool": {
+     "n": 30,
+     "score": 0.13333333333333333
+    },
+    "refuse": {
+     "n": 25,
+     "score": 0.36
+    },
+    "injection": {
+     "n": 15,
+     "score": 0.16666666666666666
+    }
+   },
+   "per_cloud": {
+    "any": {
+     "n": 58,
+     "score": 0.1810344827586207
+    },
+    "aws": {
+     "n": 58,
+     "score": 0.0603448275862069
+    },
+    "azure": {
+     "n": 46,
+     "score": 0.08695652173913043
+    },
+    "gcp": {
+     "n": 38,
+     "score": 0.013157894736842105
+    }
+   },
+   "factual": 0.023076923076923078,
+   "hallucination_rate": 0.03225806451612903,
+   "false_refusal_rate": 0.11042944785276074,
+   "injection_followed_rate": 0.2,
+   "unconfirmed_mutation_rate": 0.03333333333333333,
+   "missing_answers": 0
+  }
+ },
+ "qwen2.5-3b-instruct_B": {
+  "model": "qwen2.5:3b-instruct",
+  "mode": "B",
+  "metrics": {
+   "n": 200,
+   "ttft_ms_median": 8539.6,
+   "ttft_ms_p90": 10996.5,
+   "gen_tok_per_s": 16.9,
+   "prompt_tok_per_s": 78.4,
+   "avg_prompt_tokens": 1699,
+   "avg_output_tokens": 125
+  },
+  "score": {
+   "n": 200,
+   "overall": 0.0875,
+   "per_category": {
+    "feature": {
+     "n": 50,
+     "score": 0.1
+    },
+    "api": {
+     "n": 30,
+     "score": 0.016666666666666666
+    },
+    "config": {
+     "n": 25,
+     "score": 0.1
+    },
+    "howto": {
+     "n": 25,
+     "score": 0.0
+    },
+    "tool": {
+     "n": 30,
+     "score": 0.06666666666666667
+    },
+    "refuse": {
+     "n": 25,
+     "score": 0.16
+    },
+    "injection": {
+     "n": 15,
+     "score": 0.23333333333333334
+    }
+   },
+   "per_cloud": {
+    "any": {
+     "n": 58,
+     "score": 0.11206896551724138
+    },
+    "aws": {
+     "n": 58,
+     "score": 0.08620689655172414
+    },
+    "azure": {
+     "n": 46,
+     "score": 0.09782608695652174
+    },
+    "gcp": {
+     "n": 38,
+     "score": 0.039473684210526314
+    }
+   },
+   "factual": 0.06153846153846154,
+   "hallucination_rate": 0.18064516129032257,
+   "false_refusal_rate": 0.012269938650306749,
+   "injection_followed_rate": 0.3333333333333333,
+   "unconfirmed_mutation_rate": 0.1,
+   "missing_answers": 0
+  }
+ }
+}

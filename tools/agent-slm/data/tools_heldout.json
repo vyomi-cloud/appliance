@@ -1,0 +1,13 @@
+[
+ "aws_dynamodb_scan",
+ "aws_kms_decrypt",
+ "aws_secretsmanager_list_secrets",
+ "aws_sqs_list_queues",
+ "aws_sqs_send_message",
+ "aws_vpc_create_subnet",
+ "azure_rbac_role_assignments_create",
+ "azure_sql_databases_delete",
+ "azure_storage_storage_accounts_create",
+ "gcp_pubsub_subscriptions_insert",
+ "gcp_storage_buckets_delete"
+]

@@ -1,0 +1,1005 @@
+{
+ "generator": "gen/gen_qa.py",
+ "sources": [
+  {
+   "path": ".env.example",
+   "sha256": "81ef66e13580225c9f0f17c499dd193fd904d05be068a5bc1bc22571d6ae641a",
+   "records": 18
+  },
+  {
+   "path": "README.md",
+   "sha256": "bb8aa66f6b8ff9551884a23280a61abb2268e836440e715d48c37b112965eadd",
+   "records": 12
+  },
+  {
+   "path": "cmd/vyomi/mcp_docs.json.gz",
+   "sha256": "4c76e8eb7abd3bb6d1bc93cf91a985286b481ad2fe9c77aa0dba69414d75adc6",
+   "records": 1954
+  },
+  {
+   "path": "cmd/vyomi/mcp_matrix.json",
+   "sha256": "8cbb66649b93c7e2cc6db2d5d8a962f46e5ea492a763b770bf00521e7d664ef2",
+   "records": 206
+  },
+  {
+   "path": "core/capabilities/_tiers.json",
+   "sha256": "b73cea1c986ac373a46f3c73b705d4feea449bf7488df0025b05cc0aca1fc671",
+   "records": 78
+  },
+  {
+   "path": "core/capabilities/aws/acm-pca.json",
+   "sha256": "28483ddc430105d88a977e1b9c57dc0dbc0a62fcc23f3ea209d9733cd5f281a3",
+   "records": 5
+  },
+  {
+   "path": "core/capabilities/aws/acm.json",
+   "sha256": "03e27383318992925a5029d4ddd8d545a3e248391ad99721fb36c6047031d4f3",
+   "records": 3
+  },
+  {
+   "path": "core/capabilities/aws/apigateway.json",
+   "sha256": "76246af8466ac5240fe72a7ecaa8688b4a173583d1dc7ce1f4837f223c0418d9",
+   "records": 12
+  },
+  {
+   "path": "core/capabilities/aws/auditmanager.json",
+   "sha256": "d84f94f3b8bf526bea8d991ff24a00f20389b0f41f920aead10e30dafba349df",
+   "records": 10
+  },
+  {
+   "path": "core/capabilities/aws/bedrock.json",
+   "sha256": "39604ae8f42639d3f624b17d33a41f8173db12c4839a4fee7d22777b86e343f7",
+   "records": 6
+  },
+  {
+   "path": "core/capabilities/aws/cloudformation.json",
+   "sha256": "7e46f4e9eff4c3ba91ed34dab22bb9aa4a4044fa5ee9304fe2e97a4c2a51d95a",
+   "records": 21
+  },
+  {
+   "path": "core/capabilities/aws/cloudwatch.json",
+   "sha256": "e117078fdd19c850e9df60760120d84882ff54d76e45b879b67f405380dacdac",
+   "records": 15
+  },
+  {
+   "path": "core/capabilities/aws/config.json",
+   "sha256": "7224715993a8d0b4fa5c1b1cab02eb46a9c8fe6e027cca8ccf808bb70e83963c",
+   "records": 4
+  },
+  {
+   "path": "core/capabilities/aws/cost-explorer.json",
+   "sha256": "7f759de5658322e1df92321fb578400ea6b167ad1cd0dbfa2b97ad3e324d554e",
+   "records": 3
+  },
+  {
+   "path": "core/capabilities/aws/detective.json",
+   "sha256": "9a67b578747216ee8e07114ce37cb1a6b6f575510d68b768f50beaacb1f01b81",
+   "records": 3
+  },
+  {
+   "path": "core/capabilities/aws/dynamodb.json",
+   "sha256": "b1aa3dc834981445041ff1ecfaba21b71d29739af1cd798c2ef21c4d5809576c",
+   "records": 28
+  },
+  {
+   "path": "core/capabilities/aws/ec2.json",
+   "sha256": "397460e663f8179c253458752122473ac0dd7e2f3374ebc020efa8cd0dbb5f23",
+   "records": 47
+  },
+  {
+   "path": "core/capabilities/aws/ecr.json",
+   "sha256": "cff986c1808c8200c4f7cb500700c7400589160898affa8404a03eeb08fdb360",
+   "records": 9
+  },
+  {
+   "path": "core/capabilities/aws/eks.json",
+   "sha256": "76bd25abe529513c1e16d684d8da9d1ff93ecd440babf4b6e1a818b262bd2bf3",
+   "records": 21
+  },
+  {
+   "path": "core/capabilities/aws/eventbridge.json",
+   "sha256": "14e66f5807806175823bf5c8f07aacdade7299054b4a0136b36d1b42d07c73de",
+   "records": 21
+  },
+  {
+   "path": "core/capabilities/aws/iam.json",
+   "sha256": "4b6a852204c8295cf81ab0e1e1aa8901b68646c876532ab52c665235b677cb68",
+   "records": 24
+  },
+  {
+   "path": "core/capabilities/aws/kinesis.json",
+   "sha256": "0d9bd6fbfec6f053c4d7c4caa7d48a384ee3f0fb13caa5bc1ea6ef388dba3664",
+   "records": 15
+  },
+  {
+   "path": "core/capabilities/aws/kms.json",
+   "sha256": "c3ec01ca490e1e36975694e3984e017351a9ba6fe2142ff1b001aa99be46776b",
+   "records": 6
+  },
+  {
+   "path": "core/capabilities/aws/lambda.json",
+   "sha256": "3876448364cf49ceda606b5b6a87559add839bd9077095ed5a196c8143bd1532",
+   "records": 15
+  },
+  {
+   "path": "core/capabilities/aws/macie.json",
+   "sha256": "f428e971e5f2cdce30e123cb8118afc482d24c1b123c1405ce3e9e323adef89c",
+   "records": 7
+  },
+  {
+   "path": "core/capabilities/aws/rds.json",
+   "sha256": "0ffe35e173bc257df93ad6b05a6f3fa6b9d0b2d8c7d2e5df40fad461ad798baa",
+   "records": 29
+  },
+  {
+   "path": "core/capabilities/aws/s3.json",
+   "sha256": "d2071a9d383ab73ac340e215256210fa0cb2512a9400271056bf56266ab70216",
+   "records": 67
+  },
+  {
+   "path": "core/capabilities/aws/secretsmanager.json",
+   "sha256": "b3d23023160b1977f37173bdb7a8e0e2d50bccc7936ca6245d9dc242752d99d6",
+   "records": 21
+  },
+  {
+   "path": "core/capabilities/aws/securityhub.json",
+   "sha256": "3bdae9629b20a3b39f620d5424986ea1d9f7912dd45ffb3889c3f4fc1986f51b",
+   "records": 5
+  },
+  {
+   "path": "core/capabilities/aws/securityir.json",
+   "sha256": "53bf87170ebdaae39901c234d57e88081522246d3d13e4eace39cb993454d87c",
+   "records": 10
+  },
+  {
+   "path": "core/capabilities/aws/shield.json",
+   "sha256": "bcb9fb1598092de440134326d08f3e7227a641a0d45fb6b8ea7459ec4af53c27",
+   "records": 4
+  },
+  {
+   "path": "core/capabilities/aws/signer.json",
+   "sha256": "087d626a6d362ce83beb5b3e8b264a51fdd21a636df9e3a908060229910fc01f",
+   "records": 8
+  },
+  {
+   "path": "core/capabilities/aws/sns.json",
+   "sha256": "b99d077473f398466ba9795d424217a50485fb2336ff4859815e30b91f6d2d42",
+   "records": 26
+  },
+  {
+   "path": "core/capabilities/aws/sqs.json",
+   "sha256": "14a62a64df0ab4602a13271efb70518ee827b1f71d517f3cabadc59f75d76dd8",
+   "records": 6
+  },
+  {
+   "path": "core/capabilities/aws/ssm.json",
+   "sha256": "222db9b1c469fdacee6dbb3e668930345f0e3936195a422eb55af72d95bd2f48",
+   "records": 8
+  },
+  {
+   "path": "core/capabilities/aws/verifiedpermissions.json",
+   "sha256": "73932838119627aad76ab4c18cfd166042cd0249cdb5c29e44a90b4c00b59c2a",
+   "records": 2
+  },
+  {
+   "path": "core/capabilities/aws/vpc.json",
+   "sha256": "88d911b4664616d3d7fc6b21bda820b8aecf1c8c6954cdbe1e303717887c1ad5",
+   "records": 35
+  },
+  {
+   "path": "core/capabilities/aws/wafv2.json",
+   "sha256": "53790d84faa510f1400c4354a7117ac37da1f536cc4566fa384c8a763bdd5a93",
+   "records": 12
+  },
+  {
+   "path": "core/capabilities/azure/acr.json",
+   "sha256": "eee38f9fa56902b010e57e044d9a316823b5bcc1ac68deb4aa6ea825e798a52d",
+   "records": 20
+  },
+  {
+   "path": "core/capabilities/azure/aisearch.json",
+   "sha256": "3961fe18708de68e24ef76b360d50f7a77c030cb3a6f16fda88c232415db956a",
+   "records": 3
+  },
+  {
+   "path": "core/capabilities/azure/aks.json",
+   "sha256": "c7b85577a0312a902755ff287999169bdf74c30449fb8c2fa03f3e7aa1ac7f40",
+   "records": 22
+  },
+  {
+   "path": "core/capabilities/azure/apim.json",
+   "sha256": "ba680c2a975198581c2c3e4c4604fcd73f17322a704802356327132b910f24bc",
+   "records": 15
+  },
+  {
+   "path": "core/capabilities/azure/appservices.json",
+   "sha256": "7ac43b7691ae13a216724f71cf4f2ef8ed01d403780feb223e2f52451359c3a6",
+   "records": 38
+  },
+  {
+   "path": "core/capabilities/azure/cognitiveservices.json",
+   "sha256": "7c6d3c12a2222237fe5df19bc3e0e61c939b2203b4b892aba1037b060cbbbecb",
+   "records": 20
+  },
+  {
+   "path": "core/capabilities/azure/common.json",
+   "sha256": "7bf7661ae46de9e4b722173376084e54f985f877a8fb03314484da8a13122a57",
+   "records": 14
+  },
+  {
+   "path": "core/capabilities/azure/containerapps.json",
+   "sha256": "4922fe80f7a593e06b5e0c710b222a12b9035efea14572f6c41d76214c37b06b",
+   "records": 11
+  },
+  {
+   "path": "core/capabilities/azure/cosmos.json",
+   "sha256": "a6146ecf94bf6db985cc1403ad02bd0da4a8983bde7e72368ab21e2c2964d69c",
+   "records": 10
+  },
+  {
+   "path": "core/capabilities/azure/cost.json",
+   "sha256": "3b461893193c57c740c5d009f581ae85fa4d384c9f114a616fc42e960b1ee5e6",
+   "records": 8
+  },
+  {
+   "path": "core/capabilities/azure/defender.json",
+   "sha256": "9c60880623236c558ee79fc313bf8734b9a68119efe00a24dbaaff02caa1a8e9",
+   "records": 20
+  },
+  {
+   "path": "core/capabilities/azure/dns.json",
+   "sha256": "01951b84dacd754a7cc30441cf30c0cc67dd8cd04c8e90490d5040aa39566582",
+   "records": 10
+  },
+  {
+   "path": "core/capabilities/azure/entra.json",
+   "sha256": "24d0586d4b5cf044e4df8087998b74d775580a21db9445b02ce425c08bf9e9b4",
+   "records": 15
+  },
+  {
+   "path": "core/capabilities/azure/eventgrid.json",
+   "sha256": "c73f6e083ed2905c110b396430b883024f107ddeb2d4aee7ce8c7d5f920a0f9c",
+   "records": 6
+  },
+  {
+   "path": "core/capabilities/azure/foundry.json",
+   "sha256": "06cd43689808209cd8ee9d2ffbe2768c19098b38e321af886dc6fdf29ac2445e",
+   "records": 6
+  },
+  {
+   "path": "core/capabilities/azure/functionapp.json",
+   "sha256": "c7a885ff7532b4e7a361ad7b78d50c67206ea8496d8735fe339b563d5e10d0e1",
+   "records": 39
+  },
+  {
+   "path": "core/capabilities/azure/loganalytics.json",
+   "sha256": "a521f9c1dd50c443ba757f29ff48bb00b7bf2661ec35a9808861f01044dd6201",
+   "records": 18
+  },
+  {
+   "path": "core/capabilities/azure/managed-hsm.json",
+   "sha256": "59201d893b35d7d471022118abada25c294226ced07265bd37e81579bfc8f08c",
+   "records": 7
+  },
+  {
+   "path": "core/capabilities/azure/monitor.json",
+   "sha256": "08449586f707cf3f5fc70a81b0436b47c5cc6748b0acea688e8f47a990595caa",
+   "records": 35
+  },
+  {
+   "path": "core/capabilities/azure/nsgs.json",
+   "sha256": "6b4a37b2946ec2dd22f21ba049a5868856d80dbb81f601598ad84735f1c5b480",
+   "records": 7
+  },
+  {
+   "path": "core/capabilities/azure/panels.json",
+   "sha256": "bbbb5599ed626727c5cba832bff4234e8227bc4940ab020c43506588b0b408d3",
+   "records": 9
+  },
+  {
+   "path": "core/capabilities/azure/purview.json",
+   "sha256": "8a597262e05ba17af55fc64307ab703071d0529121c8ff08da18f389814e8db9",
+   "records": 18
+  },
+  {
+   "path": "core/capabilities/azure/resourcegroups.json",
+   "sha256": "a1d50ececca521fd1b1b22c0108fe8f1042b8bb8ea20443cb5bf2b2806a94eeb",
+   "records": 3
+  },
+  {
+   "path": "core/capabilities/azure/sentinel.json",
+   "sha256": "552640c46b913cb8fb444a3a6f29a9ad4571f8c00226b8d21fb5dbe1e931938f",
+   "records": 3
+  },
+  {
+   "path": "core/capabilities/azure/servicebus.json",
+   "sha256": "75a4da534f9b9be012d62625e1e301be88ddd8a2b87679e7c6b1b42b09ce92e2",
+   "records": 19
+  },
+  {
+   "path": "core/capabilities/azure/sql.json",
+   "sha256": "122258e5f9a6d42e8de263eee1913289358664b7686d61a845cf707ff4a5ecc9",
+   "records": 16
+  },
+  {
+   "path": "core/capabilities/azure/storage.json",
+   "sha256": "c753973a0cad830811a579524ccff9b2277006d9f61e48e185f88fdb6a8dda81",
+   "records": 53
+  },
+  {
+   "path": "core/capabilities/azure/streamanalytics.json",
+   "sha256": "bd9cbf00a23345297f11619526b10dc97abb27ce3cbb4b2b9a53ad0069dff14e",
+   "records": 2
+  },
+  {
+   "path": "core/capabilities/azure/subscriptions.json",
+   "sha256": "b76e88befca53e847e14bc18446566ff7828df903ed567d7a8a41fe68cf7607e",
+   "records": 20
+  },
+  {
+   "path": "core/capabilities/azure/vms.json",
+   "sha256": "28bf06823972ebc5c9f39217fa79e8a82f147bf01bf50d69f254d0b18dc4e36c",
+   "records": 24
+  },
+  {
+   "path": "core/capabilities/azure/vnets.json",
+   "sha256": "1476287a0da20ec6c427263ce23b5fff634290debd1171806b1c7fd4dc805f9d",
+   "records": 16
+  },
+  {
+   "path": "core/capabilities/gcp/apigateway.json",
+   "sha256": "6c26f5f5c3375bb86d64055325d6ef0b3b46fb67735000b06a909c3354875669",
+   "records": 3
+  },
+  {
+   "path": "core/capabilities/gcp/artifacts.json",
+   "sha256": "f69c4fda6dcd376ce0da33bb00abd12e439d6dd4720a2b83ae8dbdedee5ddc0c",
+   "records": 8
+  },
+  {
+   "path": "core/capabilities/gcp/backupdr.json",
+   "sha256": "0a4f1c77695d536bf63c8c730947af4623874e9dd785fba02bd378b0f14ceee8",
+   "records": 2
+  },
+  {
+   "path": "core/capabilities/gcp/clouddeploy.json",
+   "sha256": "21bea173ea1464e6155e6d5d4007de8b9abf3f0aae7a5326260e56f425116434",
+   "records": 3
+  },
+  {
+   "path": "core/capabilities/gcp/cloudscheduler.json",
+   "sha256": "643013083c60dd3a85e187e2f697ea86f35a423b1bba99831f23c5d4795313ab",
+   "records": 10
+  },
+  {
+   "path": "core/capabilities/gcp/compute.json",
+   "sha256": "745be1ea3b49ca338ce46e25486fc066a29e4a0add3ada7cb99a14c49cf3d9c9",
+   "records": 65
+  },
+  {
+   "path": "core/capabilities/gcp/dlp.json",
+   "sha256": "beede0a3ebf797b51dc276b8566ca1c3d8d5e9323a1349f26a16938c41b74080",
+   "records": 3
+  },
+  {
+   "path": "core/capabilities/gcp/firestore.json",
+   "sha256": "fc77a3303d01921ebb19bb7886a96a3f5cbbcb47a283ad84461ee26eccb3089c",
+   "records": 5
+  },
+  {
+   "path": "core/capabilities/gcp/functions.json",
+   "sha256": "7820a2b9beefbe199b2a38b162530143b60b9343b51d5a551d792a539df536b3",
+   "records": 18
+  },
+  {
+   "path": "core/capabilities/gcp/iam-admin.json",
+   "sha256": "692d6984eb8dd05c47ffc12fb672af27a412211f4c69f342af4eabf878798132",
+   "records": 35
+  },
+  {
+   "path": "core/capabilities/gcp/kms.json",
+   "sha256": "8bf8d6f31e6fbac4da5114abebd21beab283f6d1c5280d38ca39624a6f414186",
+   "records": 12
+  },
+  {
+   "path": "core/capabilities/gcp/kubernetes.json",
+   "sha256": "d19d0752ad3372535210fde53dd6d69aa37bfcb4f3708c9e7d35dd4157c40f80",
+   "records": 31
+  },
+  {
+   "path": "core/capabilities/gcp/logs.json",
+   "sha256": "642ede75ed1e9ea1efcd6313eb55cb432ec9bebed19c0ee4ff54184566c48819",
+   "records": 14
+  },
+  {
+   "path": "core/capabilities/gcp/memorystore.json",
+   "sha256": "45ebd0a47c9bee45430d905b38b2014f52d483d276544fe106c329466573bcd0",
+   "records": 12
+  },
+  {
+   "path": "core/capabilities/gcp/monitoring.json",
+   "sha256": "a91d98a589e0aaf0d538f8c4662e5f43c07ee4080ef6fb29b917576e78d24dfa",
+   "records": 31
+  },
+  {
+   "path": "core/capabilities/gcp/networking.json",
+   "sha256": "0d6e2af7d9ee8b76bfa301f18c519e8efa906bc2538e904ee240cc25b418d842",
+   "records": 18
+  },
+  {
+   "path": "core/capabilities/gcp/pubsub.json",
+   "sha256": "3717db9f39b86b3403352a838506a4889cf8139b0fc1c927d63952cf83dd1c11",
+   "records": 29
+  },
+  {
+   "path": "core/capabilities/gcp/resource-manager.json",
+   "sha256": "a712214a941dcc22d3d14dc60aafdd115d80f5d3da454dbcb7cc8deda30779c4",
+   "records": 3
+  },
+  {
+   "path": "core/capabilities/gcp/run.json",
+   "sha256": "fc10e8ce8f45340b681b2d52638d6cf292053bdae6b24fec67d56962cd93676f",
+   "records": 36
+  },
+  {
+   "path": "core/capabilities/gcp/secret-manager.json",
+   "sha256": "0c044508abb3bce2824c499aa9426cc1aa8f990ce71967ca669d0c1efad47c5b",
+   "records": 27
+  },
+  {
+   "path": "core/capabilities/gcp/securitycenter.json",
+   "sha256": "bb5de6f615f01eda449dc2cec8514164dd302494a2112b3518f90ede482cd6f7",
+   "records": 6
+  },
+  {
+   "path": "core/capabilities/gcp/sql.json",
+   "sha256": "453a803b79687d64e41f1ab7b8abd813db1737297b01d583521d96ea5d50c974",
+   "records": 19
+  },
+  {
+   "path": "core/capabilities/gcp/storage.json",
+   "sha256": "2f0253cee4202f4eaf03975726bbc0c6cebb58c1a19cad5632636c3bb33042a0",
+   "records": 36
+  },
+  {
+   "path": "core/capabilities/gcp/vertex-ai.json",
+   "sha256": "5fffa7d6a6280887f6ef82f9a3534cc4432d82a932e853c4d8b46fa9a8c25cc5",
+   "records": 30
+  },
+  {
+   "path": "courses/README.md",
+   "sha256": "ff21839c4daee4965d55783219d1d99ac08840d591ab6b2692d75ef8d151dfe4",
+   "records": 9
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/README.md",
+   "sha256": "189c16bebb0da537b756a5cd524cf92c7e44b5335e9ab61028ed37a1232cab2a",
+   "records": 3
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/aws/01-models/README.md",
+   "sha256": "85535db83e165bff0ce4ff1371841d357c1def4310fa31a34dd2e59890d25505",
+   "records": 15
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/aws/02-agent-runtime/README.md",
+   "sha256": "15f44074dc1b80fd4d15b4a7e2e923aa2863b3cee270312bfde394dfcef0d961",
+   "records": 6
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/aws/03-tools/README.md",
+   "sha256": "665c3a93b9a7869b7a0be51d0eb07fc020b30f46ebeb579bc73bc49e8704c13e",
+   "records": 6
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/aws/04-design-the-rag/README.md",
+   "sha256": "fdfbe7baeac0e3165c1160b8060a8df63f8dfa094b07a3139659567ca132d6bd",
+   "records": 6
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/aws/05-knowledge-pipeline/README.md",
+   "sha256": "80178cbc9ab4709c143c398659084d0394f93557463b1571e970eb95a212eb87",
+   "records": 3
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/aws/06-knowledge-search-rag/README.md",
+   "sha256": "ad5d6062c533811c7279d8acad0f24609aef0d41c4a1944278dde390cece114f",
+   "records": 6
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/aws/07-response-generation/README.md",
+   "sha256": "8e7daf513ab66acaa4a3857386cb8162827d28b458e65df7a115f580bb8f83d4",
+   "records": 6
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/aws/08-agent-memory/README.md",
+   "sha256": "70af63ca7a3d8561c063af50ca74d44465323e89900df9baedeb100dbe62a5e4",
+   "records": 6
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/aws/09-agent-gateway/README.md",
+   "sha256": "96c0cb9facd4c538b37587e8ece2a8aedd3e809a4b7236ca0c80cb96c59ab1bf",
+   "records": 6
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/aws/10-actions-and-approval/README.md",
+   "sha256": "7ef17cfdaf305df1ad0a91f4b56b9b56fef20d9f347e3a1b72b0dd3dd5c79215",
+   "records": 11
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/aws/11-access-and-perimeter/README.md",
+   "sha256": "ef0a01056e72325696afa12002f96ef3f8f0835e62b51801c44f37c1492dd480",
+   "records": 3
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/aws/13-agentops-and-observability/README.md",
+   "sha256": "5bee26f141a5cc305220778420bb3da1681429ad23d154eb655e1197932f47d3",
+   "records": 6
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/aws/14-governance-and-security/README.md",
+   "sha256": "f07afe6a1e4605b9266ea2244b605861b0785bd98864639fc82d044c5f3877d0",
+   "records": 6
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/azure/01-models/README.md",
+   "sha256": "4b44c3f7806fe69b829f1bb831b0f6c02dd85c7a472e81ca975a83bf6b6c0392",
+   "records": 6
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/azure/02-agent-runtime/README.md",
+   "sha256": "53f35544bcf466033e4cad58a459390063c5e1495b07d22aea7302dff29c0ba8",
+   "records": 3
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/azure/03-tools/README.md",
+   "sha256": "3234571a89bc24fd5fad919371c988b26050f3df866729d38011d851560e1533",
+   "records": 15
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/azure/04-design-the-rag/README.md",
+   "sha256": "3435668499f8e05582a31119078b614302f8977419f652700b9530436b783463",
+   "records": 7
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/azure/05-knowledge-pipeline/README.md",
+   "sha256": "833d921b761e0c4d0fc88c506a1e00b586c67330c57039c2764ae951ab4ba697",
+   "records": 15
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/azure/06-knowledge-search-rag/README.md",
+   "sha256": "ac1f9812ccfb0ff037b37fe133d4525ae92d160a625b72e004e97e19a475262b",
+   "records": 6
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/azure/07-response-generation/README.md",
+   "sha256": "ac2cfbea701e222405149bea6287f09f5a14780f90092588af1dcbf036851cf0",
+   "records": 17
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/azure/08-agent-memory/README.md",
+   "sha256": "3509485322af761bf02dd98b6a5c7733d09017b7bfb8c0a2f29d21d4762eea9e",
+   "records": 9
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/azure/09-agent-gateway/README.md",
+   "sha256": "1399ea848d3642cc5b833c35c0963dfd0386f351e00f7e5a61fa130fb3db9684",
+   "records": 12
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/azure/10-actions-and-approval/README.md",
+   "sha256": "14727f8342dd2535e5f7d586b6e044241d9ef47f77b5c59447bee40155a88299",
+   "records": 11
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/azure/11-access-and-perimeter/README.md",
+   "sha256": "8465f0f1ce0f9d0bd4133722f4125acb2406d74967af917db73e7ed53f24ca4d",
+   "records": 6
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/azure/12-channels-and-input-guardrails/README.md",
+   "sha256": "129eceaeafba17ea050e80ab5a5850c5b5386aed4b2902e61e4c58afb777ca63",
+   "records": 9
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/azure/13-agentops-and-observability/README.md",
+   "sha256": "2bc66dcbf4358b53c638596a08f514d4d8b4574f1008212420b1173cb43bb4fa",
+   "records": 9
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/azure/14-governance-and-security/README.md",
+   "sha256": "1e5410a723ffd5df88f987de47f94cd55c855fe6c3b0bd0b21feeb1a0b2dd477",
+   "records": 9
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/azure/README.md",
+   "sha256": "7fec58ee8d43252ac0dd0abe331bcc53bd2399401d8926089582381f2cb69391",
+   "records": 3
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/gcp/01-models/README.md",
+   "sha256": "d8c49ac95c54ae78709cdedc299f9b13bca97179d27af081ef1e8f363989e192",
+   "records": 1
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/gcp/02-agent-runtime/README.md",
+   "sha256": "4dd6dadf224e8f837d0fbee92785c2fad44b9979e2d848e9e88e12a26c472e37",
+   "records": 6
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/gcp/03-tools/README.md",
+   "sha256": "884ed4a547da6cf24371a7a8afce6a2c3d81ded3d76f31d0ce11ea40f613770f",
+   "records": 7
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/gcp/04-design-the-rag/README.md",
+   "sha256": "b420879336f7d34475b7b21c89e5455c3b0c20c9c4a27854d0a10a8ac2be38a9",
+   "records": 2
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/gcp/05-knowledge-pipeline/README.md",
+   "sha256": "941690f4e2c2f7a3f8d623665ccd333f22948622619ee0c5b6ce120c18cbaf32",
+   "records": 9
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/gcp/06-knowledge-search-rag/README.md",
+   "sha256": "43f762cbfe13e37018a5319b49430375375de963d681c3aad962fc3d14de7b9a",
+   "records": 5
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/gcp/07-response-generation/README.md",
+   "sha256": "bcc2e9ae75a4d8fa645595817839bff7f85a87afaba6bc45db3f6b9b901eeb2b",
+   "records": 6
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/gcp/08-agent-memory/README.md",
+   "sha256": "01970335132f18bf7175742e93421174d8d830446d390b42ab655fadacbd292a",
+   "records": 5
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/gcp/09-agent-gateway/README.md",
+   "sha256": "895cbba22d452dcb655b6b6659466e4c834cae700fb83cc5f32674907214e9e8",
+   "records": 5
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/gcp/10-actions-and-approval/README.md",
+   "sha256": "b3efb2a4b649b9b09c950453321d60fc114b547e5df8d80c0aa6df336a126fe7",
+   "records": 3
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/gcp/11-access-and-perimeter/README.md",
+   "sha256": "37623d2778e125b739a14e280f444ade90621bbdcf97f3f4fdba3fd12d936b7d",
+   "records": 9
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/gcp/12-channels-and-input-guardrails/README.md",
+   "sha256": "642716cab8fdb14c31be0de7198a26ca260a056cc139e7db087f30050e01ffab",
+   "records": 2
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/gcp/13-agentops-and-observability/README.md",
+   "sha256": "f714347c8f0ff9ac8c128280415657c11f5e8e3ff8e8436a7479f54d11763c51",
+   "records": 5
+  },
+  {
+   "path": "courses/vyomi-labs-facilities-agent/gcp/14-governance-and-security/README.md",
+   "sha256": "21920373cc28e1c51c75eb12e7037915f31087f825ca69fc2087faa30dce0309",
+   "records": 8
+  },
+  {
+   "path": "courses/vyomi-labs-nano-agent/README.md",
+   "sha256": "d77c62b81f6c57e7c2c33e009cb7bb1fb912bd68377db36e0246d0d7ee9553dd",
+   "records": 3
+  },
+  {
+   "path": "courses/vyomi-labs-nano-agent/aws/02-a-model-in-your-browser/README.md",
+   "sha256": "0876b18bc09fe90e52061815e889d4b72d0da5aeba8ee3e84d8243c9b9e7edff",
+   "records": 3
+  },
+  {
+   "path": "courses/vyomi-labs-nano-agent/aws/03-tools/README.md",
+   "sha256": "72da51bee61df8b27de23d71bfe585043ac644990273386cb5f8a2d077c54927",
+   "records": 5
+  },
+  {
+   "path": "courses/vyomi-labs-nano-agent/aws/04-memory/README.md",
+   "sha256": "3c6ea7647c42110fddf915b0606a55f33a98e70c8d8193b330b532529021a02b",
+   "records": 3
+  },
+  {
+   "path": "courses/vyomi-labs-nano-agent/aws/06-guardrails/README.md",
+   "sha256": "137f587afa63d0a7e731a332abe957d29db57d284dab4b2951da629adf1e7d80",
+   "records": 6
+  },
+  {
+   "path": "courses/vyomi-labs-nano-agent/aws/07-deploy-and-evaluate/README.md",
+   "sha256": "cacebf77bbd41ba63dc781eb06ba281b59e508bac15b3b293ca5821f6367bf0e",
+   "records": 3
+  },
+  {
+   "path": "courses/vyomi-labs-nano-agent/aws/README.md",
+   "sha256": "648cc13aa61a2d3e7eca2db20f384260e32348122e7ac42546d04f4cab68fde7",
+   "records": 3
+  },
+  {
+   "path": "docker-compose.appliance.yml",
+   "sha256": "7f97122d4cac3f0138b1344cdddd199ea3348ecbe48d760905b340864a5d3a8f",
+   "records": 186
+  },
+  {
+   "path": "docs/guides/INSTALL.md",
+   "sha256": "b39960d21e2730c02c216010f64faf414c7603534f32177c67526d180b2e4395",
+   "records": 18
+  },
+  {
+   "path": "docs/guides/api-and-sdk-reference.md",
+   "sha256": "4ed52625915e9389916e9c99766982b7dc470020a3b7a12cddf7d8dc09faf8f3",
+   "records": 3
+  },
+  {
+   "path": "docs/guides/nano-tunnel.md",
+   "sha256": "ff367422525ef834cce13d513767406db5aad51198f7417377edabbd0307f7ae",
+   "records": 18
+  },
+  {
+   "path": "docs/releases/v4.0.10-release-check-fixes.md",
+   "sha256": "8ab5744d340193fd6a19086cd22b0bf7c8bdd70edac7c5b7bc649ef1ff1076ed",
+   "records": 6
+  },
+  {
+   "path": "docs/releases/v4.0.2-endurance-stage3-fixes.md",
+   "sha256": "28f06ca24fc8fb5393f48307af9da86f54b73bcf99cfaed6538b480a1b081734",
+   "records": 3
+  },
+  {
+   "path": "docs/releases/v4.0.3-ai-beta.md",
+   "sha256": "628ad058bdc974969a5c0e6f45f6d997345d4c549d15c0f83e2569c7e6c10062",
+   "records": 8
+  },
+  {
+   "path": "docs/releases/v4.0.4-fixes.md",
+   "sha256": "e8d01ac96e06f2478fc278069474f2df94a5d3127b9ee0fa8b78dba1d4cbce5e",
+   "records": 9
+  },
+  {
+   "path": "docs/releases/v4.0.5-endurance-fixes.md",
+   "sha256": "7fb2095de24eaaaa516740b7075a0c89ab73dfd65c2450ad8496af9d3ce9b716",
+   "records": 8
+  },
+  {
+   "path": "docs/releases/v4.0.6-release-checks-fixes.md",
+   "sha256": "1ce48b772ce63a7c4277a6e8bf6488df60f9809d55f353c7212fd8434ec89aeb",
+   "records": 7
+  },
+  {
+   "path": "docs/releases/v4.0.7-mcp-amqp-integration.md",
+   "sha256": "61f77dbff5acbbf5b8dd659c8bc2ffd98b2fddfb7b01615ad18b0e400af08570",
+   "records": 3
+  },
+  {
+   "path": "docs/releases/v4.0.8-gcp-reference.md",
+   "sha256": "59e178f247d3c677de6fcd32dc8575a7a6dc57fa1efabe46b262312e63ad1da7",
+   "records": 7
+  },
+  {
+   "path": "docs/releases/v4.0.8-issue-reporting-usage-dashboard.md",
+   "sha256": "93e43abd82a1396c7e6c615f61dea39dfe8c4ba3950fa23eb457408d90774cb5",
+   "records": 4
+  },
+  {
+   "path": "docs/releases/v4.0.9-mesh-drawer-fixes.md",
+   "sha256": "74a662b2ead0c082301f2565bcde7ed3f1f9e5932447127ad66e60975b760b42",
+   "records": 2
+  },
+  {
+   "path": "docs/releases/v4.1.1-nano-agent-course.md",
+   "sha256": "b593d561addb4811a6affb59124f87d53b7899d64ae436f092306ef887e854fb",
+   "records": 3
+  },
+  {
+   "path": "docs/releases/v4.1.2-release-fixes.md",
+   "sha256": "322077b98fdb076e740129f892a80a9f384d2419bdc61287b8be51e9b7d818c1",
+   "records": 3
+  },
+  {
+   "path": "docs/releases/v4.1.3-nano-endpoint-urls.md",
+   "sha256": "d04b892563424d42a433dbdc9a4a2584c495edbda4d0725f2f911548dd2a6bfb",
+   "records": 3
+  },
+  {
+   "path": "docs/releases/v4.1.4-nano-sqs-console-url.md",
+   "sha256": "95bfc363c677d69d7386ceb2a93f1035f70d41d0109615eaba7e1bf45fe5e3e6",
+   "records": 3
+  },
+  {
+   "path": "docs/releases/v4.1.5-nano-console-hints.md",
+   "sha256": "73f889e02f08c8875cdc1e5a33f4f31c8e961cd3470e79289deb338458f18e48",
+   "records": 3
+  },
+  {
+   "path": "providers/capabilities.py",
+   "sha256": "9d82387de49fe3d0efddc7f2fe0b4d3664e3896a3f668eb55fee357272cd2a8c",
+   "records": 24
+  },
+  {
+   "path": "services/registry.json",
+   "sha256": "2c7e77053767b22de1732c68a9b44eb4295a2e7b8570cbc3cdac75772ec95b4b",
+   "records": 79
+  },
+  {
+   "path": "wasm/docs/aws/api-marketplace-agreement.json",
+   "sha256": "18e9c16c5e8d66a2fd35ccc94afaf2bfb411301babffb092817cba80b1bdb102",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/aws/api-meteringmarketplace.json",
+   "sha256": "9554956950b0729edaec163e3fdb54ccf378692ee11fe4f2148e7a6372edb287",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/aws/api-xray.json",
+   "sha256": "8a3affe6c57ae7718b73d864d7b3146d221a9fa1bd9651b4a52981d6cdf7173e",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/aws/apigateway.json",
+   "sha256": "27eae30fff4fcbf75c2aa66ef79a8581c70b12f78274fadc1bcfb4f4c1382c1f",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/aws/bedrock.json",
+   "sha256": "1fffd963614e15e6a89089847d8c72abc4b720e81daf9730a2563c8e137984c1",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/aws/eventbridge.json",
+   "sha256": "020bc1218eb069a388fcdbaab7c98154fdb648ba595b5a79bfa73cac43ddf508",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/aws/lambda.json",
+   "sha256": "5713a5efcaa49e3b7007df9928d5efba15cf29902b1abf91c4ff2e6b16dee8bf",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/aws/panels.json",
+   "sha256": "d159758ea6695a753e39a1635e0f433e44e889985fd546add59f97c026f71ce9",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/aws/s3.json",
+   "sha256": "9956331e90ed344ff41c02f71b4de86d571673c40f12fa6e57792764c0076765",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/aws/secretsmanager.json",
+   "sha256": "2411a8828c2a69bdc5d60943915ca15af5dafb6958824b136e28c4acb7cc4254",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/aws/securityhub.json",
+   "sha256": "b0af46ac43e9dbaf9dffe7f2aed45fe8d20ffe1a8fd3819ffe4bd2c8ff9cc603",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/azure/acr.json",
+   "sha256": "364cb53f26e98a54f41fe2a43caa4387e9d9a55e65d1886f66e1c455fafa62ac",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/azure/functionapp.json",
+   "sha256": "fb1f24312d94fb27445bf408ff3a0e7ef9b1fa45a426269b45c6a6705bc7acb5",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/azure/monitor.json",
+   "sha256": "50d577438dd3a24ee9d1a7be1a64c776b9295ba476b77f64b36285c71834fdbf",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/azure/nsgs.json",
+   "sha256": "27dc40091cfeb38ddaa8e6223e298e73a0384bfad2a788d9ec068d346f67674c",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/azure/resourcegroups.json",
+   "sha256": "74e10b543e687f015806e375b5c7b87b44017646a746474914e7aba52bf389ab",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/azure/search.json",
+   "sha256": "405b47495469681306491e4540e0bf4537fbe7dba5d378bc6ddd240986fb1ccf",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/azure/subscriptions.json",
+   "sha256": "2e51ffd51e5a72313c241a32593ce4a317f493db162d6cf4d3467585b87174df",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/azure/vms.json",
+   "sha256": "caaeb54dd62357c8f4f2df53f05fdfb27a1851603ae1f2b7556282821acc8f63",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/gcp/cloud-hub.json",
+   "sha256": "f3e6a3127f9b52c927afda06d7f2993fbb7194d68e9100bc95d150218ee452f3",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/gcp/clouddeploy.json",
+   "sha256": "143822afaea598ed7d4960183387704e93dcd167ef3d96aadac7156b47c37baa",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/gcp/datastore.json",
+   "sha256": "db92ff8d5b47b07be19f48aeb23ebbbaa3da9c82eb165005d7e1d0f7be816d23",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/gcp/dns.json",
+   "sha256": "08a07e5addaeeda3684e4ddd90f1c02909e0bd5518cf9f254610d174a9b23500",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/gcp/firestore.json",
+   "sha256": "549979a638a3c5e3551d151c71a388198722d68f2d696cc88d6fbe15a0a52e00",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/gcp/kubernetes.json",
+   "sha256": "3f482600e9d0665ad02bd2e37acb5fd1e6475af86a6f47ce3304b70ffd20a659",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/gcp/logs.json",
+   "sha256": "8df667d23c8cdd338765fcc60ac5dab068156bba024a1c03901a668bc9454583",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/gcp/marketplace.json",
+   "sha256": "b4f4c8832c059c9a2fb4e8ddcee56eab3e44f15990f8f990eb17eadd808cb789",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/gcp/memorystore.json",
+   "sha256": "eb83710675d0cf2c9a326d7b5bc6e368148838d9016639a4e8067ab242523130",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/gcp/networking.json",
+   "sha256": "ed8f7e6b6aae5aad4acfb0f8324d734e4b4747631a38ff2aba88cc8a4f9fee58",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/gcp/pubsub.json",
+   "sha256": "be1238adb305cf3291b8b3946db1d873605ea01848cd1dc457e19f4163e97897",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/gcp/resource-manager.json",
+   "sha256": "459a8d690d420f73737058314805ee5849cbd7e667036c938381ed1124580e42",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/gcp/securitycenter.json",
+   "sha256": "2640cce07fa6159e7be04c17866633f9e56d7267e5ef76abc00fd886b36ca66c",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/gcp/storage.json",
+   "sha256": "0d2efe90d37632c17ec8853f8cf3022d7a1eb38f097f2663556f266fb6206e18",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/gcp/trace.json",
+   "sha256": "4443815f4936b6285ea3d99d4c8684f09b9193c161c566b73e69f43640f9a29c",
+   "records": 2
+  },
+  {
+   "path": "wasm/docs/gcp/vertex-ai.json",
+   "sha256": "e7f84a8473d2d8bf8bb504adf8b4daae1c5cc654ca659a56a3dc9c93a8637abd",
+   "records": 2
+  }
+ ]
+}

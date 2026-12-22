@@ -1,0 +1,1 @@
+{"id":"ev-0001","cloud":"gcp","category":"feature","question":"Which GCP storage service does Vyomi simulate?","expected_facts":["Cloud Storage"],"expected_tool":null,"must_refuse":false,"source":"x"}
