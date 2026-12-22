@@ -1,3 +1,18 @@
+### Upstream watch — 2026-12-22T20:47:53+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**7 change(s), 0 actionable.**
+- · `announcement` Amazon RDS Custom now supports the latest Cumulative Update and GDR updates for Microsoft SQL Server ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-custom-supports-latest-cumulative-update-gdr-microsoft-sql-server/))
+- · `announcement` Amazon RDS for PostgreSQL announces Extended Support minor versions 13.23-rds.20261112 ,12.22-rds.20261113, and 11.22-rds.20261202 ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-postgresql-extended-support/))
+- · `announcement` Amazon S3 Files is now available in the AWS European Sovereign Cloud ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-s3-files-european-sovereign-cloud/))
+- · `release` go:github.com/aws/aws-sdk-go-v2/service/dynamodb: v1.76.2 → v1.76.3
+- · `release` go:github.com/aws/aws-sdk-go-v2/service/s3: v1.119.2 → v1.119.3
+- · `release` pypi:boto3: 1.45.6 → 1.45.7
+- · `release` pypi:botocore: 1.45.6 → 1.45.7
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-22T19:47:53+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3013,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
 **0 change(s), 0 actionable.**
-
-Sources that failed this run (4): maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-12T04:44:24+00:00
-
-Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**7 change(s), 7 actionable.**

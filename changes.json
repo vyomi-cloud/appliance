@@ -1,21 +1,67 @@
 {
- "at": "2026-12-22T19:47:53+00:00",
+ "at": "2026-12-22T20:47:53+00:00",
  "baseline": false,
  "changes": [
   {
    "cloud": "sdk",
-   "service": "go:github.com/aws/aws-sdk-go-v2/service/sqs",
+   "service": "pypi:boto3",
    "kind": "release",
-   "key": "ver:go:github.com/aws/aws-sdk-go-v2/service/sqs:v1.55.3",
-   "title": "go:github.com/aws/aws-sdk-go-v2/service/sqs: v1.55.2 \u2192 v1.55.3",
+   "key": "ver:pypi:boto3:1.45.7",
+   "title": "pypi:boto3: 1.45.6 \u2192 1.45.7",
    "actionable": false
   },
   {
    "cloud": "sdk",
-   "service": "cli:aws",
+   "service": "pypi:botocore",
    "kind": "release",
-   "key": "ver:cli:aws:2.44.7",
-   "title": "cli:aws: 2.44.6 \u2192 2.44.7",
+   "key": "ver:pypi:botocore:1.45.7",
+   "title": "pypi:botocore: 1.45.6 \u2192 1.45.7",
+   "actionable": false
+  },
+  {
+   "cloud": "sdk",
+   "service": "go:github.com/aws/aws-sdk-go-v2/service/s3",
+   "kind": "release",
+   "key": "ver:go:github.com/aws/aws-sdk-go-v2/service/s3:v1.119.3",
+   "title": "go:github.com/aws/aws-sdk-go-v2/service/s3: v1.119.2 \u2192 v1.119.3",
+   "actionable": false
+  },
+  {
+   "cloud": "sdk",
+   "service": "go:github.com/aws/aws-sdk-go-v2/service/dynamodb",
+   "kind": "release",
+   "key": "ver:go:github.com/aws/aws-sdk-go-v2/service/dynamodb:v1.76.3",
+   "title": "go:github.com/aws/aws-sdk-go-v2/service/dynamodb: v1.76.2 \u2192 v1.76.3",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Amazon S3",
+   "kind": "announcement",
+   "key": "feed:aws:83d195a4caa7",
+   "title": "Amazon S3 Files is now available in the AWS European Sovereign Cloud",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-s3-files-european-sovereign-cloud/",
+   "detail": "Amazon S3 Files is now available in the AWS European Sovereign Cloud. S3 Files delivers a shared file system that connects any AWS compute resource directly with your data in Amazon S3. That means file-based applications, agents, and teams can now access and work with your S3 data as a file system using the tools they already depend on. Built using Amazon EFS, S3 Files gives you the performance and simplicity of a file system with the scalability, durability, and cost-effectiveness of S3. For a full list of AWS Regions where Amazon S3 Files is available, visit the AWS Capabilities tool . To le",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Amazon RDS",
+   "kind": "announcement",
+   "key": "feed:aws:47c3c4107b33",
+   "title": "Amazon RDS for PostgreSQL announces Extended Support minor versions 13.23-rds.20261112 ,12.22-rds.20261113, and 11.22-rds.20261202",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-postgresql-extended-support/",
+   "detail": "Amazon Relational Database Service (RDS) for PostgreSQL announces Amazon RDS Extended Support minor versions 13.23-rds.20261112 ,12.22-rds.20261113, and 11.22-rds.20261202. Amazon RDS Extended Support provides up to three additional years of fixes for critical Common Vulnerabilities and Exposures (CVE) and bugs beyond a major version's end of standard support date, giving you more time to upgrade to a new major version. You can upgrade your database using Amazon RDS Blue/Green Deployments , in-place upgrade, or restore from a snapshot. Learn more about performing version upgrades in the Amazon",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Amazon RDS",
+   "kind": "announcement",
+   "key": "feed:aws:7eae2e40ce12",
+   "title": "Amazon RDS Custom now supports the latest Cumulative Update and GDR updates for Microsoft SQL Server",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-custom-supports-latest-cumulative-update-gdr-microsoft-sql-server/",
+   "detail": "Amazon Relational Database Service (Amazon RDS) Custom for SQL Server now supports the latest Cumulative Updates (CU) and General Distribution Release (GDR) updates for Microsoft SQL Server. This release includes support for SQL Server 2019 CU32+GDR KB5132745 (RDS version 15.00.4510.2.v1) and SQL Server 2022 CU27+GDR KB5129300 (RDS version 16.00.4315.2.v1). For additional information on the improvements and fixes included in these updates, see Microsoft documentation for KB5132745 and KB5129300. You can upgrade your Amazon RDS Custom for SQL Server instances to apply these recommended updates ",
    "actionable": false
   }
  ],
