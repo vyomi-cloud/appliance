@@ -15,7 +15,7 @@ import { WIRE_BASE } from "./wire.js";
 
 const CLOUD_LABEL = { azure: "Azure Kubernetes Service (AKS)", gcp: "Google Kubernetes Engine (GKE)", aws: "Amazon EKS" };
 const UNLOCKED = ["pro", "max", "enterprise"];
-export const UPGRADE_URL = "https://vyomi.cloud/pricing";
+export const UPGRADE_URL = "https://vyomi.cloud/pricing?from=console";   // ?from=console: the link is noreferrer, so the portal cannot tell it came from a console and would bounce a signed-in user back to /nano/
 
 // CI bypass (runners only): honoured on localhost / 127.0.0.1, never on a public host.  A Playwright run sets
 // localStorage.vyomi_ci_tier = "max" (addInitScript); nano-boot.js applies the same value to the Nano gate.
