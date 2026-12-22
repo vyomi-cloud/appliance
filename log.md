@@ -1,3 +1,26 @@
+### Upstream watch — 2026-12-22T03:47:34+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**13 change(s), 0 actionable.**
+- · `spec-commit` Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/tracked-resource-required-operations` linter rule (#49042) ([link](https://github.com/Azure/azure-rest-api-specs/commit/935d016fdc868bf6137c5c0935e11f88b9956f65))
+- · `spec-commit` Azure app: Enable `@azure-tools/typespec-azure-resource-manager/tracked-resource-required-operations` linter rule (#49042) ([link](https://github.com/Azure/azure-rest-api-specs/commit/935d016fdc868bf6137c5c0935e11f88b9956f65))
+- · `spec-commit` Azure appconfiguration: Enable `@azure-tools/typespec-azure-resource-manager/tracked-resource-required-operations` linter rule (#49042) ([link](https://github.com/Azure/azure-rest-api-specs/commit/935d016fdc868bf6137c5c0935e11f88b9956f65))
+- · `spec-commit` Azure cognitiveservices: Enable `@azure-tools/typespec-azure-resource-manager/tracked-resource-required-operations` linter rule (#49042) ([link](https://github.com/Azure/azure-rest-api-specs/commit/935d016fdc868bf6137c5c0935e11f88b9956f65))
+- · `spec-commit` Azure compute: Enable `@azure-tools/typespec-azure-resource-manager/tracked-resource-required-operations` linter rule (#49042) ([link](https://github.com/Azure/azure-rest-api-specs/commit/935d016fdc868bf6137c5c0935e11f88b9956f65))
+- · `spec-commit` Azure cosmos-db: Enable `@azure-tools/typespec-azure-resource-manager/tracked-resource-required-operations` linter rule (#49042) ([link](https://github.com/Azure/azure-rest-api-specs/commit/935d016fdc868bf6137c5c0935e11f88b9956f65))
+- · `spec-commit` Azure keyvault: Enable `@azure-tools/typespec-azure-resource-manager/tracked-resource-required-operations` linter rule (#49042) ([link](https://github.com/Azure/azure-rest-api-specs/commit/935d016fdc868bf6137c5c0935e11f88b9956f65))
+- · `spec-commit` Azure network: Enable `@azure-tools/typespec-azure-resource-manager/tracked-resource-required-operations` linter rule (#49042) ([link](https://github.com/Azure/azure-rest-api-specs/commit/935d016fdc868bf6137c5c0935e11f88b9956f65))
+- · `spec-commit` Azure operationalinsights: Enable `@azure-tools/typespec-azure-resource-manager/tracked-resource-required-operations` linter rule (#49042) ([link](https://github.com/Azure/azure-rest-api-specs/commit/935d016fdc868bf6137c5c0935e11f88b9956f65))
+- · `spec-commit` Azure resources: Enable `@azure-tools/typespec-azure-resource-manager/tracked-resource-required-operations` linter rule (#49042) ([link](https://github.com/Azure/azure-rest-api-specs/commit/935d016fdc868bf6137c5c0935e11f88b9956f65))
+- · `spec-commit` Azure servicebus: Enable `@azure-tools/typespec-azure-resource-manager/tracked-resource-required-operations` linter rule (#49042) ([link](https://github.com/Azure/azure-rest-api-specs/commit/935d016fdc868bf6137c5c0935e11f88b9956f65))
+- · `spec-commit` Azure sql: Enable `@azure-tools/typespec-azure-resource-manager/tracked-resource-required-operations` linter rule (#49042) ([link](https://github.com/Azure/azure-rest-api-specs/commit/935d016fdc868bf6137c5c0935e11f88b9956f65))
+- · `spec-commit` Azure web: Enable `@azure-tools/typespec-azure-resource-manager/tracked-resource-required-operations` linter rule (#49042) ([link](https://github.com/Azure/azure-rest-api-specs/commit/935d016fdc868bf6137c5c0935e11f88b9956f65))
+
+Sources that failed this run (6): maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-22T02:47:32+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,55 +3021,3 @@ Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `announcement` AWS Network Load Balancer now supports QUIC Connection ID Encryption ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/nlb-supports-quic-cid-encryption/))
 - · `announcement` Amazon S3 Vectors now supports server access logging ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-s3-vectors-server-access-logging/))
 
-Sources that failed this run (5): maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-11T18:44:11+00:00
-
-Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**9 change(s), 4 actionable.**
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.start removed
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.stop removed
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed
-- · `announcement` Amazon RDS for SQL Server and Oracle now support cross-Region automated backups on additional storage volumes ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-additional-storage-volumes-cross-region-automated-backup/))
-- · `announcement` Compute Engine: Feature (December 10, 2026) ([link](https://docs.cloud.google.com/release-notes#December_10_2026))
-- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed
-- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.list removed
-- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.update removed
-
-Sources that failed this run (4): maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-11T17:44:03+00:00
-
-Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**12 change(s), 5 actionable.**
-- 🔧 `lifecycle` Google Kubernetes Engine: Change (December 10, 2026) ([link](https://docs.cloud.google.com/release-notes#December_10_2026))
-- 🔧 `lifecycle` Google Kubernetes Engine: Change (December 10, 2026) ([link](https://docs.cloud.google.com/release-notes#December_10_2026))
-- 🔧 `lifecycle` Google Kubernetes Engine: No channel (deprecated) (December 10, 2026) ([link](https://docs.cloud.google.com/release-notes#December_10_2026))
-- 🔧 `lifecycle` Google Kubernetes Engine: Regular channel (December 10, 2026) ([link](https://docs.cloud.google.com/release-notes#December_10_2026))
-- 🔧 `lifecycle` Google Kubernetes Engine: Stable channel (December 10, 2026) ([link](https://docs.cloud.google.com/release-notes#December_10_2026))
-- · `announcement` Google Kubernetes Engine: Change (December 10, 2026) ([link](https://docs.cloud.google.com/release-notes#December_10_2026))
-- · `announcement` Google Kubernetes Engine: Change (December 10, 2026) ([link](https://docs.cloud.google.com/release-notes#December_10_2026))
-- · `announcement` Google Kubernetes Engine: Change (December 10, 2026) ([link](https://docs.cloud.google.com/release-notes#December_10_2026))
-- · `announcement` Google Kubernetes Engine: Change (December 10, 2026) ([link](https://docs.cloud.google.com/release-notes#December_10_2026))
-- · `announcement` Google Kubernetes Engine: Extended channel (December 10, 2026) ([link](https://docs.cloud.google.com/release-notes#December_10_2026))
-- · `announcement` Google Kubernetes Engine: Rapid channel (December 10, 2026) ([link](https://docs.cloud.google.com/release-notes#December_10_2026))
-- · `announcement` Google Kubernetes Engine: Security (December 10, 2026) ([link](https://docs.cloud.google.com/release-notes#December_10_2026))
-
-Sources that failed this run (5): maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out
-
-Filed 5 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-11T16:43:58+00:00
-
-Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**7 change(s), 7 actionable.**
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.delete
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.list

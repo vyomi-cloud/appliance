@@ -1,25 +1,7 @@
 {
- "at": "2026-12-22T02:47:32+00:00",
+ "at": "2026-12-22T03:47:34+00:00",
  "baseline": false,
  "changes": [
-  {
-   "cloud": "azure",
-   "service": "storage",
-   "kind": "spec-commit",
-   "key": "azure:storage:c83f77e196",
-   "title": "Azure storage: Enable `@azure-tools/typespec-azure-resource-manager/resource-missing-list` linter rule (#49041)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/c83f77e196dcd2109f89f9b266ee3ff288a9e40d",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "storage",
-   "kind": "spec-commit",
-   "key": "azure:storage:a9090668b2",
-   "title": "Azure storage: Enable @azure-tools/typespec-azure-resource-manager/use-standard-operations-response linter rule (#49164)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a9090668b28e9a94f3f32b60a3c752239d405b00",
-   "actionable": false
-  },
   {
    "cloud": "azure",
    "service": "compute",
@@ -27,15 +9,6 @@
    "key": "azure:compute:935d016fdc",
    "title": "Azure compute: Enable `@azure-tools/typespec-azure-resource-manager/tracked-resource-required-operations` linter rule (#49042)",
    "link": "https://github.com/Azure/azure-rest-api-specs/commit/935d016fdc868bf6137c5c0935e11f88b9956f65",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "compute",
-   "kind": "spec-commit",
-   "key": "azure:compute:c83f77e196",
-   "title": "Azure compute: Enable `@azure-tools/typespec-azure-resource-manager/resource-missing-list` linter rule (#49041)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/c83f77e196dcd2109f89f9b266ee3ff288a9e40d",
    "actionable": false
   },
   {
@@ -49,47 +22,11 @@
   },
   {
    "cloud": "azure",
-   "service": "sql",
-   "kind": "spec-commit",
-   "key": "azure:sql:c83f77e196",
-   "title": "Azure sql: Enable `@azure-tools/typespec-azure-resource-manager/resource-missing-list` linter rule (#49041)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/c83f77e196dcd2109f89f9b266ee3ff288a9e40d",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "sql",
-   "kind": "spec-commit",
-   "key": "azure:sql:a9090668b2",
-   "title": "Azure sql: Enable @azure-tools/typespec-azure-resource-manager/use-standard-operations-response linter rule (#49164)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a9090668b28e9a94f3f32b60a3c752239d405b00",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
    "service": "web",
    "kind": "spec-commit",
    "key": "azure:web:935d016fdc",
    "title": "Azure web: Enable `@azure-tools/typespec-azure-resource-manager/tracked-resource-required-operations` linter rule (#49042)",
    "link": "https://github.com/Azure/azure-rest-api-specs/commit/935d016fdc868bf6137c5c0935e11f88b9956f65",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "web",
-   "kind": "spec-commit",
-   "key": "azure:web:c83f77e196",
-   "title": "Azure web: Enable `@azure-tools/typespec-azure-resource-manager/resource-missing-list` linter rule (#49041)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/c83f77e196dcd2109f89f9b266ee3ff288a9e40d",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "web",
-   "kind": "spec-commit",
-   "key": "azure:web:a9090668b2",
-   "title": "Azure web: Enable @azure-tools/typespec-azure-resource-manager/use-standard-operations-response linter rule (#49164)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a9090668b28e9a94f3f32b60a3c752239d405b00",
    "actionable": false
   },
   {
@@ -103,65 +40,11 @@
   },
   {
    "cloud": "azure",
-   "service": "apimanagement",
-   "kind": "spec-commit",
-   "key": "azure:apimanagement:c83f77e196",
-   "title": "Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/resource-missing-list` linter rule (#49041)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/c83f77e196dcd2109f89f9b266ee3ff288a9e40d",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "apimanagement",
-   "kind": "spec-commit",
-   "key": "azure:apimanagement:a9090668b2",
-   "title": "Azure apimanagement: Enable @azure-tools/typespec-azure-resource-manager/use-standard-operations-response linter rule (#49164)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a9090668b28e9a94f3f32b60a3c752239d405b00",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
    "service": "keyvault",
    "kind": "spec-commit",
    "key": "azure:keyvault:935d016fdc",
    "title": "Azure keyvault: Enable `@azure-tools/typespec-azure-resource-manager/tracked-resource-required-operations` linter rule (#49042)",
    "link": "https://github.com/Azure/azure-rest-api-specs/commit/935d016fdc868bf6137c5c0935e11f88b9956f65",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "keyvault",
-   "kind": "spec-commit",
-   "key": "azure:keyvault:c83f77e196",
-   "title": "Azure keyvault: Enable `@azure-tools/typespec-azure-resource-manager/resource-missing-list` linter rule (#49041)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/c83f77e196dcd2109f89f9b266ee3ff288a9e40d",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "keyvault",
-   "kind": "spec-commit",
-   "key": "azure:keyvault:a9090668b2",
-   "title": "Azure keyvault: Enable @azure-tools/typespec-azure-resource-manager/use-standard-operations-response linter rule (#49164)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a9090668b28e9a94f3f32b60a3c752239d405b00",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "eventgrid",
-   "kind": "spec-commit",
-   "key": "azure:eventgrid:c83f77e196",
-   "title": "Azure eventgrid: Enable `@azure-tools/typespec-azure-resource-manager/resource-missing-list` linter rule (#49041)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/c83f77e196dcd2109f89f9b266ee3ff288a9e40d",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "eventgrid",
-   "kind": "spec-commit",
-   "key": "azure:eventgrid:a9090668b2",
-   "title": "Azure eventgrid: Enable @azure-tools/typespec-azure-resource-manager/use-standard-operations-response linter rule (#49164)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a9090668b28e9a94f3f32b60a3c752239d405b00",
    "actionable": false
   },
   {
@@ -175,38 +58,11 @@
   },
   {
    "cloud": "azure",
-   "service": "servicebus",
-   "kind": "spec-commit",
-   "key": "azure:servicebus:a9090668b2",
-   "title": "Azure servicebus: Enable @azure-tools/typespec-azure-resource-manager/use-standard-operations-response linter rule (#49164)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a9090668b28e9a94f3f32b60a3c752239d405b00",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
    "service": "cosmos-db",
    "kind": "spec-commit",
    "key": "azure:cosmos-db:935d016fdc",
    "title": "Azure cosmos-db: Enable `@azure-tools/typespec-azure-resource-manager/tracked-resource-required-operations` linter rule (#49042)",
    "link": "https://github.com/Azure/azure-rest-api-specs/commit/935d016fdc868bf6137c5c0935e11f88b9956f65",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "cosmos-db",
-   "kind": "spec-commit",
-   "key": "azure:cosmos-db:c83f77e196",
-   "title": "Azure cosmos-db: Enable `@azure-tools/typespec-azure-resource-manager/resource-missing-list` linter rule (#49041)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/c83f77e196dcd2109f89f9b266ee3ff288a9e40d",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "cosmos-db",
-   "kind": "spec-commit",
-   "key": "azure:cosmos-db:a9090668b2",
-   "title": "Azure cosmos-db: Enable @azure-tools/typespec-azure-resource-manager/use-standard-operations-response linter rule (#49164)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a9090668b28e9a94f3f32b60a3c752239d405b00",
    "actionable": false
   },
   {
@@ -220,56 +76,11 @@
   },
   {
    "cloud": "azure",
-   "service": "network",
-   "kind": "spec-commit",
-   "key": "azure:network:c83f77e196",
-   "title": "Azure network: Enable `@azure-tools/typespec-azure-resource-manager/resource-missing-list` linter rule (#49041)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/c83f77e196dcd2109f89f9b266ee3ff288a9e40d",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "network",
-   "kind": "spec-commit",
-   "key": "azure:network:a9090668b2",
-   "title": "Azure network: Enable @azure-tools/typespec-azure-resource-manager/use-standard-operations-response linter rule (#49164)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a9090668b28e9a94f3f32b60a3c752239d405b00",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "authorization",
-   "kind": "spec-commit",
-   "key": "azure:authorization:c83f77e196",
-   "title": "Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/resource-missing-list` linter rule (#49041)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/c83f77e196dcd2109f89f9b266ee3ff288a9e40d",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "authorization",
-   "kind": "spec-commit",
-   "key": "azure:authorization:a9090668b2",
-   "title": "Azure authorization: Enable @azure-tools/typespec-azure-resource-manager/use-standard-operations-response linter rule (#49164)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a9090668b28e9a94f3f32b60a3c752239d405b00",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
    "service": "resources",
    "kind": "spec-commit",
    "key": "azure:resources:935d016fdc",
    "title": "Azure resources: Enable `@azure-tools/typespec-azure-resource-manager/tracked-resource-required-operations` linter rule (#49042)",
    "link": "https://github.com/Azure/azure-rest-api-specs/commit/935d016fdc868bf6137c5c0935e11f88b9956f65",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "resources",
-   "kind": "spec-commit",
-   "key": "azure:resources:c83f77e196",
-   "title": "Azure resources: Enable `@azure-tools/typespec-azure-resource-manager/resource-missing-list` linter rule (#49041)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/c83f77e196dcd2109f89f9b266ee3ff288a9e40d",
    "actionable": false
   },
   {
@@ -283,47 +94,11 @@
   },
   {
    "cloud": "azure",
-   "service": "app",
-   "kind": "spec-commit",
-   "key": "azure:app:c83f77e196",
-   "title": "Azure app: Enable `@azure-tools/typespec-azure-resource-manager/resource-missing-list` linter rule (#49041)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/c83f77e196dcd2109f89f9b266ee3ff288a9e40d",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "app",
-   "kind": "spec-commit",
-   "key": "azure:app:a9090668b2",
-   "title": "Azure app: Enable @azure-tools/typespec-azure-resource-manager/use-standard-operations-response linter rule (#49164)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a9090668b28e9a94f3f32b60a3c752239d405b00",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
    "service": "appconfiguration",
    "kind": "spec-commit",
    "key": "azure:appconfiguration:935d016fdc",
    "title": "Azure appconfiguration: Enable `@azure-tools/typespec-azure-resource-manager/tracked-resource-required-operations` linter rule (#49042)",
    "link": "https://github.com/Azure/azure-rest-api-specs/commit/935d016fdc868bf6137c5c0935e11f88b9956f65",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "appconfiguration",
-   "kind": "spec-commit",
-   "key": "azure:appconfiguration:c83f77e196",
-   "title": "Azure appconfiguration: Enable `@azure-tools/typespec-azure-resource-manager/resource-missing-list` linter rule (#49041)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/c83f77e196dcd2109f89f9b266ee3ff288a9e40d",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "appconfiguration",
-   "kind": "spec-commit",
-   "key": "azure:appconfiguration:a9090668b2",
-   "title": "Azure appconfiguration: Enable @azure-tools/typespec-azure-resource-manager/use-standard-operations-response linter rule (#49164)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a9090668b28e9a94f3f32b60a3c752239d405b00",
    "actionable": false
   },
   {
@@ -337,53 +112,20 @@
   },
   {
    "cloud": "azure",
-   "service": "cognitiveservices",
-   "kind": "spec-commit",
-   "key": "azure:cognitiveservices:c83f77e196",
-   "title": "Azure cognitiveservices: Enable `@azure-tools/typespec-azure-resource-manager/resource-missing-list` linter rule (#49041)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/c83f77e196dcd2109f89f9b266ee3ff288a9e40d",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
    "service": "operationalinsights",
    "kind": "spec-commit",
    "key": "azure:operationalinsights:935d016fdc",
    "title": "Azure operationalinsights: Enable `@azure-tools/typespec-azure-resource-manager/tracked-resource-required-operations` linter rule (#49042)",
    "link": "https://github.com/Azure/azure-rest-api-specs/commit/935d016fdc868bf6137c5c0935e11f88b9956f65",
    "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "operationalinsights",
-   "kind": "spec-commit",
-   "key": "azure:operationalinsights:c83f77e196",
-   "title": "Azure operationalinsights: Enable `@azure-tools/typespec-azure-resource-manager/resource-missing-list` linter rule (#49041)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/c83f77e196dcd2109f89f9b266ee3ff288a9e40d",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "operationalinsights",
-   "kind": "spec-commit",
-   "key": "azure:operationalinsights:a9090668b2",
-   "title": "Azure operationalinsights: Enable @azure-tools/typespec-azure-resource-manager/use-standard-operations-response linter rule (#49164)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/a9090668b28e9a94f3f32b60a3c752239d405b00",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "monitor",
-   "kind": "spec-commit",
-   "key": "azure:monitor:c83f77e196",
-   "title": "Azure monitor: Enable `@azure-tools/typespec-azure-resource-manager/resource-missing-list` linter rule (#49041)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/c83f77e196dcd2109f89f9b266ee3ff288a9e40d",
-   "actionable": false
   }
  ],
  "errors": [
   "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
-  "maven/com.azure:azure-cosmos: The read operation timed out",
-  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out"
+  "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
+  "maven/com.azure:azure-storage-blob: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
+  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
  ]
 }
