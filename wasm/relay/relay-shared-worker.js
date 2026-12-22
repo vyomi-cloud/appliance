@@ -16,6 +16,7 @@
 import { installPGlite } from "../pglite-loader.js";
 import { createAmqpBridge } from "./amqp-bridge.js";            // Service Bus AMQP 1.0 streams tunnelled in by the relay
 import { installParquet } from "../parquet/parquet-loader.js";   // RDS exports: real Parquet (lazy)
+import "../pack-link.js";                                          // defines globalThis.VyomiPackConnector (security-pack rendezvous client)
 
 // Same-origin runtime first (wasm/fetch_pyodide.py vendors it at <bundle>/vendor/pyodide/),
 // the public CDN as fallback — a CDN stall would otherwise leave the relay unable to boot.
@@ -307,6 +308,64 @@ builtins._capture = _capture; builtins._restore = _restore
   return booting;
 }
 
+// One request frame in, one response frame out: shared UNCHANGED by the local/cloud sockets and pack mode.
+async function serveReq(req, send) {
+  try {
+    await refreshStores();   // serve the latest shared state: a save from a stale copy would undo other tabs' changes
+    const resp = JSON.parse(await handle(JSON.stringify(req)));
+    // Persist + notify the consoles BEFORE answering: when the CLI/SDK gets the response,
+    // the change is already in the shared snapshot the console reads (parity, no race).
+    await saveNow();
+    send({ id: req.id, ...resp });
+    state.served++; state.lastActivity = Date.now(); announce();
+  } catch (e) {
+    send({ id: req.id, status: 500,
+      headers: { "content-type": "text/plain" }, body: btoa("nano endpoint error: " + e) });
+  }
+}
+
+// ── Pack mode (security pack): dial the portal rendezvous instead of 127.0.0.1:8090 / relay.vyomi.cloud ──
+// Local/cloud and pack are mutually exclusive. No idle pause (the session TTL governs); no local fallback.
+let packConn = null;
+const packPorts = new Set();
+function packBroadcast(info) {
+  const msg = { type: "pack-status", state: info.state, session_id: info.session_id, peer_runner: !!info.peer_runner,
+                expires_at: info.expires_at, close_code: info.close_code, reason: info.reason };
+  bc.postMessage(msg); for (const p of packPorts) { try { p.postMessage(msg); } catch (_) {} }
+}
+async function packConnect(m) {
+  if (!globalThis.VyomiPackConnector) { log("pack: connector script missing", "err"); return; }
+  stop();                                   // leave local/cloud first (closes that socket, clears the monitor)
+  state.stopped = true; state.mode = "pack"; state.idle = false; state.noIdle = true; state.external = null;
+  state.phase = "connecting"; state.note = "security pack session"; announce();
+  if (packConn) packConn.disconnect(true);
+  const conn = packConn = globalThis.VyomiPackConnector.create({
+    WebSocket,
+    handle: async (req, reply) => { await serveReq(req, reply); state.lastActivity = Date.now(); },
+    log,
+    onState: (info) => {
+      let terminal = false;
+      state.phase = info.state === "live" || info.state === "waiting_runner" ? "connected" : (info.state === "connecting" || info.state === "reconnecting" ? "connecting" : "off");
+      if (info.state === "superseded") state.note = "taken over by another tab";
+      else if (info.state === "ended" || info.state === "error") state.note = info.reason || null;
+      else state.note = "security pack session";
+      // A finished/failed pack session must hand the worker back to local/cloud mode: nothing else clears mode "pack".
+      if (packConn === conn && (info.state === "ended" || info.state === "error" || info.state === "superseded")) { state.mode = null; state.phase = "off"; terminal = true; }
+      announce(); packBroadcast(info);
+      if (terminal) packPorts.clear();
+    },
+  });
+  try { await bootPyodide(); } catch (e) { log("boot failed: " + (e && e.stack || e), "err"); state.phase = "off"; announce(); packBroadcast({ state: "error", reason: "boot failed" }); return; }
+  if (state.mode !== "pack" || packConn !== conn) return;  // pack-disconnect / a newer pack-connect arrived while booting
+  log("pack: dialling rendezvous for session " + m.session_id, "ok");
+  conn.connect({ relay_ws: m.relay_ws, session_id: m.session_id, secret: m.secret, expires_at: m.expires_at });
+}
+function packDisconnect() {
+  if (packConn) { packConn.disconnect(); packConn = null; }
+  packPorts.clear();
+  if (state.mode === "pack") { state.mode = null; state.phase = "off"; state.note = null; state.stopped = true; announce(); }
+}
+
 function connect() {
   if (state.stopped) return;
   // One live socket per worker. The relay (relay.vyomi.cloud) lets a newer
@@ -359,18 +418,7 @@ function connect() {
     let req; try { req = JSON.parse(ev.data); } catch { return; }
     if (req.type === "ping") { sock.send(JSON.stringify({ type: "pong" })); return; }
     if (req.type === "amqp-open" || req.type === "amqp-close") { try { amqp && amqp.text(req); } catch (e) { log("amqp: " + e, "err"); } return; }
-    try {
-      await refreshStores();   // serve the latest shared state: a save from a stale copy would undo other tabs' changes
-      const resp = JSON.parse(await handle(JSON.stringify(req)));
-      // Persist + notify the consoles BEFORE answering: when the CLI/SDK gets the response,
-      // the change is already in the shared snapshot the console reads (parity, no race).
-      await saveNow();
-      sock.send(JSON.stringify({ id: req.id, ...resp }));
-      state.served++; state.lastActivity = Date.now(); announce();
-    } catch (e) {
-      sock.send(JSON.stringify({ id: req.id, status: 500,
-        headers: { "content-type": "text/plain" }, body: btoa("nano endpoint error: " + e) }));
-    }
+    await serveReq(req, (obj) => sock.send(JSON.stringify(obj)));
   };
 }
 
@@ -421,6 +469,7 @@ async function start(msg) {
   return starting;
 }
 async function _start(msg) {
+  if (state.mode === "pack") { log("pack session active: local/cloud tunnel is paused until it ends (pack-disconnect)", "dim"); announce(); return; }
   if (msg.session) state.session = msg.session;
   if (msg.config) state.cfg = { ...DEFAULT_CFG, ...msg.config };
   if (state.phase === "connected" || (state.phase === "connecting" && !state.stopped && ws)) { announce(); return; }
@@ -457,7 +506,9 @@ self.onconnect = (e) => {
   const port = e.ports[0]; port.start();
   port.onmessage = (ev) => {
     const m = ev.data || {};
-    if (m.type === "start") start(m);
+    if (m.type === "pack-connect") { packPorts.clear(); packPorts.add(port); packConnect(m); }
+    else if (m.type === "pack-disconnect") packDisconnect();
+    else if (m.type === "start") start(m);
     else if (m.type === "stop") stop();
     else if (m.type === "noidle") { state.noIdle = !!m.on; if (state.idle && state.noIdle) start(m); }   // sign-in mid-session → cancel idle
     else if (m.type === "query") { announce(); bc.postMessage({ type: "logs", lines: logbuf.slice() }); }

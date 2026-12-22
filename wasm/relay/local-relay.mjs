@@ -217,6 +217,9 @@ server.on("upgrade", (req, socket, head) => {
   if (p.endsWith("/$servicebus/websocket")) { amqpWss.handleUpgrade(req, socket, head, (ws) => amqpAccept(ws, "ws")); return; }
   const target = p === "/register" ? wss : (p === "/vm" || p === "/db") ? vmWss : null;
   if (!target) { socket.destroy(); return; }
+  // Browser pages always send Origin: only Vyomi / loopback origins may register as the tab (no Origin = a command-line client).
+  const o = req.headers.origin;
+  if (o && !/^https:\/\/(www\.)?vyomi\.cloud$|^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)) { socket.write("HTTP/1.1 403 OriginNotAllowed\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"); socket.destroy(); return; }
   target.handleUpgrade(req, socket, head, (ws) => target.emit("connection", ws, req));
 });
 wss.on("connection", (ws) => {
