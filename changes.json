@@ -1,22 +1,13 @@
 {
- "at": "2026-12-22T01:46:44+00:00",
+ "at": "2026-12-22T01:50:31+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "gcp",
-   "service": "Cloud Run functions",
-   "kind": "announcement",
-   "key": "feed:gcp:061ddca491ae",
-   "title": "Cloud Run functions: Security (December 21, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_21_2026",
-   "detail": "The following runtime language contains important security updates: Node.js 26 : 26.15.1 Functions with automatic base image updates enabled receive the patched runtime automatically with no action required. To refresh warm instances immediately, redeploy your function. For functions without automatic base image updates, redeploy your functions to pick up the patched runtime. For more information, see security bulletin GCP-2026-101 .",
-   "actionable": false
-  }
- ],
+ "changes": [],
  "errors": [
+  "maven/software.amazon.awssdk:s3: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
   "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
-  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
  ]
 }
