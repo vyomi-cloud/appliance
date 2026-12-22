@@ -15,7 +15,7 @@ for (const cloud of ["aws", "gcp", "azure"]) {
     await p.goto(`${BASE}/nano/v4/${cloud}/`, { waitUntil: "domcontentloaded" });
     await p.waitForSelector("#vy-appbar .vy-notch a[data-v]", { timeout: 90000 });
     const items = await p.evaluate(() => [...document.querySelectorAll("#vy-appbar .vy-notch a[data-v]")].map((a) => a.getAttribute("data-v")));
-    check(`${cloud}: drawer has Spaces, Health, Knowledge Center, Vyomi Labs`, JSON.stringify(items) === JSON.stringify(["spaces", "workspace", "kc", "labs"]), items.join(","));
+    check(`${cloud}: drawer has Spaces, Health, Knowledge Center, Vyomi Labs, Vyomi Agent`, JSON.stringify(items) === JSON.stringify(["spaces", "workspace", "kc", "labs", "agent"]), items.join(","));
     check(`${cloud}: usage / api items are gone from the drawer`, (await p.locator('#vy-appbar a[data-v="usage"], #vy-appbar a[data-v="api"]').count()) === 0);
     const url0 = p.url();
     for (const v of items) {

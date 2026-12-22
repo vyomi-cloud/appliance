@@ -46,3 +46,4 @@ Rule: docs/architecture/v4.0/V4-BRANCH-ARCHITECTURE.md (section 5.2).
 | security-pack session | v4/security-pack-compute | appliance | packaging/tunnel/pack, packaging/tunnel/bin, wasm/pack-*, wasm/relay/*, core/netsim/lockdown.py | 2026-12-21 |
 ||||||| 0cd9d3a83
 | claude (k8s upgrade link) | v4/k8s-upgrade-link | appliance | consoles/src/common/k8sTier.jsx, wasm/v4/{azure,gcp} (rebuilt) | 2026-12-22 |
+| claude (agent webgpu gate) | v4/agent-webgpu | appliance | wasm/agent/**, wasm/vyomi-appbar.js (one drawer item), wasm/ui-tests/validate-v4-nano-drawer.mjs | 2026-12-22 |

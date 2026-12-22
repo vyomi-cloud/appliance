@@ -21,6 +21,8 @@
   // Vyomi Labs: the guided 13-layer enterprise-agent build for THIS console's cloud (Nano bundle only: pages live at <bundle>/labs/).
   if (CL !== '/clouds') ITEMS = ITEMS.filter(function (i) { return i[0] !== 'usage' && i[0] !== 'api'; });   // Nano: SDK & CLI usage + API reference are tabs inside Vyomi Labs
   if (CL !== '/clouds') ITEMS.splice(3, 0, ['labs', 'Vyomi Labs', 'M9 3h6M10 3v6.5L4.6 18.6A2 2 0 0 0 6.3 21.5h11.4a2 2 0 0 0 1.7-2.9L14 9.5V3M7.5 15h9']);
+  // Vyomi Agent (Nano bundle only): checks that this browser can run the in-browser model, else says it is not supported (agent/index.html).
+  if (CL !== '/clouds') ITEMS.splice(4, 0, ['agent', 'Vyomi Agent', 'M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z']);
   var css = '' +
     '#vy-appbar{position:fixed;left:0;right:0;bottom:0;height:0;z-index:1600;display:flex;justify-content:center;pointer-events:none;font-family:Inter,system-ui,sans-serif}' +
     'body:has(#nano-foot) #vy-appbar{bottom:34px}' +   /* Nano: sit above its relay-tunnel footer bar */
@@ -216,6 +218,7 @@
       m.querySelectorAll('#vy-hd-tabs button').forEach(function (x, i) { x.classList.toggle('on', i === 0); });
       m.classList.toggle('labs', view === 'labs');
       fr.src = view === 'labs' ? CL.replace(/clouds\.html$/, '') + 'labs/index.html?embed=1&cloud=' + cloud
+        : view === 'agent' ? CL.replace(/clouds\.html$/, '') + 'agent/index.html?embed=1&cloud=' + cloud
         : CL + '?embed=1' + (view === 'acct' ? '&acct=1' : '') + '#' + (view === 'acct' ? 'spaces' : view);
       m.classList.add('open');
     }

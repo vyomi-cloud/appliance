@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vyomi Agent</title>
+<style>
+html,body{margin:0;height:100%;background:#f3f5f9;font:14px/1.5 Inter,system-ui,sans-serif;color:#0f121c}
+.wrap{max-width:560px;margin:0 auto;padding:48px 24px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:#5b6475;margin:0 0 24px}
+.card{background:#fff;border:1px solid #dfe3ec;border-radius:12px;padding:20px 22px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;margin-bottom:10px}
+.pill.ok{background:#e3f6ea;color:#12663a}.pill.no{background:#fdeaea;color:#9b1c1c}.pill.wait{background:#eef0f5;color:#5b6475}
+.card p{margin:0 0 8px}.muted{color:#5b6475;font-size:13px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:14px 0 0;font-size:13px}dt{color:#5b6475}dd{margin:0}
+</style></head>
+<body><div class="wrap">
+  <h1>Vyomi Agent</h1>
+  <p class="sub">Ask questions about Vyomi and have the agent act in your simulator. The model runs inside this browser tab.</p>
+  <div class="card" id="card" aria-live="polite"><span class="pill wait">Checking this device…</span></div>
+</div>
+<script src="capability.js"></script>
+<script>
+(function () {
+  var card = document.getElementById("card");
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function mb(n) { return n ? Math.round(n / 1048576) + " MB" : "unknown"; }
+  VyomiAgentCapability.check().then(function (r) {
+    window.__vyomiAgentCapability = r;   // read by the UI tests
+    if (!r.supported) {
+      card.innerHTML = '<span class="pill no">Not supported</span><p id="agent-msg">' + esc(r.message) + '</p>';
+      return;
+    }
+    var d = r.detail;
+    card.innerHTML = '<span class="pill ok">Supported</span>' +
+      '<p id="agent-msg">This device can run the Vyomi agent (' + (r.model === "3b" ? "3B" : "1.5B") + ' model).</p>' +
+      '<p class="muted">The agent model is not part of this build yet, so there is nothing to chat with here. This page only checks your device.</p>' +
+      '<dl><dt>Largest GPU buffer</dt><dd>' + mb(d.maxBufferSize) + '</dd><dt>16-bit shaders</dt><dd>' + (d.shaderF16 ? "yes" : "no") +
+      '</dd><dt>Device memory</dt><dd>' + (d.deviceMemoryGB === null ? "not reported" : d.deviceMemoryGB + " GB") + '</dd></dl>';
+  });
+})();
+</script></body></html>
