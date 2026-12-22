@@ -1,28 +1,6 @@
 {
- "at": "2026-12-22T21:48:05+00:00",
+ "at": "2026-12-22T22:47:53+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "azure",
-   "service": "compute",
-   "kind": "spec-commit",
-   "key": "azure:compute:db74c4fba0",
-   "title": "Azure compute: [Compute] Model capacity reservation group PUT and PATCH as long-running operations (#48266)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/db74c4fba0b1a7e27369d63c70e1389328d12b40",
-   "actionable": false
-  },
-  {
-   "cloud": "aws",
-   "service": "AWS IAM",
-   "kind": "announcement",
-   "key": "feed:aws:85682ba9e211",
-   "title": "AWS Organizations now protects primary email with multi-party approval ",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/multi-party-approval-primary-email/",
-   "detail": "AWS Organizations now supports Multi-party approval for changes to the primary email address of your organizations\u2019s management account. Until now, only the root user could change this email address, so whoever held the root user credentials could change it alone. With this launch, customers can initiate the change of the primary email address from the root user or IAM role with the appropriate permissions, configure an approval team of AWS IAM Identity Center users, and require multiple approvals before the primary email address is updated. By enabling multi-party approval for primary email p",
-   "actionable": false
-  }
- ],
- "errors": [
-  "maven/com.google.cloud:google-cloud-storage: The read operation timed out"
- ]
+ "changes": [],
+ "errors": []
 }
