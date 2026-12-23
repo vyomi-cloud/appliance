@@ -1,15 +1,6 @@
 {
- "at": "2026-12-23T14:50:50+00:00",
+ "at": "2026-12-23T15:51:00+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "sdk",
-   "service": "cli:aws",
-   "kind": "release",
-   "key": "ver:cli:aws:2.45.0-credsd-preview",
-   "title": "cli:aws: 2.44.7 \u2192 2.45.0-credsd-preview",
-   "actionable": false
-  }
- ],
+ "changes": [],
  "errors": []
 }
