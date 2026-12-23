@@ -1,19 +1,8 @@
 {
- "at": "2026-12-23T09:50:52+00:00",
+ "at": "2026-12-23T10:50:46+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "azure",
-   "service": "apimanagement",
-   "kind": "spec-commit",
-   "key": "azure:apimanagement:59704b76e5",
-   "title": "Azure apimanagement: [AIGateway] Remove temporary C# api-version pin from tspconfig.yaml (#49135)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/59704b76e5fb5055eacdd542ad1fd3d21212e526",
-   "actionable": false
-  }
- ],
+ "changes": [],
  "errors": [
-  "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
-  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out"
+  "maven/software.amazon.awssdk:s3: The read operation timed out"
  ]
 }
