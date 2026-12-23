@@ -1,6 +1,6 @@
 # Vyomi service pipeline
 
-_Updated 2026-12-23 03:00 UTC · refreshes after every pipeline run_
+_Updated 2026-12-23 03:56 UTC · refreshes after every pipeline run_
 
 ## At a glance
 
@@ -10,7 +10,7 @@ _Updated 2026-12-23 03:00 UTC · refreshes after every pipeline run_
 - **Queued:** 62 services (P1 first, then P2)
 - **Consoles really implemented:** offline not measured yet · Nano not measured yet
 - **Hourly tests:** 0 of 0 suites passing
-- **Upstream watch:** 294 open changes from the real clouds to adopt
+- **Upstream watch:** 296 open changes from the real clouds to adopt
 
 ## By cloud
 
@@ -88,9 +88,9 @@ _Updated 2026-12-23 03:00 UTC · refreshes after every pipeline run_
 | Cosmos DB | — | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+cosmos-db) | before gate |
 | Function apps | — | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+web) | before gate |
 | API Management | caddy · Lite | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+apimanagement) | before gate |
-| Virtual networks | — | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+network) | before gate |
-| Network Security Group | — | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+network) | before gate |
-| Event Grid topics | — | not audited | — | – · – | ✅ watched | before gate |
+| Virtual networks | — | not audited | — | – · – | ⚠️ 2 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+network) | before gate |
+| Network Security Group | — | not audited | — | – · – | ⚠️ 2 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+network) | before gate |
+| Event Grid topics | — | not audited | — | – · – | ⚠️ 1 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+eventgrid) | before gate |
 | Key vaults | — | not audited | — | – · – | ⚠️ 2 drift](https://github.com/vyomi-cloud/appliance/issues?q=is%3Aopen+label%3Aupstream-drift+keyvault) | before gate |
 | Entra ID / RBAC | — | not audited | — | – · – | ✅ watched | before gate |
 | Container Apps | docker · Pro · + caddy gateway | 🟡 real containers on Pro/Max only; no ingress URL | — | – · – | ✅ watched | [v3.0.18](https://github.com/vyomi-cloud/appliance/releases/tag/v3.0.18) |
