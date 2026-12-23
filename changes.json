@@ -1,21 +1,19 @@
 {
- "at": "2026-12-23T08:51:05+00:00",
+ "at": "2026-12-23T09:50:52+00:00",
  "baseline": false,
  "changes": [
   {
    "cloud": "azure",
-   "service": "sql",
+   "service": "apimanagement",
    "kind": "spec-commit",
-   "key": "azure:sql:8698bdaff3",
-   "title": "Azure sql: [SQL] Add C# client.tsp customizations for 2026-11-01-preview (#48947)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/8698bdaff368040f1ef06b442fd978df5bd3a152",
-   "actionable": true
+   "key": "azure:apimanagement:59704b76e5",
+   "title": "Azure apimanagement: [AIGateway] Remove temporary C# api-version pin from tspconfig.yaml (#49135)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/59704b76e5fb5055eacdd542ad1fd3d21212e526",
+   "actionable": false
   }
  ],
  "errors": [
-  "maven/software.amazon.awssdk:s3: The read operation timed out",
-  "maven/software.amazon.awssdk:sqs: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
+  "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
+  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out"
  ]
 }

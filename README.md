@@ -2,13 +2,13 @@
 
 Hourly diff of the real clouds for the services Vyomi simulates. Actionable changes are filed as [`upstream-drift` issues](https://github.com/vyomi-cloud/appliance/issues?q=label%3Aupstream-drift) and worked by the conformance agent. Every run: [log.md](log.md).
 
-### Upstream watch — 2026-12-23T08:51:05+00:00
+### Upstream watch — 2026-12-23T09:50:52+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
-**1 change(s), 1 actionable.**
-- 🔧 `spec-commit` Azure sql: [SQL] Add C# client.tsp customizations for 2026-11-01-preview (#48947) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8698bdaff368040f1ef06b442fd978df5bd3a152))
+**1 change(s), 0 actionable.**
+- · `spec-commit` Azure apimanagement: [AIGateway] Remove temporary C# api-version pin from tspconfig.yaml (#49135) ([link](https://github.com/Azure/azure-rest-api-specs/commit/59704b76e5fb5055eacdd542ad1fd3d21212e526))
 
-Sources that failed this run (4): maven/software.amazon.awssdk:s3: The read operation timed out; maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+Sources that failed this run (2): maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out
 
-Filed 1 backlog issue(s) labelled `upstream-drift`; 0 pending.
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
