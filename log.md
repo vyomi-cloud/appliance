@@ -1,3 +1,23 @@
+### Upstream watch — 2026-12-23T13:50:53+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**12 change(s), 1 actionable.**
+- 🔧 `lifecycle` Google Kubernetes Engine: No channel (deprecated) (December 22, 2026) ([link](https://docs.cloud.google.com/release-notes#December_22_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 22, 2026) ([link](https://docs.cloud.google.com/release-notes#December_22_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 22, 2026) ([link](https://docs.cloud.google.com/release-notes#December_22_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 22, 2026) ([link](https://docs.cloud.google.com/release-notes#December_22_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 22, 2026) ([link](https://docs.cloud.google.com/release-notes#December_22_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 22, 2026) ([link](https://docs.cloud.google.com/release-notes#December_22_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 22, 2026) ([link](https://docs.cloud.google.com/release-notes#December_22_2026))
+- · `announcement` Google Kubernetes Engine: Extended channel (December 22, 2026) ([link](https://docs.cloud.google.com/release-notes#December_22_2026))
+- · `announcement` Google Kubernetes Engine: Rapid channel (December 22, 2026) ([link](https://docs.cloud.google.com/release-notes#December_22_2026))
+- · `announcement` Google Kubernetes Engine: Regular channel (December 22, 2026) ([link](https://docs.cloud.google.com/release-notes#December_22_2026))
+- · `announcement` Google Kubernetes Engine: Security (December 22, 2026) ([link](https://docs.cloud.google.com/release-notes#December_22_2026))
+- · `announcement` Google Kubernetes Engine: Stable channel (December 22, 2026) ([link](https://docs.cloud.google.com/release-notes#December_22_2026))
+
+Filed 1 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-23T12:50:41+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3018,3 @@ Sources that failed this run (1): maven/com.azure:azure-data-appconfiguration: T
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
-### Upstream watch — 2026-12-12T19:44:39+00:00
-
-Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**7 change(s), 4 actionable.**
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.start removed
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.stop removed
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed
-- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed
