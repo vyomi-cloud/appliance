@@ -1,3 +1,18 @@
+### Upstream watch — 2026-12-23T20:50:54+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**7 change(s), 0 actionable.**
+- · `announcement` Amazon EC2 C8gd instances now available in Europe (Paris) Region ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/ec2-c8gd-instances-europe-paris/))
+- · `announcement` Amazon EC2 C8id instances now available in Europe (Ireland) and Europe (London) ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/ec2-c8id-instances-europe-regions/))
+- · `announcement` Amazon EC2 C9gd instances are now available in Europe (Stockholm) ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/c9gd-instances-europe-stockholm/))
+- · `announcement` Amazon EC2 M8gd instances are now available in additional regions ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/m8gd-in-additional-regions/))
+- · `announcement` Amazon EC2 M9gd instances are now available in Europe (Stockholm) ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/ec2-m9gd-instances-europe-stockholm/))
+- · `release` pypi:boto3: 1.45.7 → 1.45.8
+- · `release` pypi:botocore: 1.45.7 → 1.45.8
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-23T19:51:14+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,14 +3013,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 ### Upstream watch — 2026-12-13T01:44:46+00:00
 
 Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
-
-Sources that failed this run (2): maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-13T00:44:47+00:00
-
-Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
