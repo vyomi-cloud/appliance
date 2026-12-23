@@ -1,20 +1,6 @@
 {
- "at": "2026-12-23T23:50:59+00:00",
+ "at": "2026-12-23T23:54:36+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "gcp",
-   "service": "Google Kubernetes Engine",
-   "kind": "announcement",
-   "key": "feed:gcp:2776803dc78d",
-   "title": "Google Kubernetes Engine: Issue (December 23, 2026)",
-   "link": "https://docs.cloud.google.com/release-notes#December_23_2026",
-   "detail": "Standby capacity buffers don't work properly on Ubuntu nodes running GKE version 1.38.0-gke.6567002 or later. Until a fix is available, use GKE version 1.37, Container-Optimized OS nodes, or active capacity buffers. For more information, see Standby capacity buffers fail on Ubuntu nodes in GKE 1.38 .",
-   "actionable": false
-  }
- ],
- "errors": [
-  "maven/com.azure:azure-cosmos: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out"
- ]
+ "changes": [],
+ "errors": []
 }
