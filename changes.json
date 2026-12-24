@@ -1,20 +1,6 @@
 {
- "at": "2026-12-24T03:51:00+00:00",
+ "at": "2026-12-24T04:50:59+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "aws",
-   "service": "API Gateway",
-   "kind": "announcement",
-   "key": "feed:aws:50f6bcd9a529",
-   "title": "AWS Continuum for penetration testing now includes post-quantum TLS checks",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/continuum-pq-tls-checks/",
-   "detail": "AWS Continuum for penetration testing now checks whether the HTTPS endpoints in your web application accept post-quantum key exchange over TLS 1.3. Post-quantum algorithms used for key exchange help protect data in transit from decryption attempts using quantum computers. The check runs as part of your on-demand penetration tests, so security teams can see which endpoints still need updates. If an endpoint Continuum scans doesn\u2019t accept post-quantum key exchange, the Continuum for penetration test run adds one informational finding that lists those endpoints. The finding names the security pol",
-   "actionable": false
-  }
- ],
- "errors": [
-  "maven/software.amazon.awssdk:sqs: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
- ]
+ "changes": [],
+ "errors": []
 }
