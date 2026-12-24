@@ -1,6 +1,28 @@
 {
- "at": "2026-12-23T23:54:36+00:00",
+ "at": "2026-12-24T00:51:02+00:00",
  "baseline": false,
- "changes": [],
- "errors": []
+ "changes": [
+  {
+   "cloud": "sdk",
+   "service": "cli:gcloud",
+   "kind": "release",
+   "key": "ver:cli:gcloud:596.0.2",
+   "title": "cli:gcloud: 596.0.1 \u2192 596.0.2",
+   "actionable": false
+  },
+  {
+   "cloud": "aws",
+   "service": "Amazon EC2",
+   "kind": "announcement",
+   "key": "feed:aws:d3be2974102b",
+   "title": "Amazon ECS Service Connect now supports FIPS mode for service-to-service communication",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/ecs-service-connect-fipsmode/",
+   "detail": "Amazon Elastic Container Service (Amazon ECS) Service Connect now supports Federal Information Processing Standard (FIPS) mode on AWS Fargate, Amazon EC2, and Amazon ECS Managed Instances. If you have FIPS requirements, such as workloads subject to the Federal Risk and Authorization Management Program (FedRAMP), you can now use Service Connect to connect your services and encrypt the traffic between them using only FIPS-approved cipher suites. FIPS is a U.S. and Canadian government standard that specifies the security requirements for cryptographic modules that protect sensitive information. W",
+   "actionable": false
+  }
+ ],
+ "errors": [
+  "maven/com.azure:azure-storage-blob: The read operation timed out",
+  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out"
+ ]
 }
