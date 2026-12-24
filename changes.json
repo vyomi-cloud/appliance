@@ -1,6 +1,19 @@
 {
- "at": "2026-12-24T01:50:57+00:00",
+ "at": "2026-12-24T02:51:16+00:00",
  "baseline": false,
- "changes": [],
- "errors": []
+ "changes": [
+  {
+   "cloud": "gcp",
+   "service": "Google Kubernetes Engine",
+   "kind": "announcement",
+   "key": "feed:gcp:5ab1242aef71",
+   "title": "Google Kubernetes Engine: Security (December 23, 2026)",
+   "link": "https://docs.cloud.google.com/release-notes#December_23_2026",
+   "detail": "A local privilege escalation and container escape vulnerability (CVE-2026-145930) has been discovered in the Linux kernel net/tls subsystem. An attacker with code execution inside an unprivileged container can overwrite in-memory page-cache pages of read-only files, leading to privilege escalation within the container, cross-container compromise on shared nodes, or container breakout to host node root. For more information, see the GCP-2026-102 security bulletin .",
+   "actionable": false
+  }
+ ],
+ "errors": [
+  "maven/com.azure:azure-storage-blob: The read operation timed out"
+ ]
 }
