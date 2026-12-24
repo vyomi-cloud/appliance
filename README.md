@@ -2,14 +2,10 @@
 
 Hourly diff of the real clouds for the services Vyomi simulates. Actionable changes are filed as [`upstream-drift` issues](https://github.com/vyomi-cloud/appliance/issues?q=label%3Aupstream-drift) and worked by the conformance agent. Every run: [log.md](log.md).
 
-### Upstream watch — 2026-12-24T00:51:02+00:00
+### Upstream watch — 2026-12-24T01:50:57+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
-**2 change(s), 0 actionable.**
-- · `announcement` Amazon ECS Service Connect now supports FIPS mode for service-to-service communication ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/ecs-service-connect-fipsmode/))
-- · `release` cli:gcloud: 596.0.1 → 596.0.2
-
-Sources that failed this run (2): maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out
+**0 change(s), 0 actionable.**
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
