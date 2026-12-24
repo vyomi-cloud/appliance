@@ -1,17 +1,6 @@
 {
- "at": "2026-12-24T22:53:23+00:00",
+ "at": "2026-12-24T23:53:13+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "aws",
-   "service": "Amazon RDS",
-   "kind": "announcement",
-   "key": "feed:aws:d5b647d378f3",
-   "title": "Amazon RDS now supports the latest Cumulative Update and GDR updates for Microsoft SQL Server",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-supports-latest-cumulative-update-gdr-microsoft-sql-server/",
-   "detail": "Amazon Relational Database Service (Amazon RDS) for SQL Server now supports the latest Cumulative Updates (CU) and General Distribution Release (GDR) updates for Microsoft SQL Server. This release includes support for Microsoft SQL Server 2017 CU31+GDR KB5132746 (RDS version 14.00.3570.2.v1), SQL Server 2019 CU32+GDR KB5132745 (RDS version 15.00.4510.2.v1), SQL Server 2022 CU28 KB5125472 (RDS version 16.00.4325.4.v1) and SQL Server 2025 CU11 KB5129223 (RDS version 17.00.5065.9.v1). For additional information on the improvements and fixes included in these updates, see Microsoft documentation f",
-   "actionable": false
-  }
- ],
+ "changes": [],
  "errors": []
 }
