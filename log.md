@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-25T05:53:27+00:00
+
+Tracking 3676 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (9): aws/s3: HTTP Error 503: Backend.max_conn reached; aws/sqs: HTTP Error 503: Backend.max_conn reached; aws/iam: HTTP Error 503: Backend.max_conn reached; aws/kms: HTTP Error 503: Backend.max_conn reached; aws/rds: HTTP Error 503: Backend.max_conn reached; aws/rds-data: HTTP Error 503: Backend.max_conn reached; aws/events: HTTP Error 503: Backend.max_conn reached; aws/elbv2: HTTP Error 503: Backend.max_conn reached; aws/stepfunctions: HTTP Error 503: Backend.max_conn reached
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-25T04:53:26+00:00
 
 Tracking 3854 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 
 Sources that failed this run (6): maven/software.amazon.awssdk:s3: The read operation timed out; maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
 
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-14T01:51:13+00:00
-
-Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**7 change(s), 4 actionable.**
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.start removed
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.stop removed
