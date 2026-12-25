@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-25T12:54:15+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (1): maven/com.google.cloud:google-cloud-storage: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-25T11:53:41+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3008,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 ### Upstream watch — 2026-12-14T05:51:24+00:00
 
-Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**17 change(s), 3 actionable.**
-- 🔧 `spec-commit` Azure appconfiguration: [java] add sdk breaking changes into sdk-suppressions (#48897) ([link](https://github.com/Azure/azure-rest-api-specs/commit/9996ffa6a62e665a11e5acb40beee696ab46c5b5))
-- 🔧 `spec-commit` Azure cognitiveservices: [java] add sdk breaking changes into sdk-suppressions (#48897) ([link](https://github.com/Azure/azure-rest-api-specs/commit/9996ffa6a62e665a11e5acb40beee696ab46c5b5))
-- 🔧 `spec-commit` Azure sql: [java] add sdk breaking changes into sdk-suppressions (#48897) ([link](https://github.com/Azure/azure-rest-api-specs/commit/9996ffa6a62e665a11e5acb40beee696ab46c5b5))
-- · `spec-commit` Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636) ([link](https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565))
-- · `spec-commit` Azure app: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636) ([link](https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565))
