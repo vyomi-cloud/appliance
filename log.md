@@ -1,3 +1,11 @@
+### Upstream watch — 2026-12-25T13:53:38+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-25T12:54:15+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3006,3 @@ Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `spec-commit` Azure monitor: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723) ([link](https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c))
 - · `spec-commit` Azure network: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723) ([link](https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c))
 - · `spec-commit` Azure operationalinsights: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723) ([link](https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c))
-- · `spec-commit` Azure resources: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723) ([link](https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c))
-- · `spec-commit` Azure sql: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723) ([link](https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c))
-- · `spec-commit` Azure web: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723) ([link](https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c))
-
-Sources that failed this run (3): maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-14T05:51:24+00:00
-
