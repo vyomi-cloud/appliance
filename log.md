@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-25T14:53:43+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (3): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-25T13:53:38+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3008,3 @@ Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.executeSqlReadOnly
 - 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.start
 - 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.stop
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.projects.instances.reconcileNetworking
-- · `spec-commit` Azure apimanagement: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723) ([link](https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c))
-- · `spec-commit` Azure cognitiveservices: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723) ([link](https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c))
-- · `spec-commit` Azure compute: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723) ([link](https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c))
-- · `spec-commit` Azure cosmos-db: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723) ([link](https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c))
-- · `spec-commit` Azure monitor: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723) ([link](https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c))
-- · `spec-commit` Azure network: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723) ([link](https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c))
-- · `spec-commit` Azure operationalinsights: Enable `@azure-tools/typespec-client-generator-core/no-repeated-client-name` linter rule (#48723) ([link](https://github.com/Azure/azure-rest-api-specs/commit/cf17dcaac5ea8c39a038105a56cf91e115f06c4c))
