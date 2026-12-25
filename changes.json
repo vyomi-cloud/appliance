@@ -1,21 +1,6 @@
 {
- "at": "2026-12-25T10:53:37+00:00",
+ "at": "2026-12-25T11:53:41+00:00",
  "baseline": false,
  "changes": [],
- "errors": [
-  "aws/dynamodb: HTTP Error 503: Backend.max_conn reached",
-  "aws/sns: HTTP Error 503: Backend.max_conn reached",
-  "aws/iam: HTTP Error 503: Backend.max_conn reached",
-  "aws/kms: HTTP Error 503: Backend.max_conn reached",
-  "aws/secretsmanager: HTTP Error 503: Backend.max_conn reached",
-  "aws/rds-data: HTTP Error 503: Backend.max_conn reached",
-  "aws/ec2: HTTP Error 503: Backend.max_conn reached",
-  "aws/apigateway: HTTP Error 503: Backend.max_conn reached",
-  "aws/apigatewayv2: HTTP Error 503: Backend.max_conn reached",
-  "aws/logs: HTTP Error 503: Backend.max_conn reached",
-  "aws/ssm: HTTP Error 503: Backend.max_conn reached",
-  "aws/cloudwatch: HTTP Error 503: Backend.max_conn reached",
-  "aws/kinesis: HTTP Error 503: Backend.max_conn reached",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out"
- ]
+ "errors": []
 }
