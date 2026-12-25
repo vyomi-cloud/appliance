@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-25T10:53:37+00:00
+
+Tracking 2542 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (14): aws/dynamodb: HTTP Error 503: Backend.max_conn reached; aws/sns: HTTP Error 503: Backend.max_conn reached; aws/iam: HTTP Error 503: Backend.max_conn reached; aws/kms: HTTP Error 503: Backend.max_conn reached; aws/secretsmanager: HTTP Error 503: Backend.max_conn reached; aws/rds-data: HTTP Error 503: Backend.max_conn reached; aws/ec2: HTTP Error 503: Backend.max_conn reached; aws/apigateway: HTTP Error 503: Backend.max_conn reached; aws/apigatewayv2: HTTP Error 503: Backend.max_conn reached; aws/logs: HTTP Error 503: Backend.max_conn reached
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-25T09:53:32+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `spec-commit` Azure network: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636) ([link](https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565))
 - · `spec-commit` Azure resources: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636) ([link](https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565))
 - · `spec-commit` Azure servicebus: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636) ([link](https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565))
-- · `spec-commit` Azure storage: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636) ([link](https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565))
-- · `spec-commit` Azure web: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-error` linter rule (#48636) ([link](https://github.com/Azure/azure-rest-api-specs/commit/b021981cc8d11f21bfef32628cb4a3f74e147565))
-
-Sources that failed this run (3): maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out
-
-Filed 3 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-14T04:51:16+00:00
-
-Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
