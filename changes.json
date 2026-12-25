@@ -1,6 +1,18 @@
 {
- "at": "2026-12-25T22:53:49+00:00",
+ "at": "2026-12-25T23:53:45+00:00",
  "baseline": false,
  "changes": [],
- "errors": []
+ "errors": [
+  "aws/s3: HTTP Error 503: Backend.max_conn reached",
+  "aws/dynamodb: HTTP Error 503: Backend.max_conn reached",
+  "aws/sqs: HTTP Error 503: Backend.max_conn reached",
+  "aws/sns: HTTP Error 503: Backend.max_conn reached",
+  "aws/iam: HTTP Error 503: Backend.max_conn reached",
+  "aws/secretsmanager: HTTP Error 503: Backend.max_conn reached",
+  "aws/rds-data: HTTP Error 503: Backend.max_conn reached",
+  "aws/lambda: HTTP Error 503: Backend.max_conn reached",
+  "aws/logs: HTTP Error 503: Backend.max_conn reached",
+  "aws/stepfunctions: HTTP Error 503: Backend.max_conn reached",
+  "aws/kinesis: HTTP Error 503: Backend.max_conn reached"
+ ]
 }

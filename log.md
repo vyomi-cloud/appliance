@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-25T23:53:45+00:00
+
+Tracking 3629 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (11): aws/s3: HTTP Error 503: Backend.max_conn reached; aws/dynamodb: HTTP Error 503: Backend.max_conn reached; aws/sqs: HTTP Error 503: Backend.max_conn reached; aws/sns: HTTP Error 503: Backend.max_conn reached; aws/iam: HTTP Error 503: Backend.max_conn reached; aws/secretsmanager: HTTP Error 503: Backend.max_conn reached; aws/rds-data: HTTP Error 503: Backend.max_conn reached; aws/lambda: HTTP Error 503: Backend.max_conn reached; aws/logs: HTTP Error 503: Backend.max_conn reached; aws/stepfunctions: HTTP Error 503: Backend.max_conn reached
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-25T22:53:49+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3008,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 ### Upstream watch — 2026-12-14T11:51:38+00:00
 
 Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**7 change(s), 4 actionable.**
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.executeSqlReadOnly removed
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.start removed
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.instances.stop removed
-- 🔧 `operation-removed` GCP sqladmin/v1beta4: operation sql.projects.instances.reconcileNetworking removed
-- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.delete removed
-- · `operation-removed` GCP sqladmin/v1beta4: operation sql.customerManagedCertificates.list removed
