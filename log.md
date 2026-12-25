@@ -1,3 +1,11 @@
+### Upstream watch — 2026-12-25T15:53:40+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-25T14:53:43+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3006,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
-**20 change(s), 10 actionable.**
-- 🔧 `spec-commit` Azure appconfiguration: [java] add sdk breaking changes into sdk-suppressions (#48897) ([link](https://github.com/Azure/azure-rest-api-specs/commit/9996ffa6a62e665a11e5acb40beee696ab46c5b5))
-- 🔧 `spec-commit` Azure cognitiveservices: [java] add sdk breaking changes into sdk-suppressions (#48897) ([link](https://github.com/Azure/azure-rest-api-specs/commit/9996ffa6a62e665a11e5acb40beee696ab46c5b5))
-- 🔧 `spec-commit` Azure sql: [java] add sdk breaking changes into sdk-suppressions (#48897) ([link](https://github.com/Azure/azure-rest-api-specs/commit/9996ffa6a62e665a11e5acb40beee696ab46c5b5))
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.delete
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.list
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.update
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.executeSqlReadOnly
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.start
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.stop
