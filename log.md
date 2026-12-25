@@ -1,3 +1,14 @@
+### Upstream watch — 2026-12-25T07:53:37+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**1 change(s), 0 actionable.**
+- · `spec-commit` Azure resources: [Policy] Remove the C# management emitter configuration (#49279) ([link](https://github.com/Azure/azure-rest-api-specs/commit/699b1cecd72ba8c3fb61586603b1225b0abfcb20))
+
+Sources that failed this run (1): maven/com.azure:azure-security-keyvault-secrets: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-25T06:53:29+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3009,3 @@ Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 **7 change(s), 7 actionable.**
 - 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.delete
 - 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.list
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.update
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.executeSqlReadOnly
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.start
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.stop
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.projects.instances.reconcileNetworking
-
-Sources that failed this run (2): maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.google.cloud:google-cloud-firestore: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-

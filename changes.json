@@ -1,8 +1,18 @@
 {
- "at": "2026-12-25T06:53:29+00:00",
+ "at": "2026-12-25T07:53:37+00:00",
  "baseline": false,
- "changes": [],
+ "changes": [
+  {
+   "cloud": "azure",
+   "service": "resources",
+   "kind": "spec-commit",
+   "key": "azure:resources:699b1cecd7",
+   "title": "Azure resources: [Policy] Remove the C# management emitter configuration (#49279)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/699b1cecd72ba8c3fb61586603b1225b0abfcb20",
+   "actionable": false
+  }
+ ],
  "errors": [
-  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out"
+  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out"
  ]
 }
