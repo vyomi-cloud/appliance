@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-26T00:53:54+00:00
+
+Tracking 2731 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (12): aws/s3: HTTP Error 503: Backend.max_conn reached; aws/dynamodb: HTTP Error 503: Backend.max_conn reached; aws/sqs: HTTP Error 503: Backend.max_conn reached; aws/rds: HTTP Error 503: Backend.max_conn reached; aws/ec2: HTTP Error 503: Backend.max_conn reached; aws/apigateway: HTTP Error 503: Backend.max_conn reached; aws/apigatewayv2: HTTP Error 503: Backend.max_conn reached; aws/events: HTTP Error 503: Backend.max_conn reached; aws/elbv2: HTTP Error 503: Backend.max_conn reached; aws/stepfunctions: HTTP Error 503: Backend.max_conn reached
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-25T23:53:45+00:00
 
 Tracking 3629 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.update
 - 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.executeSqlReadOnly
 - 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.start
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.stop
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.projects.instances.reconcileNetworking
-
-Sources that failed this run (6): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-14T11:51:38+00:00
-
-Tracking 4415 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
