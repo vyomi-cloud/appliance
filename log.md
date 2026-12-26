@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-26T13:53:58+00:00
+
+Tracking 3834 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (9): aws/s3: HTTP Error 503: Backend.max_conn reached; aws/sqs: HTTP Error 503: Backend.max_conn reached; aws/iam: HTTP Error 503: Backend.max_conn reached; aws/secretsmanager: HTTP Error 503: Backend.max_conn reached; aws/rds-data: HTTP Error 503: Backend.max_conn reached; aws/events: HTTP Error 503: Backend.max_conn reached; aws/stepfunctions: HTTP Error 503: Backend.max_conn reached; aws/cloudwatch: HTTP Error 503: Backend.max_conn reached; aws/kinesis: HTTP Error 503: Backend.max_conn reached
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-26T12:54:04+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3008,3 @@ Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 **0 change(s), 0 actionable.**
 
 Sources that failed this run (5): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-14T20:51:49+00:00
-
-Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**6 change(s), 0 actionable.**
