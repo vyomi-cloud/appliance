@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-26T09:54:01+00:00
+
+Tracking 2568 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (10): aws/iam: HTTP Error 503: Backend.max_conn reached; aws/kms: HTTP Error 503: Backend.max_conn reached; aws/rds: HTTP Error 503: Backend.max_conn reached; aws/ec2: HTTP Error 503: Backend.max_conn reached; aws/apigateway: HTTP Error 503: Backend.max_conn reached; aws/apigatewayv2: HTTP Error 503: Backend.max_conn reached; aws/events: HTTP Error 503: Backend.max_conn reached; aws/ssm: HTTP Error 503: Backend.max_conn reached; aws/stepfunctions: HTTP Error 503: Backend.max_conn reached; aws/kinesis: HTTP Error 503: Backend.max_conn reached
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-26T08:54:04+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3008,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 ### Upstream watch — 2026-12-14T18:51:43+00:00
 
 Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**8 change(s), 7 actionable.**
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.delete
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.list
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.customerManagedCertificates.update
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.executeSqlReadOnly
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.start
-- 🔧 `operation-added` GCP sqladmin/v1beta4: new operation sql.instances.stop
