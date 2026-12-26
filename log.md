@@ -1,3 +1,11 @@
+### Upstream watch — 2026-12-26T19:54:10+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-26T18:54:14+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3006,3 @@ Sources that failed this run (3): maven/software.amazon.awssdk:s3: The read oper
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
-### Upstream watch — 2026-12-15T01:52:18+00:00
-
-Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**5 change(s), 0 actionable.**
-- · `announcement` Firestore: Feature (December 14, 2026) ([link](https://docs.cloud.google.com/release-notes#December_14_2026))
-- · `announcement` Firestore: Feature (December 14, 2026) ([link](https://docs.cloud.google.com/release-notes#December_14_2026))
-- · `announcement` Firestore: Feature (December 14, 2026) ([link](https://docs.cloud.google.com/release-notes#December_14_2026))
