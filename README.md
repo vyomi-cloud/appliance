@@ -2,12 +2,12 @@
 
 Hourly diff of the real clouds for the services Vyomi simulates. Actionable changes are filed as [`upstream-drift` issues](https://github.com/vyomi-cloud/appliance/issues?q=label%3Aupstream-drift) and worked by the conformance agent. Every run: [log.md](log.md).
 
-### Upstream watch — 2026-12-27T05:54:19+00:00
+### Upstream watch — 2026-12-27T06:54:29+00:00
 
-Tracking 3676 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
 **0 change(s), 0 actionable.**
 
-Sources that failed this run (8): aws/dynamodb: HTTP Error 503: Backend.max_conn reached; aws/secretsmanager: HTTP Error 503: Backend.max_conn reached; aws/rds: HTTP Error 503: Backend.max_conn reached; aws/apigatewayv2: HTTP Error 503: Backend.max_conn reached; aws/logs: HTTP Error 503: Backend.max_conn reached; aws/ssm: HTTP Error 503: Backend.max_conn reached; aws/stepfunctions: HTTP Error 503: Backend.max_conn reached; aws/cloudwatch: HTTP Error 503: Backend.max_conn reached
+Sources that failed this run (4): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
