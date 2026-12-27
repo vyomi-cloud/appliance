@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-27T05:54:19+00:00
+
+Tracking 3676 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (8): aws/dynamodb: HTTP Error 503: Backend.max_conn reached; aws/secretsmanager: HTTP Error 503: Backend.max_conn reached; aws/rds: HTTP Error 503: Backend.max_conn reached; aws/apigatewayv2: HTTP Error 503: Backend.max_conn reached; aws/logs: HTTP Error 503: Backend.max_conn reached; aws/ssm: HTTP Error 503: Backend.max_conn reached; aws/stepfunctions: HTTP Error 503: Backend.max_conn reached; aws/cloudwatch: HTTP Error 503: Backend.max_conn reached
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-27T04:54:35+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3008,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 ### Upstream watch — 2026-12-15T09:52:02+00:00
 
-Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**1 change(s), 0 actionable.**
-- · `release` pypi:azure-mgmt-loganalytics: 14.0.0 → 14.1.0
-
-Sources that failed this run (1): maven/com.azure:azure-cosmos: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
