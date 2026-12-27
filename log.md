@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-27T20:54:47+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (3): maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-27T19:54:47+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 Sources that failed this run (3): maven/software.amazon.awssdk:s3: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-15T21:52:15+00:00
-
-Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**4 change(s), 0 actionable.**
-- · `announcement` Amazon EKS now publishes cluster lifecycle events to Amazon EventBridge  ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-eks-event-notifications-eventbridge/))
-- · `announcement` Compute Engine: Feature (December 15, 2026) ([link](https://docs.cloud.google.com/release-notes#December_15_2026))
-- · `announcement` Google Kubernetes Engine: Issue (December 15, 2026) ([link](https://docs.cloud.google.com/release-notes#December_15_2026))
-- · `announcement` Google Kubernetes Engine: Issue (December 15, 2026) ([link](https://docs.cloud.google.com/release-notes#December_15_2026))
