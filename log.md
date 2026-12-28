@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-28T23:10:00+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (6): maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-28T22:10:18+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `spec-commit` Azure network: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
 - · `spec-commit` Azure operationalinsights: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
 - · `spec-commit` Azure resources: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure sql: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure storage: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure web: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-
-Sources that failed this run (1): maven/com.google.cloud:google-cloud-pubsub: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-16T21:53:01+00:00
-
