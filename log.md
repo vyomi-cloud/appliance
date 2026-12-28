@@ -1,3 +1,16 @@
+### Upstream watch — 2026-12-28T20:10:02+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**3 change(s), 0 actionable.**
+- · `release` go:github.com/aws/aws-sdk-go-v2/service/dynamodb: v1.76.3 → v1.76.4
+- · `release` go:github.com/aws/aws-sdk-go-v2/service/s3: v1.119.3 → v1.119.4
+- · `release` go:github.com/aws/aws-sdk-go-v2/service/sqs: v1.55.3 → v1.55.4
+
+Sources that failed this run (4): maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-28T19:09:55+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3011,3 @@ Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `announcement` AWS IAM Identity Center now supports multiple external identity providers ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/iam-identity-center-multiple-idps/))
 - · `spec-commit` Azure compute: Adds metadata based on ARM feedback (#48786) ([link](https://github.com/Azure/azure-rest-api-specs/commit/375dc925d90cc8f0d7fe2edbd3c5f12600952b39))
 - · `release` pypi:boto3: 1.45.1 → 1.45.2
-- · `release` pypi:botocore: 1.45.1 → 1.45.2
-
-Sources that failed this run (2): maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
-
-Filed 8 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-16T19:53:01+00:00
-
-Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
