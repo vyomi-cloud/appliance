@@ -1,3 +1,14 @@
+### Upstream watch — 2026-12-28T18:09:48+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**1 change(s), 0 actionable.**
+- · `announcement` [In preview] Public Preview: One click upgrade to Hyperscale ([link](https://azure.microsoft.com/updates?id=583246))
+
+Sources that failed this run (4): maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-28T17:09:55+00:00
 
 Tracking 4340 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2996,15 +3007,5 @@ Sources that failed this run (2): maven/software.amazon.awssdk:s3: The read oper
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 ### Upstream watch — 2026-12-16T18:52:48+00:00
-
-Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
-
-Sources that failed this run (15): maven/software.amazon.awssdk:s3: HTTP Error 403: Forbidden; maven/software.amazon.awssdk:dynamodb: HTTP Error 403: Forbidden; maven/software.amazon.awssdk:sqs: HTTP Error 403: Forbidden; maven/com.google.cloud:google-cloud-storage: HTTP Error 403: Forbidden; maven/com.google.cloud:google-cloud-pubsub: HTTP Error 403: Forbidden; maven/com.google.cloud:google-cloud-firestore: HTTP Error 403: Forbidden; maven/com.azure:azure-storage-blob: HTTP Error 403: Forbidden; maven/com.azure:azure-cosmos: HTTP Error 403: Forbidden; maven/com.azure:azure-security-keyvault-secrets: HTTP Error 403: Forbidden; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: HTTP Error 403: Forbidden
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-16T17:52:42+00:00
 
 Tracking 4422 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
