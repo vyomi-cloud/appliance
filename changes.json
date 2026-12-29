@@ -1,36 +1,20 @@
 {
- "at": "2026-12-29T21:10:48+00:00",
+ "at": "2026-12-29T22:10:33+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "sdk",
-   "service": "pypi:boto3",
-   "kind": "release",
-   "key": "ver:pypi:boto3:1.45.10",
-   "title": "pypi:boto3: 1.45.9 \u2192 1.45.10",
-   "actionable": false
-  },
-  {
-   "cloud": "sdk",
-   "service": "pypi:botocore",
-   "kind": "release",
-   "key": "ver:pypi:botocore:1.45.10",
-   "title": "pypi:botocore: 1.45.9 \u2192 1.45.10",
-   "actionable": false
-  },
-  {
    "cloud": "aws",
-   "service": "Key Management Service, Amazon RDS, Aurora",
+   "service": "Amazon EC2",
    "kind": "announcement",
-   "key": "feed:aws:da7f769df89b",
-   "title": "Amazon RDS Blue/Green Deployments now support changing database encryption with minimal downtime",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-rds-blue-green-encryption-changes/",
-   "detail": "Amazon Relational Database Service (Amazon RDS) Blue/Green Deployments now support encrypting the green environment with a different AWS Key Management Service (KMS) key than the blue environment. You can use this to encrypt an unencrypted database with an AWS managed key or a customer managed key, or to change an encrypted database from one KMS key to another. Previously, changing the encryption configuration of a production database meant taking a snapshot and restoring it with a different KMS key, which required extended downtime and manual coordination. Now you can create a Blue/Green depl",
+   "key": "feed:aws:74983804d3ef",
+   "title": "Amazon EC2 supports Organizations and OUs in Allowed AMIs",
+   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/ec2-allowed-ami-org/",
+   "detail": "Amazon EC2 now allows customers to stamp their organization path onto Amazon Machine Images (AMIs), and use that path in Allowed AMIs to allowlist AMIs from an organization or organizational units (OUs). This makes it easy to enforce AMI governance at scale through a single configuration instead of managing a list of individual account lists. Customers can turn on organization path stamping, and EC2 will add the owning account's organization path on every new AMI created in that Region. This path persists on the AMI whether it is shared privately, across an organization, or made public, making",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out"
+  "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
+  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out"
  ]
 }
