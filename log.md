@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-29T03:10:10+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (5): maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.google.cloud:google-cloud-firestore: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-29T02:10:07+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 
 **18 change(s), 0 actionable.**
 - · `announcement` Amazon Aurora DSQL now supports savepoints ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-savepoints/))
-- · `announcement` Amazon ElastiCache now supports Valkey 9.2 ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-elasticache-valkey-9-2/))
-- · `spec-commit` Azure apimanagement: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure app: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure appconfiguration: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure authorization: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure cognitiveservices: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure cosmos-db: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure dns: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure eventgrid: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
-- · `spec-commit` Azure keyvault: Upgrade to TypeSpec 1.19.0 and Azure libraries 0.75.0 (#48936) ([link](https://github.com/Azure/azure-rest-api-specs/commit/6ac69a587b7fe419e684d7145c1aa4a218ec97e7))
