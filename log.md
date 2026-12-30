@@ -1,3 +1,19 @@
+### Upstream watch — 2026-12-30T20:11:05+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**6 change(s), 0 actionable.**
+- · `spec-commit` Azure apimanagement: Enable lro-response-mismatch and suppress existing violations (#49324) ([link](https://github.com/Azure/azure-rest-api-specs/commit/65a17d5cc0a7520ea71de4c54c609d1deb3d43ec))
+- · `spec-commit` Azure compute: Enable lro-response-mismatch and suppress existing violations (#49324) ([link](https://github.com/Azure/azure-rest-api-specs/commit/65a17d5cc0a7520ea71de4c54c609d1deb3d43ec))
+- · `spec-commit` Azure keyvault: Enable lro-response-mismatch and suppress existing violations (#49324) ([link](https://github.com/Azure/azure-rest-api-specs/commit/65a17d5cc0a7520ea71de4c54c609d1deb3d43ec))
+- · `spec-commit` Azure operationalinsights: Enable lro-response-mismatch and suppress existing violations (#49324) ([link](https://github.com/Azure/azure-rest-api-specs/commit/65a17d5cc0a7520ea71de4c54c609d1deb3d43ec))
+- · `spec-commit` Azure sql: Enable lro-response-mismatch and suppress existing violations (#49324) ([link](https://github.com/Azure/azure-rest-api-specs/commit/65a17d5cc0a7520ea71de4c54c609d1deb3d43ec))
+- · `release` go:github.com/aws/aws-sdk-go-v2/service/s3: v1.119.5 → v1.119.6
+
+Sources that failed this run (1): maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-30T19:11:05+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,11 +3014,3 @@ Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
 
-**15 change(s), 0 actionable.**
-- · `spec-commit` Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837) ([link](https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9))
-- · `spec-commit` Azure app: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837) ([link](https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9))
-- · `spec-commit` Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837) ([link](https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9))
-- · `spec-commit` Azure cognitiveservices: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837) ([link](https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9))
-- · `spec-commit` Azure compute: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837) ([link](https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9))
-- · `spec-commit` Azure cosmos-db: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837) ([link](https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9))
-- · `spec-commit` Azure keyvault: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837) ([link](https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9))

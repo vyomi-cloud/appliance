@@ -1,6 +1,62 @@
 {
- "at": "2026-12-30T19:11:05+00:00",
+ "at": "2026-12-30T20:11:05+00:00",
  "baseline": false,
- "changes": [],
- "errors": []
+ "changes": [
+  {
+   "cloud": "azure",
+   "service": "compute",
+   "kind": "spec-commit",
+   "key": "azure:compute:65a17d5cc0",
+   "title": "Azure compute: Enable lro-response-mismatch and suppress existing violations (#49324)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/65a17d5cc0a7520ea71de4c54c609d1deb3d43ec",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "sql",
+   "kind": "spec-commit",
+   "key": "azure:sql:65a17d5cc0",
+   "title": "Azure sql: Enable lro-response-mismatch and suppress existing violations (#49324)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/65a17d5cc0a7520ea71de4c54c609d1deb3d43ec",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "apimanagement",
+   "kind": "spec-commit",
+   "key": "azure:apimanagement:65a17d5cc0",
+   "title": "Azure apimanagement: Enable lro-response-mismatch and suppress existing violations (#49324)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/65a17d5cc0a7520ea71de4c54c609d1deb3d43ec",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "keyvault",
+   "kind": "spec-commit",
+   "key": "azure:keyvault:65a17d5cc0",
+   "title": "Azure keyvault: Enable lro-response-mismatch and suppress existing violations (#49324)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/65a17d5cc0a7520ea71de4c54c609d1deb3d43ec",
+   "actionable": false
+  },
+  {
+   "cloud": "azure",
+   "service": "operationalinsights",
+   "kind": "spec-commit",
+   "key": "azure:operationalinsights:65a17d5cc0",
+   "title": "Azure operationalinsights: Enable lro-response-mismatch and suppress existing violations (#49324)",
+   "link": "https://github.com/Azure/azure-rest-api-specs/commit/65a17d5cc0a7520ea71de4c54c609d1deb3d43ec",
+   "actionable": false
+  },
+  {
+   "cloud": "sdk",
+   "service": "go:github.com/aws/aws-sdk-go-v2/service/s3",
+   "kind": "release",
+   "key": "ver:go:github.com/aws/aws-sdk-go-v2/service/s3:v1.119.6",
+   "title": "go:github.com/aws/aws-sdk-go-v2/service/s3: v1.119.5 \u2192 v1.119.6",
+   "actionable": false
+  }
+ ],
+ "errors": [
+  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
+ ]
 }
