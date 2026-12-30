@@ -1,42 +1,8 @@
 {
- "at": "2026-12-30T21:11:35+00:00",
+ "at": "2026-12-30T22:11:08+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "sdk",
-   "service": "pypi:boto3",
-   "kind": "release",
-   "key": "ver:pypi:boto3:1.45.11",
-   "title": "pypi:boto3: 1.45.10 \u2192 1.45.11",
-   "actionable": false
-  },
-  {
-   "cloud": "sdk",
-   "service": "pypi:botocore",
-   "kind": "release",
-   "key": "ver:pypi:botocore:1.45.11",
-   "title": "pypi:botocore: 1.45.10 \u2192 1.45.11",
-   "actionable": false
-  },
-  {
-   "cloud": "sdk",
-   "service": "go:github.com/aws/aws-sdk-go-v2/service/dynamodb",
-   "kind": "release",
-   "key": "ver:go:github.com/aws/aws-sdk-go-v2/service/dynamodb:v1.76.6",
-   "title": "go:github.com/aws/aws-sdk-go-v2/service/dynamodb: v1.76.5 \u2192 v1.76.6",
-   "actionable": false
-  },
-  {
-   "cloud": "sdk",
-   "service": "go:github.com/aws/aws-sdk-go-v2/service/sqs",
-   "kind": "release",
-   "key": "ver:go:github.com/aws/aws-sdk-go-v2/service/sqs:v1.55.6",
-   "title": "go:github.com/aws/aws-sdk-go-v2/service/sqs: v1.55.5 \u2192 v1.55.6",
-   "actionable": false
-  }
- ],
+ "changes": [],
  "errors": [
-  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
-  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
+  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out"
  ]
 }
