@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-30T00:10:35+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (2): maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-29T23:10:32+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `announcement` Google Kubernetes Engine: Change (December 16, 2026) ([link](https://docs.cloud.google.com/release-notes#December_16_2026))
 - · `announcement` Google Kubernetes Engine: Extended channel (December 16, 2026) ([link](https://docs.cloud.google.com/release-notes#December_16_2026))
 - · `announcement` Google Kubernetes Engine: Rapid channel (December 16, 2026) ([link](https://docs.cloud.google.com/release-notes#December_16_2026))
-- · `announcement` Google Kubernetes Engine: Regular channel (December 16, 2026) ([link](https://docs.cloud.google.com/release-notes#December_16_2026))
-- · `announcement` Google Kubernetes Engine: Security (December 16, 2026) ([link](https://docs.cloud.google.com/release-notes#December_16_2026))
-- · `announcement` Google Kubernetes Engine: Stable channel (December 16, 2026) ([link](https://docs.cloud.google.com/release-notes#December_16_2026))
-- · `release` go:github.com/aws/aws-sdk-go-v2/service/dynamodb: v1.76.1 → v1.76.2
-- · `release` go:github.com/aws/aws-sdk-go-v2/service/sqs: v1.55.1 → v1.55.2
-- · `release` pypi:boto3: 1.45.2 → 1.45.3
-- · `release` pypi:botocore: 1.45.2 → 1.45.3
-
-Sources that failed this run (1): maven/com.azure:azure-cosmos: The read operation timed out
-
