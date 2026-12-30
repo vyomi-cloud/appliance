@@ -1,3 +1,14 @@
+### Upstream watch — 2026-12-30T18:11:02+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**1 change(s), 0 actionable.**
+- · `announcement` Amazon WorkSpaces now supports Identity and Access Management (IAM) roles for WorkSpaces Personal ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/workspaces-iam-roles-personal/))
+
+Sources that failed this run (1): maven/com.azure:azure-storage-blob: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-30T17:10:49+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3009,3 @@ Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 
 Sources that failed this run (1): maven/com.azure:azure-cosmos: The read operation timed out
 
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-18T08:54:07+00:00
-
-Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**39 change(s), 0 actionable.**
-- · `spec-commit` Azure apimanagement: Enable @azure-tools/typespec-azure-resource-manager/missing-error-response linter rule (#49031) ([link](https://github.com/Azure/azure-rest-api-specs/commit/3edf4c9a8ba1730ce1c9630169272d8b74845ebb))
-- · `spec-commit` Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/no-unsafe-patch-body-properties` linter rule (#49034) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8d26a90e002e0d93d4f557a1affe5b70d9331458))
-- · `spec-commit` Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-resource-path` linter rule (#49030) ([link](https://github.com/Azure/azure-rest-api-specs/commit/9c68b8e6cd8aadc070d63e264301a6621f49e848))
