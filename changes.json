@@ -1,62 +1,42 @@
 {
- "at": "2026-12-30T20:11:05+00:00",
+ "at": "2026-12-30T21:11:35+00:00",
  "baseline": false,
  "changes": [
   {
-   "cloud": "azure",
-   "service": "compute",
-   "kind": "spec-commit",
-   "key": "azure:compute:65a17d5cc0",
-   "title": "Azure compute: Enable lro-response-mismatch and suppress existing violations (#49324)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/65a17d5cc0a7520ea71de4c54c609d1deb3d43ec",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "sql",
-   "kind": "spec-commit",
-   "key": "azure:sql:65a17d5cc0",
-   "title": "Azure sql: Enable lro-response-mismatch and suppress existing violations (#49324)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/65a17d5cc0a7520ea71de4c54c609d1deb3d43ec",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "apimanagement",
-   "kind": "spec-commit",
-   "key": "azure:apimanagement:65a17d5cc0",
-   "title": "Azure apimanagement: Enable lro-response-mismatch and suppress existing violations (#49324)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/65a17d5cc0a7520ea71de4c54c609d1deb3d43ec",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "keyvault",
-   "kind": "spec-commit",
-   "key": "azure:keyvault:65a17d5cc0",
-   "title": "Azure keyvault: Enable lro-response-mismatch and suppress existing violations (#49324)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/65a17d5cc0a7520ea71de4c54c609d1deb3d43ec",
-   "actionable": false
-  },
-  {
-   "cloud": "azure",
-   "service": "operationalinsights",
-   "kind": "spec-commit",
-   "key": "azure:operationalinsights:65a17d5cc0",
-   "title": "Azure operationalinsights: Enable lro-response-mismatch and suppress existing violations (#49324)",
-   "link": "https://github.com/Azure/azure-rest-api-specs/commit/65a17d5cc0a7520ea71de4c54c609d1deb3d43ec",
+   "cloud": "sdk",
+   "service": "pypi:boto3",
+   "kind": "release",
+   "key": "ver:pypi:boto3:1.45.11",
+   "title": "pypi:boto3: 1.45.10 \u2192 1.45.11",
    "actionable": false
   },
   {
    "cloud": "sdk",
-   "service": "go:github.com/aws/aws-sdk-go-v2/service/s3",
+   "service": "pypi:botocore",
    "kind": "release",
-   "key": "ver:go:github.com/aws/aws-sdk-go-v2/service/s3:v1.119.6",
-   "title": "go:github.com/aws/aws-sdk-go-v2/service/s3: v1.119.5 \u2192 v1.119.6",
+   "key": "ver:pypi:botocore:1.45.11",
+   "title": "pypi:botocore: 1.45.10 \u2192 1.45.11",
+   "actionable": false
+  },
+  {
+   "cloud": "sdk",
+   "service": "go:github.com/aws/aws-sdk-go-v2/service/dynamodb",
+   "kind": "release",
+   "key": "ver:go:github.com/aws/aws-sdk-go-v2/service/dynamodb:v1.76.6",
+   "title": "go:github.com/aws/aws-sdk-go-v2/service/dynamodb: v1.76.5 \u2192 v1.76.6",
+   "actionable": false
+  },
+  {
+   "cloud": "sdk",
+   "service": "go:github.com/aws/aws-sdk-go-v2/service/sqs",
+   "kind": "release",
+   "key": "ver:go:github.com/aws/aws-sdk-go-v2/service/sqs:v1.55.6",
+   "title": "go:github.com/aws/aws-sdk-go-v2/service/sqs: v1.55.5 \u2192 v1.55.6",
    "actionable": false
   }
  ],
  "errors": [
-  "maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out"
+  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
  ]
 }
