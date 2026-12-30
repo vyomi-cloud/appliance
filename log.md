@@ -1,3 +1,11 @@
+### Upstream watch — 2026-12-30T19:11:05+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-30T18:11:02+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,14 +3006,3 @@ Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `spec-commit` Azure compute: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837) ([link](https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9))
 - · `spec-commit` Azure cosmos-db: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837) ([link](https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9))
 - · `spec-commit` Azure keyvault: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837) ([link](https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9))
-- · `spec-commit` Azure monitor: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837) ([link](https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9))
-- · `spec-commit` Azure network: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837) ([link](https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9))
-- · `spec-commit` Azure operationalinsights: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837) ([link](https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9))
-- · `spec-commit` Azure resources: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837) ([link](https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9))
-- · `spec-commit` Azure servicebus: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837) ([link](https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9))
-- · `spec-commit` Azure sql: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837) ([link](https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9))
-- · `spec-commit` Azure storage: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837) ([link](https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9))
-- · `spec-commit` Azure web: Enable `@azure-tools/typespec-azure-resource-manager/list-response-envelope`  linter rule (#48837) ([link](https://github.com/Azure/azure-rest-api-specs/commit/0d6fbf4528cf644a54478b23d80b654d5dae62b9))
-
-Sources that failed this run (1): maven/com.azure:azure-cosmos: The read operation timed out
-

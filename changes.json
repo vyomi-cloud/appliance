@@ -1,19 +1,6 @@
 {
- "at": "2026-12-30T18:11:02+00:00",
+ "at": "2026-12-30T19:11:05+00:00",
  "baseline": false,
- "changes": [
-  {
-   "cloud": "aws",
-   "service": "Amazon S3, Identity and Access Management, CloudWatch",
-   "kind": "announcement",
-   "key": "feed:aws:d2a53dbfd37e",
-   "title": "Amazon WorkSpaces now supports Identity and Access Management (IAM) roles for WorkSpaces Personal",
-   "link": "https://aws.amazon.com/about-aws/whats-new/2026/12/workspaces-iam-roles-personal/",
-   "detail": "Amazon WorkSpaces Personal now supports AWS Identity and Access Management (IAM) roles, so a WorkSpace, or every WorkSpace in a directory, can access AWS services without long-term access keys stored on the desktop. Previously, reaching services such as Amazon S3 or Amazon CloudWatch meant creating IAM users and distributing access keys to each desktop. With IAM roles, applications, scripts, and the AWS Command Line Interface (CLI) and software development kits (SDKs) use temporary credentials from the role automatically, with no profile or additional configuration. Roles can be set at the dir",
-   "actionable": false
-  }
- ],
- "errors": [
-  "maven/com.azure:azure-storage-blob: The read operation timed out"
- ]
+ "changes": [],
+ "errors": []
 }
