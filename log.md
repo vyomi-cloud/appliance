@@ -1,3 +1,13 @@
+### Upstream watch — 2026-12-30T01:10:38+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (5): maven/software.amazon.awssdk:s3: The read operation timed out; maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-30T00:10:35+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 
 **18 change(s), 2 actionable.**
 - 🔧 `spec-commit` Azure compute: CRS add stable 2026-12-05 API version - Spot priority property, promote compute placement scores API to stable (#48617) ([link](https://github.com/Azure/azure-rest-api-specs/commit/07dc4c52e66a1fea817e2a96a0f3281eab8f7d12))
-- 🔧 `lifecycle` Google Kubernetes Engine: No channel (deprecated) (December 16, 2026) ([link](https://docs.cloud.google.com/release-notes#December_16_2026))
-- · `announcement` AWS Lambda now supports layers with tag-based access control for all layer versions ([link](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-lambda-layers-resource-tags-abac/))
-- · `announcement` Google Kubernetes Engine: Change (December 16, 2026) ([link](https://docs.cloud.google.com/release-notes#December_16_2026))
-- · `announcement` Google Kubernetes Engine: Change (December 16, 2026) ([link](https://docs.cloud.google.com/release-notes#December_16_2026))
-- · `announcement` Google Kubernetes Engine: Change (December 16, 2026) ([link](https://docs.cloud.google.com/release-notes#December_16_2026))
-- · `announcement` Google Kubernetes Engine: Change (December 16, 2026) ([link](https://docs.cloud.google.com/release-notes#December_16_2026))
-- · `announcement` Google Kubernetes Engine: Change (December 16, 2026) ([link](https://docs.cloud.google.com/release-notes#December_16_2026))
-- · `announcement` Google Kubernetes Engine: Change (December 16, 2026) ([link](https://docs.cloud.google.com/release-notes#December_16_2026))
-- · `announcement` Google Kubernetes Engine: Extended channel (December 16, 2026) ([link](https://docs.cloud.google.com/release-notes#December_16_2026))
-- · `announcement` Google Kubernetes Engine: Rapid channel (December 16, 2026) ([link](https://docs.cloud.google.com/release-notes#December_16_2026))
