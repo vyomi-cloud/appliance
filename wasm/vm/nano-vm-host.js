@@ -152,7 +152,7 @@
   }
 
   // Runtime facts → the instance record (grid / describe show launch status + ssh port).
-  let annotateFn = null;
+  let annotateFn = null, terminateFn = null;
   const lastAnn = new Map();
   const lastState = new Map();
   let powerT = null;
@@ -309,7 +309,7 @@
         }
         cursor = r.json.cursor;
         if (r.json.data) { const text = dec.decode(csBytes(r.json.data), { stream: true }); if (text) { emit({ type: "serial-out", id, data: text }); for (const f of listeners) { try { f(text); } catch (_) {} } } }
-        if (r.json.session !== "paired" && r.json.session !== "created") { csUi.linked = false; setState("stopped", "The Cloud Shell session ended. Launch again to pair a new one."); return; }
+        if (r.json.session !== "paired" && r.json.session !== "created") { csUi.linked = false; csSave(null); csTerminateAll(); return; }
         if (r.json.state === "stopped" || r.json.state === "removed") { setState("stopped", ""); return; }
         if (r.json.state === "failed") { setState("error", "The container could not start in Cloud Shell. See the terminal for the reason."); return; }
       }
@@ -389,10 +389,25 @@
     csWin.w = window.open(url || "https://shell.cloud.google.com/?show=terminal", "vyomi-cloudshell", `popup=yes,width=${w},height=${hh},left=${l},top=${t}`);
     if (!csWin.w) window.open(url || "https://shell.cloud.google.com/?show=terminal", "_blank", "noopener");     // popup blocked: a tab
   }
+  /** The Cloud Shell session is over: its containers are gone, so every Cloud Shell instance record is terminated (not left 'pending'). */
+  async function csTerminateAll() {
+    const reg = readReg();
+    for (const id of Object.keys(reg)) {
+      const it = reg[id];
+      if (!it || it.image !== "cloudshell" || it.desired === "terminate") continue;
+      try { if (terminateFn) terminateFn(it.cloud, it.ref); } catch (_) {}
+      remoteIds.delete(id); delete reg[id];
+      const hd = handles.get(id); if (hd) { try { hd.port && hd.port.postMessage({ type: "bye" }); } catch (_) {} handles.delete(id); }
+    }
+    writeReg(reg);
+    csUi.linked = false; csUi.waiting = false;
+    try { localStorage.removeItem(FRESH_KEY); } catch (_) {}
+  }
   async function csEnd() {
     const s = csLoad(); if (!s) return;
     await csJson("DELETE", `/api/compute/cloudshell/sessions/${s.sid}`, null, s.tab_secret);
     csSave(null);
+    await csTerminateAll();
   }
   // The dialog belongs to a launch the user just made, not to every Cloud Shell instance that exists: only an instance first seen in the last
   // 15 minutes (the pairing code's lifetime) can open it. Reloading the page, or older instances waiting for a link, never pop it up.
@@ -901,6 +916,6 @@
     enabled, kick, resume, handle, hostVm, runningOf, runScript, setPyHooks(h) { pyHooks = h; }, onSerial, serialSend, accountKey, vmId, renderConnect, shownPower,
     registry: readReg, probeGuest: (cloud, ref) => probeGuest(vmId(cloud, ref)),
     status: (cloud, ref) => call(vmId(cloud, ref), { type: "status" }, 10000),
-    init(o) { listDesired = o.listDesired; annotateFn = o.annotate || null; if (enabled()) { resume(); reconcile(); setInterval(reconcile, 5000); } },
+    init(o) { listDesired = o.listDesired; annotateFn = o.annotate || null; terminateFn = o.terminate || null; if (enabled()) { resume(); reconcile(); setInterval(reconcile, 5000); } },
   };
 })();

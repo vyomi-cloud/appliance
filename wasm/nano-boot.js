@@ -678,6 +678,7 @@ builtins._embed_bridge_set = _embed_bridge_set
       return r && r.ok ? r.items : null;
     },
     annotate: (cloud, ref, runtime) => { try { dispatch(cloud, "_vms", "Annotate", { cloud, ref, runtime }); scheduleStoresSave(); } catch (_) {} },
+    terminate: (cloud, ref) => { try { const r = dispatch(cloud, "_vms", "Terminate", { cloud, ref }); scheduleStoresSave(); return r; } catch (_) { return null; } },
   });
 
   writeCensus();                              // initial (heap + any seeded state)

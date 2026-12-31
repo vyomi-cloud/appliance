@@ -69,3 +69,21 @@ def test_azure_reference_is_allowed_only_for_the_cloudshell_triple():
     assert cs.azure_image_allowed({"publisher": a["publisher"], "offer": a["offer"], "sku": a["sku"], "version": "latest"})
     assert not cs.azure_image_allowed({"publisher": "canonical", "offer": "ubuntu", "sku": "24_04", "version": "latest"})
     assert cs.nano_image_key("vyomi:cloudshell-nano:x86-64") == "cloudshell"
+
+
+def test_session_end_terminates_the_instance_records():
+    """The host calls _vms_terminate for every Cloud Shell instance when its session ends: the records must be terminated/deleted, not left pending."""
+    from core import nano_registry
+    from wasm.providers import registry as R
+    reg = nano_registry.get()
+    r = vpc.dispatch(reg["vpc_net"], {"Action": "RunInstances", "ImageId": AMI, "InstanceType": "t3.nano", "MinCount": "1", "MaxCount": "1"})
+    iid = re.search(r"<instanceId>(i-[0-9a-f]+)</instanceId>", r.body).group(1)
+    assert R._vms_terminate(None, {"cloud": "aws", "ref": iid})["ok"]
+    assert {i["state"] for i in vpc._model(reg["vpc_net"])["instances"].values()} <= {"terminated", "shutting-down"}
+    g = cs.CLOUDSHELL_IMAGE["gcp"]
+    body = {"name": "cs-end", "machineType": "zones/us-central1-a/machineTypes/e2-micro",
+            "disks": [{"boot": True, "initializeParams": {"diskSizeGb": "10", "sourceImage": f"projects/{g['project']}/global/images/family/{g['family']}"}}]}
+    st = reg["gcp_compute_vm"]
+    assert gce.dispatch(st, "POST", "/compute/v1/projects/p/zones/us-central1-a/instances", {}, {"content-type": "application/json"}, json.dumps(body).encode()).status == 200
+    assert R._vms_terminate(None, {"cloud": "gcp", "ref": "cs-end"})["ok"] and not any("cs-end" in k for k in st.instances)
+    assert R._vms_terminate(None, {"cloud": "aws", "ref": "i-doesnotexist"})["ok"] is False

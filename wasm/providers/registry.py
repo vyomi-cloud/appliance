@@ -782,6 +782,34 @@ def _vms_annotate(backends: Backends, params: dict) -> dict:
     return {"ok": False, "code": "NotFound"}
 
 
+def _vms_terminate(backends: Backends, params: dict) -> dict:
+    """Terminate (delete) the instance record of one in-browser/remote VM, through the same cloud core a console Terminate/Delete would use.
+    The host calls this for Google Cloud Shell instances when their Cloud Shell session ends (their container is gone, so the record must not
+    stay 'pending')."""
+    cloud, ref = params.get("cloud"), params.get("ref")
+    try:
+        from core import nano_registry, vpc_core, gcp_compute_instances_core as gce
+        reg = nano_registry.get()
+        if cloud == "aws":
+            r = vpc_core.dispatch(reg["vpc_net"], {"Action": "TerminateInstances", "InstanceId.1": ref})
+            return {"ok": r.status == 200, "code": "" if r.status == 200 else "TerminateFailed"}
+        if cloud == "gcp":
+            st = reg.get("gcp_compute_vm")
+            for key, rec in list((getattr(st, "instances", {}) or {}).items()):
+                if str(rec.get("name") or key).rsplit("/", 1)[-1] == ref:
+                    r = gce.dispatch(st, "DELETE", "/compute/v1/" + key, {}, {}, b"")
+                    return {"ok": r.status < 300, "code": "" if r.status < 300 else "DeleteFailed"}
+        if cloud == "azure":
+            arm = nano_registry.get().get("az_arm")
+            for rid, rec in list((getattr(arm, "state", {}) or {}).items()):
+                if "/virtualmachines/" in rid.lower() and (rec.get("name") or rid.rsplit("/", 1)[-1]) == ref:
+                    out = _arm_dispatch(backends, "DELETE", {"path": rec.get("id") or rid, "query": {"api-version": "2024-07-01"}, "body": None})
+                    return {"ok": True, "result": str(out)[:120]}
+    except Exception as e:      # noqa: BLE001
+        return {"ok": False, "code": "Error", "message": str(e)[:160]}
+    return {"ok": False, "code": "NotFound"}
+
+
 def dispatch(backends: Backends, provider: str, service: str, operation: str,
              account: str = "default", params: dict | None = None) -> dict:
     """Route one call to the right cloud plugin's handler."""
@@ -810,7 +838,9 @@ def dispatch(backends: Backends, provider: str, service: str, operation: str,
         return _census_dispatch(backends, provider)
     # In-browser VM compute: which instances should have a running VM (wasm/vm).
     if service == "_vms":
-        return _vms_annotate(backends, params or {}) if operation == "Annotate" else _vms_list(backends)
+        if operation == "Annotate":
+            return _vms_annotate(backends, params or {})
+        return _vms_terminate(backends, params or {}) if operation == "Terminate" else _vms_list(backends)
     h = p.handlers().get((service, operation))
     if h is None:
         return {"ok": False, "code": "UnsupportedOperation",
