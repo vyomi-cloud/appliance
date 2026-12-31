@@ -32,3 +32,11 @@ and keeps its own catalog. Non-Google users, and Nano users who are not signed i
 - [ ] Billing/limits: free tier session count and max duration per Google user
 - [ ] Is the shell enough, or must SSH/port-forward to the workload also work? (v86 VMs get the vyomi-tunnel ssh string)
 - [ ] Persistence: Cloud Shell home survives, the instance record does not; what stop/start/terminate mean
+
+## Progress
+- [x] `core/compute_sizes.py`: CLOUDSHELL profile, per-cloud smallest sizes, Google-only gate, 2 GB memory budget (tests/conformance/test_cloudshell_sizes.py)
+- [x] `consoles/src/common/computeSizes.js`: CLOUDSHELL_ENTRY and `useCloudShellCompute()` (needs /api/auth/me `auth_provider == "google"` AND `cloudshell_compute == true`, so the option stays hidden until the backend can launch it). Not built or run yet: consoles/node_modules is not installed in this worktree.
+- [ ] Wizards: EC2 LaunchInstance (Quick Start tile + AMI + size filter), GCP CreateInstance/InstanceTemplates (`gcpOsList`), Azure CreateVirtualMachine (image select)
+- [ ] Cores accept the Cloud Shell image: `vpc_core` (AMI list/validate), `gcp_compute_instances_core` (image lookup), `azure_arm_core` (image check); rebuild `wasm/core` with `python3 wasm/build_cores.py`
+- [ ] Host: `wasm/vm/nano-vm-host.js` routes image `cloudshell` to a relay terminal, not v86; `images.json` row
+- [ ] Portal (branch portal/cloudshell-compute): `auth_provider` + `cloudshell_compute` on /api/auth/me, pairing code + relay for compute

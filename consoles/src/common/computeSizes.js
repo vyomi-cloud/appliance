@@ -1,6 +1,7 @@
 /* Compute sizes per substrate. The lists themselves come from the server (describe-instance-types / machineTypes.list / vmSizes),
  * which answers only with sizes the substrate can run (core/compute_sizes.py); each item carries `vyomiSubstrate` ("nano" | "mesh")
  * when the list is restricted. This helper only words the note shown above a size picker. */
+import { useEffect, useState } from "react";
 import { isNano } from "./NanoVmPanel.jsx";
 const LABEL = { nano: "Nano (browser VM)", mesh: "Mesh (Docker)" };
 
@@ -75,4 +76,34 @@ export function gcpOsList(nano, base) {
   const list = [...run, ...later, ...base];
   return { list, off: (i) => i >= run.length, reason: (i) => (i < run.length + later.length ? PHASE_B_REASON : NANO_REASON),
            summary: (entry) => (NANO_CATALOG.find((e) => entry && e.gcp.os[1] === entry[1]) || {}).summary || "" };
+}
+
+/* Google Cloud Shell compute (core/compute_sizes.py CLOUDSHELL / CLOUDSHELL_IMAGE is the server twin). An EXTRA image beside the in-browser VMs, offered
+ * only to a user who signed in with Google AND only once the portal says the Cloud Shell pairing backend is live (`cloudshell_compute` on /api/auth/me),
+ * so the option never shows before it can launch. Each instance is a Docker container in the user's own Cloud Shell (smallest sizes only). */
+export const CLOUDSHELL_ENTRY = {
+  key: "cloudshell", runnable: true, remote: true, arch: "x86_64", archLabel: "64-bit (x86)",
+  summary: "Container in your own Google Cloud Shell, 64-bit x86_64: Python 3, pip, apt, git. Lost when Cloud Shell recycles; no network lockdown.",
+  aws: { name: "Google Cloud Shell (x86_64) - Vyomi Nano", quickStart: "Google Cloud Shell" },
+  gcp: { os: ["vyomi-nano-cloud", "cloudshell-debian-x86-64", "Google Cloud Shell", "Google Cloud Shell (64-bit x86_64 container)"] },
+  azure: { display: "Google Cloud Shell (64-bit x86_64 container) - Vyomi Nano", arch: "x64", ref: { publisher: "vyomi", offer: "cloudshell-nano", sku: "x86-64", version: "latest" } },
+};
+/** Sizes Cloud Shell offers: the smallest profile (up to 1 GB), the same rule as cloudshell_size_table(). `rows` are size rows with a RAM getter. */
+export const CLOUDSHELL_MAX_MEM_MB = 1024;
+export const cloudShellSize = (memMb) => Number(memMb) > 0 && Number(memMb) <= CLOUDSHELL_MAX_MEM_MB;
+export const CLOUDSHELL_NOTE = "Runs as a container in your own Google Cloud Shell: up to 2 GB of instances in total (for example 4 x 512 MB or 2 x 1 GB). Instances are lost when your Cloud Shell recycles.";
+
+let _csGate = null;
+/** True when this signed-in user may launch Cloud Shell compute (Google sign-in + backend live). Fetched once per page; false until known. */
+export function useCloudShellCompute() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!isNano()) return undefined;
+    let dead = false;
+    _csGate = _csGate || fetch("/api/auth/me", { credentials: "include" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))
+      .then((m) => !!(m && m.authenticated !== false && String(m.auth_provider || "").toLowerCase() === "google" && m.cloudshell_compute === true));
+    _csGate.then((v) => { if (!dead) setOn(v); });
+    return () => { dead = true; };
+  }, []);
+  return on;
 }
