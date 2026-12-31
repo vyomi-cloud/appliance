@@ -19,7 +19,7 @@ import { useAsync } from "../../../common/useAsync.js";
 import { useNotify } from "../../../common/notify.jsx";
 import { nanoVmOn } from "../../../common/NanoVmPanel.jsx";
 import { follow, href, navigate } from "../../../common/router.js";
-import { sizesNote, sizeSubstrate, imageTypesLine, onNano, NANO_RUNNABLE, NANO_DEFAULT, IMAGES_NOTE, NANO_REASON, PHASE_B_REASON, rowReason, runnableRow } from "../../../common/computeSizes.js";
+import { sizesNote, sizeSubstrate, imageTypesLine, onNano, NANO_RUNNABLE, NANO_DEFAULT, IMAGES_NOTE, NANO_REASON, PHASE_B_REASON, rowReason, runnableRow, useCloudShellCompute, CLOUDSHELL_ENTRY, CLOUDSHELL_AMI_ROW, CLOUDSHELL_NOTE, cloudShellSize } from "../../../common/computeSizes.js";
 import { WINDOWS_IMAGES_REASON, windowsDisabled } from "../../../common/windowsImages.js";
 import { ErrorAlert, NotSimulated } from "../../kit/common.jsx";
 import * as api from "./api.js";
@@ -67,23 +67,25 @@ export default function LaunchInstance({ query }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
-  const images = cat.data?.images || [];
+  const csOk = useCloudShellCompute();                               // Google sign-in + portal Cloud Shell backend live: one extra image, beside the browser VMs
+  const images = (cat.data?.images || []).concat(csOk && !(cat.data?.images || []).some((i) => i.imageId === CLOUDSHELL_AMI_ROW.imageId) ? [CLOUDSHELL_AMI_ROW] : []);
   const types = cat.data?.types || [];
   const nano = onNano(types) || images.some((i) => i.vyomiSubstrate === "nano");   // Nano: only what the in-browser VM can boot (Alpine, i386)
-  const nanoTiles = NANO_RUNNABLE.map((e) => e.aws.quickStart);     // Nano Quick Start tiles: the runnable catalog images (Alpine Linux, Debian, Buildroot)
+  const nanoTiles = NANO_RUNNABLE.map((e) => e.aws.quickStart).concat(csOk ? [CLOUDSHELL_ENTRY.aws.quickStart] : []);     // Nano Quick Start tiles: the runnable catalog images (Alpine Linux, Debian, Buildroot)
   const quickChoice = nano ? (nanoTiles.includes(quickStart) ? quickStart : NANO_DEFAULT.aws.quickStart) : quickStart;
-  const quickEntry = nano ? NANO_RUNNABLE.find((e) => e.aws.quickStart === quickChoice) : null;
+  const quickEntry = nano ? NANO_RUNNABLE.concat(csOk ? [CLOUDSHELL_ENTRY] : []).find((e) => e.aws.quickStart === quickChoice) : null;
   const quickImage = nano ? images.find((i) => i.name === quickEntry?.aws.name) : images.find((i) => i.name?.startsWith(quickChoice));
   const effectiveAmiId = amiId || quickImage?.imageId || "";
   const searchedImages = search ? images.filter((i) => i.name?.toLowerCase().includes(search.toLowerCase())) : images;
   const visibleTypes = allGen ? types : types.filter((t) => t.InstanceType !== "t2.small" && t.InstanceType !== "m4.large");
-  const typeOpt = (t) => ({ ...opt(t.InstanceType, `${t.InstanceType} (${t.VCpuCount} vCPU, ${+(t.MemoryMiB / 1024).toFixed(2)} GiB Memory)`), ...(runnableRow(t) ? {} : { disabled: true, disabledReason: NANO_REASON, description: NANO_REASON }) });
+  const typeOpt = (t) => ({ ...opt(t.InstanceType, `${t.InstanceType} (${t.VCpuCount} vCPU, ${+(t.MemoryMiB / 1024).toFixed(2)} GiB Memory)`), ...(onCloudShell && !cloudShellSize(t.MemoryMiB) ? { disabled: true, disabledReason: "Cloud Shell runs sizes up to 1 GiB", description: "Cloud Shell runs sizes up to 1 GiB" } : runnableRow(t) ? {} : { disabled: true, disabledReason: NANO_REASON, description: NANO_REASON }) });
   const selImage = images.find((i) => i.imageId === effectiveAmiId);
   const archLabelOf = (i) => (i?.architecture === "i386" ? "32-bit (x86)" : i?.architecture === "arm64" ? "64-bit (Arm)" : "64-bit (x86)");
   const macOs = quickChoice === "macOS";
+  const onCloudShell = effectiveAmiId === CLOUDSHELL_AMI_ROW.imageId;   // this launch is a container in the user's Cloud Shell
   const sizeNote = sizesNote(sizeSubstrate(types));
   // Nano / Mesh list only the sizes they can run: keep the selection on one of them
-  useEffect(() => { const ok = visibleTypes.filter(runnableRow); if (ok.length && !ok.some((t) => t.InstanceType === instanceType)) setInstanceType(ok[0].InstanceType); }, [cat.data, allGen]);
+  useEffect(() => { const ok = visibleTypes.filter((t) => runnableRow(t) && (!onCloudShell || cloudShellSize(t.MemoryMiB))); if (ok.length && !ok.some((t) => t.InstanceType === instanceType)) setInstanceType(ok[0].InstanceType); }, [cat.data, allGen, onCloudShell]);
 
   const build = () => {
     const perms = [];
@@ -160,6 +162,7 @@ export default function LaunchInstance({ query }) {
                     items={(nano ? nanoTiles : []).concat(["Amazon Linux", "macOS", "Ubuntu", "Windows", "Red Hat", "SUSE Linux"].concat(nano ? [] : ["Debian"])).map((v) => ({ value: v, label: v, ...(windowsDisabled(v) ? { disabled: true, description: WINDOWS_IMAGES_REASON } : nano && !nanoTiles.includes(v) ? { disabled: true, description: NANO_REASON } : {}) }))} />
                 </FormField>
                 {windowsDisabled(images.find((i) => i.imageId === effectiveAmiId)) && <Alert type="warning">{WINDOWS_IMAGES_REASON} Pick another Quick Start option to launch.</Alert>}
+                {onCloudShell && <Alert type="info" data-testid="cloudshell-note">{CLOUDSHELL_NOTE} After you launch it, the instance's Connect tab shows the command to paste into Google Cloud Shell.</Alert>}
                 {macOs && <Alert type="info">macOS requires a Dedicated Host, which Vyomi doesn't model — pick another Quick Start option to launch.</Alert>}
                 <FormField label="Amazon Machine Image (AMI)" description={nano ? (selImage?.description || "") : "Free tier eligible"} constraintText={imageTypesLine(nano ? "nano" : (sizeSubstrate(types) || sizeSubstrate(images, (i) => i.vyomiSubstrate)))}>
                   <Select selectedOption={effectiveAmiId ? opt(effectiveAmiId, images.find((i) => i.imageId === effectiveAmiId)?.name || effectiveAmiId) : null}
@@ -168,7 +171,7 @@ export default function LaunchInstance({ query }) {
                 </FormField>
                 <FormField label="Architecture">
                   <Select selectedOption={nano ? opt(archLabelOf(selImage?.architecture ? selImage : { architecture: "i386" })) : opt(arch, arch)} onChange={({ detail }) => setArch(detail.selectedOption.value)}
-                    options={nano ? [opt("32-bit (x86)"), { ...opt("64-bit (x86)"), disabled: true, disabledReason: PHASE_B_REASON, description: PHASE_B_REASON }, { ...opt("64-bit (Arm)"), disabled: true, disabledReason: NANO_REASON, description: NANO_REASON }] : [opt("64-bit (x86)"), opt("64-bit (Arm)")]} ariaLabel="Architecture" />
+                    options={nano ? [onCloudShell ? { ...opt("32-bit (x86)"), disabled: true, description: "Cloud Shell runs 64-bit x86 containers" } : opt("32-bit (x86)"), onCloudShell ? opt("64-bit (x86)") : { ...opt("64-bit (x86)"), disabled: true, disabledReason: PHASE_B_REASON, description: PHASE_B_REASON }, { ...opt("64-bit (Arm)"), disabled: true, disabledReason: NANO_REASON, description: NANO_REASON }] : [opt("64-bit (x86)"), opt("64-bit (Arm)")]} ariaLabel="Architecture" />
                 </FormField>
               </SpaceBetween>
             </Container>

@@ -40,3 +40,9 @@ and keeps its own catalog. Non-Google users, and Nano users who are not signed i
 - [ ] Cores accept the Cloud Shell image: `vpc_core` (AMI list/validate), `gcp_compute_instances_core` (image lookup), `azure_arm_core` (image check); rebuild `wasm/core` with `python3 wasm/build_cores.py`
 - [ ] Host: `wasm/vm/nano-vm-host.js` routes image `cloudshell` to a relay terminal, not v86; `images.json` row
 - [ ] Portal (branch portal/cloudshell-compute): `auth_provider` + `cloudshell_compute` on /api/auth/me, pairing code + relay for compute
+
+
+## Progress (2026-12-31)
+- Done and pushed: sizes + capacity (`core/compute_sizes.py`), hidden Cloud Shell image accepted by the AWS / GCP / Azure cores (never listed; fixed AMI `ami-28972712bac35ca5b`), host port in `wasm/vm/nano-vm-host.js` (pairing box, container lifecycle, terminal, exec, ConnectInfo), `wasm/vm/images.json` row, the three launch wizards (EC2 Quick Start tile + AMI, GCP OS image, Azure image), all gated by Google sign-in + `cloudshell_compute` on `/api/auth/me`.
+- Verified: core tests (`tests/conformance/test_cloudshell_*`), and the real host JS run in Node against a real portal and the real agent (fake mode, no Docker): pair, container running, exec with exit code, typed terminal input.
+- NOT verified: a real Google Cloud Shell (Docker there, the ~2 GB budget, the idle timeout, Google's terms for a relay agent); the wizards in a browser; `wasm/ui-tests` coverage.

@@ -50,7 +50,7 @@ export const NANO_DEFAULT = NANO_CATALOG[0];
 export const NANO_IMAGES = { aws: { ...NANO_DEFAULT.aws, arch: NANO_DEFAULT.archLabel }, gcp: { os: NANO_DEFAULT.gcp.os }, azure: NANO_DEFAULT.azure };
 /** Catalog entry for an AMI name / image text, or undefined. */
 export const nanoEntryByAwsName = (name) => NANO_CATALOG.find((e) => name && String(name).startsWith(e.aws.name));
-export const nanoEntryByAzureDisplay = (d) => NANO_CATALOG.find((e) => e.azure.display === d);
+export const nanoEntryByAzureDisplay = (d) => NANO_CATALOG.concat([CLOUDSHELL_ENTRY]).find((e) => e.azure.display === d);   // the Cloud Shell entry is only ever offered to a Google sign-in (useCloudShellCompute)
 
 export const NANO_REASON = "Not available on Nano: runs only in a Mesh";
 /** Reason a row is disabled: its own (a Phase B image states why) or the generic one. */
@@ -70,12 +70,12 @@ export const runnableRow = (r) => !(r && (r.vyomiRunnable === false || r.vyomiRu
 
 /** GCP boot-disk OS list on Nano: runnable catalog images first (Alpine selected), then the disabled Phase B ones, then Google's own public images (all disabled).
  *  Returns {list, off(i), reason(i), summary(entry)}. Off Nano the base list is returned unchanged. */
-export function gcpOsList(nano, base) {
+export function gcpOsList(nano, base, cloudShell = false) {
   if (!nano) return { list: base, off: () => false, reason: () => "", summary: () => "" };
-  const run = NANO_RUNNABLE.map((e) => e.gcp.os), later = NANO_CATALOG.filter((e) => !e.runnable).map((e) => e.gcp.os);
+  const run = NANO_RUNNABLE.concat(cloudShell ? [CLOUDSHELL_ENTRY] : []).map((e) => e.gcp.os), later = NANO_CATALOG.filter((e) => !e.runnable).map((e) => e.gcp.os);
   const list = [...run, ...later, ...base];
   return { list, off: (i) => i >= run.length, reason: (i) => (i < run.length + later.length ? PHASE_B_REASON : NANO_REASON),
-           summary: (entry) => (NANO_CATALOG.find((e) => entry && e.gcp.os[1] === entry[1]) || {}).summary || "" };
+           summary: (entry) => (NANO_CATALOG.concat([CLOUDSHELL_ENTRY]).find((e) => entry && e.gcp.os[1] === entry[1]) || {}).summary || "" };
 }
 
 /* Google Cloud Shell compute (core/compute_sizes.py CLOUDSHELL / CLOUDSHELL_IMAGE is the server twin). An EXTRA image beside the in-browser VMs, offered
@@ -83,11 +83,14 @@ export function gcpOsList(nano, base) {
  * so the option never shows before it can launch. Each instance is a Docker container in the user's own Cloud Shell (smallest sizes only). */
 export const CLOUDSHELL_ENTRY = {
   key: "cloudshell", runnable: true, remote: true, arch: "x86_64", archLabel: "64-bit (x86)",
-  summary: "Container in your own Google Cloud Shell, 64-bit x86_64: Python 3, pip, apt, git. Lost when Cloud Shell recycles; no network lockdown.",
+  summary: "Debian 12 container (64-bit x86_64) in your own Google Cloud Shell: bash and apt; install Python or git with apt. Lost when Cloud Shell recycles; no network lockdown.",
   aws: { name: "Google Cloud Shell (x86_64) - Vyomi Nano", quickStart: "Google Cloud Shell" },
   gcp: { os: ["vyomi-nano-cloud", "cloudshell-debian-x86-64", "Google Cloud Shell", "Google Cloud Shell (64-bit x86_64 container)"] },
   azure: { display: "Google Cloud Shell (64-bit x86_64 container) - Vyomi Nano", arch: "x64", ref: { publisher: "vyomi", offer: "cloudshell-nano", sku: "x86-64", version: "latest" } },
 };
+/** The fixed AMI id of the Cloud Shell image (core/vpc_core.py makes it on first launch; tests/conformance/test_cloudshell_image_core.py pins the same id). */
+export const CLOUDSHELL_AMI_ID = "ami-28972712bac35ca5b";
+export const CLOUDSHELL_AMI_ROW = { imageId: CLOUDSHELL_AMI_ID, name: CLOUDSHELL_ENTRY.aws.name, architecture: "x86_64", description: CLOUDSHELL_ENTRY.summary, vyomiSubstrate: "nano", vyomiRunnable: true };
 /** Sizes Cloud Shell offers: the smallest profile (up to 1 GB), the same rule as cloudshell_size_table(). `rows` are size rows with a RAM getter. */
 export const CLOUDSHELL_MAX_MEM_MB = 1024;
 export const cloudShellSize = (memMb) => Number(memMb) > 0 && Number(memMb) <= CLOUDSHELL_MAX_MEM_MB;

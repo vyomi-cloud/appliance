@@ -14,7 +14,7 @@ import { ErrorAlert, NotSimulated, PageHeader } from "../../kit/common.jsx";
 import { hashHref } from "../../link.jsx";
 import { useProject } from "../../project.js";
 import * as api from "./api.js";
-import { sizesNote, sizeSubstrate, imageTypesLine, onNano, gcpOsList, IMAGES_NOTE, NANO_REASON, runnableRow } from "../../../common/computeSizes.js";
+import { sizesNote, sizeSubstrate, imageTypesLine, onNano, gcpOsList, IMAGES_NOTE, NANO_REASON, runnableRow, NANO_RUNNABLE, useCloudShellCompute, cloudShellSize, CLOUDSHELL_NOTE } from "../../../common/computeSizes.js";
 import { getProject } from "../../project.js";
 import ScrollTable from "../../kit/ScrollTable.jsx";
 
@@ -89,16 +89,19 @@ export default function CreateInstance() {
   useEffect(() => { setZone(api.ZONES_BY_REGION[region]?.[0] || api.DEFAULT_ZONE); }, [region]);
   useEffect(() => { api.listMachineTypes(zone).then(setMachineTypes).catch(() => setMachineTypes([])); }, [zone]);
 
+  const csOk = useCloudShellCompute();                                 // Google sign-in + portal Cloud Shell backend live: one extra OS image, beside the browser VMs
+  const onCloudShell = csOk && osIdx === NANO_RUNNABLE.length;           // the Cloud Shell image sits right after the runnable Nano images
+  const okType = (m) => runnableRow(m) && (!onCloudShell || cloudShellSize(m.memoryMb));
   const series = machineTypes.filter((m) => api.machineFamilyFor(m.name) === family);
   useEffect(() => {
-    const ok = series.filter(runnableRow);      // Nano lists every type but only some can run: keep the selection on a runnable one
+    const ok = series.filter(okType);      // Nano lists every type but only some can run: keep the selection on a runnable one
     if (ok.length && !ok.some((m) => m.name === machineType)) setMachineType(ok[0].name);
     else if (!ok.length && series.length && !series.some((m) => m.name === machineType)) setMachineType(series[0].name);
-  }, [family, machineTypes]);
+  }, [family, machineTypes, onCloudShell]);
 
   const nameErr = touched ? api.validResourceName(name) : null;
   const nano = onNano(machineTypes);                                   // Nano: the in-browser VM boots one image (Alpine, 32-bit x86)
-  const osl = gcpOsList(nano, api.OS_IMAGES);                          // Nano: Alpine / Debian / Buildroot enabled (Alpine selected), Phase B + Google's own greyed out
+  const osl = gcpOsList(nano, api.OS_IMAGES, csOk);                          // Nano: Alpine / Debian / Buildroot enabled (Alpine selected), Phase B + Google's own greyed out
   const osImages = osl.list, osOff = osl.off;
   useEffect(() => { if (nano) setOsIdx(0); }, [nano]);
 
@@ -203,7 +206,7 @@ export default function CreateInstance() {
         <FormControl sx={{ minWidth: 420 }}>
           <InputLabel id="mt-l">Machine type</InputLabel>
           <Select labelId="mt-l" label="Machine type" value={machineType} onChange={(e) => setMachineType(e.target.value)}>
-            {series.map((m) => <MenuItem key={m.name} value={m.name} disabled={!runnableRow(m)} title={runnableRow(m) ? undefined : NANO_REASON}>{m.name} ({m.guestCpus} vCPU, {+(m.memoryMb / 1024).toFixed(2)} GB memory){runnableRow(m) ? "" : ` (${NANO_REASON})`}</MenuItem>)}
+            {series.map((m) => <MenuItem key={m.name} value={m.name} disabled={!okType(m)} title={okType(m) ? undefined : (runnableRow(m) ? "Cloud Shell runs sizes up to 1 GB" : NANO_REASON)}>{m.name} ({m.guestCpus} vCPU, {+(m.memoryMb / 1024).toFixed(2)} GB memory){okType(m) ? "" : ` (${runnableRow(m) ? "Cloud Shell runs sizes up to 1 GB" : NANO_REASON})`}</MenuItem>)}
           </Select>
         </FormControl>
       </Step>
@@ -228,6 +231,7 @@ export default function CreateInstance() {
             </FormControl>
             <TextField label="Size (GB)" type="number" value={diskSize} onChange={(e) => setDiskSize(e.target.value)} sx={{ width: 140 }} />
           </Stack>
+          {onCloudShell && <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }} data-testid="cloudshell-note">{CLOUDSHELL_NOTE} After you create it, the instance's Connect tab shows the command to paste into Google Cloud Shell.</Typography>}
           {imageTypesLine(sizeSubstrate(machineTypes)) && <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }} data-testid="image-types-line">{imageTypesLine(sizeSubstrate(machineTypes))}</Typography>}
         </Sub>
         <Sub title="Additional storage">
