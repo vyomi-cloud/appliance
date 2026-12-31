@@ -325,10 +325,12 @@
         setState("booting", "Opening your Google Cloud Shell session");
         let s = await csSession(true);
         while (st.gen === gen && !s.paired) {
+          if (csGone.has(id)) return;
           if (!csIsFresh(id)) { csUi.waiting = false; csTerminateAll([id]); return; }      // never linked within the pairing window (15 min): terminate it
           csUi.waiting = true; csUi.linked = false;
           setState("booting", "Waiting for you to open Google Cloud Shell and paste the pairing command (shown in the dialog)");
           await csSleep(2000);
+          if (csGone.has(id) || st.gen !== gen) return;                      // cancelled while we slept: do not open a new session
           s = (await csSession(false)) || (await csSession(true));
         }
         csUi.waiting = false; csUi.linked = true;
@@ -377,7 +379,8 @@
         case "terminate": { st.gen++; await act("remove"); setState("terminated", ""); remoteIds.delete(id); reply(m); return; }
         case "exec": if (st.state !== "running") return fail(m, "instance is not running"); return exec(m);
         case "serial-in": { const s = String(m.data || ""); for (let i = 0; i < s.length; i += 4000) await act("stdin", { data: csB64(s.slice(i, i + 4000)) }); return; }
-        default: return;      // "bye" and anything else: nothing to do
+        case "bye": st.gen++; return;
+        default: return;      // anything else: nothing to do
       }
     }
     return port;
@@ -437,7 +440,10 @@
     if (!mode || !document.body) return;
     const nInst = Object.values(readReg()).filter((r) => r && r.image === "cloudshell" && r.desired !== "terminate").length;
     if (mode === "pair") {
-      const box = h("div", { style: "background:var(--card,#fff);color:inherit;max-width:560px;width:calc(100% - 32px);border-radius:10px;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.35);font:14px system-ui,sans-serif" },
+      // Closing the dialog without linking Cloud Shell cancels the launch: the session is ended and the pending instances are terminated.
+      const cancel = async () => { csMode = ""; if (csRoot) { csRoot.remove(); csRoot = null; } csUi.waiting = false; await csEnd(); };
+      const box = h("div", { style: "position:relative;background:var(--card,#fff);color:inherit;max-width:560px;width:calc(100% - 32px);border-radius:10px;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.35);font:14px system-ui,sans-serif" },
+        h("button", { "aria-label": "Close and cancel the launch", title: "Close (cancels the launch)", "data-nano-cs-close": "1", onclick: cancel, style: "position:absolute;top:8px;right:10px;border:0;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer" }, "\u00d7"),
         h("div", { style: S.title + ";font-size:16px" }, "Link your Google Cloud Shell"),
         h("div", { style: S.sub }, "Your Debian 12 container runs in your own Google Cloud Shell. Do this once; it takes about 20 seconds."),
         h("div", { style: S.sub }, "1. Open Cloud Shell in a small window."),
@@ -448,9 +454,10 @@
           (() => { const c = h("input", { type: "checkbox", onchange: (e) => { try { localStorage.setItem("nano_cs_autoclose", e.target.checked ? "1" : "0"); } catch (_) {} } }); c.checked = autoclose(); return c; })(),
           "Close the Cloud Shell window automatically once linked"),
         h("div", { style: S.sub }, "Waiting for Cloud Shell to link… this box closes by itself."),
-        h("div", { style: "text-align:right" }, h("button", { style: S.btn, onclick: () => { csUi.dismissed = s.code; csMode = ""; if (csRoot) { csRoot.remove(); csRoot = null; } } }, "Hide")));
+        h("div", { style: "text-align:right" }, h("button", { style: S.btn, "data-nano-cs-cancel": "1", onclick: cancel }, "Cancel launch")));
       csRoot = h("div", { "data-nano-cloudshell-modal": "1", "data-code": s.code, style: "position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center" }, box);
-      if (csUi.dismissed === s.code) { csRoot = null; return; }
+      csRoot.addEventListener("click", (e) => { if (e.target === csRoot) cancel(); });
+      document.addEventListener("keydown", function esc(e) { if (e.key === "Escape" && csRoot && csMode === "pair") { document.removeEventListener("keydown", esc); cancel(); } });
     } else {
       csRoot = h("div", { "data-nano-cloudshell-dock": "1", style: "position:fixed;left:16px;bottom:12px;z-index:2147483000;display:flex;gap:10px;align-items:center;background:var(--card,#fff);color:inherit;border:1px solid var(--line,#aab7b8);border-left:4px solid #1d8102;border-radius:8px;padding:6px 10px;font:12px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25)" },
         h("span", {}, `Google Cloud Shell linked · ${nInst} instance${nInst === 1 ? "" : "s"}`),
