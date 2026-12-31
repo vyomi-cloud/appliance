@@ -150,8 +150,7 @@
         btn('New code', function () { api.newCode().then(function () { csPaint(true); }); }), btn('Cancel', function () { noAuto(true); api.end().then(function () { csPaint(true); }); }));
     } else {
       csPanel.append(el('div', {}, [el('b', { class: 'ok' }, ['Linked ✓ ']), 'Your Google Cloud Shell is connected. ' + st.instances + ' instance' + (st.instances === 1 ? '' : 's') + ' running in it.']),
-        el('div', { class: 'sub' }, ['Launch more from the console with the Debian 12 (x86_64, Docker container) image; they reuse this link, no paste needed. The agent runs in your Cloud Shell and ends when Cloud Shell recycles (about 20 minutes idle).']),
-        btn('Disconnect (terminates the instances)', function () { if (confirm('Disconnect Google Cloud Shell? Its instances will be terminated.')) { noAuto(true); api.end().then(function () { csPaint(true); }); } }));
+        el('div', { class: 'sub' }, ['Launch more from the console with the Debian 12 (x86_64, Docker container) image; they reuse this link, no paste needed. The agent runs in your Cloud Shell and ends when Cloud Shell recycles (about 20 minutes idle).']));
     }
   }
   function csOpenTab() {
