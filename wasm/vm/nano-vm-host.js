@@ -438,7 +438,7 @@
     return h("div", { style: S.box + ";" + S.warn, "data-nano-cloudshell-pair": "1" },
       h("div", { style: S.title }, "Link your Google Cloud Shell"),
       h("div", { style: S.sub }, "1. Open Cloud Shell (it opens in a new tab)."),
-      h("div", {}, h("a", { href: s.shell_url || "https://shell.cloud.google.com/?show=terminal", target: "_blank", rel: "noopener", style: S.btn + ";text-decoration:none;display:inline-block" }, "Open Google Cloud Shell")),
+      h("div", {}, h("button", { style: S.btn, onclick: () => csOpenShell(s.shell_url) }, "Open Google Cloud Shell")),
       h("div", { style: S.sub }, "2. Paste this command there and press Enter. It runs a small agent that connects out to Vyomi; nothing connects into your Cloud Shell. The code works once and expires in 15 minutes."),
       cmdRow(s.pairing_command),
       h("div", { style: S.sub }, "Instances run as Docker containers in your Cloud Shell (about 2 GB of instances in total, for example 4 x 512 MB or 2 x 1 GB). They are lost when Cloud Shell recycles. There is no network lockdown on Cloud Shell."));
