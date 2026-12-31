@@ -1,3 +1,24 @@
+### Upstream watch — 2026-12-31T15:11:14+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**11 change(s), 1 actionable.**
+- 🔧 `lifecycle` Google Kubernetes Engine: No channel (deprecated) (December 30, 2026) ([link](https://docs.cloud.google.com/release-notes#December_30_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 30, 2026) ([link](https://docs.cloud.google.com/release-notes#December_30_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 30, 2026) ([link](https://docs.cloud.google.com/release-notes#December_30_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 30, 2026) ([link](https://docs.cloud.google.com/release-notes#December_30_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 30, 2026) ([link](https://docs.cloud.google.com/release-notes#December_30_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 30, 2026) ([link](https://docs.cloud.google.com/release-notes#December_30_2026))
+- · `announcement` Google Kubernetes Engine: Change (December 30, 2026) ([link](https://docs.cloud.google.com/release-notes#December_30_2026))
+- · `announcement` Google Kubernetes Engine: Extended channel (December 30, 2026) ([link](https://docs.cloud.google.com/release-notes#December_30_2026))
+- · `announcement` Google Kubernetes Engine: Rapid channel (December 30, 2026) ([link](https://docs.cloud.google.com/release-notes#December_30_2026))
+- · `announcement` Google Kubernetes Engine: Regular channel (December 30, 2026) ([link](https://docs.cloud.google.com/release-notes#December_30_2026))
+- · `announcement` Google Kubernetes Engine: Stable channel (December 30, 2026) ([link](https://docs.cloud.google.com/release-notes#December_30_2026))
+
+Sources that failed this run (3): maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appcontainers: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out
+
+Filed 1 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2026-12-31T14:11:13+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2997,14 +3018,4 @@ Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 **0 change(s), 0 actionable.**
 
 Sources that failed this run (3): maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-19T04:53:53+00:00
-
-Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
-
-Sources that failed this run (5): maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out
 
