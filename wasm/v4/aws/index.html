@@ -7,7 +7,7 @@
 <meta name="vyomi-substrate" content="nano">
 <link rel="stylesheet" href="./main.css?v=41c27c26811f">
 <script src="../../mesh-link.js?v=bf69066294b9"></script>
-<script type="module" src="../../nano-boot.js?v=bff8ddec315b"></script>
+<script type="module" src="../../nano-boot.js?v=fc415d3d0e85"></script>
 </head>
 <body>
 <script src="../../nano-kernel.js?v=43591a32705c"></script>
@@ -75,7 +75,7 @@
  <span class="dot"></span><span class="lbl">Relay tunnel: off</span>
  <span class="ep" id="nano-foot-ep"></span>
  <span class="sp"></span>
- <button id="nano-foot-logs">Logs ▴</button>
+ <button id="nano-foot-logs" title="Expand" aria-label="Expand"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l5-5 5 5"/></svg></button>
  <button id="nano-foot-toggle">Start tunnel</button>
 </div>
 <script>
@@ -146,7 +146,9 @@
   }
   function appendLog(line, cls){ var d=document.createElement("div"); d.innerHTML = cls ? ('<span class="'+cls+'">'+(line||"")+'</span>') : (line||""); logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight; }
   function renderLogs(lines){ logEl.textContent=""; if(!lines||!lines.length){ appendLog("tunnel off — click “Start tunnel”.","dim"); return; } lines.forEach(function(l){ appendLog(l.line,l.cls); }); }
-  logsBtn.onclick = function(){ logsPane.classList.toggle("open"); logsBtn.textContent = logsPane.classList.contains("open") ? "Logs ▾" : "Logs ▴"; };
+  // Expand / collapse: one chevron icon (up = expand the pane, down = collapse it)
+  function logsIcon(open){ logsBtn.title = logsBtn.ariaLabel = open ? "Collapse" : "Expand"; logsBtn.setAttribute("aria-label", logsBtn.title); logsBtn.querySelector("path").setAttribute("d", open ? "M3 6l5 5 5-5" : "M3 10l5-5 5 5"); }
+  logsBtn.onclick = function(){ logsPane.classList.toggle("open"); logsIcon(logsPane.classList.contains("open")); };
 
   var ch = ("BroadcastChannel" in window) ? new BroadcastChannel("nano-relay") : null;
   if(ch) ch.onmessage = function(ev){ var m=ev.data||{}; if(m.type==="status"){ lastSeen=performance.now(); if(m.mode!==undefined) mode=m.mode; if(m.external!==undefined) external=m.external; if(m.note!==undefined) noteText=m.note; render(m.state,m.served); } else if(m.type==="log"){ appendLog(m.line,m.cls); } else if(m.type==="logs"){ renderLogs(m.lines); } };
@@ -164,7 +166,7 @@
   function intentOn(){ try{ return localStorage.getItem("nano_tunnel_on")==="1"; }catch(_){ return false; } }
   toggleBtn.onclick = function(){
     if(!ok){ window.open(base + "/relay/nano-endpoint.html", "nano-relay-endpoint"); return; }   // fallback: standalone tab
-    if(phase==="off" || phase==="idle"){ setIntent(true); render("connecting"); port.postMessage({type:"start", session:effSession(), config:CFG, noIdle:_signedIn}); logsPane.classList.add("open"); logsBtn.textContent="Logs ▾"; }
+    if(phase==="off" || phase==="idle"){ setIntent(true); render("connecting"); port.postMessage({type:"start", session:effSession(), config:CFG, noIdle:_signedIn}); logsPane.classList.add("open"); logsIcon(true); }
     else { setIntent(false); port.postMessage({type:"stop"}); render("off"); }
   };
 
