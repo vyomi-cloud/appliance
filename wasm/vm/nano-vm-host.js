@@ -385,18 +385,12 @@
     }
     return port;
   }
-  // ── Pairing modal + docked "linked" bar ────────────────────────────────────────────────────────────────────────────
-  // While Cloud Shell is not linked, a modal (a plain div, never an iframe: shell.cloud.google.com sends X-Frame-Options: SAMEORIGIN) walks the
-  // user through the one paste. "Open Google Cloud Shell" opens a small fixed-size popup (a click is required). Once the agent links, the popup is
-  // closed by us (window.close works on a window we opened; the agent runs in the background so nothing is lost) and a small bar stays docked at
-  // the bottom of the page. Setting nano_cs_autoclose = "0" keeps the popup open.
-  const csWin = { w: null };
-  const autoclose = () => { try { return localStorage.getItem("nano_cs_autoclose") !== "0"; } catch (_) { return true; } };
-  function csOpenShell(url) {
-    const w = 760, hh = 520, l = Math.max(0, (window.screenX || 0) + (window.outerWidth || 1200) - w - 24), t = Math.max(0, (window.screenY || 0) + (window.outerHeight || 800) - hh - 80);
-    csWin.w = window.open(url || "https://shell.cloud.google.com/?show=terminal", "vyomi-cloudshell", `popup=yes,width=${w},height=${hh},left=${l},top=${t}`);
-    if (!csWin.w) window.open(url || "https://shell.cloud.google.com/?show=terminal", "_blank", "noopener");     // popup blocked: a tab
-  }
+  // ── Google Cloud Shell connection (one-time, per Cloud Shell sitting) ───────────────────────────────────────────────
+  // The connection lives in the "Google Cloud Shell" tab of the footer tunnel bar (wasm/nano-tunnel-tabs.js reads window.NanoVM.cloudshell):
+  // connect it first (steps, command, status), then launch instances with the Debian container image. If an instance is launched while Cloud Shell
+  // is not linked, the footer opens on that tab. shell.cloud.google.com cannot be framed (X-Frame-Options: SAMEORIGIN), so "Open Google Cloud
+  // Shell" is a normal link; the one paste there is the only manual step.
+  function csOpenShell(url) { window.open(url || "https://shell.cloud.google.com/?show=terminal", "_blank", "noopener"); }
   /** The Cloud Shell session is over: its containers are gone, so every Cloud Shell instance record is terminated (not left 'pending'). */
   async function csTerminateAll(only) {
     const reg = readReg();
@@ -415,10 +409,11 @@
     const s = csLoad(); if (!s) return;
     await csJson("DELETE", `/api/compute/cloudshell/sessions/${s.sid}`, null, s.tab_secret);
     csSave(null);
+    csUi.sess = ""; csUi.linked = false;
     await csTerminateAll();
   }
-  // The dialog belongs to a launch the user just made, not to every Cloud Shell instance that exists: only an instance first seen in the last
-  // 15 minutes (the pairing code's lifetime) can open it. Reloading the page, or older instances waiting for a link, never pop it up.
+  // A launch can only open the footer tab for an instance first seen in the last 15 minutes (the pairing code's lifetime): reloading the page, or
+  // older instances waiting for a link, never do.
   const FRESH_KEY = "nano_cs_fresh", FRESH_MS = 15 * 60 * 1000;
   function csMarkFresh(id) { try { const f = JSON.parse(localStorage.getItem(FRESH_KEY) || "{}"); f[id] = Date.now(); localStorage.setItem(FRESH_KEY, JSON.stringify(f)); } catch (_) {} }
   function csFreshActive() {
@@ -427,46 +422,42 @@
       return Object.keys(f).some((id) => now - f[id] < FRESH_MS && reg[id] && reg[id].desired === "run");
     } catch (_) { return false; }
   }
-  let csRoot = null, csMode = "";
-  function csRender() {
-    const have = remoteIds.size > 0 || ((() => { try { return Object.values(readReg()).some((r) => r && r.image === "cloudshell"); } catch (_) { return false; } })());
+  const csInstances = () => { try { return Object.values(readReg()).filter((r) => r && r.image === "cloudshell" && r.desired !== "terminate").length; } catch (_) { return 0; } };
+  // Watcher: keeps csUi.sess ("created" = waiting for the paste, "paired" = linked, "" = none) in step with the portal; when a linked session ends
+  // (agent stopped, Cloud Shell recycled, expired) every Cloud Shell instance is terminated.
+  let csWatching = false;
+  async function csWatch() {
+    if (csWatching) return; csWatching = true;
+    try {
+      const s = csLoad();
+      if (!s) { csUi.sess = ""; csUi.linked = false; return; }
+      const r = await csJson("GET", `/api/compute/cloudshell/sessions/${s.sid}`, null, s.tab_secret);
+      if (r.status === 0) return;                                                  // portal unreachable: keep what we know
+      const was = csUi.sess;
+      csUi.sess = r.ok && (r.json.state === "created" || r.json.state === "paired") ? r.json.state : "";
+      csUi.linked = csUi.sess === "paired";
+      if (!csUi.sess) { csSave(null); if (was === "paired" || csInstances()) await csTerminateAll(); }
+    } finally { csWatching = false; }
+  }
+  try { setInterval(csWatch, 2000); } catch (_) {}
+  let csAnnounced = "";
+  function csRender() {      // a launch that needs Cloud Shell: tell the footer to open its Cloud Shell tab (once per pairing code)
     const s = csLoad();
-    const mode = !have || !s ? "" : csUi.waiting ? (csFreshActive() ? "pair" : "") : csUi.linked ? "dock" : "";
-    if (mode === "dock" && csWin.w && !csWin.w.closed && autoclose()) { try { csWin.w.close(); } catch (_) {} }
-    if (mode === csMode && mode !== "pair") return;
-    if (mode === csMode && csRoot && csRoot.dataset.code === s.code) return;       // modal already up for this code
-    csMode = mode;
-    if (csRoot) { csRoot.remove(); csRoot = null; }
-    if (!mode || !document.body) return;
-    const nInst = Object.values(readReg()).filter((r) => r && r.image === "cloudshell" && r.desired !== "terminate").length;
-    if (mode === "pair") {
-      // Closing the dialog without linking Cloud Shell cancels the launch: the session is ended and the pending instances are terminated.
-      const cancel = async () => { csMode = ""; if (csRoot) { csRoot.remove(); csRoot = null; } csUi.waiting = false; await csEnd(); };
-      const box = h("div", { style: "position:relative;background:var(--card,#fff);color:inherit;max-width:560px;width:calc(100% - 32px);border-radius:10px;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.35);font:14px system-ui,sans-serif" },
-        h("button", { "aria-label": "Close and cancel the launch", title: "Close (cancels the launch)", "data-nano-cs-close": "1", onclick: cancel, style: "position:absolute;top:8px;right:10px;border:0;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer" }, "\u00d7"),
-        h("div", { style: S.title + ";font-size:16px" }, "Link your Google Cloud Shell"),
-        h("div", { style: S.sub }, "Your Debian 12 container runs in your own Google Cloud Shell. Do this once; it takes about 20 seconds."),
-        h("div", { style: S.sub }, "1. Open Cloud Shell in a small window."),
-        h("div", {}, h("button", { style: S.btn + ";font-size:13px;padding:6px 12px", onclick: () => csOpenShell(s.shell_url) }, "Open Google Cloud Shell")),
-        h("div", { style: S.sub }, "2. Paste this command there and press Enter. It starts a small agent that connects out to Vyomi; nothing connects into your Cloud Shell. The code works once and expires in 15 minutes."),
-        cmdRow(s.pairing_command),
-        h("label", { style: "display:flex;gap:6px;align-items:center;font-size:12px;margin:8px 0" },
-          (() => { const c = h("input", { type: "checkbox", onchange: (e) => { try { localStorage.setItem("nano_cs_autoclose", e.target.checked ? "1" : "0"); } catch (_) {} } }); c.checked = autoclose(); return c; })(),
-          "Close the Cloud Shell window automatically once linked"),
-        h("div", { style: S.sub }, "Waiting for Cloud Shell to link… this box closes by itself."),
-        h("div", { style: "text-align:right" }, h("button", { style: S.btn, "data-nano-cs-cancel": "1", onclick: cancel }, "Cancel launch")));
-      csRoot = h("div", { "data-nano-cloudshell-modal": "1", "data-code": s.code, style: "position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center" }, box);
-      csRoot.addEventListener("click", (e) => { if (e.target === csRoot) cancel(); });
-      document.addEventListener("keydown", function esc(e) { if (e.key === "Escape" && csRoot && csMode === "pair") { document.removeEventListener("keydown", esc); cancel(); } });
-    } else {
-      csRoot = h("div", { "data-nano-cloudshell-dock": "1", style: "position:fixed;left:16px;bottom:12px;z-index:2147483000;display:flex;gap:10px;align-items:center;background:var(--card,#fff);color:inherit;border:1px solid var(--line,#aab7b8);border-left:4px solid #1d8102;border-radius:8px;padding:6px 10px;font:12px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25)" },
-        h("span", {}, `Google Cloud Shell linked · ${nInst} instance${nInst === 1 ? "" : "s"}`),
-        h("button", { style: S.btn, onclick: () => csOpenShell() }, "Open Cloud Shell"),
-        h("button", { style: S.btn, onclick: async () => { await csEnd(); } }, "End"));
-    }
-    document.body.append(csRoot);
+    if (s && csUi.waiting && csFreshActive() && csAnnounced !== s.code) { csAnnounced = s.code; try { window.dispatchEvent(new CustomEvent("vyomi-cloudshell-need")); } catch (_) {} }
   }
   try { setInterval(csRender, 1500); } catch (_) {}
+  /** What the footer's Google Cloud Shell tab shows and does (nano-tunnel-tabs.js). */
+  const cloudshell = {
+    state() {
+      const s = csLoad();
+      return { status: !s ? "none" : csUi.sess === "paired" ? "linked" : "pairing", command: s ? s.pairing_command : "", shellUrl: s ? s.shell_url : "", code: s ? s.code : "",
+               expiresAt: s ? s.expires_at : 0, instances: csInstances() };
+    },
+    async connect() { await csSession(true); await csWatch(); return cloudshell.state(); },       // connect first, before any instance exists
+    async end() { await csEnd(); return cloudshell.state(); },
+    async newCode() { await csEnd(); return cloudshell.connect(); },
+    open: csOpenShell,
+  };
 
   /** The pairing box the Connect panel shows while Cloud Shell is not linked yet. */
   function csPairBox() {
@@ -925,6 +916,7 @@
     return r && r.ok ? { exit_code: r.exit_code, stdout: r.stdout || "" } : { error: (r && r.error) || "VM did not answer", state: r && r.state };
   }
   window.NanoVM = {
+    cloudshell,
     enabled, kick, resume, handle, hostVm, runningOf, runScript, setPyHooks(h) { pyHooks = h; }, onSerial, serialSend, accountKey, vmId, renderConnect, shownPower,
     registry: readReg, probeGuest: (cloud, ref) => probeGuest(vmId(cloud, ref)),
     status: (cloud, ref) => call(vmId(cloud, ref), { type: "status" }, 10000),

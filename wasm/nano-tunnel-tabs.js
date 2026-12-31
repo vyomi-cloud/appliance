@@ -21,6 +21,70 @@
   var h = pane.querySelector('.h'); pane.insertBefore(tabs, pre); pane.insertBefore(det, pre); pane.insertBefore(idle, pre);
   if (h) h.textContent = 'Relay endpoint — runs in a shared worker, stays connected across views.';
   var cur = 'local', info = { local: null, cloud: null }, health = null;
+  // ── Google Cloud Shell: one-time connection, shown as a third tab. Only for a Google sign-in with the portal feature on, and only where the VM host
+  // (vm/nano-vm-host.js, window.NanoVM.cloudshell) is loaded. The host owns the session; this tab shows its status and drives connect / disconnect.
+  var csBtn = null, csChip = null, csPanel = document.createElement('div'), csKey = '';
+  csPanel.id = 'nano-cs'; csPanel.style.display = 'none';
+  pane.insertBefore(csPanel, pre);
+  var cst = document.createElement('style');
+  cst.textContent = '#nano-cs{flex:1;overflow:auto;padding:12px 16px;font:13px system-ui,-apple-system,sans-serif;color:#cdd8e6;line-height:1.55}' +
+    '#nano-cs b{color:#fff}#nano-cs .sub{color:#8b8ba7;font-size:12px;margin:6px 0}' +
+    '#nano-cs button,#nano-cs a.btn{display:inline-block;background:#171b3d;color:#7cc4ff;border:1px solid #2a2f55;border-radius:6px;padding:5px 12px;cursor:pointer;font:12.5px system-ui,-apple-system,sans-serif;text-decoration:none;margin:2px 6px 2px 0}' +
+    '#nano-cs button:hover,#nano-cs a.btn:hover{background:#1f2550;color:#fff}#nano-cs button.pri{background:#2563eb;border-color:#2563eb;color:#fff}' +
+    '#nano-cs pre{display:flex;margin:6px 0;padding:8px 10px;background:#0a0c24;border:1px solid #2a2f55;border-radius:6px;color:#cdd8e6;font:12px ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;flex:none}' +
+    '#nano-cs .ok{color:#34d399}#nano-cs .warn{color:#fbbf24}' +
+    '#nano-cs-chip{display:none;align-items:center;gap:6px;background:none!important;border:0!important;color:#cdd8e6!important;padding:0 4px!important}#nano-cs-chip i{width:8px;height:8px;border-radius:50%;background:#71717a}#nano-cs-chip.up i{background:#34d399;box-shadow:0 0 6px #34d39988}#nano-cs-chip.wait i{background:#fbbf24}';
+  document.head.appendChild(cst);
+  function csApi() { return window.NanoVM && window.NanoVM.cloudshell; }
+  function csState() { var a = csApi(); try { return a ? a.state() : { status: 'none', instances: 0 }; } catch (_) { return { status: 'none', instances: 0 }; } }
+  function csPaint(force) {
+    if (!csBtn) return;
+    var st = csState(), key = st.status + '|' + st.code + '|' + st.instances;
+    var small = st.status === 'linked' ? 'linked · ' + st.instances + ' instance' + (st.instances === 1 ? '' : 's') : st.status === 'pairing' ? 'waiting for the paste' : 'not connected';
+    csBtn.classList.toggle('on', cur === 'cs'); csBtn.classList.toggle('up', st.status === 'linked'); csBtn.querySelector('small').textContent = small;
+    csChip.className = st.status === 'linked' ? 'up' : st.status === 'pairing' ? 'wait' : ''; csChip.style.display = 'inline-flex';
+    csChip.querySelector('span').textContent = 'Cloud Shell: ' + (st.status === 'linked' ? 'linked' : st.status === 'pairing' ? 'waiting' : 'not connected');
+    if (cur !== 'cs' || (!force && key === csKey)) return;
+    csKey = key;
+    var api = csApi(), el = function (t, a, k) { var e = document.createElement(t); for (var x in (a || {})) e.setAttribute(x, a[x]); (k || []).forEach(function (c) { e.append(c); }); return e; };
+    var btn = function (label, fn, cls) { var b = el('button', cls ? { class: cls } : {}, [label]); b.onclick = fn; return b; };
+    csPanel.textContent = '';
+    if (st.status === 'none') {
+      csPanel.append(el('div', {}, [el('b', {}, ['Connect your Google Cloud Shell']), ' (one time per Cloud Shell session)']),
+        el('div', { class: 'sub' }, ['Launch compute in the Debian 12 (x86_64, Docker container) image, and it runs as a container in your own Google Cloud Shell. Connect it first here, then launch from the console.']),
+        btn('Connect Google Cloud Shell', function () { api.connect().then(function () { csPaint(true); }); }, 'pri'));
+    } else if (st.status === 'pairing') {
+      var cmd = el('pre', { 'data-nano-cmd': '1' }, [st.command]);
+      var cp = btn('Copy', function () { try { navigator.clipboard.writeText(st.command); cp.textContent = 'Copied'; setTimeout(function () { cp.textContent = 'Copy'; }, 1500); } catch (_) { cp.textContent = 'Copy failed'; } });
+      csPanel.append(el('div', {}, [el('b', {}, ['1. Open Google Cloud Shell '])]),
+        el('a', { class: 'btn', href: st.shellUrl || 'https://shell.cloud.google.com/?show=terminal', target: '_blank', rel: 'noopener' }, ['Open Google Cloud Shell ↗']),
+        el('div', {}, [el('b', {}, ['2. Paste this command there and press Enter'])]),
+        el('div', { class: 'sub' }, ['It starts a small agent that connects out to Vyomi (nothing connects into your Cloud Shell) and keeps running in the background, so you can close that terminal. The code works once and expires in 15 minutes.']),
+        cmd, cp,
+        el('div', { class: 'sub warn' }, ['Waiting for Cloud Shell to link… this tab turns green by itself.']),
+        btn('New code', function () { api.newCode().then(function () { csPaint(true); }); }), btn('Cancel', function () { api.end().then(function () { csPaint(true); }); }));
+    } else {
+      csPanel.append(el('div', {}, [el('b', { class: 'ok' }, ['Linked ✓ ']), 'Your Google Cloud Shell is connected. ' + st.instances + ' instance' + (st.instances === 1 ? '' : 's') + ' running in it.']),
+        el('div', { class: 'sub' }, ['Launch more from the console with the Debian 12 (x86_64, Docker container) image; they reuse this link, no paste needed. The agent runs in your Cloud Shell and ends when Cloud Shell recycles (about 20 minutes idle).']),
+        btn('Disconnect (terminates the instances)', function () { if (confirm('Disconnect Google Cloud Shell? Its instances will be terminated.')) api.end().then(function () { csPaint(true); }); }));
+    }
+  }
+  function csOpenTab() {
+    cur = 'cs'; if (!pane.classList.contains('open')) { var lb = document.getElementById('nano-foot-logs'); if (lb) lb.click(); }
+    paint();
+  }
+  function csEnable() {
+    if (csBtn) return;
+    csBtn = document.createElement('button'); csBtn.dataset.k = 'cs'; csBtn.innerHTML = '<i></i>Google Cloud Shell <small>not connected</small>';
+    tabs.appendChild(csBtn);
+    csChip = document.createElement('button'); csChip.id = 'nano-cs-chip'; csChip.innerHTML = '<i></i><span></span>'; csChip.onclick = csOpenTab;
+    var sp = foot.querySelector('.sp'); foot.insertBefore(csChip, sp || foot.lastChild);
+    addEventListener('vyomi-cloudshell-need', csOpenTab);
+    setInterval(function () { csPaint(false); }, 1500); csPaint(false);
+  }
+  fetch('/api/auth/me', { credentials: 'include' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (m) {
+    if (m && m.authenticated !== false && String(m.auth_provider || '').toLowerCase() === 'google' && m.cloudshell_compute === true) csEnable();
+  }, function () {});
   function active() {   // which tunnel is carrying the relay right now
     var l = (foot.querySelector('.lbl') || {}).textContent || '';
     if (!/connect/.test(l)) return null;
@@ -43,8 +107,12 @@
       rows.push(act === 'cloud' ? 'Reachable: <b>' + (r === null ? '…' : r ? yes : no) + '</b>' : 'Status: <b>not in use (the relay is only checked while connected through Cloudflare)</b>', 'Endpoint: <b>relay.vyomi.cloud</b>', 'VM / SSH bridge: <b>not available</b>');
     }
     det.innerHTML = rows.map(function (x) { return '<span>' + x + '</span>'; }).join('');
-    var show = act === cur;   // the worker log belongs to the connected tunnel only
-    pre.style.display = show ? '' : 'none'; idle.style.display = show ? 'none' : 'block';
+    var show = act === cur && cur !== 'cs';   // the worker log belongs to the connected tunnel only
+    pre.style.display = show ? '' : 'none'; idle.style.display = show || cur === 'cs' ? 'none' : 'block';
+    det.style.display = cur === 'cs' ? 'none' : '';
+    csPanel.style.display = cur === 'cs' ? 'block' : 'none';
+    pane.style.height = cur === 'cs' ? '340px' : '';      // the pairing steps need more room than the log view
+    if (cur === 'cs') csPaint(true);
     idle.innerHTML = act ? 'The relay is connected through the <b>' + (act === 'local' ? 'Local tunnel' : 'Cloudflare') + '</b> tab — its log is shown there. This tunnel is not carrying traffic.'
       : 'Not connected. Click <code>Start tunnel</code> — the relay prefers the local tunnel when it is running, and falls back to Cloudflare.';
   }
