@@ -1586,6 +1586,9 @@ def _nano_image_block(store, project, src):
     for a in _cs.nano_image_specs("gcp"):
         if a["runnable"] and prj == a["project"] and rest.split("/")[-1] in (a["family"], a["name"]):
             return
+    g = _cs.CLOUDSHELL_IMAGE["gcp"]
+    if prj == g["project"] and rest.split("/")[-1] in (g["family"], g["name"]):
+        return          # the Google Cloud Shell image (the portal gates who may start one)
     if prj == project and "projects/%s/global/images/%s" % (project, rest) in store.images:
         return          # a customer image made in this project (from a Nano disk)
     raise _E(404, "NOT_FOUND", "The resource 'projects/%s/global/images/%s' was not found. %s" % (prj, rest, _cs.image_rejection("gcp", rest.split("/")[-1])))

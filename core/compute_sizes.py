@@ -178,6 +178,8 @@ def nano_image_key(hint) -> str | None:
     h = str(hint or "").lower()
     if not h:
         return None
+    if cloudshell_image_named(h):
+        return CLOUDSHELL_KEY
     for e in NANO_CATALOG:
         names = {e["aws"]["name"].lower(), e["gcp"]["family"], e["gcp"]["name"], e["azure"]["offer"] + ":" + e["azure"]["sku"], e["azure"]["sku"] if e["azure"]["offer"] in h else "\0"}
         if any(n in h for n in names):
@@ -186,7 +188,7 @@ def nano_image_key(hint) -> str | None:
 
 
 def nano_image_runnable(key) -> bool:
-    return bool((NANO_BY_KEY.get(key) or {}).get("runnable"))
+    return key == CLOUDSHELL_KEY or bool((NANO_BY_KEY.get(key) or {}).get("runnable"))
 
 
 def nano_image_reason(key) -> str:
@@ -214,7 +216,8 @@ def azure_image_allowed(ref: dict | None) -> bool:
         a = e["azure"]
         if e["runnable"] and all(str(ref.get(k) or "").lower() == a[k] for k in ("publisher", "offer", "sku")):
             return True
-    return False
+    a = CLOUDSHELL_IMAGE["azure"]
+    return all(str(ref.get(k) or "").lower() == a[k] for k in ("publisher", "offer", "sku"))   # the Google Cloud Shell image (the portal gates who may use it)
 
 
 def lists_all(sub: str | None = None) -> bool:
@@ -264,8 +267,19 @@ CLOUDSHELL = {"label": "Google Cloud Shell (Docker)", "engine": "docker", "max_m
               "defaults": {"aws": "t3.micro", "gcp": "e2-micro", "azure": "Standard_B1s"},
               "code": "portal pairing relay + packaging/tunnel/pack/cloudshell.sh (planned), docker run --memory/--cpus as core/compute/backend.py"}
 CLOUDSHELL_IMAGE = {"key": "cloudshell", "runnable": True, "default": False, "requires": "google", "kind": "remote", "os": "Debian GNU/Linux (Google Cloud Shell)",
-                    "arch": "x86_64", "bits": 64, "tools": ("Python 3", "pip", "apt/dpkg", "git", "docker", "gcloud"),
-                    "summary": "Container in your own Google Cloud Shell, 64-bit x86_64: Python 3, pip, apt, git. Lost when Cloud Shell recycles; no network lockdown."}
+                    "os_id": "debian", "arch": "x86_64", "bits": 64, "tools": ("bash", "apt/dpkg"),
+                    "summary": "Debian 12 container (64-bit x86_64) in your own Google Cloud Shell: bash and apt; install Python or git with apt. Lost when Cloud Shell recycles; no network lockdown.",
+                    "aws": {"name": "Google Cloud Shell (x86_64) - Vyomi Nano", "quick": "Google Cloud Shell"},
+                    "gcp": {"project": "vyomi-nano-cloud", "family": "cloudshell-debian-x86-64", "name": "cloudshell-debian-x86-64-nano"},
+                    "azure": {"publisher": "vyomi", "offer": "cloudshell-nano", "sku": "x86-64"}}
+CLOUDSHELL_KEY = "cloudshell"
+
+
+def cloudshell_image_named(text) -> bool:
+    """True when an AMI name / GCP family or image / Azure publisher:offer:sku text names the Google Cloud Shell image."""
+    h = str(text or "").lower()
+    c = CLOUDSHELL_IMAGE
+    return bool(h) and (c["aws"]["name"].lower() in h or c["gcp"]["family"] in h or c["gcp"]["name"] in h or c["azure"]["offer"] in h)
 
 
 def cloudshell_size_table(cloud: str) -> list[dict]:

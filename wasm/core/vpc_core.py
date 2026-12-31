@@ -2571,6 +2571,22 @@ def _seed_amis(m: dict) -> None:
         }
 
 
+def _cloudshell_ami(m: dict, image_id: str):
+    """The Google Cloud Shell AMI (core/compute_sizes.py CLOUDSHELL_IMAGE): created on first use, hidden from DescribeImages (no id filter), Nano only."""
+    from core import compute_sizes as _cs
+    c = _cs.CLOUDSHELL_IMAGE
+    spec = {"name": c["aws"]["name"], "arch": c["arch"]}
+    if not _nano_images() or image_id != _ami_id_for(spec):
+        return None
+    m["images"][image_id] = {
+        "id": image_id, "name": c["aws"]["name"], "description": c["summary"], "owner_id": "amazon", "public": True, "state": "available",
+        "architecture": c["arch"], "platform": "", "root_device_type": "ebs", "root_device_name": "/dev/xvda", "virtualization_type": "hvm",
+        "creation_date": _now(), "source": "quickstart", "tags": {}, "launch_permissions": [], "nano_key": _cs.CLOUDSHELL_KEY, "hidden": True,
+        "block_devices": [{"device_name": "/dev/xvda", "snapshot_id": "snap-" + uuid.uuid4().hex[:12], "size": 8, "volume_type": "gp3", "delete_on_termination": True}],
+    }
+    return m["images"][image_id]
+
+
 def _default_ami_id(m: dict) -> str:
     _seed_amis(m)
     if _nano_images():          # Nano: Alpine is the default image (core/compute_sizes.py NANO_DEFAULT_KEY)
@@ -2583,9 +2599,11 @@ def _image_runs(image: dict) -> bool:
     if not _nano_images():
         return True
     from core import compute_sizes as _cs
+    k = image.get("nano_key")
+    if k == _cs.CLOUDSHELL_KEY:
+        return True                                          # runs in the user's Cloud Shell (remote), not in this tab; the portal gates who may start one
     if str(image.get("architecture")) != "i386":
         return False
-    k = image.get("nano_key")
     return _cs.nano_image_runnable(k) if k else True        # a customer AMI copied/created from a Nano VM has no catalog key
 
 
@@ -2784,6 +2802,8 @@ def _launch_one(m: dict, params: dict, tag_specs: dict, idx: int) -> dict:
     _check_instance_type_runs(str(params.get("InstanceType") or "t3.micro"))
     image_id = str(params.get("ImageId") or _default_ami_id(m))
     image = m["images"].get(image_id)
+    if image is None:
+        image = _cloudshell_ami(m, image_id)
     if image is None:
         raise VpcError("InvalidAMIID.NotFound", f"The image id '[{image_id}]' does not exist.")
     if not _image_runs(image):
@@ -3266,6 +3286,8 @@ def _describe_images(store, params):
     ids = [v for k, v in params.items() if k.startswith("ImageId.")]
     owners = [v for k, v in params.items() if k.startswith("Owner.")]
     rows = list(m["images"].values())
+    if not ids:
+        rows = [i for i in rows if not i.get("hidden")]        # the Google Cloud Shell AMI is offered only by the launch form of a Google sign-in user
     if ids:
         _require_ids(ids, rows, "InvalidAMIID.NotFound", "image")
         rows = [i for i in rows if i["id"] in ids]

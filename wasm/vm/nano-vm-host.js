@@ -71,7 +71,7 @@
     if (h) return h;
     // extendedLifetime (Chrome 13x+): the VM worker outlives the page while you navigate
     // between consoles; elsewhere it restarts from its last checkpoint (vm-worker.js).
-    const w = new SharedWorker(VM_BASE + "vm-worker.js", { name: "vm-" + id, extendedLifetime: true });
+    const w = isRemote(id) ? { port: csPort(id) } : new SharedWorker(VM_BASE + "vm-worker.js", { name: "vm-" + id, extendedLifetime: true });
     h = { port: w.port, status: null, waits: new Map() };
     w.port.onmessage = (e) => {
       const m = e.data || {};
@@ -166,7 +166,7 @@
     const reg = readReg(), it = reg[id];
     if (!it || !annotateFn) return;
     if (it.cloud === "gcp") maybeProbe(id, st);
-    const ann = { launch_status: st.state === "running" ? "ready" : st.state, nano_vm: { engine: "v86", state: st.state, host_port: st.host_port || null, image: st.image } };
+    const ann = { launch_status: st.state === "running" ? "ready" : st.state, nano_vm: { engine: isRemote(id) ? "docker (Google Cloud Shell)" : "v86", state: st.state, host_port: st.host_port || null, image: st.image } };
     if (st.state === "running" && st.host_port) ann.ssh_command = sshCommand(it, st.host_port);
     const sig = JSON.stringify(ann);
     if (lastAnn.get(id) === sig) return;
@@ -196,6 +196,7 @@
       const reg = readReg(), seen = new Set();
       for (const it of items) {
         seen.add(it.id); missing.delete(it.id);
+        if (it.image === "cloudshell") remoteIds.add(it.id);
         const prev = reg[it.id] || {};
         reg[it.id] = { ...prev, ...it };
         if (it.desired === "terminate") { await call(it.id, { type: "terminate" }, 60000); delete reg[it.id]; handles.delete(it.id); continue; }
@@ -241,6 +242,154 @@
     }
   }
 
+  // ── Google Cloud Shell compute (image "cloudshell") ─────────────────────────────────────────────────────────────
+  // For a user who signed in with Google, an instance launched with the Google Cloud Shell image is a Docker container in the user's OWN
+  // Cloud Shell, not a v86 VM. csPort() stands in for the VM SharedWorker port and speaks the same messages (launch / status / start / stop /
+  // terminate / exec / serial-in -> vm-status / serial-out), so the terminal, power badges and Connect panel work unchanged. It talks to the
+  // portal (app/cloudshell_compute.py): create a session, the user pastes the pairing command in Cloud Shell, the agent there dials out, we
+  // start a container and long-poll its terminal. Portal calls are same-origin absolute /api paths (outside the Nano service-worker scope).
+  const CS_KEY = "nano_cs_session";
+  const remoteIds = new Set();
+  const isRemote = (id) => remoteIds.has(id) || ((readReg()[id] || {}).image === "cloudshell");
+  const csLoad = () => { try { return JSON.parse(localStorage.getItem(CS_KEY) || "null"); } catch (_) { return null; } };
+  const csSave = (s) => { try { if (s) localStorage.setItem(CS_KEY, JSON.stringify(s)); else localStorage.removeItem(CS_KEY); } catch (_) {} };
+  const csUi = { waiting: false };      // true while the user still has to paste the pairing command (Connect panel shows it)
+  const csSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function csJson(method, path, body, secret, timeoutMs) {
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), timeoutMs || 30000);
+    try {
+      const r = await fetch(path, { method, credentials: "include", signal: ac.signal, cache: "no-store",
+        headers: { ...(body ? { "content-type": "application/json" } : {}), ...(secret ? { "x-tab-secret": secret } : {}) }, body: body ? JSON.stringify(body) : undefined });
+      let j = null; try { j = await r.json(); } catch (_) {}
+      return { ok: r.ok, status: r.status, json: j };
+    } catch (e) { return { ok: false, status: 0, json: { detail: String(e && e.message || e) } }; } finally { clearTimeout(t); }
+  }
+  const csErr = (r) => { const d = r.json && r.json.detail; return typeof d === "string" ? d : r.status ? "HTTP " + r.status : "the portal is not reachable"; };
+  /** The live Cloud Shell session of this browser ({sid, tab_secret, code, pairing_command, shell_url, ...state}); create one when `create`. */
+  async function csSession(create) {
+    let s = csLoad();
+    if (s) {
+      const r = await csJson("GET", `/api/compute/cloudshell/sessions/${s.sid}`, null, s.tab_secret);
+      if (r.ok && (r.json.state === "created" || r.json.state === "paired")) return { ...s, ...r.json };
+      if (r.status !== 0) csSave(null);                 // gone / ended / expired (a network error keeps it for the next try)
+      else throw new Error(csErr(r));
+    }
+    if (!create) return null;
+    const r = await csJson("POST", "/api/compute/cloudshell/sessions", {});
+    if (!r.ok) throw new Error(csErr(r));
+    s = { sid: r.json.sid, tab_secret: r.json.tab_secret, code: r.json.code, pairing_command: r.json.pairing_command, shell_url: r.json.shell_url, expires_at: r.json.expires_at };
+    csSave(s);
+    return { ...s, state: "created", paired: false, instances: {} };
+  }
+  const csInstId = (it) => { let s = String(it.ref || it.id || "").replace(/[^A-Za-z0-9._-]/g, "-").replace(/^[^A-Za-z0-9]+/, ""); return (s || "vm").slice(0, 64); };
+  const csBytes = (b64s) => Uint8Array.from(atob(b64s), (c) => c.charCodeAt(0));
+  const csB64 = (str) => { const u = new TextEncoder().encode(str); let s = ""; for (let i = 0; i < u.length; i += 0x2000) s += String.fromCharCode(...u.subarray(i, i + 0x2000)); return btoa(s); };
+
+  function csPort(id) {
+    const port = { onmessage: null, start() {}, postMessage(m) { handle(m || {}); } };
+    const st = { state: "pending", detail: "", it: null, running: false, stopped: false, gen: 0 };
+    const dec = new TextDecoder();
+    const listeners = new Set();
+    const emit = (m) => { try { port.onmessage && port.onmessage({ data: m }); } catch (_) {} };
+    const status = () => ({ id, state: st.state, detail: st.detail, image: "cloudshell", image_key: "cloudshell", host_port: null });
+    const setState = (s, d) => { st.state = s; if (d !== undefined) st.detail = d; emit({ type: "vm-status", ...status() }); };
+    const reply = (m, extra) => emit({ rid: m.rid, ok: true, ...status(), ...(extra || {}) });
+    const fail = (m, error) => emit({ rid: m.rid, ok: false, error, ...status() });
+    const sess = () => csLoad();
+    const iid = () => csInstId(st.it || { ref: id });
+    async function pump(gen) {
+      let cursor = 0;
+      while (st.gen === gen && st.state === "running") {
+        const s = sess(); if (!s) return;
+        const r = await csJson("GET", `/api/compute/cloudshell/sessions/${s.sid}/instances/${iid()}/stdout?cursor=${cursor}&wait=20`, null, s.tab_secret, 35000);
+        if (st.gen !== gen) return;
+        if (!r.ok) {
+          if (r.status === 404 || r.status === 403) { setState("error", "The Cloud Shell session ended."); return; }
+          await csSleep(2000); continue;
+        }
+        cursor = r.json.cursor;
+        if (r.json.data) { const text = dec.decode(csBytes(r.json.data), { stream: true }); if (text) { emit({ type: "serial-out", id, data: text }); for (const f of listeners) { try { f(text); } catch (_) {} } } }
+        if (r.json.session !== "paired" && r.json.session !== "created") { setState("stopped", "The Cloud Shell session ended. Launch again to pair a new one."); return; }
+        if (r.json.state === "stopped" || r.json.state === "removed") { setState("stopped", ""); return; }
+        if (r.json.state === "failed") { setState("error", "The container could not start in Cloud Shell. See the terminal for the reason."); return; }
+      }
+    }
+    async function run() {
+      if (st.running) return;
+      st.running = true; const gen = ++st.gen;
+      try {
+        setState("booting", "Opening your Google Cloud Shell session");
+        let s = await csSession(true);
+        while (st.gen === gen && !s.paired) {
+          csUi.waiting = true;
+          setState("booting", "Waiting for you to open Google Cloud Shell and paste the pairing command (shown in the Connect tab)");
+          await csSleep(2000);
+          s = (await csSession(false)) || (await csSession(true));
+        }
+        csUi.waiting = false;
+        if (st.gen !== gen) return;
+        const mem = Math.min(1024, Math.max(128, Number(st.it && st.it.mem_mb) || 512));
+        const cur = (s.instances || {})[iid()];
+        let r;
+        if (cur && cur.want !== "removed" && cur.state !== "removed" && cur.state !== "failed") r = cur.want === "stopped" ? await csJson("POST", `/api/compute/cloudshell/sessions/${s.sid}/instances/${iid()}/start`, null, s.tab_secret) : { ok: true };
+        else r = await csJson("POST", `/api/compute/cloudshell/sessions/${s.sid}/instances`, { iid: iid(), mem_mb: mem, image: "debian" }, s.tab_secret);
+        if (!r.ok) { setState("error", csErr(r)); return; }
+        setState("booting", "Cloud Shell linked. Starting the container (the first start pulls the Debian image, up to a minute)");
+        for (let n = 0; n < 240 && st.gen === gen; n++) {
+          const g = await csJson("GET", `/api/compute/cloudshell/sessions/${s.sid}`, null, s.tab_secret);
+          const i = g.ok && (g.json.instances || {})[iid()];
+          if (i && i.state === "running") { setState("running", ""); pump(gen); return; }
+          if (i && i.state === "failed") { setState("error", "The container could not start in Cloud Shell (is Docker available there?)."); return; }
+          if (g.ok && g.json.state !== "paired") { setState("error", "The Cloud Shell session ended before the container started."); return; }
+          await csSleep(1000);
+        }
+        if (st.gen === gen) setState("error", "The container did not start in time.");
+      } catch (e) { setState("error", String(e && e.message || e)); } finally { csUi.waiting = false; st.running = false; }
+    }
+    async function act(path, body) { const s = sess(); if (!s) return { ok: false, json: { detail: "no Cloud Shell session" } }; return csJson("POST", `/api/compute/cloudshell/sessions/${s.sid}/instances/${iid()}/${path}`, body, s.tab_secret); }
+    async function exec(m) {
+      // Runs `command` in the container's shell and reads its output between two markers. The markers are printed from two halves, so the
+      // terminal's echo of the typed line never matches them; only the real output does.
+      const mk = "VYX" + Math.random().toString(36).slice(2, 10), a = mk.slice(0, 5), b = mk.slice(5);
+      const re = new RegExp(mk + "\\r?\\n([\\s\\S]*?)" + mk + ":(\\d+)");
+      let buf = "", hit = null;
+      const done = new Promise((resolve) => {
+        const f = (text) => { buf += text; hit = re.exec(buf); if (hit) { listeners.delete(f); resolve(true); } };
+        listeners.add(f);
+        setTimeout(() => { listeners.delete(f); resolve(false); }, Math.min(Number(m.timeout_ms) || 12000, 120000));
+      });
+      // one line only (a multi-line paste is mangled by the terminal's line editor); the command runs in a subshell so `exit` cannot end the terminal
+      await act("stdin", { data: csB64(`printf '%s%s\\n' ${a} ${b}; (eval "$(echo ${csB64(String(m.command))} | base64 -d)") 2>&1; printf '%s%s:%s\\n' ${a} ${b} $?\n`) });
+      if (!(await done)) return fail(m, "timed out");
+      return reply(m, { stdout: hit[1].replace(/\r/g, ""), exit_code: Number(hit[2]) });
+    }
+    async function handle(m) {
+      switch (m.type) {
+        case "launch": st.it = { id, ref: (readReg()[id] || {}).ref || id, mem_mb: m.mem_mb }; reply(m); run(); return;
+        case "status": reply(m); return;
+        case "start": { st.gen++; st.running = false; const r = await act("start"); if (!r.ok && r.status !== 404) { setState("error", csErr(r)); return fail(m, csErr(r)); } run(); reply(m); return; }
+        case "stop": { st.gen++; const r = await act("stop"); setState("stopped", r.ok ? "" : csErr(r)); reply(m); return; }
+        case "terminate": { st.gen++; await act("remove"); setState("terminated", ""); remoteIds.delete(id); reply(m); return; }
+        case "exec": if (st.state !== "running") return fail(m, "instance is not running"); return exec(m);
+        case "serial-in": { const s = String(m.data || ""); for (let i = 0; i < s.length; i += 4000) await act("stdin", { data: csB64(s.slice(i, i + 4000)) }); return; }
+        default: return;      // "bye" and anything else: nothing to do
+      }
+    }
+    return port;
+  }
+  /** The pairing box the Connect panel shows while Cloud Shell is not linked yet. */
+  function csPairBox() {
+    const s = csLoad();
+    if (!s || !s.pairing_command) return null;
+    return h("div", { style: S.box + ";" + S.warn, "data-nano-cloudshell-pair": "1" },
+      h("div", { style: S.title }, "Link your Google Cloud Shell"),
+      h("div", { style: S.sub }, "1. Open Cloud Shell (it opens in a new tab)."),
+      h("div", {}, h("a", { href: s.shell_url || "https://shell.cloud.google.com/?show=terminal", target: "_blank", rel: "noopener", style: S.btn + ";text-decoration:none;display:inline-block" }, "Open Google Cloud Shell")),
+      h("div", { style: S.sub }, "2. Paste this command there and press Enter. It runs a small agent that connects out to Vyomi; nothing connects into your Cloud Shell. The code works once and expires in 15 minutes."),
+      cmdRow(s.pairing_command),
+      h("div", { style: S.sub }, "Instances run as Docker containers in your Cloud Shell (about 2 GB of instances in total, for example 4 x 512 MB or 2 x 1 GB). They are lost when Cloud Shell recycles. There is no network lockdown on Cloud Shell."));
+  }
+
   // ── Connect / exec / key endpoints (SW tuples [cloud, "_vm", op, {ref, body}]) ──
   const http = (status, body, headers) => ({ __http: { status, body, headers: headers || {} } });
   async function tunnelHealth() {
@@ -276,6 +425,16 @@
       const r = await call(it.id, { type: "exec", command: pyHooks.guestCommand(kind, JSON.stringify(body)), user: "root", timeout_ms: 120000 }, 125000);
       if (!r.ok) return http(r.error === "timeout" || /timed out/.test(r.error || "") ? 504 : 409, { detail: r.error || "guest command failed" });
       return JSON.parse(pyHooks.guestParse(kind, r.stdout || ""));
+    }
+    if (op === "ConnectInfo" && isRemote(it.id)) {
+      if (!st || st.state !== "running") {
+        return http(409, { detail: { error: st && st.state === "error" ? "VmFailed" : "InstanceNotReady",
+          hint: st && st.detail ? st.detail : `The Cloud Shell instance is ${st ? st.state : "starting"}; retry in a few seconds.` } });
+      }
+      return { ok: true, instance_id: ref, provisioned: false, console_only: true, backend: "nano-cloudshell", auth_mode: "none", ssh: null, alternatives: [], lxc: null,
+        runtime: { engine: "docker", os: imgOf(it).summary, arch: "x86_64", mem_mb: it.mem_mb, image: "cloudshell", image_key: "cloudshell", where: "your Google Cloud Shell" },
+        note: `This instance is a Docker container (Debian 12, x86_64, limited to ${it.mem_mb} MB) running in your own Google Cloud Shell. Use the browser terminal below. ` +
+              "There is no SSH command: Cloud Shell cannot be reached from outside. The container is lost when Cloud Shell recycles (about 20 minutes idle) or when you end the session." };
     }
     if (op === "ConnectInfo") {
       if (!st || st.state !== "running") {
@@ -381,6 +540,33 @@
           return;
         }
         // not on the mesh (InstanceNotFound / ContainerNotAllowed / no shell support): fall through to the in-browser VM
+      }
+      if (isRemote(vmId(cloud, ref))) {
+        wrap.append(h("div", { style: S.box },
+          h("div", { style: S.title }, "Google Cloud Shell container"),
+          h("div", { style: S.sub }, { aws: "Instance ID", gcp: "Instance", azure: "Virtual machine" }[cloud] + ": " + ref),
+          h("div", { style: S.sub }, "This instance is a Docker container in your own Google Cloud Shell (Debian 12, x86_64), not a VM in this browser tab. " +
+            "It is reached through Vyomi: an agent you started in Cloud Shell connects out, so nothing connects into your Cloud Shell."),
+          h("div", { style: S.sub, "data-nano-image-summary": "1" }, "Image: " + imgOf(readReg()[vmId(cloud, ref)] || { image: "cloudshell" }).summary)));
+        let r2, j2 = null;
+        try { r2 = await fetch(apiBase() + P.ci); j2 = await r2.json(); } catch (e) { r2 = { status: 0 }; }
+        if (!wrap.isConnected) return;
+        if (!r2.status || r2.status !== 200 || !j2 || !j2.ok) {
+          const d2 = (j2 && j2.detail) || {};
+          const pair = csUi.waiting ? csPairBox() : null;
+          if (pair) wrap.append(pair);
+          else wrap.append(h("div", { style: S.box + ";" + S.warn },
+            h("div", { style: S.title }, d2.error === "VmFailed" ? "Cloud Shell instance failed" : "Cloud Shell instance not ready"),
+            h("div", { style: S.sub }, d2.hint || "Starting.")));
+          wrap.append(h("button", { style: S.btn, onclick: paint }, "Refresh"));
+          setTimeout(() => { if (wrap.isConnected) paint(); }, 3000);
+          return;
+        }
+        wrap.append(h("div", { style: S.box + ";" + S.ok, "data-nano-console-only": "1" }, h("div", { style: S.title }, "Browser terminal only"), h("div", { style: S.sub }, j2.note || "")));
+        wrap.append(shellBox(cloud, ref));
+        wrap.append(h("div", { style: S.sub }, "Limits: Docker container in your Cloud Shell (about 2 GB of instances in total); lost when Cloud Shell recycles; no network lockdown; " +
+          "Cloud Shell has its own idle timeout and weekly quota."));
+        return;
       }
       wrap.append(h("div", { style: S.box },
         h("div", { style: S.title }, "In-browser VM"),
