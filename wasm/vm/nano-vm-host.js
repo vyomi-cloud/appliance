@@ -325,6 +325,7 @@
         setState("booting", "Opening your Google Cloud Shell session");
         let s = await csSession(true);
         while (st.gen === gen && !s.paired) {
+          if (!csIsFresh(id)) { csUi.waiting = false; csTerminateAll([id]); return; }      // never linked within the pairing window (15 min): terminate it
           csUi.waiting = true; csUi.linked = false;
           setState("booting", "Waiting for you to open Google Cloud Shell and paste the pairing command (shown in the dialog)");
           await csSleep(2000);
