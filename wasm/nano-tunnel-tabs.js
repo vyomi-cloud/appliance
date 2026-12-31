@@ -62,7 +62,7 @@
   var autoTried = false;
   function noAuto(v) { if (v) autoTried = true; }      // Cancel stops auto-connect for this page only; a refresh tries again
   function gcAuto() {
-    var api = csApi(), g = gc.status; if (autoTried || !api || !g || !g.installed || !g.account || gc.busy || gc.jobs.connect) return;
+    var api = csApi(), g = gc.status; if (autoTried || !api || !g || !g.installed || !g.account || gc.busy || (gc.jobs.connect && gc.jobs.connect.state === 'running')) return;      // an old finished job from the tunnel must not block it
     if (gc.me && g.account.toLowerCase() !== gc.me.toLowerCase()) return;           // a different account: let the user decide
     var st = api.state(); if (st.status === 'linked') return;
     autoTried = true; gcConnect(api).then(function () { csPaint(true); });
