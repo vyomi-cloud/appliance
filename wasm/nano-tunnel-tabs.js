@@ -78,7 +78,8 @@
   }
   function gcConnect(api) {
     gc.manual = false; delete gc.jobs.connect;
-    return api.connect().then(function (st) {
+    // An unpaired session may be stale (the portal forgot it, e.g. after a restart): always start from a fresh code.
+    return (api.state().status === 'pairing' ? api.newCode() : api.connect()).then(function (st) {
       var m = /^curl -fsSL (\S+)\/compute\/cloudshell\.py \| python3 - (\S+)$/.exec(st.command || '');
       if (!m) { gc.jobs.connect = { kind: 'connect', state: 'failed', log: ['Unexpected pairing command; paste it manually.'] }; return; }
       return gcDo('connect', '/cloudshell/gcloud/connect', { portal: m[1], code: m[2] });
