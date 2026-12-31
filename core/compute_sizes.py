@@ -255,6 +255,44 @@ def nano_vm_mem_mb(name: str) -> int | None:
     return None
 
 
+# ── Google Cloud Shell compute (Nano, Google sign-in users only; NOT a substrate, an extra backend beside the v86 images) ──────────
+# Each instance is a Docker container inside the user's own Cloud Shell (about 4 GB RAM shared with its own services), so only the smallest
+# profile of each cloud is offered: the burstable sizes up to 1 GB (AWS t2/t3/t3a nano+micro, GCP f1-micro/e2-micro, Azure B1ls/B1s).
+# Sizes and the per-Cloud-Shell instance count are ESTIMATES until measured (docs/architecture/v4.0/branches/cloudshell-compute.md).
+CLOUDSHELL = {"label": "Google Cloud Shell (Docker)", "engine": "docker", "max_mem_mb": 1024, "max_instances": 2, "total_mem_mb": 2560,
+              "cpus_per_instance": 0.5, "requires": "google",
+              "defaults": {"aws": "t3.micro", "gcp": "e2-micro", "azure": "Standard_B1s"},
+              "code": "portal pairing relay + packaging/tunnel/pack/cloudshell.sh (planned), docker run --memory/--cpus as core/compute/backend.py"}
+CLOUDSHELL_IMAGE = {"key": "cloudshell", "runnable": True, "default": False, "requires": "google", "kind": "remote", "os": "Debian GNU/Linux (Google Cloud Shell)",
+                    "arch": "x86_64", "bits": 64, "tools": ("Python 3", "pip", "apt/dpkg", "git", "docker", "gcloud"),
+                    "summary": "Container in your own Google Cloud Shell, 64-bit x86_64: Python 3, pip, apt, git. Lost when Cloud Shell recycles; no network lockdown."}
+
+
+def cloudshell_size_table(cloud: str) -> list[dict]:
+    """The smallest profile of a cloud (burstable, RAM up to CLOUDSHELL max_mem_mb) as {name, vcpu, mem_mb, run_vcpu, run_mem_mb, default}."""
+    d = CLOUDSHELL["defaults"][cloud]
+    out = []
+    for name, sh in _CATALOG[cloud].items():
+        if sh["family"] == "burstable" and sh["ram_mb"] <= CLOUDSHELL["max_mem_mb"]:
+            out.append({"name": name, "vcpu": sh["vcpu"], "mem_mb": sh["ram_mb"], "run_vcpu": CLOUDSHELL["cpus_per_instance"],
+                        "run_mem_mb": sh["ram_mb"], "default": name == d})
+    return sorted(out, key=lambda r: (r["mem_mb"], r["vcpu"], r["name"]))
+
+
+def cloudshell_allowed(user_provider: str | None) -> bool:
+    """The Cloud Shell image is offered only to a user who signed in with Google."""
+    return str(user_provider or "").lower() == CLOUDSHELL["requires"]
+
+
+def cloudshell_capacity(running_mem_mb: list[int], want_mem_mb: int) -> str:
+    """"" when one more instance of want_mem_mb fits this Cloud Shell, else the reason it does not."""
+    if len(running_mem_mb) >= CLOUDSHELL["max_instances"]:
+        return f"A Cloud Shell holds {CLOUDSHELL['max_instances']} instances; stop one first."
+    if sum(running_mem_mb) + want_mem_mb > CLOUDSHELL["total_mem_mb"]:
+        return f"Not enough memory left in this Cloud Shell ({CLOUDSHELL['total_mem_mb']} MB for instances)."
+    return ""
+
+
 def mesh_vcpus(name: str, cloud: str) -> float | None:
     """vCPUs the Docker container for this size is started with (real vCPU, capped at the host cores)."""
     sh = _CATALOG.get(cloud, {}).get(str(name or "").rsplit("/", 1)[-1])
