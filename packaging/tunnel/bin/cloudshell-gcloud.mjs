@@ -2,6 +2,7 @@
 //   1. is gcloud installed?   (status)            -> offer the official install for this platform (install)
 //   2. is it signed in?       (status)            -> `gcloud auth login <account>` in the user's browser (login)
 //   3. run the agent in Cloud Shell                -> `gcloud cloud-shell ssh --command=<fixed command>` (connect)
+// A gcloud configured for the local simulator may have auth/disable_credentials=true (Cloud Shell then answers CREDENTIALS_MISSING), so every call forces it off via env.
 // Vyomi never sees a Google token: the grant is the user's own gcloud login. Only these three fixed actions exist; nothing the page sends is ever
 // run as a shell command (the only inputs are a pairing code, validated to [A-Za-z0-9]{6,16}, and a portal address that must be on the allow-list).
 import { spawn, execFile } from "node:child_process";
@@ -27,7 +28,7 @@ const candidates = () => IS_WIN
 
 function run(bin, args, { timeout = 15000 } = {}) {
   return new Promise((resolve) => {
-    execFile(bin, args, { timeout, windowsHide: true, env: { ...process.env, CLOUDSDK_CORE_DISABLE_PROMPTS: "1" } }, (err, stdout, stderr) => resolve({ ok: !err, stdout: String(stdout || ""), stderr: String(stderr || ""), code: err && err.code }));
+    execFile(bin, args, { timeout, windowsHide: true, env: { ...process.env, CLOUDSDK_CORE_DISABLE_PROMPTS: "1", CLOUDSDK_AUTH_DISABLE_CREDENTIALS: "false" } }, (err, stdout, stderr) => resolve({ ok: !err, stdout: String(stdout || ""), stderr: String(stderr || ""), code: err && err.code }));
   });
 }
 async function which(cmd) {
@@ -60,7 +61,7 @@ function start(kind, bin, args, opts = {}) {
   const push = (buf) => { for (const l of String(buf).split(/\r?\n/)) if (l.trim()) { job.log.push(l.slice(0, 300)); if (job.log.length > LOG_LINES) job.log.shift(); } };
   let child;
   try {
-    child = spawn(bin, args, { stdio: ["ignore", "pipe", "pipe"], windowsHide: true, shell: false, env: { ...process.env, CLOUDSDK_CORE_DISABLE_PROMPTS: "1", ...(opts.env || {}) } });
+    child = spawn(bin, args, { stdio: ["ignore", "pipe", "pipe"], windowsHide: true, shell: false, env: { ...process.env, CLOUDSDK_CORE_DISABLE_PROMPTS: "1", CLOUDSDK_AUTH_DISABLE_CREDENTIALS: "false", ...(opts.env || {}) } });
   } catch (e) { job.state = "failed"; push(String(e.message)); return job; }
   job.child = child;
   child.stdout.on("data", push); child.stderr.on("data", push);
