@@ -519,7 +519,7 @@
         cloudshell_command: cname ? `ssh ${cname}.cs.vyomi` : "",
         runtime: { engine: "docker", os: imgOf(it).summary, arch: "x86_64", mem_mb: it.mem_mb, image: "cloudshell", image_key: "cloudshell", where: "your Google Cloud Shell" },
         note: `This instance is a Docker container (Debian 12, x86_64, limited to ${it.mem_mb} MB) running in your own Google Cloud Shell. Use the browser terminal below. ` +
-              "There is no SSH command: Cloud Shell cannot be reached from outside. The container is lost when Cloud Shell recycles (about 20 minutes idle) or when you end the session." };
+              "The container is lost when Cloud Shell recycles (about 20 minutes idle) or when you end the session." };
     }
     if (op === "ConnectInfo") {
       if (!st || st.state !== "running") {
@@ -647,7 +647,11 @@
           setTimeout(() => { if (wrap.isConnected) paint(); }, 3000);
           return;
         }
-        wrap.append(h("div", { style: S.box + ";" + S.ok, "data-nano-console-only": "1" }, h("div", { style: S.title }, "Browser terminal only"), h("div", { style: S.sub }, j2.note || "")));
+        if (j2.cloudshell_command) wrap.append(h("div", { style: S.box + ";" + S.ok, "data-nano-cloudshell-connect": "1" },
+          h("div", { style: S.title }, "SSH from your terminal"),
+          h("div", { style: S.sub }, "Plain ssh into this container in your Google Cloud Shell, through vyomi-tunnel and your local gcloud (signed in to the same Google account; the Cloud Shell tab shows its status). First time only: run vyomi-tunnel config to add the ssh host rule."),
+          cmdRow(j2.cloudshell_command)));
+        wrap.append(h("div", { style: S.box + ";" + S.ok, "data-nano-console-only": "1" }, h("div", { style: S.title }, j2.cloudshell_command ? "Or use the browser terminal" : "Browser terminal only"), h("div", { style: S.sub }, j2.note || "")));
         wrap.append(shellBox(cloud, ref));
         wrap.append(h("div", { style: S.sub }, "Limits: Docker container in your Cloud Shell (about 2 GB of instances in total); lost when Cloud Shell recycles; no network lockdown; " +
           "Cloud Shell has its own idle timeout and weekly quota."));
