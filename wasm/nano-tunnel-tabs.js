@@ -158,7 +158,7 @@
   }
   function csEnable() {
     if (csBtn) return;
-    csBtn = document.createElement('button'); csBtn.dataset.k = 'cs'; csBtn.innerHTML = '<i></i>Google Cloud Shell <small>not connected</small>';
+    csBtn = document.createElement('button'); csBtn.dataset.k = 'cs'; csBtn.innerHTML = '<i></i>Cloud Shell <small>not connected</small>';
     tabs.appendChild(csBtn);
     csChip = document.createElement('button'); csChip.id = 'nano-cs-chip'; csChip.innerHTML = '<i></i><span></span>'; csChip.onclick = csOpenTab;
     var sp = foot.querySelector('.sp'); foot.insertBefore(csChip, sp || foot.lastChild);
