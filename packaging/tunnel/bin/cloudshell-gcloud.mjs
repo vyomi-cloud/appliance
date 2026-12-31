@@ -66,7 +66,8 @@ function start(kind, bin, args, opts = {}) {
   job.child = child;
   child.stdout.on("data", push); child.stderr.on("data", push);
   child.on("error", (e) => { job.state = "failed"; push(String(e.message)); });
-  child.on("close", (code) => { job.code = code; if (job.state === "running") job.state = code === 0 && !(job.kind === "connect" && job.log.some((l) => /not accepted|could not (link|reach)/i.test(l))) ? "done" : "failed";   // the agent reports a refused code with exit 0 job.child = null; });
+  // (the connect agent reports a refused code with exit 0, hence the log check)
+  child.on("close", (code) => { job.code = code; if (job.state === "running") job.state = code === 0 && !(job.kind === "connect" && job.log.some((l) => /not accepted|could not (link|reach)/i.test(l))) ? "done" : "failed"; job.child = null; });
   if (opts.timeoutMs) setTimeout(() => { if (job.child) { push("timed out"); try { job.child.kill("SIGTERM"); } catch { /* */ } } }, opts.timeoutMs).unref();
   return job;
 }
