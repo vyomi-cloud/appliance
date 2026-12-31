@@ -244,7 +244,12 @@ const server = http.createServer((req, res) => {
         if (req.method === "GET" && act === "job") { const j = csGcloud.getJob(url.searchParams.get("id")); return j ? send(200, { ok: true, job: csGcloud.jobView(j) }) : send(404, { ok: false, error: "no_such_job" }); }
         if (req.method === "POST" && act === "install") return send(200, await csGcloud.install());
         if (req.method === "POST" && act === "login") return send(200, await csGcloud.login(b.account));
-        if (req.method === "POST" && act === "connect") { const r = await csGcloud.connect({ portal: b.portal, code: b.code }); return send(r.ok ? 200 : 400, r); }
+        if (req.method === "POST" && act === "connect") {
+          const r = await csGcloud.connect({ portal: b.portal, code: b.code });
+          // Refresh ~/.vyomi/ssh_config (our own file) so `ssh <container>.cs.vyomi` works. Run from this install's own entry point unless it is the standard one.
+          if (r.ok) import("./mesh-cli.mjs").then((m) => m.configureSsh({ yes: false, csCmd: /[\\/]\.vyomi[\\/]app[\\/]/.test(process.argv[1]) ? "vyomi-tunnel" : `${JSON.stringify(process.execPath)} ${JSON.stringify(process.argv[1])}` })).catch(() => {});
+          return send(r.ok ? 200 : 400, r);
+        }
         return send(404, { ok: false, error: "unknown_route" });
       } catch (e) { send(500, { ok: false, error: String(e.message).slice(0, 160) }); }
     });

@@ -41,4 +41,8 @@ const c = await cg.connect({ portal: "https://vyomi.cloud/some/path?x=1", code: 
 assert.equal(j.state, "done");
 const args = readFileSync(join(dir, "args"), "utf8").trim().split("\n");
 assert.deepEqual(args, ["cloud-shell", "ssh", "--authorize-session", "--quiet", "--command=curl -fsSL https://vyomi.cloud/compute/cloudshell.py | python3 - ABCDEFGHJK"]); ok("connect runs exactly the fixed command (origin only, no path or query)");
+assert.equal(cg.csContainer("vcs-bdmedw-vm-cloudlearn.cs.vyomi"), "vcs-bdmedw-vm-cloudlearn");
+for (const bad of ["vcs-bdmedw-x;id.cs.vyomi", "x.cs.vyomi", "vcs-bdmedw-$(id).cs.vyomi", "vcs-bdmedw-a b.cs.vyomi", "vcs-bdmedw-a.vyomi", "../vcs-bdmedw-a.cs.vyomi"]) assert.equal(cg.csContainer(bad), "", bad);
+ok("ssh host names: only a real container name is accepted");
+const sc = cg.setupCommand("vcs-bdmedw-a", "ssh-ed25519 AAAAC3Nza"); assert.ok(sc.endsWith("exec /usr/sbin/sshd -i -e")); assert.ok(sc.includes("chown root:root /run/sshd")); ok("remote setup ends in sshd -i with a root-owned /run/sshd");
 console.log(`\n${n} passed`);

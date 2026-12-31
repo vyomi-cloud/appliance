@@ -5,8 +5,8 @@
 // A gcloud configured for the local simulator may have auth/disable_credentials=true (Cloud Shell then answers CREDENTIALS_MISSING), so every call forces it off via env.
 // Vyomi never sees a Google token: the grant is the user's own gcloud login. Only these three fixed actions exist; nothing the page sends is ever
 // run as a shell command (the only inputs are a pairing code, validated to [A-Za-z0-9]{6,16}, and a portal address that must be on the allow-list).
-import { spawn, execFile } from "node:child_process";
-import { existsSync } from "node:fs";
+import { spawn, execFile, execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { homedir, platform } from "node:os";
 import { join } from "node:path";
 
@@ -110,4 +110,48 @@ export async function connect({ portal, code }) {
   // The fixed command: fetch the agent from the allow-listed portal and start it (it forks to the background and returns).
   const command = `curl -fsSL ${base}/compute/cloudshell.py | python3 - ${code}`;
   return { ok: true, job: jobView(start("connect", bin, ["cloud-shell", "ssh", "--authorize-session", "--quiet", `--command=${command}`], { timeoutMs: 6 * 60 * 1000 })) };
+}
+
+// ── Plain `ssh <container>.cs.vyomi` into a Cloud Shell instance (same shape as the Mesh `ssh <vm>.vyomi`) ─────────────────────────────
+// ~/.vyomi/ssh_config sends it to `vyomi-tunnel connect <container>.cs.vyomi` (ProxyCommand), which runs, through the user's own gcloud,
+// `docker exec -i <container> sshd -i` in their Cloud Shell and pipes ssh over it. The public half of our own key is added to the container
+// each time; the container name is validated, so nothing from the ssh host name reaches a shell unchecked.
+export const CS_SUFFIX = ".cs.vyomi";
+export const CS_KEY = join(process.env.VYOMI_HOME || join(homedir(), ".vyomi"), "cloudshell-key");
+const CS_HOST_RE = /^(vcs-[a-z0-9]{6}-[A-Za-z0-9][A-Za-z0-9._-]{0,60})\.cs\.vyomi$/;
+export const csContainer = (host) => { const m = CS_HOST_RE.exec(String(host || "")); return m ? m[1] : ""; };
+export function ensureKey() {
+  if (!existsSync(CS_KEY)) {
+    mkdirSync(join(CS_KEY, ".."), { recursive: true, mode: 0o700 });
+    execFileSync("ssh-keygen", ["-q", "-t", "ed25519", "-N", "", "-C", "vyomi-cloudshell", "-f", CS_KEY], { stdio: "ignore" });
+  }
+  const pub = readFileSync(CS_KEY + ".pub", "utf8").trim().split(/\s+/).slice(0, 2).join(" ");
+  if (!/^ssh-ed25519 [A-Za-z0-9+/=]+$/.test(pub)) throw new Error("bad cloudshell key");
+  return pub;
+}
+export function setupCommand(container, pub) {
+  const q = (x) => `'${x}'`;
+  return [
+    `command -v sshd >/dev/null || (apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openssh-server) >/dev/null 2>&1`,
+    `id ubuntu >/dev/null 2>&1 || useradd -m -s /bin/bash ubuntu >/dev/null 2>&1`,
+    `install -d -m700 -o ubuntu -g ubuntu /home/ubuntu/.ssh`,
+    `grep -qF ${q(pub)} /home/ubuntu/.ssh/authorized_keys 2>/dev/null || echo ${q(pub)} >> /home/ubuntu/.ssh/authorized_keys`,
+    `chown ubuntu:ubuntu /home/ubuntu/.ssh/authorized_keys; chmod 600 /home/ubuntu/.ssh/authorized_keys`,
+    `mkdir -p /run/sshd; chown root:root /run/sshd; chmod 755 /run/sshd; ssh-keygen -A >/dev/null 2>&1`,
+    `exec /usr/sbin/sshd -i -e`,
+  ].join("; ");
+}
+/** ProxyCommand body: bridges this process's stdin/stdout to sshd inside the container; resolves with gcloud's exit code. */
+export async function bridge(host) {
+  const container = csContainer(host);
+  if (!container) { console.error("vyomi-tunnel: not a Cloud Shell instance name (expected vcs-xxxxxx-<id>.cs.vyomi)"); return 2; }
+  const bin = await findGcloud();
+  if (!bin) { console.error("vyomi-tunnel: gcloud is not installed; open the Cloud Shell tab in Nano to install it."); return 1; }
+  const inner = `docker exec -u root -i ${container} sh -c ${JSON.stringify(setupCommand(container, ensureKey()))}`;
+  return new Promise((resolve) => {
+    const c = spawn(bin, ["cloud-shell", "ssh", "--authorize-session", "--quiet", "--ssh-flag=-T", `--command=${inner}`],
+      { stdio: "inherit", windowsHide: true, env: { ...process.env, CLOUDSDK_CORE_DISABLE_PROMPTS: "1", CLOUDSDK_AUTH_DISABLE_CREDENTIALS: "false" } });
+    c.on("error", (e) => { console.error("vyomi-tunnel: " + e.message); resolve(1); });
+    c.on("close", (code) => resolve(code == null ? 1 : code));
+  });
 }

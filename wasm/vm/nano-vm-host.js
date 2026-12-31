@@ -515,8 +515,8 @@
       }
       const cs = csLoad(), cname = cs && cs.sid ? "vcs-" + String(cs.sid).slice(0, 6).toLowerCase().replace(/[_-]/g, "x") + "-" + csInstId(it) : "";
       return { ok: true, instance_id: ref, provisioned: false, console_only: true, backend: "nano-cloudshell",
-        // Same container the browser terminal uses; needs the local gcloud signed in to the Google account that owns the Cloud Shell.
-        cloudshell_command: cname ? `gcloud cloud-shell ssh --authorize-session --command="docker exec -it ${cname} bash"` : "", auth_mode: "none", ssh: null, alternatives: [], lxc: null,
+        // Plain ssh, like a Mesh VM: ~/.vyomi/ssh_config sends *.cs.vyomi through `vyomi-tunnel connect`, which reaches this container via the local gcloud.
+        cloudshell_command: cname ? `ssh ${cname}.cs.vyomi` : "",
         runtime: { engine: "docker", os: imgOf(it).summary, arch: "x86_64", mem_mb: it.mem_mb, image: "cloudshell", image_key: "cloudshell", where: "your Google Cloud Shell" },
         note: `This instance is a Docker container (Debian 12, x86_64, limited to ${it.mem_mb} MB) running in your own Google Cloud Shell. Use the browser terminal below. ` +
               "There is no SSH command: Cloud Shell cannot be reached from outside. The container is lost when Cloud Shell recycles (about 20 minutes idle) or when you end the session." };
@@ -679,8 +679,8 @@
         if (err !== "TunnelRequired") return;
       } else if (j.console_only && j.cloudshell_command) {
         wrap.append(h("div", { style: S.box + ";" + S.ok, "data-nano-cloudshell-connect": "1" },
-          h("div", { style: S.title }, "Connect from your terminal"),
-          h("div", { style: S.sub }, "Runs a shell inside this container, in your own Google Cloud Shell. Needs the gcloud command-line tool signed in to the same Google account (the Cloud Shell tab shows its status)."),
+          h("div", { style: S.title }, "SSH from your terminal"),
+          h("div", { style: S.sub }, "Plain ssh into this container in your Google Cloud Shell, through vyomi-tunnel and your local gcloud (signed in to the same Google account; the Cloud Shell tab shows its status). First time only: run vyomi-tunnel config to add the ssh host rule."),
           cmdRow(j.cloudshell_command),
           h("div", { style: S.sub }, j.note || "")));
       } else if (j.console_only) {

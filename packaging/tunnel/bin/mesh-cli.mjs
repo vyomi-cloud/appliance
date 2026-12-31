@@ -148,7 +148,7 @@ export function resetKnownHostsOnNewCodespace(codespace, { home = HOME } = {}) {
 }
 
 /** `config`: write ~/.vyomi/ssh_config and add ONE Include line to ~/.ssh/config (asks first unless yes). */
-export async function configureSsh({ yes = false, cmd = "vyomi-tunnel", sshDir = path.join(os.homedir(), ".ssh"), ask } = {}) {
+export async function configureSsh({ yes = false, cmd = "vyomi-tunnel", csCmd = cmd, sshDir = path.join(os.homedir(), ".ssh"), ask } = {}) {
   fs.mkdirSync(HOME, { recursive: true, mode: 0o700 });
   const block = [
     "# Written by `vyomi-tunnel config`. Remove with `vyomi-tunnel config --remove`.",
@@ -159,6 +159,18 @@ export async function configureSsh({ yes = false, cmd = "vyomi-tunnel", sshDir =
     "  User vscode",
     `  IdentityFile ${path.join(os.homedir(), ".ssh", "codespaces.auto")}`,
     "  IdentitiesOnly yes",
+    "",
+    // Google Cloud Shell instances: own key, sshd runs inside the container (cloudshell-gcloud.mjs). Its host key changes with every container.
+    "Host *.cs.vyomi",
+    "  User ubuntu",
+    `  IdentityFile ${path.join(HOME, "cloudshell-key")}`,
+    "  IdentitiesOnly yes",
+    `  ProxyCommand ${csCmd} connect %h`,
+    "  ServerAliveInterval 30",
+    "  ServerAliveCountMax 4",
+    "  StrictHostKeyChecking no",
+    "  UserKnownHostsFile /dev/null",
+    "  LogLevel ERROR",
     "",
     `Host *${SUFFIX}`,
     // Mesh VMs: the login user and the per-Mesh VM key (fetched by `connect`, see ensureInstanceKey), so plain `ssh <instance>.vyomi` works.
@@ -371,6 +383,7 @@ export async function main(argv) {
     if (topic && !t) { console.error(`vyomi-tunnel: no help for "${topic}".`); process.stdout.write(HELP); return 2; }
     process.stdout.write((t || HELP) + (t ? "\n" : "")); return cmd ? 0 : 2; }
   if (cmd === "--version" || cmd === "-v" || cmd === "version") { console.log(process.env.VYOMI_TUNNEL_VERSION || "vyomi-tunnel 1.4.1"); return 0; }
+  if (cmd === "connect" && rest[0] && String(rest[0]).endsWith(".cs.vyomi")) return (await import("./cloudshell-gcloud.mjs")).bridge(rest[0]);   // Cloud Shell instance: via the user's gcloud, no Mesh needed
   const WS = createRequire(import.meta.url)(process.env.WS_PKG || "ws");
   // Mesh over the user's own ssh session (`--codespace <name>` or VYOMI_MESH_CODESPACE): no relay, no token (mesh-ssh.mjs).
   const ci = rest.indexOf("--codespace");
