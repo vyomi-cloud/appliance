@@ -196,7 +196,7 @@
       const reg = readReg(), seen = new Set();
       for (const it of items) {
         seen.add(it.id); missing.delete(it.id);
-        if (it.image === "cloudshell") remoteIds.add(it.id);
+        if (it.image === "cloudshell") { remoteIds.add(it.id); if (!reg[it.id]) csMarkFresh(it.id); }     // first time this instance is seen = the user just launched it
         const prev = reg[it.id] || {};
         reg[it.id] = { ...prev, ...it };
         if (it.desired === "terminate") { await call(it.id, { type: "terminate" }, 60000); delete reg[it.id]; handles.delete(it.id); continue; }
@@ -394,11 +394,21 @@
     await csJson("DELETE", `/api/compute/cloudshell/sessions/${s.sid}`, null, s.tab_secret);
     csSave(null);
   }
+  // The dialog belongs to a launch the user just made, not to every Cloud Shell instance that exists: only an instance first seen in the last
+  // 15 minutes (the pairing code's lifetime) can open it. Reloading the page, or older instances waiting for a link, never pop it up.
+  const FRESH_KEY = "nano_cs_fresh", FRESH_MS = 15 * 60 * 1000;
+  function csMarkFresh(id) { try { const f = JSON.parse(localStorage.getItem(FRESH_KEY) || "{}"); f[id] = Date.now(); localStorage.setItem(FRESH_KEY, JSON.stringify(f)); } catch (_) {} }
+  function csFreshActive() {
+    try {
+      const f = JSON.parse(localStorage.getItem(FRESH_KEY) || "{}"), reg = readReg(), now = Date.now();
+      return Object.keys(f).some((id) => now - f[id] < FRESH_MS && reg[id] && reg[id].desired === "run");
+    } catch (_) { return false; }
+  }
   let csRoot = null, csMode = "";
   function csRender() {
     const have = remoteIds.size > 0 || ((() => { try { return Object.values(readReg()).some((r) => r && r.image === "cloudshell"); } catch (_) { return false; } })());
     const s = csLoad();
-    const mode = !have || !s ? "" : csUi.waiting ? "pair" : csUi.linked ? "dock" : "";
+    const mode = !have || !s ? "" : csUi.waiting ? (csFreshActive() ? "pair" : "") : csUi.linked ? "dock" : "";
     if (mode === "dock" && csWin.w && !csWin.w.closed && autoclose()) { try { csWin.w.close(); } catch (_) {} }
     if (mode === csMode && mode !== "pair") return;
     if (mode === csMode && csRoot && csRoot.dataset.code === s.code) return;       // modal already up for this code
