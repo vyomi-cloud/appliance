@@ -58,12 +58,11 @@
     });
   }
   // Connect by itself on load when everything is ready (gcloud installed, signed in as the Vyomi account), like the Cloudflare link.
-  // Off after the user presses Cancel/Disconnect (this browser session), and tried once per page load: a failure shows its reason instead of looping.
+  // Stops for this page after the user presses Cancel, and is tried once per page load (a refresh tries again): a failure shows its reason instead of looping.
   var autoTried = false;
-  function noAuto(v) { try { if (v) sessionStorage.setItem('nano_cs_noauto', '1'); else sessionStorage.removeItem('nano_cs_noauto'); } catch (_) { /* */ } }
+  function noAuto(v) { if (v) autoTried = true; }      // Cancel stops auto-connect for this page only; a refresh tries again
   function gcAuto() {
     var api = csApi(), g = gc.status; if (autoTried || !api || !g || !g.installed || !g.account || gc.busy || gc.jobs.connect) return;
-    try { if (sessionStorage.getItem('nano_cs_noauto')) return; } catch (_) { /* */ }
     if (gc.me && g.account.toLowerCase() !== gc.me.toLowerCase()) return;           // a different account: let the user decide
     var st = api.state(); if (st.status === 'linked') return;
     autoTried = true; gcConnect(api).then(function () { csPaint(true); });
