@@ -16,11 +16,18 @@ def test_google_only():
     assert not cs.cloudshell_allowed("github") and not cs.cloudshell_allowed(None)
 
 
-def test_capacity_two_instances():
+def test_capacity_is_a_memory_budget():
     assert cs.cloudshell_capacity([], 1024) == ""
-    assert cs.cloudshell_capacity([1024], 1024) == ""
-    assert "holds 2" in cs.cloudshell_capacity([1024, 1024], 512)
+    assert cs.cloudshell_capacity([1024], 1024) == ""                 # 2 x 1 GB fits
+    assert "memory" in cs.cloudshell_capacity([1024, 1024], 512)       # a third does not
+    assert cs.cloudshell_capacity([512] * 3, 512) == ""               # 4 x 512 MB fits
+    assert "memory" in cs.cloudshell_capacity([512] * 4, 512)          # a fifth does not
+    assert cs.cloudshell_capacity([1024, 512, 512], 0) == ""           # a mix
     assert "memory" in cs.cloudshell_capacity([1024], 2048)
+
+
+def test_count_backstop():
+    assert "at most 6" in cs.cloudshell_capacity([1] * 6, 1)
 
 
 def test_not_in_nano_catalog():
