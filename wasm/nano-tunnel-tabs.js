@@ -34,6 +34,10 @@
     '#nano-cs .cmdbox{position:relative;margin:6px 0 10px}' +
     '#nano-cs pre{margin:0;padding:10px 78px 10px 12px;background:#0a0c24;border:1px solid #2a2f55;border-radius:6px;color:#cdd8e6;font:12px ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all}' +
     '#nano-cs .cmdbox button.cp{position:absolute;top:50%;right:8px;transform:translateY(-50%);margin:0;padding:3px 10px;font-size:12px}' +
+    '#nano-cs .info{position:relative;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-left:4px;border:1px solid #6b7280;border-radius:50%;color:#9ca3af;font:italic 600 10px Georgia,serif;cursor:help;vertical-align:middle;outline:none}' +
+    '#nano-cs .info:hover,#nano-cs .info:focus{color:#fff;border-color:#7cc4ff}' +
+    '#nano-cs .info::after{content:attr(data-tip);display:none;position:absolute;left:-8px;bottom:calc(100% + 4px);width:820px;max-width:calc(100vw - 60px);padding:8px 10px;background:#12163a;border:1px solid #2a2f55;border-radius:6px;color:#cdd8e6;font:normal 12px/1.45 system-ui,-apple-system,sans-serif;z-index:5;white-space:normal}' +
+    '#nano-cs .info:hover::after,#nano-cs .info:focus::after{display:block}' +
     '#nano-cs .ok{color:#34d399}#nano-cs .warn{color:#fbbf24}' +
     '#nano-cs-chip{display:none;align-items:center;gap:6px;background:none!important;border:0!important;color:#cdd8e6!important;padding:0 4px!important}#nano-cs-chip i{width:8px;height:8px;border-radius:50%;background:#71717a}#nano-cs-chip.up i{background:#34d399;box-shadow:0 0 6px #34d39988}#nano-cs-chip.wait i{background:#fbbf24}';
   document.head.appendChild(cst);
@@ -62,8 +66,8 @@
       var cmdBox = el('div', { class: 'cmdbox' }, [cmd, cp]);
       csPanel.append(el('div', {}, [el('b', {}, ['1. Open Google Cloud Shell '])]),
         el('a', { class: 'btn', href: st.shellUrl || 'https://shell.cloud.google.com/?show=terminal', target: '_blank', rel: 'noopener' }, ['Open Google Cloud Shell ↗']),
-        el('div', {}, [el('b', {}, ['2. Paste this command there and press Enter'])]),
-        el('div', { class: 'sub' }, ['It starts a small agent that connects out to Vyomi (nothing connects into your Cloud Shell) and keeps running in the background, so you can close that terminal. The code works once and expires in 15 minutes.']),
+        el('div', {}, [el('b', {}, ['2. Paste this command there and press Enter ']),
+          el('span', { class: 'info', tabindex: '0', 'aria-label': 'About this command', 'data-tip': 'It starts a small agent that connects out to Vyomi (nothing connects into your Cloud Shell) and keeps running in the background, so you can close that terminal. The code works once and expires in 15 minutes.' }, ['i'])]),
         cmdBox,
         el('div', { class: 'sub warn' }, ['Waiting for Cloud Shell to link… this tab turns green by itself.']),
         btn('New code', function () { api.newCode().then(function () { csPaint(true); }); }), btn('Cancel', function () { api.end().then(function () { csPaint(true); }); }));
