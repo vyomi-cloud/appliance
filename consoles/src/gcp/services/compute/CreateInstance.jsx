@@ -14,7 +14,7 @@ import { ErrorAlert, NotSimulated, PageHeader } from "../../kit/common.jsx";
 import { hashHref } from "../../link.jsx";
 import { useProject } from "../../project.js";
 import * as api from "./api.js";
-import { sizesNote, sizeSubstrate, imageTypesLine, onNano, gcpOsList, IMAGES_NOTE, NANO_REASON, runnableRow, NANO_RUNNABLE, useCloudShellCompute, cloudShellSize, CLOUDSHELL_NOTE } from "../../../common/computeSizes.js";
+import { sizesNote, sizeSubstrate, imageTypesLine, onNano, gcpOsList, IMAGES_NOTE, NANO_REASON, runnableRow, NANO_RUNNABLE, useCloudShellCompute, imageOneLiner, cloudShellSize, CLOUDSHELL_NOTE } from "../../../common/computeSizes.js";
 import { getProject } from "../../project.js";
 import ScrollTable from "../../kit/ScrollTable.jsx";
 
@@ -219,7 +219,7 @@ export default function CreateInstance() {
             <FormControl sx={{ minWidth: 220 }}>
               <InputLabel id="os-l">Operating system</InputLabel>
               <Select labelId="os-l" label="Operating system" value={osIdx} onChange={(e) => setOsIdx(Number(e.target.value))}>
-                {osImages.map(([, , name], i) => <MenuItem key={i} value={i} disabled={osOff(i)} title={osOff(i) ? osl.reason(i) : undefined}>{name}{osOff(i) ? ` (${osl.reason(i)})` : ""}</MenuItem>)}
+                {osImages.map(([, , name], i) => <MenuItem key={i} value={i} disabled={osOff(i)} title={osOff(i) ? osl.reason(i) : undefined}>{name}{osOff(i) ? ` (${osl.reason(i)})` : (nano && imageOneLiner(osImages[i][3]) ? ` — ${imageOneLiner(osImages[i][3])}` : "")}</MenuItem>)}
               </Select>
             </FormControl>
             <TextField label="Version" value={(osImages[osIdx] || osImages[0])[3]} helperText={nano ? osl.summary(osImages[osIdx] || osImages[0]) : undefined} slotProps={{ input: { readOnly: true }, htmlInput: { "data-testid": "os-version" } }} sx={{ minWidth: 260 }} />

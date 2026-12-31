@@ -11,6 +11,6 @@
     "buildroot": {"key": "buildroot", "label": "Buildroot 2024.05 (i386, minimal)", "version": "buildroot2024.05-i386-v1", "dir": "image/buildroot", "kernel": "bzImage", "initrd": null,
                "cmdline": "console=ttyS0 tsc=reliable mitigations=off random.trust_cpu=on", "kind": "console", "provision": "none", "lazy": true, "min_mem_mb": 0, "os_id": "buildroot", "base_url": "",
                "summary": "Buildroot 2024.05, 32-bit x86, minimal: busybox shell only (no git, Python, pip or package manager)"},
-    "cloudshell": {"key": "cloudshell", "label": "Google Cloud Shell (Debian 12 container, x86_64)", "kind": "remote", "provision": "none", "lazy": true, "min_mem_mb": 0, "os_id": "debian", "summary": "Debian 12 container (64-bit x86_64) in your own Google Cloud Shell: bash and apt; install Python or git with apt. Lost when Cloud Shell recycles; no network lockdown.", "remote": "google-cloud-shell"}
+    "cloudshell": {"key": "cloudshell", "label": "Debian 12 (x86_64, Docker container)", "kind": "remote", "provision": "none", "lazy": true, "min_mem_mb": 0, "os_id": "debian", "summary": "Debian 12 container (64-bit x86_64): bash and apt; install Python or git with apt. Runs in your own Google Cloud Shell, lost when it recycles; no network lockdown.", "remote": "google-cloud-shell"}
   }
 }

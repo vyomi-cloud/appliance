@@ -26,15 +26,15 @@ export const onNano = (sizeRows) => { const s = sizeSubstrate(sizeRows); return 
 
 export const PHASE_B_REASON = "x86_64/riscv64 emulation: coming later (needs legal review, ~90-200 MB download)";
 export const NANO_CATALOG = [
-  { key: "alpine", runnable: true, arch: "i386", archLabel: "32-bit (x86)", summary: "Alpine Linux 3.21, 32-bit x86: Python 3, pip, apk, git",
+  { key: "alpine", runnable: true, arch: "i386", archLabel: "32-bit (x86)", summary: "Alpine Linux 3.21, 32-bit x86: Python 3, pip, apk, git", oneLiner: "Tiny and quick to boot; Python 3, pip and git included.",
     aws: { name: "Alpine Linux 3.21 (i386) - Vyomi Nano", quickStart: "Alpine Linux" },
     gcp: { os: ["vyomi-nano-cloud", "alpine-3-21-i386", "Alpine Linux", "Alpine Linux 3.21 (32-bit x86)"] },
     azure: { display: "Alpine Linux 3.21 (32-bit x86) - Vyomi Nano", arch: "x64", ref: { publisher: "vyomi", offer: "alpine-nano", sku: "3.21-i386", version: "latest" } } },
-  { key: "debian", runnable: true, arch: "i386", archLabel: "32-bit (x86)", summary: "Debian GNU/Linux 12 (bookworm), 32-bit x86: Python 3, pip, apt/dpkg, git",
+  { key: "debian", runnable: true, arch: "i386", archLabel: "32-bit (x86)", summary: "Debian GNU/Linux 12 (bookworm), 32-bit x86: Python 3, pip, apt/dpkg, git", oneLiner: "Familiar apt-based Linux; Python 3, pip and git included.",
     aws: { name: "Debian 12 (i386) - Vyomi Nano", quickStart: "Debian" },
     gcp: { os: ["vyomi-nano-cloud", "debian-12-i386", "Debian GNU/Linux (Vyomi Nano)", "Debian GNU/Linux 12 (bookworm, 32-bit x86)"] },
     azure: { display: "Debian GNU/Linux 12 (32-bit x86) - Vyomi Nano", arch: "x64", ref: { publisher: "vyomi", offer: "debian-nano", sku: "12-i386", version: "latest" } } },
-  { key: "buildroot", runnable: true, arch: "i386", archLabel: "32-bit (x86)", summary: "Buildroot 2024.05, 32-bit x86, minimal: busybox shell only (no git, Python, pip or package manager)",
+  { key: "buildroot", runnable: true, arch: "i386", archLabel: "32-bit (x86)", summary: "Buildroot 2024.05, 32-bit x86, minimal: busybox shell only (no git, Python, pip or package manager)", oneLiner: "Bare-bones busybox shell; no Python, git or package manager.",
     aws: { name: "Buildroot 2024.05 (i386, minimal) - Vyomi Nano", quickStart: "Buildroot" },
     gcp: { os: ["vyomi-nano-cloud", "buildroot-2024-i386", "Buildroot Linux (Vyomi Nano)", "Buildroot 2024.05 (32-bit x86, minimal: busybox only)"] },
     azure: { display: "Buildroot 2024.05 (32-bit x86, minimal) - Vyomi Nano", arch: "x64", ref: { publisher: "vyomi", offer: "buildroot-nano", sku: "2024-i386", version: "latest" } } },
@@ -44,6 +44,8 @@ export const NANO_CATALOG = [
     gcp: { os: ["vyomi-nano-cloud", "debian-12-x86-64-emulated", "Debian GNU/Linux x86_64 (emulated, Vyomi Nano)", "Debian GNU/Linux 12 (64-bit x86_64, emulated)"] },
     azure: { display: "Debian GNU/Linux 12 (64-bit x86_64, emulated) - Vyomi Nano", arch: "x64", ref: { publisher: "vyomi", offer: "debian-nano", sku: "12-x86_64-emulated", version: "latest" } } },
 ];
+/** One line per image for the pickers, by any of its cloud-specific names (AMI name, GCP os name, Azure display, Quick Start tile). */
+export const imageOneLiner = (text) => { const t = String(text || ""); const e = NANO_CATALOG.concat([CLOUDSHELL_ENTRY]).find((x) => x.runnable && [x.aws.name, x.aws.quickStart, x.azure.display, x.gcp.os[2], x.gcp.os[3]].some((n) => t && (t === n || t.startsWith(n)))); return e ? e.oneLiner || "" : ""; };
 export const NANO_RUNNABLE = NANO_CATALOG.filter((e) => e.runnable);
 export const NANO_DEFAULT = NANO_CATALOG[0];
 /** Back-compat: the default (Alpine) entry per cloud. */
@@ -83,13 +85,13 @@ export function gcpOsList(nano, base, cloudShell = false) {
  * so the option never shows before it can launch. Each instance is a Docker container in the user's own Cloud Shell (smallest sizes only). */
 export const CLOUDSHELL_ENTRY = {
   key: "cloudshell", runnable: true, remote: true, arch: "x86_64", archLabel: "64-bit (x86)",
-  summary: "Debian 12 container (64-bit x86_64) in your own Google Cloud Shell: bash and apt; install Python or git with apt. Lost when Cloud Shell recycles; no network lockdown.",
-  aws: { name: "Google Cloud Shell (x86_64) - Vyomi Nano", quickStart: "Google Cloud Shell" },
-  gcp: { os: ["vyomi-nano-cloud", "cloudshell-debian-x86-64", "Google Cloud Shell", "Google Cloud Shell (64-bit x86_64 container)"] },
-  azure: { display: "Google Cloud Shell (64-bit x86_64 container) - Vyomi Nano", arch: "x64", ref: { publisher: "vyomi", offer: "cloudshell-nano", sku: "x86-64", version: "latest" } },
+  summary: "Debian 12 container (64-bit x86_64): bash and apt; install Python or git with apt. Runs in your own Google Cloud Shell, lost when it recycles; no network lockdown.", oneLiner: "Full 64-bit Debian 12 in a Docker container on your Google Cloud Shell; install tools with apt.",
+  aws: { name: "Debian 12 (x86_64, Docker container) - Vyomi Nano", quickStart: "Debian 12 container (x86_64)" },
+  gcp: { os: ["vyomi-nano-cloud", "cloudshell-debian-x86-64", "Debian GNU/Linux 12 (Docker container)", "Debian GNU/Linux 12 (64-bit x86_64 Docker container)"] },
+  azure: { display: "Debian GNU/Linux 12 (64-bit x86_64 Docker container) - Vyomi Nano", arch: "x64", ref: { publisher: "vyomi", offer: "cloudshell-nano", sku: "x86-64", version: "latest" } },
 };
 /** The fixed AMI id of the Cloud Shell image (core/vpc_core.py makes it on first launch; tests/conformance/test_cloudshell_image_core.py pins the same id). */
-export const CLOUDSHELL_AMI_ID = "ami-28972712bac35ca5b";
+export const CLOUDSHELL_AMI_ID = "ami-c60b10093ce457f19";
 export const CLOUDSHELL_AMI_ROW = { imageId: CLOUDSHELL_AMI_ID, name: CLOUDSHELL_ENTRY.aws.name, architecture: "x86_64", description: CLOUDSHELL_ENTRY.summary, vyomiSubstrate: "nano", vyomiRunnable: true };
 /** Sizes Cloud Shell offers: the smallest profile (up to 1 GB), the same rule as cloudshell_size_table(). `rows` are size rows with a RAM getter. */
 export const CLOUDSHELL_MAX_MEM_MB = 1024;

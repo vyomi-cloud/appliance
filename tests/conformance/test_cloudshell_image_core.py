@@ -8,7 +8,7 @@ import pytest
 
 from core import compute_sizes as cs, gcp_compute_instances_core as gce, vpc_core as vpc
 
-AMI = "ami-28972712bac35ca5b"          # uuid5 of the AMI name + arch (vpc_core._ami_id_for); the consoles hard-code the same id
+AMI = "ami-c60b10093ce457f19"          # uuid5 of the AMI name + arch (vpc_core._ami_id_for); the consoles hard-code the same id
 
 
 @pytest.fixture(autouse=True)

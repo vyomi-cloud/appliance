@@ -19,7 +19,7 @@ import { useAsync } from "../../../common/useAsync.js";
 import { useNotify } from "../../../common/notify.jsx";
 import { nanoVmOn } from "../../../common/NanoVmPanel.jsx";
 import { follow, href, navigate } from "../../../common/router.js";
-import { sizesNote, sizeSubstrate, imageTypesLine, onNano, NANO_RUNNABLE, NANO_DEFAULT, IMAGES_NOTE, NANO_REASON, PHASE_B_REASON, rowReason, runnableRow, useCloudShellCompute, CLOUDSHELL_ENTRY, CLOUDSHELL_AMI_ROW, CLOUDSHELL_NOTE, cloudShellSize } from "../../../common/computeSizes.js";
+import { sizesNote, sizeSubstrate, imageTypesLine, onNano, NANO_RUNNABLE, NANO_DEFAULT, IMAGES_NOTE, NANO_REASON, PHASE_B_REASON, rowReason, runnableRow, useCloudShellCompute, imageOneLiner, CLOUDSHELL_ENTRY, CLOUDSHELL_AMI_ROW, CLOUDSHELL_NOTE, cloudShellSize } from "../../../common/computeSizes.js";
 import { WINDOWS_IMAGES_REASON, windowsDisabled } from "../../../common/windowsImages.js";
 import { ErrorAlert, NotSimulated } from "../../kit/common.jsx";
 import * as api from "./api.js";
@@ -159,7 +159,7 @@ export default function LaunchInstance({ query }) {
                 </FormField>
                 <FormField label="Quick Start" constraintText={imageTypesLine(nano ? "nano" : (sizeSubstrate(types) || sizeSubstrate(images, (i) => i.vyomiSubstrate)))}>
                   <RadioGroup value={quickChoice} onChange={({ detail }) => { setQuickStart(detail.value); setAmiId(""); }}
-                    items={(nano ? nanoTiles : []).concat(["Amazon Linux", "macOS", "Ubuntu", "Windows", "Red Hat", "SUSE Linux"].concat(nano ? [] : ["Debian"])).map((v) => ({ value: v, label: v, ...(windowsDisabled(v) ? { disabled: true, description: WINDOWS_IMAGES_REASON } : nano && !nanoTiles.includes(v) ? { disabled: true, description: NANO_REASON } : {}) }))} />
+                    items={(nano ? nanoTiles : []).concat(["Amazon Linux", "macOS", "Ubuntu", "Windows", "Red Hat", "SUSE Linux"].concat(nano ? [] : ["Debian"])).map((v) => ({ value: v, label: v, ...(windowsDisabled(v) ? { disabled: true, description: WINDOWS_IMAGES_REASON } : nano && !nanoTiles.includes(v) ? { disabled: true, description: NANO_REASON } : nano ? { description: imageOneLiner(v) } : {}) }))} />
                 </FormField>
                 {windowsDisabled(images.find((i) => i.imageId === effectiveAmiId)) && <Alert type="warning">{WINDOWS_IMAGES_REASON} Pick another Quick Start option to launch.</Alert>}
                 {onCloudShell && <Alert type="info" data-testid="cloudshell-note">{CLOUDSHELL_NOTE} After you launch it, the instance's Connect tab shows the command to paste into Google Cloud Shell.</Alert>}
@@ -167,7 +167,7 @@ export default function LaunchInstance({ query }) {
                 <FormField label="Amazon Machine Image (AMI)" description={nano ? (selImage?.description || "") : "Free tier eligible"} constraintText={imageTypesLine(nano ? "nano" : (sizeSubstrate(types) || sizeSubstrate(images, (i) => i.vyomiSubstrate)))}>
                   <Select selectedOption={effectiveAmiId ? opt(effectiveAmiId, images.find((i) => i.imageId === effectiveAmiId)?.name || effectiveAmiId) : null}
                     onChange={({ detail }) => setAmiId(detail.selectedOption.value)}
-                    options={searchedImages.map((i) => ({ ...opt(i.imageId, `${i.name} (${i.imageId})`), ...(windowsDisabled(i) ? { disabled: true, description: WINDOWS_IMAGES_REASON } : runnableRow(i) ? {} : { disabled: true, disabledReason: rowReason(i), description: rowReason(i) }) }))} loadingText="Loading AMIs" statusType={cat.loading ? "loading" : "finished"} ariaLabel="Amazon Machine Image (AMI)" />
+                    options={searchedImages.map((i) => ({ ...opt(i.imageId, `${i.name} (${i.imageId})`), ...(windowsDisabled(i) ? { disabled: true, description: WINDOWS_IMAGES_REASON } : runnableRow(i) ? (nano ? { description: imageOneLiner(i.name) } : {}) : { disabled: true, disabledReason: rowReason(i), description: rowReason(i) }) }))} loadingText="Loading AMIs" statusType={cat.loading ? "loading" : "finished"} ariaLabel="Amazon Machine Image (AMI)" />
                 </FormField>
                 <FormField label="Architecture">
                   <Select selectedOption={nano ? opt(archLabelOf(selImage?.architecture ? selImage : { architecture: "i386" })) : opt(arch, arch)} onChange={({ detail }) => setArch(detail.selectedOption.value)}

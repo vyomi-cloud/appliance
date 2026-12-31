@@ -268,10 +268,10 @@ CLOUDSHELL = {"label": "Google Cloud Shell (Docker)", "engine": "docker", "max_m
               "cpus_per_instance": 0.5, "requires": "google",
               "defaults": {"aws": "t3.micro", "gcp": "e2-micro", "azure": "Standard_B1s"},
               "code": "portal pairing relay + packaging/tunnel/pack/cloudshell.sh (planned), docker run --memory/--cpus as core/compute/backend.py"}
-CLOUDSHELL_IMAGE = {"key": "cloudshell", "runnable": True, "default": False, "requires": "google", "kind": "remote", "os": "Debian GNU/Linux (Google Cloud Shell)",
+CLOUDSHELL_IMAGE = {"key": "cloudshell", "runnable": True, "default": False, "requires": "google", "kind": "remote", "os": "Debian GNU/Linux 12 (Docker container)",
                     "os_id": "debian", "arch": "x86_64", "bits": 64, "tools": ("bash", "apt/dpkg"),
-                    "summary": "Debian 12 container (64-bit x86_64) in your own Google Cloud Shell: bash and apt; install Python or git with apt. Lost when Cloud Shell recycles; no network lockdown.",
-                    "aws": {"name": "Google Cloud Shell (x86_64) - Vyomi Nano", "quick": "Google Cloud Shell"},
+                    "summary": "Debian 12 container (64-bit x86_64): bash and apt; install Python or git with apt. Runs in your own Google Cloud Shell, lost when it recycles; no network lockdown.",
+                    "aws": {"name": "Debian 12 (x86_64, Docker container) - Vyomi Nano", "quick": "Debian 12 container (x86_64)"},
                     "gcp": {"project": "vyomi-nano-cloud", "family": "cloudshell-debian-x86-64", "name": "cloudshell-debian-x86-64-nano"},
                     "azure": {"publisher": "vyomi", "offer": "cloudshell-nano", "sku": "x86-64"}}
 CLOUDSHELL_KEY = "cloudshell"
