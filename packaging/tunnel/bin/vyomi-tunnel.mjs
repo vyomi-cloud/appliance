@@ -40,6 +40,7 @@ import { createLazySshHub } from "./mesh-lazy-hub.mjs";
 import { createLocalGw } from "./gw-egress-node.mjs";
 import { createPackLink, readSecretFile, checkRelayUrl } from "./sandbox-dial.mjs";
 import { createCredsSync, originAllowed, hostIsLoopback } from "./creds-sync.mjs";
+import * as csGcloud from "./cloudshell-gcloud.mjs";
 import { Readable } from "node:stream";
 import http from "node:http";
 import net from "node:net";
@@ -203,7 +204,7 @@ const server = http.createServer((req, res) => {
       tab: open > 0, tabs: open,
       ...(packLink ? { pack: packLink.state() } : {}),
       // vm-tcp: this tunnel bridges host TCP ports to in-browser VMs (ssh to Nano EC2/GCE/Azure VMs).
-      features: ["http", "vm-tcp", "vm-egress", "db-tcp", ...(gw.enabled ? ["gw-egress"] : []), "mesh-link", "mesh-shell", "creds-sync"],
+      features: ["http", "vm-tcp", "vm-egress", "db-tcp", ...(gw.enabled ? ["gw-egress"] : []), "mesh-link", "mesh-shell", "creds-sync", "cloudshell-gcloud"],
       credentials: (({ state, key_id, portal, checked_at, error }) => ({ state, key_id, portal, checked_at, error }))(credsSync.state()),
       mesh_sessions: hub.enabled() ? hub.linked().length : 0,
       mesh_streams: hub.streams(),
@@ -225,6 +226,27 @@ const server = http.createServer((req, res) => {
         else { let b = {}; try { b = JSON.parse(Buffer.concat(chunks).toString() || "{}"); } catch { /* */ } c = await credsSync.reset(b.code, "tunnel reset", origin); }
         const { state, key_id, portal, checked_at, error } = c; send(200, { ok: true, credentials: { state, key_id, portal, checked_at, error } });
       } catch (e) { send(e.status || 500, { ok: false, error: String(e.message).slice(0, 160) }); }
+    });
+    return;
+  }
+  // Google Cloud Shell through the user's own gcloud (cloudshell-gcloud.mjs): status / install / login / connect. Vyomi origins and a loopback Host only,
+  // like /reset: the relay is CORS "*", and these routes start processes on this machine. Only fixed actions exist; see the module header.
+  if (url.pathname.startsWith("/cloudshell/gcloud/")) {
+    const origin = req.headers.origin;
+    if (!originAllowed(origin) || !hostIsLoopback(req.headers.host)) { cors(res, 403, { "content-type": "application/json" }); return res.end(JSON.stringify({ ok: false, error: "forbidden_origin" })); }
+    const chunks = []; let size = 0; req.on("data", (c) => { size += c.length; if (size < 4096) chunks.push(c); });
+    req.on("end", async () => {
+      const send = (st, o) => { cors(res, st, { "content-type": "application/json", ...(origin ? { "access-control-allow-origin": origin, vary: "origin" } : {}) }); res.end(JSON.stringify(o)); };
+      let b = {}; try { b = JSON.parse(Buffer.concat(chunks).toString() || "{}"); } catch { /* */ }
+      const act = url.pathname.slice("/cloudshell/gcloud/".length);
+      try {
+        if (req.method === "GET" && act === "status") return send(200, { ok: true, ...(await csGcloud.status()) });
+        if (req.method === "GET" && act === "job") { const j = csGcloud.getJob(url.searchParams.get("id")); return j ? send(200, { ok: true, job: csGcloud.jobView(j) }) : send(404, { ok: false, error: "no_such_job" }); }
+        if (req.method === "POST" && act === "install") return send(200, await csGcloud.install());
+        if (req.method === "POST" && act === "login") return send(200, await csGcloud.login(b.account));
+        if (req.method === "POST" && act === "connect") { const r = await csGcloud.connect({ portal: b.portal, code: b.code }); return send(r.ok ? 200 : 400, r); }
+        return send(404, { ok: false, error: "unknown_route" });
+      } catch (e) { send(500, { ok: false, error: String(e.message).slice(0, 160) }); }
     });
     return;
   }

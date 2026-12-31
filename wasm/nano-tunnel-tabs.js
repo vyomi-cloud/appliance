@@ -41,11 +41,43 @@
     '#nano-cs .ok{color:#34d399}#nano-cs .warn{color:#fbbf24}' +
     '#nano-cs-chip{display:none;align-items:center;gap:6px;background:none!important;border:0!important;color:#cdd8e6!important;padding:0 4px!important}#nano-cs-chip i{width:8px;height:8px;border-radius:50%;background:#71717a}#nano-cs-chip.up i{background:#34d399;box-shadow:0 0 6px #34d39988}#nano-cs-chip.wait i{background:#fbbf24}';
   document.head.appendChild(cst);
+  // ── Connect through the user's own gcloud, via the local Vyomi tunnel (bin/cloudshell-gcloud.mjs): detect gcloud, install it, sign in, run the agent in
+  // Cloud Shell with `gcloud cloud-shell ssh`. No paste. Needs the tunnel (health feature "cloudshell-gcloud"); otherwise the paste route below is used.
+  var gc = { status: null, job: null, jobs: {}, manual: false, me: '', busy: '' };
+  var tunBase = function () { try { return (localStorage.getItem('nano_local_ext') || 'http://127.0.0.1:8090').replace(/\/$/, ''); } catch (_) { return 'http://127.0.0.1:8090'; } };
+  function tunOk() { return !!(health && (health.features || []).indexOf('cloudshell-gcloud') >= 0); }
+  function tunCall(method, path, body) {
+    return fetch(tunBase() + path, { method: method, cache: 'no-store', headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'tunnel_unreachable' }; });
+  }
+  function gcPoll() {
+    if (!tunOk()) { gc.status = null; return; }
+    tunCall('GET', '/cloudshell/gcloud/status').then(function (d) { if (d && d.ok) { gc.status = d; (d.jobs || []).forEach(function (j) { gc.jobs[j.kind] = j; }); } });
+    Object.keys(gc.jobs).forEach(function (k) {
+      var j = gc.jobs[k]; if (j && j.state === 'running') tunCall('GET', '/cloudshell/gcloud/job?id=' + encodeURIComponent(j.id)).then(function (d) { if (d && d.ok) gc.jobs[k] = d.job; });
+    });
+  }
+  function gcDo(kind, path, body) {
+    gc.busy = kind; csKey = '';
+    return tunCall('POST', path, body).then(function (d) {
+      gc.busy = '';
+      if (d && d.job) gc.jobs[kind] = d.job; else if (d && !d.ok) gc.jobs[kind] = { kind: kind, state: 'failed', log: [d.error === 'manual_install' ? 'Install gcloud from ' + d.url : String(d.error || 'failed')] };
+      csKey = ''; return d;
+    });
+  }
+  function gcConnect(api) {
+    gc.manual = false; delete gc.jobs.connect;
+    return api.connect().then(function (st) {
+      var m = /^curl -fsSL (\S+)\/compute\/cloudshell\.py \| python3 - (\S+)$/.exec(st.command || '');
+      if (!m) { gc.jobs.connect = { kind: 'connect', state: 'failed', log: ['Unexpected pairing command; paste it manually.'] }; return; }
+      return gcDo('connect', '/cloudshell/gcloud/connect', { portal: m[1], code: m[2] });
+    });
+  }
   function csApi() { return window.NanoVM && window.NanoVM.cloudshell; }
   function csState() { var a = csApi(); try { return a ? a.state() : { status: 'none', instances: 0 }; } catch (_) { return { status: 'none', instances: 0 }; } }
   function csPaint(force) {
     if (!csBtn) return;
-    var st = csState(), key = st.status + '|' + st.code + '|' + st.instances;
+    var st = csState(), key = st.status + '|' + st.code + '|' + st.instances + '|' + tunOk() + '|' + JSON.stringify([gc.status && [gc.status.installed, gc.status.account], gc.jobs, gc.manual, gc.busy]);
     var small = st.status === 'linked' ? 'linked · ' + st.instances + ' instance' + (st.instances === 1 ? '' : 's') : st.status === 'pairing' ? 'waiting for the paste' : 'not connected';
     csBtn.classList.toggle('on', cur === 'cs'); csBtn.classList.toggle('up', st.status === 'linked'); csBtn.querySelector('small').textContent = small;
     csChip.className = st.status === 'linked' ? 'up' : st.status === 'pairing' ? 'wait' : ''; csChip.style.display = 'inline-flex';
@@ -55,11 +87,44 @@
     var api = csApi(), el = function (t, a, k) { var e = document.createElement(t); for (var x in (a || {})) e.setAttribute(x, a[x]); (k || []).forEach(function (c) { e.append(c); }); return e; };
     var btn = function (label, fn, cls) { var b = el('button', cls ? { class: cls } : {}, [label]); b.onclick = fn; return b; };
     csPanel.textContent = '';
-    if (st.status === 'none') {
+    var cj = gc.jobs.connect, usingGc = tunOk() && !gc.manual;
+    if (st.status === 'none' && usingGc && gc.status) {
+      var g = gc.status, ij = gc.jobs.install, lj = gc.jobs.login, mine = gc.me;
+      var row = function (ok, title, body) { return el('div', { style: 'margin:6px 0' }, [el('span', { class: ok ? 'ok' : 'warn' }, [ok ? '✓ ' : '• ']), el('b', {}, [title]), ' ', body || '']); };
+      var logOf = function (j) { return j && j.log && j.log.length ? el('div', { class: 'sub', style: 'font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap' }, [j.log.slice(-3).join('\n')]) : ''; };
+      csPanel.append(el('div', {}, [el('b', {}, ['Connect your Google Cloud Shell']), ' with the gcloud on this computer (no paste).']));
+      if (!g.installed) {
+        var inst = btn(ij && ij.state === 'running' ? 'Installing…' : g.install.label, function () { gcDo('install', '/cloudshell/gcloud/install'); }, 'pri'); if (ij && ij.state === 'running') inst.disabled = true;
+        csPanel.append(row(false, '1. gcloud is not installed', ''), el('div', { class: 'sub' }, [g.install.command ? 'This will run: ' + g.install.command : 'Open ' + ((g.install || {}).url || 'https://cloud.google.com/sdk/docs/install') + ' and install it.']), inst, logOf(ij),
+          ij && ij.state === 'failed' ? el('div', { class: 'sub warn' }, ['The install did not finish. Install gcloud yourself, then reopen this tab, or paste manually below.']) : '');
+        csPanel.append(row(false, '2. Sign in to Google (gcloud)', el('span', { class: 'sub' }, ['after gcloud is installed'])), row(false, '3. Connect Google Cloud Shell', ''));
+      } else {
+        csPanel.append(row(true, '1. gcloud is installed', el('span', { class: 'sub' }, [g.path])));
+        if (!g.account) {
+          var li = btn(lj && lj.state === 'running' ? 'Waiting for the browser sign-in…' : 'Sign in with Google', function () { gcDo('login', '/cloudshell/gcloud/login', { account: mine || undefined }); }, 'pri'); if (lj && lj.state === 'running') li.disabled = true;
+          csPanel.append(row(false, '2. Sign in to Google (gcloud)', ''), el('div', { class: 'sub' }, ['Opens Google’s own sign-in in your browser' + (mine ? ' for ' + mine : '') + '. Vyomi never sees your password or token.']), li, logOf(lj));
+          csPanel.append(row(false, '3. Connect Google Cloud Shell', ''));
+        } else {
+          var diff = mine && g.account.toLowerCase() !== mine.toLowerCase();
+          csPanel.append(row(true, '2. Signed in as ' + g.account, diff ? el('span', { class: 'sub warn' }, [' — not your Vyomi account (' + mine + '); instances will use ' + g.account + '’s Cloud Shell.']) : ''));
+          if (diff) csPanel.append(btn('Sign in as ' + mine, function () { gcDo('login', '/cloudshell/gcloud/login', { account: mine }); }));
+          var cb = btn(gc.busy === 'connect' ? 'Starting…' : 'Connect Google Cloud Shell', function () { gcConnect(api).then(function () { csPaint(true); }); }, 'pri'); if (gc.busy === 'connect') cb.disabled = true;
+          csPanel.append(row(false, '3. Connect Google Cloud Shell', ''), cb);
+          if (cj && cj.state === 'failed') csPanel.append(el('div', { class: 'sub warn' }, ['Could not start it with gcloud: ' + ((cj.log || []).slice(-1)[0] || 'unknown error')]));
+        }
+      }
+      csPanel.append(el('div', { class: 'sub' }, [el('a', { href: '#', style: 'color:#7cc4ff', onclick: function (e) { e.preventDefault(); gc.manual = true; csKey = ''; csPaint(true); } }, ['Paste a command in Cloud Shell instead'])]));
+    } else if (st.status === 'pairing' && usingGc && cj && cj.state === 'running') {
+      csPanel.append(el('div', {}, [el('b', {}, ['Starting your Google Cloud Shell with gcloud… ']), el('span', { class: 'sub' }, ['the first start can take a minute'])]),
+        el('div', { class: 'sub', style: 'font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap' }, [(cj.log || []).slice(-4).join('\n')]),
+        btn('Cancel', function () { api.end().then(function () { delete gc.jobs.connect; csPaint(true); }); }),
+        el('a', { href: '#', style: 'color:#7cc4ff;font-size:12px', onclick: function (e) { e.preventDefault(); gc.manual = true; csKey = ''; csPaint(true); } }, ['Paste a command instead']));
+    } else if (st.status === 'none') {
       csPanel.append(el('div', {}, [el('b', {}, ['Connect your Google Cloud Shell']), ' (one time per Cloud Shell session)']),
         el('div', { class: 'sub' }, ['Launch compute in the Debian 12 (x86_64, Docker container) image, and it runs as a container in your own Google Cloud Shell. Connect it first here, then launch from the console.']),
         btn('Connect Google Cloud Shell', function () { api.connect().then(function () { csPaint(true); }); }, 'pri'));
     } else if (st.status === 'pairing') {
+      if (usingGc && cj && cj.state === 'failed') csPanel.append(el('div', { class: 'sub warn' }, ['gcloud could not start it: ' + ((cj.log || []).slice(-1)[0] || 'unknown error') + '. Paste the command below instead.']));
       var cmd = el('pre', { 'data-nano-cmd': '1' }, [st.command]);
       var cp = el('button', { class: 'cp', title: 'Copy the command', 'aria-label': 'Copy the command' }, ['Copy']);
       cp.onclick = function () { try { navigator.clipboard.writeText(st.command); cp.textContent = 'Copied ✓'; setTimeout(function () { cp.textContent = 'Copy'; }, 1500); } catch (_) { cp.textContent = 'Copy failed'; } };
@@ -78,7 +143,7 @@
     }
   }
   function csOpenTab() {
-    cur = 'cs'; if (!pane.classList.contains('open')) { var lb = document.getElementById('nano-foot-logs'); if (lb) lb.click(); }
+    cur = 'cs'; gcPoll(); if (!pane.classList.contains('open')) { var lb = document.getElementById('nano-foot-logs'); if (lb) lb.click(); }
     paint();
   }
   function csEnable() {
@@ -89,9 +154,10 @@
     var sp = foot.querySelector('.sp'); foot.insertBefore(csChip, sp || foot.lastChild);
     addEventListener('vyomi-cloudshell-need', csOpenTab);
     setInterval(function () { csPaint(false); }, 1500); csPaint(false);
+    setInterval(function () { if (cur === 'cs') gcPoll(); }, 2500);
   }
   fetch('/api/auth/me', { credentials: 'include' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (m) {
-    if (m && m.authenticated !== false && String(m.auth_provider || '').toLowerCase() === 'google' && m.cloudshell_compute === true) csEnable();
+    if (m && m.authenticated !== false && String(m.auth_provider || '').toLowerCase() === 'google' && m.cloudshell_compute === true) { gc.me = String(m.email || ''); csEnable(); }
   }, function () {});
   function active() {   // which tunnel is carrying the relay right now
     var l = (foot.querySelector('.lbl') || {}).textContent || '';
@@ -136,7 +202,7 @@
     if (active() === 'cloud') probe('cloud', 'https://relay.vyomi.cloud/health'); else { info.cloud = false; paint(); }
     fetch('http://127.0.0.1:8090/health', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { health = j; paint(); }, function () { health = null; });
   }
-  tabs.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { cur = b.dataset.k; paint(); } });
+  tabs.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { cur = b.dataset.k; if (cur === 'cs') gcPoll(); paint(); } });
   tick(); setInterval(tick, 8000); paint();
   var mo = new MutationObserver(paint); mo.observe(foot, { attributes: true, attributeFilter: ['class'] });
   var lb = foot.querySelector('.lbl'); if (lb) mo.observe(lb, { childList: true, characterData: true, subtree: true });
