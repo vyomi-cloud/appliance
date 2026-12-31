@@ -88,7 +88,7 @@
     var btn = function (label, fn, cls) { var b = el('button', cls ? { class: cls } : {}, [label]); b.onclick = fn; return b; };
     csPanel.textContent = '';
     var cj = gc.jobs.connect, usingGc = tunOk() && !gc.manual;
-    if (st.status === 'none' && usingGc && gc.status) {
+    if ((st.status === 'none' || (st.status === 'pairing' && !cj)) && usingGc && gc.status) {
       var g = gc.status, ij = gc.jobs.install, lj = gc.jobs.login, mine = gc.me;
       var row = function (ok, title, body) { return el('div', { style: 'margin:6px 0' }, [el('span', { class: ok ? 'ok' : 'warn' }, [ok ? '✓ ' : '• ']), el('b', {}, [title]), ' ', body || '']); };
       var logOf = function (j) { return j && j.log && j.log.length ? el('div', { class: 'sub', style: 'font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap' }, [j.log.slice(-3).join('\n')]) : ''; };
