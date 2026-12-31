@@ -196,6 +196,7 @@
       const reg = readReg(), seen = new Set();
       for (const it of items) {
         seen.add(it.id); missing.delete(it.id);
+        if (it.image === "cloudshell" && csGone.has(it.id)) { seen.add(it.id); continue; }       // already terminated by the session cleanup (its record may take a moment to go)
         if (it.image === "cloudshell") { remoteIds.add(it.id); if (!reg[it.id]) csMarkFresh(it.id); }     // first time this instance is seen = the user just launched it
         const prev = reg[it.id] || {};
         reg[it.id] = { ...prev, ...it };
@@ -249,7 +250,7 @@
   // portal (app/cloudshell_compute.py): create a session, the user pastes the pairing command in Cloud Shell, the agent there dials out, we
   // start a container and long-poll its terminal. Portal calls are same-origin absolute /api paths (outside the Nano service-worker scope).
   const CS_KEY = "nano_cs_session";
-  const remoteIds = new Set();
+  const remoteIds = new Set(), csGone = new Set();
   const isRemote = (id) => remoteIds.has(id) || ((readReg()[id] || {}).image === "cloudshell");
   const csLoad = () => { try { return JSON.parse(localStorage.getItem(CS_KEY) || "null"); } catch (_) { return null; } };
   const csSave = (s) => { try { if (s) localStorage.setItem(CS_KEY, JSON.stringify(s)); else localStorage.removeItem(CS_KEY); } catch (_) {} };
@@ -318,6 +319,9 @@
       if (st.running) return;
       st.running = true; const gen = ++st.gen;
       try {
+        // A Cloud Shell instance cannot outlive its Cloud Shell session: one that is not a launch from the last 15 minutes and has no live session
+        // (left over from an earlier session) is terminated instead of waiting forever as "pending".
+        if (!(await csSession(false)) && !csIsFresh(id)) { csTerminateAll([id]); return; }
         setState("booting", "Opening your Google Cloud Shell session");
         let s = await csSession(true);
         while (st.gen === gen && !s.paired) {
@@ -390,19 +394,19 @@
     if (!csWin.w) window.open(url || "https://shell.cloud.google.com/?show=terminal", "_blank", "noopener");     // popup blocked: a tab
   }
   /** The Cloud Shell session is over: its containers are gone, so every Cloud Shell instance record is terminated (not left 'pending'). */
-  async function csTerminateAll() {
+  async function csTerminateAll(only) {
     const reg = readReg();
     for (const id of Object.keys(reg)) {
       const it = reg[id];
-      if (!it || it.image !== "cloudshell" || it.desired === "terminate") continue;
+      if (!it || it.image !== "cloudshell" || it.desired === "terminate" || (only && !only.includes(id))) continue;
       try { if (terminateFn) terminateFn(it.cloud, it.ref); } catch (_) {}
-      remoteIds.delete(id); delete reg[id];
+      csGone.add(id); remoteIds.delete(id); delete reg[id];
       const hd = handles.get(id); if (hd) { try { hd.port && hd.port.postMessage({ type: "bye" }); } catch (_) {} handles.delete(id); }
     }
     writeReg(reg);
-    csUi.linked = false; csUi.waiting = false;
-    try { localStorage.removeItem(FRESH_KEY); } catch (_) {}
+    if (!only) { csUi.linked = false; csUi.waiting = false; try { localStorage.removeItem(FRESH_KEY); } catch (_) {} }
   }
+  const csIsFresh = (id) => { try { const t = (JSON.parse(localStorage.getItem(FRESH_KEY) || "{}"))[id]; return !!t && Date.now() - t < FRESH_MS; } catch (_) { return false; } };
   async function csEnd() {
     const s = csLoad(); if (!s) return;
     await csJson("DELETE", `/api/compute/cloudshell/sessions/${s.sid}`, null, s.tab_secret);
