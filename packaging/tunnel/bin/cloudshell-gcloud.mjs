@@ -107,5 +107,5 @@ export async function connect({ portal, code }) {
   const base = new URL(portal).origin;
   // The fixed command: fetch the agent from the allow-listed portal and start it (it forks to the background and returns).
   const command = `curl -fsSL ${base}/compute/cloudshell.py | python3 - ${code}`;
-  return { ok: true, job: jobView(start("connect", bin, ["cloud-shell", "ssh", "--quiet", `--command=${command}`], { timeoutMs: 6 * 60 * 1000 })) };
+  return { ok: true, job: jobView(start("connect", bin, ["cloud-shell", "ssh", "--authorize-session", "--quiet", `--command=${command}`], { timeoutMs: 6 * 60 * 1000 })) };
 }

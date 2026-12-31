@@ -40,5 +40,5 @@ assert.equal((await cg.connect({ portal: "https://vyomi.cloud", code: "x;y" })).
 const c = await cg.connect({ portal: "https://vyomi.cloud/some/path?x=1", code: "ABCDEFGHJK" }); const j = await wait(c.job.id);
 assert.equal(j.state, "done");
 const args = readFileSync(join(dir, "args"), "utf8").trim().split("\n");
-assert.deepEqual(args, ["cloud-shell", "ssh", "--quiet", "--command=curl -fsSL https://vyomi.cloud/compute/cloudshell.py | python3 - ABCDEFGHJK"]); ok("connect runs exactly the fixed command (origin only, no path or query)");
+assert.deepEqual(args, ["cloud-shell", "ssh", "--authorize-session", "--quiet", "--command=curl -fsSL https://vyomi.cloud/compute/cloudshell.py | python3 - ABCDEFGHJK"]); ok("connect runs exactly the fixed command (origin only, no path or query)");
 console.log(`\n${n} passed`);

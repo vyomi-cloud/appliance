@@ -52,10 +52,21 @@
   }
   function gcPoll() {
     if (!tunOk()) { gc.status = null; return; }
-    tunCall('GET', '/cloudshell/gcloud/status').then(function (d) { if (d && d.ok) { gc.status = d; (d.jobs || []).forEach(function (j) { gc.jobs[j.kind] = j; }); } });
+    tunCall('GET', '/cloudshell/gcloud/status').then(function (d) { if (d && d.ok) { gc.status = d; (d.jobs || []).forEach(function (j) { gc.jobs[j.kind] = j; }); gcAuto(); } });
     Object.keys(gc.jobs).forEach(function (k) {
       var j = gc.jobs[k]; if (j && j.state === 'running') tunCall('GET', '/cloudshell/gcloud/job?id=' + encodeURIComponent(j.id)).then(function (d) { if (d && d.ok) gc.jobs[k] = d.job; });
     });
+  }
+  // Connect by itself on load when everything is ready (gcloud installed, signed in as the Vyomi account), like the Cloudflare link.
+  // Off after the user presses Cancel/Disconnect (this browser session), and tried once per page load: a failure shows its reason instead of looping.
+  var autoTried = false;
+  function noAuto(v) { try { if (v) sessionStorage.setItem('nano_cs_noauto', '1'); else sessionStorage.removeItem('nano_cs_noauto'); } catch (_) { /* */ } }
+  function gcAuto() {
+    var api = csApi(), g = gc.status; if (autoTried || !api || !g || !g.installed || !g.account || gc.busy || gc.jobs.connect) return;
+    try { if (sessionStorage.getItem('nano_cs_noauto')) return; } catch (_) { /* */ }
+    if (gc.me && g.account.toLowerCase() !== gc.me.toLowerCase()) return;           // a different account: let the user decide
+    var st = api.state(); if (st.status === 'linked') return;
+    autoTried = true; gcConnect(api).then(function () { csPaint(true); });
   }
   function gcDo(kind, path, body) {
     gc.busy = kind; csKey = '';
@@ -108,7 +119,7 @@
           var diff = mine && g.account.toLowerCase() !== mine.toLowerCase();
           csPanel.append(row(true, '2. Signed in as ' + g.account, diff ? el('span', { class: 'sub warn' }, [' — not your Vyomi account (' + mine + '); instances will use ' + g.account + '’s Cloud Shell.']) : ''));
           if (diff) csPanel.append(btn('Sign in as ' + mine, function () { gcDo('login', '/cloudshell/gcloud/login', { account: mine }); }));
-          var cb = btn(gc.busy === 'connect' ? 'Starting…' : 'Connect Google Cloud Shell', function () { gcConnect(api).then(function () { csPaint(true); }); }, 'pri'); if (gc.busy === 'connect') cb.disabled = true;
+          var cb = btn(gc.busy === 'connect' ? 'Starting…' : 'Connect Google Cloud Shell', function () { noAuto(false); gcConnect(api).then(function () { csPaint(true); }); }, 'pri'); if (gc.busy === 'connect') cb.disabled = true;
           csPanel.append(row(false, '3. Connect Google Cloud Shell', ''), cb);
           if (cj && cj.state === 'failed') csPanel.append(el('div', { class: 'sub warn' }, ['Could not start it with gcloud: ' + ((cj.log || []).slice(-1)[0] || 'unknown error')]));
         }
@@ -117,7 +128,7 @@
     } else if (st.status === 'pairing' && usingGc && cj && cj.state === 'running') {
       csPanel.append(el('div', {}, [el('b', {}, ['Starting your Google Cloud Shell with gcloud… ']), el('span', { class: 'sub' }, ['the first start can take a minute'])]),
         el('div', { class: 'sub', style: 'font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap' }, [(cj.log || []).slice(-4).join('\n')]),
-        btn('Cancel', function () { api.end().then(function () { delete gc.jobs.connect; csPaint(true); }); }),
+        btn('Cancel', function () { noAuto(true); api.end().then(function () { delete gc.jobs.connect; csPaint(true); }); }),
         el('a', { href: '#', style: 'color:#7cc4ff;font-size:12px', onclick: function (e) { e.preventDefault(); gc.manual = true; csKey = ''; csPaint(true); } }, ['Paste a command instead']));
     } else if (st.status === 'none') {
       csPanel.append(el('div', {}, [el('b', {}, ['Connect your Google Cloud Shell']), ' (one time per Cloud Shell session)']),
@@ -135,11 +146,11 @@
           el('span', { class: 'info', tabindex: '0', 'aria-label': 'About this command', 'data-tip': 'It starts a small agent that connects out to Vyomi (nothing connects into your Cloud Shell) and keeps running in the background, so you can close that terminal. The code works once and expires in 15 minutes.' }, ['i'])]),
         cmdBox,
         el('div', { class: 'sub warn' }, ['Waiting for Cloud Shell to link… this tab turns green by itself.']),
-        btn('New code', function () { api.newCode().then(function () { csPaint(true); }); }), btn('Cancel', function () { api.end().then(function () { csPaint(true); }); }));
+        btn('New code', function () { api.newCode().then(function () { csPaint(true); }); }), btn('Cancel', function () { noAuto(true); api.end().then(function () { csPaint(true); }); }));
     } else {
       csPanel.append(el('div', {}, [el('b', { class: 'ok' }, ['Linked ✓ ']), 'Your Google Cloud Shell is connected. ' + st.instances + ' instance' + (st.instances === 1 ? '' : 's') + ' running in it.']),
         el('div', { class: 'sub' }, ['Launch more from the console with the Debian 12 (x86_64, Docker container) image; they reuse this link, no paste needed. The agent runs in your Cloud Shell and ends when Cloud Shell recycles (about 20 minutes idle).']),
-        btn('Disconnect (terminates the instances)', function () { if (confirm('Disconnect Google Cloud Shell? Its instances will be terminated.')) api.end().then(function () { csPaint(true); }); }));
+        btn('Disconnect (terminates the instances)', function () { if (confirm('Disconnect Google Cloud Shell? Its instances will be terminated.')) { noAuto(true); api.end().then(function () { csPaint(true); }); } }));
     }
   }
   function csOpenTab() {
@@ -154,7 +165,7 @@
     var sp = foot.querySelector('.sp'); foot.insertBefore(csChip, sp || foot.lastChild);
     addEventListener('vyomi-cloudshell-need', csOpenTab);
     setInterval(function () { csPaint(false); }, 1500); csPaint(false);
-    setInterval(function () { if (cur === 'cs') gcPoll(); }, 2500);
+    gcPoll(); setInterval(function () { if (cur === 'cs' || !autoTried) gcPoll(); }, 2500);
   }
   fetch('/api/auth/me', { credentials: 'include' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (m) {
     if (m && m.authenticated !== false && String(m.auth_provider || '').toLowerCase() === 'google' && m.cloudshell_compute === true) { gc.me = String(m.email || ''); csEnable(); }
