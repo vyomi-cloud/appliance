@@ -1,6 +1,8 @@
 {
- "at": "2027-01-01T12:11:38+00:00",
+ "at": "2027-01-01T13:11:44+00:00",
  "baseline": false,
  "changes": [],
- "errors": []
+ "errors": [
+  "maven/com.google.cloud:google-cloud-firestore: The read operation timed out"
+ ]
 }
