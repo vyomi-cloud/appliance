@@ -1,9 +1,10 @@
 {
- "at": "2027-01-02T10:23:52+00:00",
+ "at": "2027-01-02T11:23:55+00:00",
  "baseline": false,
  "changes": [],
  "errors": [
-  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
-  "maven/com.azure:azure-storage-blob: The read operation timed out"
+  "maven/com.azure:azure-storage-blob: The read operation timed out",
+  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out"
  ]
 }
