@@ -1,3 +1,13 @@
+### Upstream watch — 2027-01-02T14:24:14+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (4): maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-loganalytics: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2027-01-02T13:23:56+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `spec-commit` Azure resources: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-response-codes` linter rule (#48604) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8e2a40a8f8e89f9b39930fe27b17c8b2af45bd4c))
 - · `spec-commit` Azure servicebus: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-response-codes` linter rule (#48604) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8e2a40a8f8e89f9b39930fe27b17c8b2af45bd4c))
 - · `spec-commit` Azure web: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-response-codes` linter rule (#48604) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8e2a40a8f8e89f9b39930fe27b17c8b2af45bd4c))
-
-Sources that failed this run (2): maven/software.amazon.awssdk:sqs: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out
-
-Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-21T02:46:15+00:00
-
-Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**0 change(s), 0 actionable.**
