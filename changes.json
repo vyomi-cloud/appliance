@@ -1,8 +1,6 @@
 {
- "at": "2027-01-02T03:22:12+00:00",
+ "at": "2027-01-02T04:22:18+00:00",
  "baseline": false,
  "changes": [],
- "errors": [
-  "maven/com.azure.resourcemanager:azure-resourcemanager-dns: The read operation timed out"
- ]
+ "errors": []
 }
