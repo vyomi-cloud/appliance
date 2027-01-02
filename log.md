@@ -1,3 +1,13 @@
+### Upstream watch — 2027-01-02T15:23:53+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (3): maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.azure:azure-cosmos: The read operation timed out; maven/com.azure:azure-data-appconfiguration: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2027-01-02T14:24:14+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 - · `spec-commit` Azure app: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-response-codes` linter rule (#48604) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8e2a40a8f8e89f9b39930fe27b17c8b2af45bd4c))
 - · `spec-commit` Azure appconfiguration: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-response-codes` linter rule (#48604) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8e2a40a8f8e89f9b39930fe27b17c8b2af45bd4c))
 - · `spec-commit` Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-response-codes` linter rule (#48604) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8e2a40a8f8e89f9b39930fe27b17c8b2af45bd4c))
-- · `spec-commit` Azure cognitiveservices: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-response-codes` linter rule (#48604) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8e2a40a8f8e89f9b39930fe27b17c8b2af45bd4c))
-- · `spec-commit` Azure compute: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-response-codes` linter rule (#48604) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8e2a40a8f8e89f9b39930fe27b17c8b2af45bd4c))
-- · `spec-commit` Azure cosmos-db: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-response-codes` linter rule (#48604) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8e2a40a8f8e89f9b39930fe27b17c8b2af45bd4c))
-- · `spec-commit` Azure eventgrid: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-response-codes` linter rule (#48604) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8e2a40a8f8e89f9b39930fe27b17c8b2af45bd4c))
-- · `spec-commit` Azure keyvault: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-response-codes` linter rule (#48604) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8e2a40a8f8e89f9b39930fe27b17c8b2af45bd4c))
-- · `spec-commit` Azure monitor: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-response-codes` linter rule (#48604) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8e2a40a8f8e89f9b39930fe27b17c8b2af45bd4c))
-- · `spec-commit` Azure operationalinsights: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-response-codes` linter rule (#48604) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8e2a40a8f8e89f9b39930fe27b17c8b2af45bd4c))
-- · `spec-commit` Azure resources: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-response-codes` linter rule (#48604) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8e2a40a8f8e89f9b39930fe27b17c8b2af45bd4c))
-- · `spec-commit` Azure servicebus: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-response-codes` linter rule (#48604) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8e2a40a8f8e89f9b39930fe27b17c8b2af45bd4c))
-- · `spec-commit` Azure web: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-response-codes` linter rule (#48604) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8e2a40a8f8e89f9b39930fe27b17c8b2af45bd4c))
