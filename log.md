@@ -1,3 +1,13 @@
+### Upstream watch — 2027-01-02T16:23:55+00:00
+
+Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
+
+**0 change(s), 0 actionable.**
+
+Sources that failed this run (6): maven/software.amazon.awssdk:dynamodb: The read operation timed out; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure:azure-storage-blob: The read operation timed out; maven/com.azure:azure-security-keyvault-secrets: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out
+
+Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
+
 ### Upstream watch — 2027-01-02T15:23:53+00:00
 
 Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
@@ -2998,13 +3008,3 @@ Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and
 Sources that failed this run (4): pypi/azure-mgmt-dns: <urlopen error _ssl.c:994: The handshake operation timed out>; maven/com.google.cloud:google-cloud-storage: The read operation timed out; maven/com.google.cloud:google-cloud-pubsub: The read operation timed out; maven/com.azure.resourcemanager:azure-resourcemanager-cognitiveservices: The read operation timed out
 
 Filed 0 backlog issue(s) labelled `upstream-drift`; 0 pending.
-
-### Upstream watch — 2026-12-21T03:46:20+00:00
-
-Tracking 4428 AWS + GCP operations, 18 Azure spec areas, 53 SDK/CLI packages and 3 lifecycle feeds.
-
-**14 change(s), 0 actionable.**
-- · `spec-commit` Azure apimanagement: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-response-codes` linter rule (#48604) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8e2a40a8f8e89f9b39930fe27b17c8b2af45bd4c))
-- · `spec-commit` Azure app: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-response-codes` linter rule (#48604) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8e2a40a8f8e89f9b39930fe27b17c8b2af45bd4c))
-- · `spec-commit` Azure appconfiguration: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-response-codes` linter rule (#48604) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8e2a40a8f8e89f9b39930fe27b17c8b2af45bd4c))
-- · `spec-commit` Azure authorization: Enable `@azure-tools/typespec-azure-resource-manager/use-standard-response-codes` linter rule (#48604) ([link](https://github.com/Azure/azure-rest-api-specs/commit/8e2a40a8f8e89f9b39930fe27b17c8b2af45bd4c))

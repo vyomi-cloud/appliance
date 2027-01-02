@@ -1,10 +1,13 @@
 {
- "at": "2027-01-02T15:23:53+00:00",
+ "at": "2027-01-02T16:23:55+00:00",
  "baseline": false,
  "changes": [],
  "errors": [
+  "maven/software.amazon.awssdk:dynamodb: The read operation timed out",
   "maven/com.google.cloud:google-cloud-storage: The read operation timed out",
-  "maven/com.azure:azure-cosmos: The read operation timed out",
-  "maven/com.azure:azure-data-appconfiguration: The read operation timed out"
+  "maven/com.google.cloud:google-cloud-pubsub: The read operation timed out",
+  "maven/com.azure:azure-storage-blob: The read operation timed out",
+  "maven/com.azure:azure-security-keyvault-secrets: The read operation timed out",
+  "maven/com.azure.resourcemanager:azure-resourcemanager-appconfiguration: The read operation timed out"
  ]
 }
